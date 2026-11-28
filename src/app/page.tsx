@@ -62,7 +62,7 @@ function CineXoxApp() {
   const [showMatchHistory, setShowMatchHistory] = useState<boolean>(false);
   const [boardIndex, setBoardIndex] = useState<number>(0);
   const [mode, setMode] = useState<GameMode>("VS_BOT");
-  const [contentPool, setContentPool] = useState<ContentPoolType>("HYBRID");
+  const [contentPool, setContentPool] = useState<ContentPoolType>("FILM");
   const [customRoomCode, setCustomRoomCode] = useState<string | null>(null);
   const [isHost, setIsHost] = useState<boolean>(false);
   const [customShotClock, setCustomShotClock] = useState<number>(12);
@@ -72,6 +72,9 @@ function CineXoxApp() {
   const [shakingCellIndex, setShakingCellIndex] = useState<number | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
   const [hintMessage, setHintMessage] = useState<string | null>(null);
+  useEffect(() => {
+    setMuted(audio.isMuted());
+  }, []);
 
   // Tur 10B: 8. Açılış logo tek seferlik 300 ms fade-in
   // Hidrasyon uyumu: sunucu ve ilk istemci çıktısı aynı olmalı, depolama mount'ta okunur.
@@ -527,7 +530,7 @@ function CineXoxApp() {
       setShakingCellIndex(targetIdx);
       setTimeout(() => setShakingCellIndex(null), 120);
       setMovieSearchError(null);
-      setHintMessage(dict.game.msgWrongShot);
+      setHintMessage(result.message || dict.game.msgWrongShot);
       setTimeout(() => setHintMessage(null), 2500);
     }
   };
@@ -550,7 +553,7 @@ function CineXoxApp() {
       setShakingCellIndex(targetIdx);
       setTimeout(() => setShakingCellIndex(null), 120);
       setMovieSearchError(null);
-      setHintMessage(dict.game.msgWrongShot);
+      setHintMessage(result.message || dict.game.msgWrongShot);
       setTimeout(() => setHintMessage(null), 2500);
     }
   };
@@ -767,7 +770,7 @@ function CineXoxApp() {
   const handleStartFromHome = (
     categoryOrMode: string,
     _diff: "EASY" | "NORMAL" | "HARD",
-    pool: ContentPoolType = "HYBRID"
+    pool: ContentPoolType = "FILM"
   ) => {
     audio.playSelect();
     setContentPool(pool);

@@ -14,6 +14,7 @@ Son güncelleme: 2026-11-28 (Ajan).
 |---|---|---|
 | `main` | v1.0.0 | Kilitli. Yayın/onay dışında commit yok. |
 | `feat/v1.0.1-cinema-avatars` (`687b1bf`, `e5ead5c`, `d6ec759`) | `3A` klaket+3×3 App Icon (5 PNG), 12 WebP karakter portresi, 3'lü rakip seçimi, avatar testleri | GitHub'a push edildi. 43/43 test iddiası Gemini'den; bağımsız doğrulanmadı. |
+| `release/v1.0.1` (yerel) | main + avatar dalı + chore dalı (v1.1 RLS migration çıkarıldı) + splash/OG/Crosscut meta + hata paketi (Ters Kadraj tekrar yok, varsayılan FİLM havuzu, kalıcı ses kapatma, MatchFound/GoldenReel düzeltmeleri, Dune Oscar) | **Push edilmedi.** Apple v1.0'ı onaylayınca: `npm run gate`, build numarası 2, ikon+splash ile arşiv, TestFlight, gönderim. |
 | `chore/security-and-v1.1-prep` (`d19a609` belgeler, `6df1c63` güvenlik geçişi) | Yol haritası, ASC runbook, changelog; motor/veri sertleştirmesi, CSP/HSTS başlıkları, k6, `fast-check` testi, Android paket adı, v1.1 RLS migration, `npm run gate` | **Push edilmedi.** Birleştirmeden önce Bölüm 4. |
 
 ## 3. Yapılanlar (tekrar etme)
@@ -21,6 +22,8 @@ Son güncelleme: 2026-11-28 (Ajan).
 - Avatar yönü: **12 WebP karakter portresi** seçildi. Altın madalyon / el çizimi SVG / "bilet-mühür" yönleri **iptal**; geri dönülmez.
 - Tahta tasarımı: **A+ yönü** (A'nın hiyerarşisi + B'nin basılı seçili hücresi ve işlevsel kırmızısı). Prototip: `~/Desktop/Crosscut-Tahta-Prototipi/`. Uygulama v1.0.1'de, dokunulmaz dosyalar (`XoxBoard.tsx`, `ShotClock.tsx`) için ayrıca kullanıcı izni gerekir.
 - İkon/avatar işinde yeni gradyan, emoji, Lucide yeniden çizimi yok (Lucide ikon envanteri v1.2'ye bırakıldı).
+
+- `release/v1.0.1` kararları: tasarım **donduruldu** (yalnızca onaylı 3A ikon, splash, OG); CinemaIcons/BottomNav/wordmark/avatars-35mm ertelendi. Günün Kadrası'nın yeniden açılışta bitirmesi tasarım gereğidir, hata değil. Ünlülük kademeleri/şeritler v1.0.2'dir.
 
 ## 4. `6df1c63` için Ajanın okuma notları (birleştirmeden önce)
 Okuduğum kadarıyla (tam denetim değil):

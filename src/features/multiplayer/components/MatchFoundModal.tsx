@@ -50,17 +50,21 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
 
     audio.playPowerup();
 
+    // Yan etkiler (ses, onCountdownComplete) state güncelleyicisinin dışında kalır:
+    // updater içinde ebeveyn setState çağırmak render sırasında güncelleme uyarısı verir.
+    let remaining = 3;
     const interval = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          audio.playCombo(3);
-          onCountdownComplete();
-          return 0;
-        }
-        audio.playSelect();
-        return prev - 1;
-      });
+      if (remaining <= 1) {
+        clearInterval(interval);
+        remaining = 0;
+        setCountdown(0);
+        audio.playCombo(3);
+        onCountdownComplete();
+        return;
+      }
+      remaining -= 1;
+      audio.playSelect();
+      setCountdown(remaining);
     }, 900);
 
     return () => clearInterval(interval);

@@ -21,7 +21,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
   onClose,
   board,
   cellIndex,
-  contentPool = "HYBRID",
+  contentPool = "FILM",
 }) => {
   const { t, tCriterion, locale } = useTranslation();
   const isEn = locale === "en";

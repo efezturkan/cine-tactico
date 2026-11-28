@@ -32,7 +32,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
   colCrit,
   usedMovieIds,
   onSelectMovie,
-  contentPool = "HYBRID",
+  contentPool = "FILM",
   errorMessage,
   initialQuery = "",
   secondsRemaining,

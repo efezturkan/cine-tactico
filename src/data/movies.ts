@@ -661,7 +661,7 @@ export const LEGACY_MOVIE_RECORDS: Movie[] = [
     cast: ["Timothée Chalamet", "Zendaya", "Rebecca Ferguson", "Javier Bardem", "Austin Butler", "Florence Pugh"],
     genres: ["Sci-Fi", "Adventure", "Action"],
     themes: ["DYSTOPIA","SPACE","REVENGE"],
-    hasOscar: false,
+    hasOscar: true,
     franchise: "DUNE",
     boxOfficeCategory: "BLOCKBUSTER",
     overview: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family."
