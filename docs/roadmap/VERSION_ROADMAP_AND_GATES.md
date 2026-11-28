@@ -35,7 +35,8 @@ Depoda dağınıklığı ve sürüm karışıklığını sonsuza dek önlemek i�
 │   └── fetch_wikidata_*.py          # CC0 katalog güncelleme betikleri
 └── docs/
     ├── roadmap/                     # ÖMÜRLÜK SÜRÜM YOL HARİTASI VE CHECKLIST MERKEZİ (Bu klasör)
-    │   └── VERSION_ROADMAP_AND_GATES.md
+    │   ├── VERSION_ROADMAP_AND_GATES.md
+    │   └── AGENT_HANDOFF.md         # Ajan devir kaydı: durum, dal sahipleri, yapılanlar, sıradaki iş, ajan kuralları
     ├── updates/                     # Sürüm bazlı çalışma paketleri, varlıklar ve teknik hazırlık notları
     │   ├── v1.0.1/                  # 3A App Icon, 12 karakter portresi, lansman videoları (hazır dal: feat/v1.0.1-cinema-avatars)
     │   └── v1.1.0/                  # Güvenlik, pil, ölçekleme ve Cloudflare Worker denetim/mimari notları

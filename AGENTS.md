@@ -32,7 +32,7 @@ You are the studio. Stay small: one mechanic at a time, spec before code, tests 
 
 ## Session start
 
-Read `project.yaml`, `docs/product/MVP_SCOPE.md`, and `docs/roadmap/VERSION_ROADMAP_AND_GATES.md` (App Store Connect/TestFlight steps: `docs/release/ASC_RUNBOOK.md`; release notes: `CHANGELOG.md`; next-update security, battery & scaling notes live in `docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md`). Skills: `cine-core`, `cine-content`, `cine-ip-and-skill-guard`. Feel and store rules live in `.cursor/rules/mvp-ship.mdc`.
+Read `project.yaml`, `docs/product/MVP_SCOPE.md`, and `docs/roadmap/AGENT_HANDOFF.md` (durum, dal sahipleri, yapılanlar: önce oku), `docs/roadmap/VERSION_ROADMAP_AND_GATES.md` (App Store Connect/TestFlight steps: `docs/release/ASC_RUNBOOK.md`; release notes: `CHANGELOG.md`; next-update security, battery & scaling notes live in `docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md`). Skills: `cine-core`, `cine-content`, `cine-ip-and-skill-guard`. Feel and store rules live in `.cursor/rules/mvp-ship.mdc`.
 
 ## Done means
 
