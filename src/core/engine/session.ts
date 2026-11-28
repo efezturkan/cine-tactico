@@ -120,3 +120,17 @@ export function evaluateSoloOutcome(cells: readonly (CellAnswer | null)[]): Boar
   }
   return { kind: "WIN", winner, line };
 }
+
+/** Normalizes an actor name so "  Johnny Depp " and "johnny depp" count as the same player. */
+export function normalizeActorName(name: string): string {
+  return name.trim().toLocaleLowerCase("en-US");
+}
+
+/** Reverse Frame: players already placed on the board (an actor may be used once per board). */
+export function getUsedActors(cells: readonly (CellAnswer | null)[]): Set<string> {
+  const used = new Set<string>();
+  for (const cell of cells) {
+    if (cell?.actorName) used.add(normalizeActorName(cell.actorName));
+  }
+  return used;
+}

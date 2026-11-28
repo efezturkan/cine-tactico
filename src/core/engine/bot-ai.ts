@@ -1,7 +1,7 @@
 import { CellAnswer, GameBoard, Movie, PlayerSymbol, BotDifficulty } from "../types";
 import { findMatchingMovies, getSharedActorsRanked, actorFame } from "./validator";
 import { WINNING_LINES } from "./rules";
-import type { AttemptsPerCell } from "./session";
+import { getUsedActors, normalizeActorName, type AttemptsPerCell } from "./session";
 
 export type { BotDifficulty };
 
@@ -143,12 +143,13 @@ export function calculateBotMove(
 
   // ── TERS KADRAJ ───────────────────────────────────────────────
   if (board.boardMode === "REVERSE_CAST") {
+    const usedActors = getUsedActors(cells);
     const options = openCells
       .map(idx => {
         const ranked = getSharedActorsRanked(
           board.rows[Math.floor(idx / 3)].value,
           board.cols[idx % 3].value
-        );
+        ).filter(r => !usedActors.has(normalizeActorName(r.actor)));
         const recalled = ranked.filter(r => knows(actorFame(r.avgIndex), skill, rand));
         return { idx, ranked, recalled };
       })

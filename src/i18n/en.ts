@@ -73,6 +73,7 @@ export const en: TranslationDictionary = {
     reviewTapBlankCellHint: "Tap an empty cell to review valid alternatives",
     msgGameOver: "The game is over.",
     msgCellTaken: "This frame is already sealed.",
+    msgActorUsed: "That player is already on the board. Opponent's turn.",
     msgMovieUsed: "That film was already used this match. Opponent's turn.",
     msgWrongMovie: "That film doesn't fit this intersection. Opponent's turn.",
     msgWrongActor: "That actor isn't in both films. Opponent's turn.",

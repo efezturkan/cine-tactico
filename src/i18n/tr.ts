@@ -73,6 +73,7 @@ export const tr: TranslationDictionary = {
     reviewTapBlankCellHint: "Boş bir kareye dokunarak geçerli alternatifleri incele",
     msgGameOver: "Oyun tamamlandı.",
     msgCellTaken: "Bu kare dolu ve mühürlü.",
+    msgActorUsed: "Bu oyuncu tahtada zaten var. Hamle rakipte.",
     msgMovieUsed: "Bu film maçta zaten kullanıldı. Hamle rakipte.",
     msgWrongMovie: "Film bu kesişime uymuyor. Hamle rakipte.",
     msgWrongActor: "Bu oyuncu iki filmde birden yok. Hamle rakipte.",

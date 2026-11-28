@@ -16,6 +16,8 @@ import {
   calculateActorRarity,
   evaluateOutcome,
   evaluateSoloOutcome,
+  getUsedActors,
+  normalizeActorName,
   countDailyFrames,
   DAILY_FEEDBACK,
   dailyTierFor,
@@ -415,6 +417,9 @@ export function useGameSession(
       }
 
       const matchedActor = validation.matchedActor;
+      if (getUsedActors(cellsRef.current).has(normalizeActorName(matchedActor))) {
+        return failMove(cellIndex, player, dict.game.msgActorUsed);
+      }
       const rarity = calculateActorRarity(matchedActor, rowCrit.value, colCrit.value);
       const newCombo = comboStreak + 1;
       // Arcade puanı: hız ve kombo ödüllendirilir (galibiyeti belirlemez, yalnızca skor)
