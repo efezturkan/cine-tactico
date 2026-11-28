@@ -51,7 +51,9 @@ function keyOf(c: Criterion): string {
 
 /** Satır kriteri eşikleri: en az bu kadar yapımı olan yönetmen/oyuncu satır olabilir. */
 export const DIRECTOR_ROW_MIN_FILMS = 5;
-export const ACTOR_ROW_MIN_FILMS = 7;
+export const ACTOR_ROW_MIN_FILMS = 5;
+/** "Star Power": oyuncu satır olacaksa filmin ilk bu kadar kadro sırasında olmalı (figüran satır başlığı olmaz). */
+export const ACTOR_ROW_BILLING_TOP = 3;
 
 function buildPools(): CriteriaPools {
   const count = (xs: string[]) => {
@@ -60,7 +62,7 @@ function buildPools(): CriteriaPools {
     return m;
   };
   const directors = Array.from(count(MOVIES_DATABASE.map(m => m.director)).entries()).filter(([, n]) => n >= DIRECTOR_ROW_MIN_FILMS);
-  const actors = Array.from(count(MOVIES_DATABASE.flatMap(m => m.cast)).entries()).filter(([, n]) => n >= ACTOR_ROW_MIN_FILMS);
+  const actors = Array.from(count(MOVIES_DATABASE.flatMap(m => m.cast.slice(0, ACTOR_ROW_BILLING_TOP))).entries()).filter(([, n]) => n >= ACTOR_ROW_MIN_FILMS);
 
   const rows: Criterion[] = [
     ...directors.map(([name]): Criterion => ({ type: "DIRECTOR", label: name, value: name })),

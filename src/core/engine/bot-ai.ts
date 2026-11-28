@@ -31,7 +31,7 @@ export interface BotSkill {
 export const BOT_SKILLS: Record<BotDifficulty, BotSkill> = {
   EASY: { recall: 0.5, cult: 0.05, attack: 0.4, defend: 0.3, informed: 0.2 },
   MEDIUM: { recall: 0.75, cult: 0.2, attack: 0.85, defend: 0.75, informed: 0.55 },
-  HARD: { recall: 0.98, cult: 0.85, attack: 1, defend: 1, informed: 1 },
+  HARD: { recall: 0.95, cult: 0.6, attack: 0.95, defend: 0.92, informed: 0.85 },
 };
 
 export function getBotSkill(difficulty: BotDifficulty, override?: Partial<BotSkill>): BotSkill {

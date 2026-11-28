@@ -42,7 +42,7 @@ assert(find("Saving Private Ryan").title === "Saving Private Ryan", "'Saving Pri
 assert(MOVIES_DATABASE.filter(m => m.title === "Dune").length === 1 && MOVIES_DATABASE.some(m => m.title === "King Kong" && m.year === 1933) && MOVIES_DATABASE.some(m => m.title === "King Kong" && m.year === 2005), "aynı adlı yapımlar (King Kong 1933/2005) ayrı kayıtlar olarak kalır");
 
 console.log("\nKLASİK VE TERS KADRAJ ÜRETİMİ (ELLE SEÇİLMİŞ TAHTA ÇOK NADİR)");
-assert(ACTOR_ROW_MIN_FILMS === 7, "oyuncu satır eşiği 7 (Al Pacino'nun 7 yapımı satır olabilir)");
+assert(ACTOR_ROW_MIN_FILMS === 5, "oyuncu satır eşiği 5 (yalnızca ilk 3 kadroda sayılır: Star Power)");
 assert(MOVIES_DATABASE.filter(m => m.cast.includes("Al Pacino")).length >= 7, "Al Pacino en az 7 yapımda kayıtlı");
 
 let classicPreset = 0, classicGenerated = 0;

@@ -15,9 +15,9 @@ const sig = (k: string) => {
 // oyuncuların tahtası farklılaşır ve paylaşılan sonuçlar karşılaştırılamaz.
 const GOLDEN: Record<string, string> = {
   "2026-11-05": "Robert Zemeckis|Steven Spielberg|Tom Cruise#90'lar|Bilim Kurgu|Dram",
-  "2026-11-24": "David Fincher|Robert De Niro|Jeff Goldblum#Gerilim|Oscar Kazandı|90'lar",
-  // Kasıtlı değişiklik: satır havuzuna Al Pacino gibi 7 yapımlı oyuncular eklendi (ACTOR_ROW_MIN_FILMS = 7).
-  "2026-12-31": "Harrison Ford|Mark Hamill|Robert Zemeckis#Bilim Kurgu|80'ler ve Öncesi|Oscar Kazanmadı",
+  "2026-11-24": "David Fincher|Samuel L. Jackson|Robert De Niro#Gerilim|Oscar Kazandı|90'lar",
+  // Kasıtlı değişiklik (v1.0.1): "Star Power" kuralı. Oyuncu satırı ancak ilk 3 kadroda >= 5 filmi olan oyuncudur.
+  "2026-12-31": "Steven Spielberg|Harrison Ford|Robert Zemeckis#Bilim Kurgu|80'ler ve Öncesi|Oscar Kazanmadı",
 };
 for (const [day, expected] of Object.entries(GOLDEN)) {
   assert(sig(day) === expected, `${day} tahtası sabit (değiştiyse katalog/üretici değişti: bilerek ise altın değeri güncelle)`);

@@ -34,7 +34,8 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 ### [1.0.1] — hazırlanıyor (dal: `release/v1.0.1`, push edilmedi, main'e girmedi)
 - Yapıldı: yeni splash (eski "CINE·XOX" ekranı kaldırıldı), OG görseli ve Crosscut web meta verisi; yeni klaket ikonu; tier bazlı ayrık avatar setleri; canlı süre çubuğu (SearchClock).
 - Hata paketi: Ters Kadraj'ta aynı oyuncu bir tahtada iki kez kullanılamaz (insan + bot, test: `reverse-no-repeat`); varsayılan havuz FİLM (dizi artık film modlarında kendiliğinden çıkmaz); yanlış cevapta nedeni söyleyen ipucu; ses kapatma kalıcı; MatchFoundModal render sırasında state güncellemesi düzeltildi; Altın Makara'da puan satırı `SHOW_POINTS_SYSTEM` bayrağının arkasında; Dune: Part Two `hasOscar`.
-- Bilerek yapılmadı: Günün Kadrası yeniden açılışta bitirme davranışı (tasarım gereği, ikinci şans yok); ünlülük kademeleri/şeritler (v1.0.2, bkz. `FAME_AND_DIFFICULTY_PLAN.md`); CinemaIcons/BottomNav/avatars-35mm (tasarım dondu).
+- Oynanış (v1.0.1'e alındı): "Star Power" satır kuralı (oyuncu satırı = ilk 3 kadroda >= 5 film; Kenny Baker gibi figüranlar satır olmaz, Günün Kadrası altın değerleri bilerek güncellendi), Zor bot gevşetildi (16/16 yerine yenilebilir), 5 klasik film eklendi (Toy Story, Top Gun: Maverick, Finding Nemo, Shrek, Frozen; Wikidata doğrulamalı).
+- Bilerek yapılmadı: Günün Kadrası yeniden açılışta bitirme davranışı (tasarım gereği, ikinci şans yok); ünlülük kademeleri ve zorluk şeritleri, "bilinmeyen kare" sayacı, Up/Coco/Star Wars kayıtları ve online (sonraki adımlar, kullanıcı kararı bekliyor); CinemaIcons/BottomNav/avatars-35mm (tasarım dondu).
 - Mağaza notu taslağı: EN `New app icon and character portraits. Faster opponent picker. Small fixes.` / TR `Yeni uygulama ikonu ve karakter portreleri. Daha hızlı rakip seçimi. Küçük düzeltmeler.`
 
 ### [1.1.0] — planlandı
