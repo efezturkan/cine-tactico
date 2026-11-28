@@ -233,8 +233,8 @@ export function useGameSession(
     setSecondsRemaining(shotClockLimit);
 
     timerRef.current = setInterval(() => {
-      // Uygulama arka plandayken tur yanmaz; süre dönüşte geri verilir (trackHiddenTime)
-      if (typeof document !== "undefined" && document.hidden) return;
+      // Tek oyunculu modlarda uygulama arka plandayken tur yanmaz; ONLINE_ROOM'da süre sekme değiştirerek durdurulamaz (anti-cheat)
+      if (mode !== "ONLINE_ROOM" && typeof document !== "undefined" && document.hidden) return;
       const now = performance.now();
       const elapsedSec = Math.floor((now - turnStartTimeRef.current) / 1000);
       const remaining = Math.min(shotClockLimit, Math.max(0, shotClockLimit - elapsedSec));
@@ -276,10 +276,13 @@ export function useGameSession(
       setSecondsRemaining(remaining);
     }, 250);
 
-    // Arka planda geçen süre turdan düşülmez: arama/bildirim oyuncuyu hakkını yakmaz
-    const stopTracking = trackHiddenTime(ms => {
-      turnStartTimeRef.current = shiftTurnStart(turnStartTimeRef.current, ms, performance.now());
-    });
+    // Arka planda geçen süre tek oyunculu modlarda turdan düşülmez; ONLINE_ROOM'da sekme değiştirme hilesini önlemek için duraklatılmaz
+    const stopTracking =
+      mode === "ONLINE_ROOM"
+        ? () => {}
+        : trackHiddenTime(ms => {
+            turnStartTimeRef.current = shiftTurnStart(turnStartTimeRef.current, ms, performance.now());
+          });
 
     return () => {
       stopTracking();
@@ -288,7 +291,7 @@ export function useGameSession(
         timerRef.current = null;
       }
     };
-  }, [isActive, isTimerActive, winner, isGoldenReelActive, shotClockLimit, switchTurn]);
+  }, [isActive, isTimerActive, winner, isGoldenReelActive, shotClockLimit, switchTurn, mode]);
 
   // Her iki hamle türünün ortak ön kontrolü: maç, hücre doluluğu ve tek-hak kuralı
   const guardMove = useCallback(

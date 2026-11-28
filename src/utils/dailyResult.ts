@@ -21,12 +21,20 @@ interface StorageLike {
 
 type DayMap = Record<string, { winner: PlayerSymbol; cells: (CellAnswer | null)[] }>;
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 function readDays(storage: StorageLike): DayMap {
   try {
     const raw = storage.getItem(DAILY_RESULT_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as { days?: DayMap };
-    return parsed && typeof parsed.days === "object" && parsed.days ? parsed.days : {};
+    const parsed = JSON.parse(raw) as { days?: unknown };
+    if (!parsed || typeof parsed.days !== "object" || parsed.days === null || Array.isArray(parsed.days)) return {};
+    const safe: DayMap = {};
+    for (const [k, v] of Object.entries(parsed.days as Record<string, unknown>)) {
+      if (!ISO_DATE_RE.test(k)) continue;
+      safe[k] = v as DayMap[string];
+    }
+    return safe;
   } catch {
     return {};
   }
@@ -42,6 +50,7 @@ export function saveDailyResult(
   winner: PlayerSymbol,
   cells: readonly (CellAnswer | null)[]
 ): void {
+  if (!ISO_DATE_RE.test(dateKey)) return;
   try {
     const days = readDays(storage);
     days[dateKey] = { winner, cells: [...cells] };
@@ -56,8 +65,11 @@ export function saveDailyResult(
 
 /** Yalnızca verilen günün kaydını döndürür; bozuk kayıt yok sayılır. */
 export function loadDailyResult(storage: StorageLike, dateKey: string): StoredDailyResult | null {
-  const rec = readDays(storage)[dateKey];
-  if (!rec) return null;
+  if (!ISO_DATE_RE.test(dateKey)) return null;
+  const days = readDays(storage);
+  if (!Object.prototype.hasOwnProperty.call(days, dateKey)) return null;
+  const rec = days[dateKey];
+  if (!rec || typeof rec !== "object") return null;
   if (rec.winner !== "X" && rec.winner !== "O") return null;
   if (!Array.isArray(rec.cells) || rec.cells.length !== 9 || !rec.cells.every(isValidCell)) return null;
   return { dateKey, winner: rec.winner, cells: rec.cells };
@@ -70,9 +82,15 @@ export function loadDailyResult(storage: StorageLike, dateKey: string): StoredDa
 /** Bir kare ya boştur ya da sahibi ve filmi olan bir nesnedir (elle bozulmuş kayıt kartı çökertmesin) */
 function isValidCell(c: unknown): boolean {
   if (c === null) return true;
-  if (typeof c !== "object") return false;
+  if (typeof c !== "object" || Array.isArray(c)) return false;
   const cell = c as { answeredBy?: unknown; movie?: unknown };
-  return (cell.answeredBy === "X" || cell.answeredBy === "O" || cell.answeredBy === "NEUTRAL") && typeof cell.movie === "object" && cell.movie !== null;
+  const validOwner = cell.answeredBy === "X" || cell.answeredBy === "O" || cell.answeredBy === "NEUTRAL";
+  const validMovie =
+    typeof cell.movie === "object" &&
+    cell.movie !== null &&
+    !Array.isArray(cell.movie) &&
+    typeof (cell.movie as { title?: unknown }).title === "string";
+  return validOwner && validMovie;
 }
 
 export const DAILY_PROGRESS_KEY = "cinexox_daily_progress_v1";

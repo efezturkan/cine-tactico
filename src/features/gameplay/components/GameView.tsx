@@ -87,6 +87,9 @@ export interface GameViewProps {
 const modeHintSeenMemory = { ters: false, konsept: false };
 
 export function GameView(props: GameViewProps) {
+  const { t, tBoardTitle, tBotName, locale, dict } = useTranslation();
+  const isEn = locale === "en";
+
   const [showClapper, setShowClapper] = useState(props.isIntroActive ?? true);
   const [introPhase, setIntroPhase] = useState<IntroPhase>("3");
   const [delayedWinner, setDelayedWinner] = useState<PlayerSymbol | "DRAW" | null>(null);
@@ -150,7 +153,7 @@ export function GameView(props: GameViewProps) {
         setModeHint(dict.game.hintConcept);
       }
     }
-  }, [props.board.boardMode]);
+  }, [props.board.boardMode, dict.game.hintConcept, dict.game.hintReverse]);
 
   useEffect(() => {
     if (props.isIntroActive) {
@@ -171,9 +174,6 @@ export function GameView(props: GameViewProps) {
   };
 
   const isIntro = showClapper;
-
-  const { t, tBoardTitle, tBotName, locale, dict } = useTranslation();
-  const isEn = locale === "en";
 
   const isPlayerTurn = props.currentTurn === "X";
 

@@ -86,6 +86,8 @@ export async function archiveMatchSession(
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function fetchPlayerMatchHistory(
   userId: string,
   limit: number = 20
@@ -93,6 +95,10 @@ export async function fetchPlayerMatchHistory(
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, matches: [], error: "Supabase henüz yapılandırılmadı." };
   }
+  if (!UUID_RE.test(userId)) {
+    return { success: false, matches: [], error: "Geçersiz kullanıcı kimliği." };
+  }
+  const safeLimit = Math.min(100, Math.max(1, Math.floor(limit)));
 
   try {
     const { data, error } = await supabase
@@ -100,7 +106,7 @@ export async function fetchPlayerMatchHistory(
       .select("*")
       .or(`player_x_id.eq.${userId},player_o_id.eq.${userId}`)
       .order("completed_at", { ascending: false })
-      .limit(limit);
+      .limit(safeLimit);
 
     if (error) throw error;
     return { success: true, matches: (data || []) as MatchSessionRecord[] };

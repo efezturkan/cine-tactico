@@ -220,10 +220,21 @@ function CineXoxApp() {
       if (savedHistory) {
         const parsedHistory = JSON.parse(savedHistory);
         if (Array.isArray(parsedHistory) && parsedHistory.length > 0) {
-          setProfile(prev => ({
-            ...prev,
-            matchHistory: parsedHistory,
-          }));
+          const safeHistory = parsedHistory
+            .filter(
+              (item): item is MatchRecord =>
+                typeof item === "object" &&
+                item !== null &&
+                !Array.isArray(item) &&
+                typeof (item as { id?: unknown }).id === "string"
+            )
+            .slice(0, 20);
+          if (safeHistory.length > 0) {
+            setProfile(prev => ({
+              ...prev,
+              matchHistory: safeHistory,
+            }));
+          }
         }
       }
     } catch {
@@ -458,7 +469,21 @@ function CineXoxApp() {
 
       return updated;
     });
-  }, [winner, board, cells, pendingOpponent, scoreRarityX, totalArcadeScore, mode, customRoomCode, comboStreak]);
+  }, [
+    winner,
+    board,
+    cells,
+    pendingOpponent,
+    scoreRarityX,
+    totalArcadeScore,
+    mode,
+    customRoomCode,
+    comboStreak,
+    dict.home.modes.classicTitle,
+    dict.home.modes.conceptTitle,
+    dict.home.modes.reverseTitle,
+    locale,
+  ]);
 
   // Eylemler & Etkileşimler
   const handleCellSelect = (index: number) => {
@@ -624,7 +649,7 @@ function CineXoxApp() {
     }
     setProfile(prev => {
       const currentLast5 = prev.lastFiveMatches?.length ? prev.lastFiveMatches : [];
-      const updatedLast5 = [...currentLast5.slice(1), "L"] as ("W" | "L" | "D")[];
+      const updatedLast5 = [...currentLast5, "L"].slice(-5) as ("W" | "L" | "D")[];
       return {
         ...prev,
         totalMatches: prev.totalMatches + 1,

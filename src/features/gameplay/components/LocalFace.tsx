@@ -12,6 +12,7 @@ export const LocalFace: React.FC<{
   if (!src || failed) return <>{fallback}</>;
   return (
     <div className={className}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export + Capacitor (images.unoptimized: true) */}
       <img src={src} alt="" loading="lazy" className={imgClassName} onError={() => setFailed(true)} />
     </div>
   );
