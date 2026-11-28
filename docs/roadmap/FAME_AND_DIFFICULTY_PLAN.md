@@ -25,12 +25,15 @@ Oyuncular "bu filmi bilmiyorum" diyor. Çeşit ve rekabet için katalog büyüt�
 
 ## 5. Çözüm mimarisi
 
-### 5.1 Veri: iki bilinirlik puanı
+### 5.1 Veri: küresel bilinirlik puanları (karar: içerik tamamen küresel)
 - `fame.canon` = Wikidata `sitelinks` sayısının yüzdelik dilimi (dünya çapı, kalıcı klasikler).
-- `fame.tr` / `fame.en` = son 365 gün Vikipedi sayfa görüntülemesinin yüzdelik dilimi (kitle bilgisi: Türkiye'de ne biliniyor, global ne).
-- Katman: **S** (herkes bilir, ~150), **A** (genel izleyici bilir, ~300), **B** (meraklı bilir), **C** (derin kesim). Elle düzenlenebilir "kanon listesi" (animasyon, Disney/Pixar/DreamWorks, Top Gun: Maverick) üstten ezer.
-- Oyuncu bilinirliği = en bilinen 3 filminin ortalaması. Satır/sütun ölçütleri (oyuncu, yönetmen) bu puana göre seçilir.
-- Sidecar dosya (`fame.json`), betik yeniden çalıştırılabilir; katalog 2 yılda bir değil, her sürümde tazelenir.
+- `fame.now` = son 365 gün **İngilizce Vikipedi** sayfa görüntülemesinin yüzdelik dilimi (bugün kim/ne biliniyor).
+- Ek işaretler (Wikidata, CC0): Oscar adaylığı/ödülü, tüm zamanların gişe sırası, seri/franchise üyeliği.
+- **İnsan kürasyonu için açık kaynaklı listeler** (yalnızca "bu başlık kanonda mı?" kontrolü, toplu içe aktarma yok): AFI 100, Sight & Sound, Oscar En İyi Film listeleri, yayımlanmış tüm zamanların gişe tabloları. **Letterboxd/NYT gibi ticari sitelerin sıralamaları çekilmez** (kullanım koşulları ve anayasa madde 6); ancak bir insan bunlara bakıp elle tutulan "kanon listesi"ni sağlamlaştırabilir.
+- Katman: **S** (~150 film + ~80 kişi, herkes bilir), **A** (genel izleyici bilir), **B** (meraklı bilir), **C** (derin kesim). Elle düzenlenebilir kanon listesi (animasyon, *Toy Story, Top Gun: Maverick*…) üstten ezer.
+- **Kişi bilinirliği = "Başrol gücü":** bir oyuncunun satır başlığı olabilmesi için katalogda **en az 5 filmde ilk 3 oyuncu sırasında** olması gerekir (`ACTOR_ROW_MIN_FILMS = 7` şu an *herhangi* bir rolü sayıyor; bu yüzden *Bernard Lee, Michael Stuhlbarg* gibi yan rol rekortmenleri *DiCaprio* ile eşit olasılıkla satır oluyor). Yan roller **Tier C**: asla satır olmaz, ama cevap olarak yazılırsa kabul edilir ve (Rarity) ödüllendirir.
+- Sidecar dosya (`fame.json`), betik yeniden çalıştırılabilir.
+- **Türkçe:** içerik küresel; Türkçe yalnızca arayüz ve **film adı takma adları** (oyuncu *Dövüş Kulübü* yazınca *Fight Club* bulunsun). Yerli sinema ayrı paket/katman değil.
 
 ### 5.2 Tahta üretici: "adil tahta" kuralı (şeritler)
 | Şerit | Her hücrede en az | Ölçüt/sütun kuralı |
@@ -96,3 +99,29 @@ Oyuncular "bu filmi bilmiyorum" diyor. Çeşit ve rekabet için katalog büyüt�
 2. **Ters Kadraj kuralı:** kuralı **değiştirme, anlat**: "9 kare sonunda en çok kareyi alan kazanır" (rehber + oyun içi ipucu); aynı oyuncu tekrar yasak.
 3. **Günlük F5:** kaldığı yerden devam; yalnızca o an açık kare yanar (yenileyip yeniden denemeyi önler, günü kurtarır).
 4. **Yanlış cevap:** modal ~1,2 sn kırmızı hata gösterip kapansın; hücrede belirgin kırmızı vurgu.
+
+## 10. Kesin kararlar ve Gemini'nin önerileriyle uzlaşma (2026-11-28)
+Girdi: `katalog_ve_zorluk_stratejisi.md` (Gemini) + kullanıcı kararı "TR sinemasını yok et, küresel ol". Kod incelemesiyle doğrulandı: `getBoardForMode`'da CLASSIC ve REVERSE **her zaman prosedürel üretici**; elle seçilmiş `PRESET_BOARDS` yalnızca üretici başarısız olursa kullanılıyor; `ACTOR_ROW_MIN_FILMS = 7` rol sırasına bakmıyor. Gemini'nin bu teşhisi doğru.
+
+**Kabul edilenler:** Başrol gücü kuralı; hücre başına "çapa cevap" garantisi (şeritler); aynı tahtada aynı seriden en fazla 1 film (Ters Kadraj); Ters Kadraj'da ortak oyuncu iki filmde de ilk 6 oyuncudan olsun; aynı oyuncu tekrar yasağı (insan + bot); Kolay bot S, Orta bot S+A'dan seçer; 2+1 kuralı (en zor tahtada bile satırlardan biri Tier S); Sinefil Konsept için tema başına ~25 ikonik film beyaz listesi; günün tahtasında "kolay köşeden zora" merdiven; lig adları ve oda "kitle seçici".
+**Reddedilenler (neden):**
+- *Yerli sinema katmanı / Vizyondakiler'de TR seçkisi*: kullanıcı kararı, kapsam dışı.
+- *Sabit 10 tahtalık "Kırmızı Halı" havuzu*: ezberlenir, sıkıcı; yerine ilk 3 maç **Çaylak şeridi garantisi** (üretici, çeşitli), sonra K belirler.
+- *"year ≤ 2025" kesimi*: tarih bugünden (2026-11-28) önce kalmış; doğru kural **yayın tarihi ≤ bugün + Wikidata doğrulaması**.
+- *Elo ile tahta zorluğu (0.7 min + 0.3 max)*: Elo beceri, bilgi değil; tahta şeridi iki oyuncunun **bilgi puanı K'sinin düşüğüne** göre seçilir, Elo yalnızca eşleştirmede.
+- *Tamamen görünmez uyarlama*: şerit, oyuncunun gördüğü rütbeyle bağlı.
+
+**Cevaplar:**
+1. Diziler: v1.0.1'de **tüm modlardan pasif** (veri silinmez, `SERIES` işaretli); ayrı paket v1.1+.
+2. Yerli sinema: **yok**; içerik küresel (§5.1).
+3. İlk maçlar: **3 maç** Çaylak şeridi, sonra K.
+4. Online oda: ev sahibi **Popüler Gişe / Festival / Arşiv** seçer; eşleşmede şerit = min(K); Elo yalnızca eşleştirme.
+
+## 11. Nihai sıra (v1.0 onayından sonra)
+1. **Veri hijyeni** (`FAME` veri + katalog): `sitelinks`'i sakla, Vikipedi görüntüleme, kanon/animasyon ekleme, Oscar/yıl/tema bayrakları, dizi pasif, yayın tarihi ≤ bugün, çok bilinen filmlere TR takma ad. *(Önkoşul; bundan önce hiçbir üretici değişmez.)*
+2. **Hata paketi** (playtest P0/P1): Ters Kadraj tekrar yasağı, yanlış cevap geri bildirimi, ses/mute kaydı, günlük F5 devam, profil kaybı, `MatchFoundModal` setState hatası, puan sızıntısı.
+3. **Üretici şeritleri** (Başrol gücü, çapa garantisi, seri tekilleştirme, Ters Kadraj ortak oyuncu kuralı, günlük garanti + "N film uyuyor"); `DAILY_POOL_VERSION` güncellemesi ve golden testlerin bilerek yenilenmesi.
+4. **Botlar** bilinirlik ağırlığı.
+5. **K puanı + rütbe bağı** (v1.0.2).
+6. **Online** şerit ve oda kitle seçici (v1.1 tasarımıyla).
+Her adım kendi dalında, önce kırılan test, `npm run gate` yeşil.
