@@ -45,3 +45,8 @@ Okuduğum kadarıyla (tam denetim değil):
 4. Denetim/skill çıktıları `docs/updates/vX.Y.Z/` altında kalır; iddia ile doğrulanmış sonucu ayır ("çalıştırıldı" yalnızca komut çıktısı varsa).
 5. Beyan niteliğindeki adımları (App Privacy, yaş, DSA, gönderim) hesap sahibi onaylar; ajan yalnızca açık talimatla yapar ve kaydını düşer.
 6. Başka ajanın doğrulanmamış işi, doğrulanmadan `main`'e alınmaz.
+
+## 7. Açık kararlar (kullanıcı onayı bekliyor; ajan kendiliğinden başlamaz)
+- **Pil Sağlığı paketi (P-1..P-4)** (`docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md`): v1.0.1 kapsamına alınıp alınmayacağı. Onaylanmadan uygulanmaz.
+- **İkon:** v1.0 Build 1 eski ikonla incelemede; yeni `3A` ikon yalnızca v1.0.1'de (karar: 2026-11-28, Build 2 ile erken değiştirme reddedildi).
+- A+ tahta uygulaması: `XoxBoard.tsx`/`ShotClock.tsx` dokunulmaz listesinde; açık izin gerekir.
