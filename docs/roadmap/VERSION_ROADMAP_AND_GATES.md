@@ -36,6 +36,7 @@ Depoda dağınıklığı ve sürüm karışıklığını sonsuza dek önlemek i�
 └── docs/
     ├── roadmap/                     # ÖMÜRLÜK SÜRÜM YOL HARİTASI VE CHECKLIST MERKEZİ (Bu klasör)
     │   ├── VERSION_ROADMAP_AND_GATES.md
+    │   ├── FAME_AND_DIFFICULTY_PLAN.md  # Bilinirlik katmanları, adil tahta şeritleri, bilgi puanı, bot/online zorluk planı
     │   └── AGENT_HANDOFF.md         # Ajan devir kaydı: durum, dal sahipleri, yapılanlar, sıradaki iş, ajan kuralları
     ├── updates/                     # Sürüm bazlı çalışma paketleri, varlıklar ve teknik hazırlık notları
     │   ├── v1.0.1/                  # 3A App Icon, 12 karakter portresi, lansman videoları (hazır dal: feat/v1.0.1-cinema-avatars)
