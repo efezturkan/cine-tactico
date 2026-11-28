@@ -24,7 +24,7 @@ const fontDisplay = Barlow_Condensed({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${BRAND_NAME}: Movie Trivia Game for iPhone | Film Bilgi Yarışması`,
+  title: `${BRAND_NAME}: A 12-second movie duel for iPhone | 12 saniyelik sinema düellosu`,
   description:
     "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.",
   applicationName: BRAND_NAME,
@@ -33,13 +33,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
-    title: `${BRAND_NAME}: Movie Trivia Game for iPhone`,
+    title: `${BRAND_NAME}: A 12-second movie duel for iPhone`,
     description: ENTITY_SENTENCE,
     url: SITE_URL,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
     locale: "en_US",
     alternateLocale: ["tr_TR"],
   },
-  twitter: { card: "summary", title: `${BRAND_NAME}: Movie Trivia Game`, description: ENTITY_SENTENCE },
+  twitter: { card: "summary_large_image", title: `${BRAND_NAME}: A 12-second movie duel`, description: ENTITY_SENTENCE, images: ["/og-image.png"] },
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
