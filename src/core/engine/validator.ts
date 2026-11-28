@@ -201,22 +201,29 @@ export function calculateLevenshteinDistance(a: string, b: string): number {
   if (m === 0) return n;
   if (n === 0) return m;
 
-  const d: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) d[i][0] = i;
-  for (let j = 0; j <= n; j++) d[0][j] = j;
+  // O(min(m, n)) bellek kullanımı: dev girdilerde 2D matris bellek taşmasını önler
+  const shortStr = m <= n ? a : b;
+  const longStr = m <= n ? b : a;
+  const cols = shortStr.length;
+  const rows = longStr.length;
 
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(
-        d[i - 1][j] + 1,
-        d[i][j - 1] + 1,
-        d[i - 1][j - 1] + cost
-      );
+  let prev = new Array<number>(cols + 1);
+  let curr = new Array<number>(cols + 1);
+  for (let j = 0; j <= cols; j++) prev[j] = j;
+
+  for (let i = 1; i <= rows; i++) {
+    curr[0] = i;
+    const ch = longStr[i - 1];
+    for (let j = 1; j <= cols; j++) {
+      const cost = ch === shortStr[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
     }
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
   }
 
-  return d[m][n];
+  return prev[cols];
 }
 
 /**
@@ -256,11 +263,12 @@ export function validateActorIntersection(
     return { isValid: true, matchedActor: containsMatches[0] };
   }
 
-  // 3. AŞAMA: Kontrollü Fuzzy Eşleşme (Yalnızca 6+ karakterde 1 harf hatası toleransı)
-  if (normalizedInput.length >= 6) {
+  // 3. AŞAMA: Kontrollü Fuzzy Eşleşme (Yalnızca 6-128 karakterde 1 harf hatası toleransı)
+  if (normalizedInput.length >= 6 && normalizedInput.length <= 128) {
     const fuzzyCandidates: string[] = [];
     for (const actor of shared) {
       const norm = normalizeCinemaString(actor);
+      if (Math.abs(norm.length - normalizedInput.length) > 1) continue;
       if (calculateLevenshteinDistance(norm, normalizedInput) <= 1) {
         fuzzyCandidates.push(actor);
       }

@@ -11,6 +11,8 @@ const STORAGE_KEY = "cinexox_bot_records";
 
 export type BotRecordBook = Record<string, BotRecord>;
 
+const FORBIDDEN_RECORD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 /** Depodan gelen ham metni güvenle çözer: bozuk, eksik ya da tuhaf veri boş kayda döner. */
 export function parseBotRecords(raw: string | null): BotRecordBook {
   if (!raw) return {};
@@ -20,8 +22,9 @@ export function parseBotRecords(raw: string | null): BotRecordBook {
     const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 99999) : 0);
     const book: BotRecordBook = {};
     for (const [name, rec] of Object.entries(parsed as Record<string, Partial<BotRecord> | null>)) {
-      if (name === "__proto__") continue;
-      book[name] = { w: n(rec?.w), l: n(rec?.l), d: n(rec?.d) };
+      if (FORBIDDEN_RECORD_KEYS.has(name) || name.length === 0 || name.length > 80) continue;
+      if (!rec || typeof rec !== "object" || Array.isArray(rec)) continue;
+      book[name] = { w: n(rec.w), l: n(rec.l), d: n(rec.d) };
     }
     return book;
   } catch {
@@ -39,7 +42,8 @@ export function readBotRecords(): BotRecordBook {
 }
 
 export function applyBotResult(book: BotRecordBook, botName: string, outcome: "W" | "L" | "D"): BotRecordBook {
-  const cur = book[botName] ?? { w: 0, l: 0, d: 0 };
+  if (FORBIDDEN_RECORD_KEYS.has(botName)) return book;
+  const cur = Object.prototype.hasOwnProperty.call(book, botName) ? book[botName] : { w: 0, l: 0, d: 0 };
   const next: BotRecord = {
     w: cur.w + (outcome === "W" ? 1 : 0),
     l: cur.l + (outcome === "L" ? 1 : 0),

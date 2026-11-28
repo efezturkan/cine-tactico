@@ -32,10 +32,11 @@ You are the studio. Stay small: one mechanic at a time, spec before code, tests 
 
 ## Session start
 
-Read `project.yaml`, then `docs/product/MVP_SCOPE.md`. Skills: `cine-core`, `cine-content`. Feel and store rules live in `.cursor/rules/mvp-ship.mdc`.
+Read `project.yaml`, `docs/product/MVP_SCOPE.md`, and `docs/roadmap/AGENT_HANDOFF.md` (durum, dal sahipleri, yapılanlar: önce oku), `docs/roadmap/VERSION_ROADMAP_AND_GATES.md` (App Store Connect/TestFlight steps: `docs/release/ASC_RUNBOOK.md`; release notes: `CHANGELOG.md`; next-update security, battery & scaling notes live in `docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md`). Skills: `cine-core`, `cine-content`, `cine-ip-and-skill-guard`. Feel and store rules live in `.cursor/rules/mvp-ship.mdc`.
 
 ## Done means
 
+- `npm run gate` (or `npm run gate:fast` + `npm test`) green before any release merge
 - `npx tsc --noEmit` clean for TS edits
 - `npm test` green after engine, data, or anti-cheat edits
 - Do not expand scope into ads/IAP unless asked
