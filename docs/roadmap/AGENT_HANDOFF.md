@@ -8,7 +8,7 @@ Son güncelleme: 2026-11-30 (Ajan: sürüm yeniden adlandırma + son eksikler; B
 
 ## 1. Şu anki durum
 - **v1.0.0 (Build 1)** App Review'da ("Waiting for Review"). Yayın modu manuel. `main` = `d34312a`, `origin/main` ile aynı, **kilitli**.
-- **1.0.0 (Build 2)** = bu dalın içeriği (eski "v1.0.1"). Sürüm numarası 2026-11-30'da `1.0.1`den `1.0.0`a çekildi (`package.json`, `project.pbxproj`, Ayarlar yazısı); build numarası 2. TestFlight'a 2026-11-29 21:57'de yüklenen paket `1.0.1 (2)` etiketli ve bugünkü eksik kapatmalarından önceydi: **`1.0.0 (2)` olarak yeniden arşivlenip yüklenmeli**. Dalın son commit'i `c5b6295`; 2026-11-30 işleri ve önceki commit'siz iş commit'e alınır (`promo/` hariç, asla commit edilmez).
+- **1.0.0 (Build 2)** = bu dalın içeriği (eski "v1.0.1"). Sürüm numarası 2026-11-30'da `1.0.1`den `1.0.0`a çekildi (`package.json`, `project.pbxproj`, Ayarlar yazısı); build numarası 2. TestFlight'a 2026-11-29 21:57'de yüklenen paket `1.0.1 (2)` etiketli ve bugünkü eksik kapatmalarından önceydi: **`1.0.0 (2)` olarak yeniden arşivlenip yüklenmeli**. Kilit commit'leri (2026-11-30, push yok): `c335e7c` kod+veri+testler, `c8de55e` mağaza görselleri/web, `29102f8` belgeler; etiket `v1.0.0-b2`. Commit'e girmeyenler (bilerek, yerel kalır): `promo/` (118 MB), `docs/release/launch-pack/videos/*.mp4`, `docs/updates/v1.0.1/` altındaki ağır görseller (full-flow-audit, gemini-archive, asset-pack varlıkları, app-icon paftaları).
 - **Doğrulama (2026-11-30, Ajan, bu turda çalıştırıldı):** `npx tsc --noEmit` çıkış 0; `npm test` çıkış 0 (`PROPERTY-FUZZ 8/8`); `npm run lint` yalnız bilinen `AvatarIcon <img>` uyarısı. 320 px'te Nasıl oynanır (ANLADIM düğmesi görünür, içerik kayar) ve Ters Kadraj ipucu (klaketten sonra, durum satırında, "görüldü" o anda yazılıyor) tarayıcıda görüldü. **`npm run gate` tam yeşil (çıkış 0, 2026-11-30)**. Gerçek telefon turu **yapılmadı**.
 - **Karar (Efe, 2026-11-30):** mevcut durum 1.0.0 sayılır, son eksikler kapatılıp 1.0.0 kilitlenir; Build 1 (`d34312a`, "Waiting for Review") geri çekilip yerine `1.0.0 (2)` gönderilir. ASC'de build sürüm numarası kayıtla eşleşmelidir; bu yüzden yeniden arşiv şart.
 - TestFlight: iç grup "Team" (Efe + Yiğit Alp Akdoğan, rol Customer Support, yalnızca Crosscut); dış grup "Friends" beta incelemesinde, halka açık bağlantı onaydan sonra çalışır.
@@ -23,7 +23,7 @@ Son güncelleme: 2026-11-30 (Ajan: sürüm yeniden adlandırma + son eksikler; B
 | `chore/security-and-v1.1-prep` (`d19a609` belgeler, `6df1c63` güvenlik geçişi) | Yol haritası, ASC runbook, changelog; motor/veri sertleştirmesi, CSP/HSTS başlıkları, k6, `fast-check` testi, Android paket adı, v1.1 RLS migration, `npm run gate` | **Push edilmedi.** Birleştirmeden önce Bölüm 4. |
 
 ## 3. Yapılanlar kaydı (tekrar etme)
-Kronolojik, tek satır. Ayrıntı: sürüm notu `CHANGELOG.md` [1.0.1], ölçümler `docs/release/V1_0_1_AUDIT.md`, kural kararları `docs/product/RULE_DECISIONS.md`. "Commit" sütunu işin git'te olup olmadığını söyler.
+Kronolojik, tek satır. 11-30'a kadar "yok" yazan işlerin hepsi `c335e7c`/`c8de55e`/`29102f8` ile commit'lendi. Ayrıntı: sürüm notu `CHANGELOG.md` [1.0.1], ölçümler `docs/release/V1_0_1_AUDIT.md`, kural kararları `docs/product/RULE_DECISIONS.md`. "Commit" sütunu işin git'te olup olmadığını söyler.
 
 | Tarih | Ajan | İş | Commit |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Okuduğum kadarıyla (tam denetim değil):
 - Android `applicationId` artık `com.crosscutgame.app` (`com.cinetactico.game` hiç yayınlanmadı, Play sorunu yok). Android v1.2'ye kadar yayınlanmaz.
 
 ## 5. Güncelleme sırası
-1. **Kilit (1.0.0, bu dal):** (a) sürüm 1.0.0, son eksikler kapandı [yapıldı 11-30]; (b) `npm run gate` tam yeşil [yapıldı 11-30]; (c) commit (`promo/` hariç) ve `v1.0.0-b2` etiketi, push yok; (d) `1.0.0 (2)` imzalı arşiv → TestFlight; (e) **gerçek cihaz turu** (Bölüm 8 "Doğrulanmadı" + 6 akış + 320/375/390 + VoiceOver + uçak modu); (f) ASC: Build 1'i geri çek, `1.0.0 (2)` seç, Review Notes (`APP_REVIEW_NOTES.md`) güncel, gönder. Sıra kaybı kabul edildi.
+1. **Kilit (1.0.0, bu dal):** (a) sürüm 1.0.0, son eksikler kapandı [yapıldı 11-30]; (b) `npm run gate` tam yeşil [yapıldı 11-30]; (c) commit ve `v1.0.0-b2` etiketi [yapıldı 11-30, push yok]; (d) `1.0.0 (2)` imzalı arşiv → TestFlight; (e) **gerçek cihaz turu** (Bölüm 8 "Doğrulanmadı" + 6 akış + 320/375/390 + VoiceOver + uçak modu); (f) ASC: Build 1'i geri çek, `1.0.0 (2)` seç, Review Notes (`APP_REVIEW_NOTES.md`) güncel, gönder. Sıra kaybı kabul edildi.
 2. **Onay → yayın:** `v1.0.0` etiketi Build 2'nin commit'ine taşınır (Efe onayıyla), `CHANGELOG.md` yayın tarihi, `RELEASE_CHECKLIST.md`, `main` birleştirme (ancak onaydan sonra), duyuru videoları (yeni ikonla).
 3. **1.0.1 = online eşleşme** (eski v1.1.0): sunucu tasarımı (Cloudflare Worker hakem, `src/core` tek kaynak), RLS denetimi (`20261128_v1_1_worker_authoritative_rls.sql` ayrı güvenlik incelemesi), Turnstile, rate limit, App Privacy / yaş / inceleme notları / `/privacy` / mağaza metni (Kapı 1 ve 8), pil paketi P-1..P-4, ilk maç insan / rövanşta sıra değişir, teknik borç (`docs/v1.1-tech-debt.md`). Dal: `release/v1.0.1` (henüz açılmadı; `chore/security-and-v1.1-prep` üzerinden).
 4. **Ölçülü küçükler (1.0.1 ile birlikte ya da ayrı):** Ters Kadraj tahta tekrarı kısıtı, Next 14.2.35, geçiş günü kararı, `XoxBoard` madde 6.
