@@ -127,3 +127,10 @@ Girdi: `katalog_ve_zorluk_stratejisi.md` (Gemini) + kullanıcı kararı "TR sine
 5. **K puanı + rütbe bağı** (v1.0.2).
 6. **Online** şerit ve oda kitle seçici (v1.1 tasarımıyla).
 Her adım kendi dalında, önce kırılan test, `npm run gate` yeşil.
+
+## 12. Kanon listeleri ile bilinçli ağırlıklandırma (istek: Efe, 2026-11-30; kod yok)
+İstek: NYT "Best 1000 Movies Ever Made", NYT 21. yüzyılın en iyi filmleri ve "en iyi 100 yönetmen" türü listelerden gelen film ve yönetmenler tahtalarda daha sık çıksın; oyuncu keyif alsın, bilmediği şeye çarpmasın.
+- **Kaynak adayları (henüz kazınmadı, kataloğa eşlenmedi):** NYT kitap önsözü `nytimes.com/ref/movies/1000bestpref.html`; 1000 listesinin topluluk derlemeleri (IMDb `ls058705802`, Letterboxd ≈1002 film). Yönetmenler için Sight and Sound yönetmen anketi gibi yayımlanmış sıralamalar.
+- **Yöntem:** liste yalnızca **gizli ağırlık sinyali** olur. Wikidata Q-ID ile kataloğa eşlenir, `fame.json` içinde `canon: true` ve dereceyle saklanır; liste metni pakete girmez, ekranda gösterilmez (AGENTS.md kural 6: IMDb/TMDb lisanslı alan ve provenance). Kanon filmler Seyirci/Çaylak şeridinin çapa havuzuna, kanon yönetmenler satır adayı havuzuna ağırlıkla girer; bot hatırlama modeli kanon filmlere yüksek recall verir.
+- **Ölçüt (yazmadan önce):** kanon olmayan hücre oranı, çapasız hücre sayısı (şu an Çaylak 0), Star Power kuralı bozulmaz, günlük tahta golden testi bilerek güncellenir.
+- **Zamanlama:** 1.0.0 incelemede, dokunulmaz. Onaydan sonra ilk güncellemede (1.0.1 online ile birlikte ya da ondan önce ayrı küçük sürüm) Kararı Efe verir.
