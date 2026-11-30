@@ -120,8 +120,8 @@ assert(snapshot[0]?.answeredBy === "X", "Dolu hücrenin sahibi 'X' olarak korunu
 assert(snapshot[4]?.answeredBy === "O", "Dolu hücrenin sahibi 'O' olarak korunur");
 
 // ── TEST 5: i18n Terminoloji ve Sözlük Uyumu ──
-assert(tr.game.reviewKadraj === "KADRAJI İNCELE", "TR sözlüğünde 'KADRAJI İNCELE' terimi mevcut");
-assert(en.game.reviewKadraj === "REVIEW FRAME", "EN sözlüğünde 'REVIEW FRAME' terimi mevcut");
+assert(tr.game.reviewKadraj === "İNCELE", "TR sözlüğünde 'İNCELE' terimi mevcut (390 px sonuç kartına sığar)");
+assert(en.game.reviewKadraj === "REVIEW", "EN sözlüğünde 'REVIEW' terimi mevcut (390 px sonuç kartına sığar)");
 assert(tr.game.reviewModeHeader === "DÜELLO TAMAMLANDI · KADRAJ İNCELEME", "TR başlığı 'DÜELLO TAMAMLANDI · KADRAJ İNCELEME'");
 assert(en.game.reviewModeHeader === "DUEL COMPLETED · FRAME REVIEW", "EN başlığı 'DUEL COMPLETED · FRAME REVIEW'");
 assert(tr.game.backToResult === "SONUCA DÖN", "TR geri dönüş butonu 'SONUCA DÖN'");
