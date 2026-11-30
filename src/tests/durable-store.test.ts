@@ -60,6 +60,33 @@ function makeBackend(): SnapshotBackend & { raw: string | null } {
   assert(fb.raw === null, "sıfırlama yerel yedeği de siler");
   assert((await restoreIfEmpty(full, fb)) === false, "sıfırlanan veri WebView temizlense bile geri dirilmez");
 
+  // Önceki sağlam kopya: yazma bozulursa ya da son yedek bozuksa oradan dönülür
+  const prevBackend = (): SnapshotBackend & { raw: string | null; prev: string | null } => {
+    const b: any = { raw: null, prev: null };
+    b.read = async () => b.raw; b.write = async (v: string) => { b.raw = v; };
+    b.readPrev = async () => b.prev; b.writePrev = async (v: string) => { b.prev = v; };
+    b.remove = async () => { b.raw = null; }; b.removePrev = async () => { b.prev = null; };
+    return b;
+  };
+  const pb = prevBackend();
+  const s1 = makeStorage({ cinexox_player_profile: "{\"wins\":1}" });
+  await saveSnapshot(s1, pb);
+  assert(pb.prev === null, "ilk yedekte önceki kopya yoktur");
+  s1.setItem("cinexox_player_profile", "{\"wins\":2}");
+  await saveSnapshot(s1, pb);
+  assert(pb.prev !== null && pb.prev.includes("\"wins\\\":1") , "ikinci yedekte ilk kopya 'önceki' olarak saklanır");
+  pb.raw = "{yarim yazilmis";
+  const s2 = makeStorage();
+  assert((await restoreIfEmpty(s2, pb)) === true && s2.getItem("cinexox_player_profile") === "{\"wins\":1}", "son yedek bozuksa önceki sağlam kopyadan geri yüklenir");
+  pb.raw = "{bozuk}x"; pb.prev = "{bozuk}y";
+  assert((await restoreIfEmpty(makeStorage(), pb)) === false, "ikisi de bozuksa oyun çökmez, temiz başlar");
+  pb.raw = "{\"cinexox_a\":\"1\"}"; pb.prev = "{\"cinexox_b\":\"2\"}";
+  await wipeLocalData(makeStorage({ cinexox_a: "1" }), pb);
+  assert(pb.raw === null && pb.prev === null, "sıfırlama önceki kopyayı da siler (silinen veri geri dirilmez)");
+  const bigPrev = prevBackend(); bigPrev.raw = null; bigPrev.prev = null;
+  await saveSnapshot(makeStorage(), bigPrev);
+  assert(bigPrev.raw === null && bigPrev.prev === null, "boş durum hiçbir kopyayı ezmez");
+
   console.log(`\nDURABLE STORE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed > 0) process.exit(1);
 })();

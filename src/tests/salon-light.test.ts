@@ -72,7 +72,7 @@ const surface = over(hex(kirmizi.bg), kt.rgb, kt.a);
 assert(contrast(hex("#E8E6E1"), surface) >= 12, "Kırmızı üzerinde ana metin kontrastı ≥ 12:1");
 assert(contrast(hex("#8A8F9A"), surface) >= 4.5, "Kırmızı üzerinde soluk metin kontrastı ≥ 4.5:1");
 assert(contrast(hex("#D9A441"), surface) >= 7, "Kırmızı üzerinde altın vurgu kontrastı ≥ 7:1");
-assert(contrast(hex("#E5484D"), surface) >= 4.0, "Kırmızı üzerinde hata/REC kırmızısı seçilebilir (≥ 4:1)");
+assert(contrast(hex("#EB5258"), surface) >= 4.0, "Kırmızı üzerinde hata/REC kırmızısı seçilebilir (≥ 4:1)");
 
 // --- Huzma yalnızca ana sayfada ---
 const css = fs.readFileSync(path.join(__dirname, "..", "app", "globals.css"), "utf8");

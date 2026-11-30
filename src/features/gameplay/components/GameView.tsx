@@ -222,7 +222,7 @@ export function GameView(props: GameViewProps) {
           {/* Sol: REC işareti. Statik ve küçük (yanıp sönmez); sağdaki 44 px çıkış düğmesiyle aynı genişlikte sütun, başlığı ortada tutar */}
           <div className="flex items-center gap-1.5 justify-self-start" aria-hidden="true">
             <span
-              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-[#E5484D]" : "bg-[#8A8F9A]/40"}`}
+              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-[#EB5258]" : "bg-[#8A8F9A]/40"}`}
             />
             <span className="font-mono text-[10px] font-bold text-[#8A8F9A] uppercase tracking-wider">REC</span>
           </div>
@@ -293,7 +293,7 @@ export function GameView(props: GameViewProps) {
               <div
                 className={`font-mono text-xs sm:text-sm font-bold tracking-[0.2em] pl-[0.2em] px-3 py-0.5 rounded-md border transition duration-300 ${
                   props.secondsRemaining <= 3
-                    ? "text-[#E5484D] border-[#E5484D]/40 bg-[#E5484D]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
+                    ? "text-[#EB5258] border-[#EB5258]/40 bg-[#EB5258]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
                     : "text-[#D9A441] border-[#D9A441]/25 bg-[#14171D] shadow-[0_0_8px_rgba(217,164,65,0.08)]"
                 }`}
               >
@@ -364,7 +364,7 @@ export function GameView(props: GameViewProps) {
                 <div className="w-full max-w-sm h-1 bg-[#181B22] rounded-full overflow-hidden border border-white/5">
                   <div
                     className={`h-full transition-all duration-1000 ease-linear rounded-full ${
-                      props.secondsRemaining <= 3 ? "bg-[#E5484D]" : "bg-[#D9A441]"
+                      props.secondsRemaining <= 3 ? "bg-[#EB5258]" : "bg-[#D9A441]"
                     }`}
                     style={{
                       width: `${Math.max(
@@ -400,7 +400,7 @@ export function GameView(props: GameViewProps) {
                   role="status"
                   aria-live="polite"
                   data-testid="game-hint-message"
-                  className="text-xs font-sans font-semibold tracking-wide text-[#E5484D] text-center px-3 animate-in fade-in duration-150"
+                  className="text-xs font-sans font-semibold tracking-wide text-[#EB5258] text-center px-3 animate-in fade-in duration-150"
                 >
                   {props.hintMessage}
                 </p>
@@ -511,7 +511,7 @@ export function GameView(props: GameViewProps) {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 select-none animate-in fade-in duration-150"
         >
           <div className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center text-center text-[#E8E6E1] bg-[#14171D] border border-white/10 shadow-2xl relative">
-            <div className="w-12 h-12 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/30 flex items-center justify-center text-[#E5484D] mb-3">
+            <div className="w-12 h-12 rounded-xl bg-[#EB5258]/15 border border-[#EB5258]/30 flex items-center justify-center text-[#EB5258] mb-3">
               <Film className="w-6 h-6" />
             </div>
 
@@ -550,7 +550,7 @@ export function GameView(props: GameViewProps) {
               </Button>
               <Button
                 variant="secondary"
-                className="!px-3 whitespace-nowrap !text-[#E5484D]"
+                className="!px-3 whitespace-nowrap !text-[#EB5258]"
                 onClick={props.onConfirmSurrender}
               >
                 {props.mode === "DAILY_SOLO" ? (isEn ? "End reel" : "Bitir") : isEn ? "Surrender" : "Bırak"}

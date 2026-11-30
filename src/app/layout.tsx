@@ -83,7 +83,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" className={`${fontSans.variable} ${fontSerif.variable} ${fontDisplay.variable}`} style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}>
+    <html lang="en" className={`${fontSans.variable} ${fontSerif.variable} ${fontDisplay.variable}`} style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}>
       <body
         className="bg-[#0B0D12] text-[#E8E6E1] antialiased min-h-screen"
         style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}

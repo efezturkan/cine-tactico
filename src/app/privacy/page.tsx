@@ -158,7 +158,7 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Trash2 className="w-4 h-4 text-[#E5484D]" /> 4. Your Rights Over Your Data
+                <Trash2 className="w-4 h-4 text-[#EB5258]" /> 4. Your Rights Over Your Data
               </h2>
               <p>
                 All your data lives solely on your device. Use <strong>Cinephile Card &gt; Reset Local</strong> to permanently erase your local profile, streak, Daily Reel records, bot history, and preferences, or uninstall the app to remove everything. Because there is no server-side account, there is no online record to delete.
