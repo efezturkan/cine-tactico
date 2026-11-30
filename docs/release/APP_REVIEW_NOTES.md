@@ -2,13 +2,13 @@
 
 **App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
-**Version:** 1.0.0 (Build 2)  
+**Version:** 1.0.0 (Build 3)  
 **Platform:** iPhone (iOS 15.0+), portrait  
 **Category:** Games → Trivia (Secondary: Games → Puzzle) · **Age Rating:** 4+
 
 ### Dear Apple App Review Team,
 
-Thank you for reviewing **Crosscut**. This is an updated build (Build 2) of version 1.0, replacing Build 1.
+Thank you for reviewing **Crosscut**. This is an updated build (Build 3) of version 1.0, replacing Build 1.
 
 **What changed since Build 1:**
 - New 1024×1024 app icon and 12 bundled original character illustrations for the player card and offline bots.
@@ -38,7 +38,7 @@ Thank you for reviewing **Crosscut**. This is an updated build (Build 2) of vers
 
 ### 3. Asset & IP Summary (Guideline 5.2)
 - **Zero Copyrighted Posters or Stills:** Crosscut bundles **0 movie posters, 0 photographs, and 0 studio stills**, and connects to **0 external image CDNs**.
-- **12 Bundled Avatar Illustrations (new in Build 2):** 256×256 WebP assets (~134 KB total) bundled inside the app package — original stylized illustrations of generic cinema-lover archetypes commissioned by the developer (no photographs, studio stills, or licensed character art).
+- **12 Bundled Avatar Illustrations (new since Build 1):** 256×256 WebP assets (~134 KB total) bundled inside the app package — original stylized illustrations of generic cinema-lover archetypes commissioned by the developer (no photographs, studio stills, or licensed character art).
 - **Factual Metadata & Fonts:** Film/cast intersection metadata is factual historical trivia (Wikidata CC0 1.0); bundled fonts (`Inter`, `Newsreader`, `Barlow Condensed`) use SIL OFL 1.1.
 
 ---

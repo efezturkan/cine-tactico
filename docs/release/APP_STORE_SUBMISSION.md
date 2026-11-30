@@ -47,7 +47,7 @@ Ek: gizlilik/destek adresi artık `crosscutgame.vercel.app` (eski `cine-tactico.
 
 ## B. Kod tarafında hazır olanlar (doğrulandı)
 
-- Bundle ID `com.crosscutgame.app`, sürüm `1.0.0`, build `2`, **yalnızca iPhone**, **dikey**, iOS 15.0+, `arm64`.
+- Bundle ID `com.crosscutgame.app`, sürüm `1.0.0`, build `3`, **yalnızca iPhone**, **dikey**, iOS 15.0+, `arm64`.
 - **Uygulama ikonu**: 1024×1024, **alfa kanalı yok** (App Store şartı), marka diline uygun (`3A` klaket + 3×3).
 - **Gizlilik manifesti** (`PrivacyInfo.xcprivacy`): izleme yok, toplanan veri yok, `UserDefaults` (`CA92.1`).
 - **Export compliance**: `ITSAppUsesNonExemptEncryption = false`.
