@@ -66,7 +66,7 @@ export const tr: TranslationDictionary = {
     drawTitle: "Berabere",
     playAgain: "YENİ ÇEKİM",
     backToHome: "GİŞEYE DÖN",
-    reviewKadraj: "KADRAJI İNCELE",
+    reviewKadraj: "İNCELE",
     reviewModeHeader: "DÜELLO TAMAMLANDI · KADRAJ İNCELEME",
     backToResult: "SONUCA DÖN",
     reviewTapBlankCellHint: "Boş bir kareye dokunarak geçerli alternatifleri incele",
