@@ -157,8 +157,8 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
 
         {/* Hata Bildirimi */}
         {activeError && (
-          <div className="mt-3 p-2.5 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
-            <ShieldAlert className="w-4 h-4 text-[#E5484D] shrink-0" />
+          <div className="mt-3 p-2.5 rounded-xl bg-[#EB5258]/15 border border-[#EB5258]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
+            <ShieldAlert className="w-4 h-4 text-[#EB5258] shrink-0" />
             <span>{activeError}</span>
           </div>
         )}

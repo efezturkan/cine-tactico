@@ -90,7 +90,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
-                {muted ? <VolumeX className="w-4 h-4 text-[#E5484D]" /> : <Volume2 className="w-4 h-4 text-[#D9A441]" />}
+                {muted ? <VolumeX className="w-4 h-4 text-[#EB5258]" /> : <Volume2 className="w-4 h-4 text-[#D9A441]" />}
               </div>
               <div>
                 <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.soundEffects}</span>

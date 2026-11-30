@@ -1,4 +1,4 @@
-import { sanitizeStoredProfile, parseStoredProfile, serializeProfile, isNewerSchema, PROFILE_SCHEMA_VERSION } from "../utils/profileStore";
+import { sanitizeStoredProfile, parseStoredProfile, serializeProfile, isNewerSchema, PROFILE_SCHEMA_VERSION, applyProfileMigrations } from "../utils/profileStore";
 
 let passed = 0, failed = 0;
 function assert(cond: boolean, msg: string) {
@@ -38,6 +38,19 @@ assert(rt.wins === 5 && rt.dailyStreak === 2 && rt.reelsBalance === 100 && rt.us
 assert(JSON.parse(serializeProfile(full)).schemaVersion === PROFILE_SCHEMA_VERSION, "yazılan kayıt sürüm damgalıdır");
 
 assert(isNewerSchema(newer) && !isNewerSchema(serializeProfile(full)) && !isNewerSchema(null) && !isNewerSchema("{bozuk"), "daha yeni sürüm kaydı tanınır (üzerine yazılmaz)");
+
+// Göç zinciri: adımlar sırayla uygulanır, sürüm damgası her adımda artar, eksik adımda kayıt bozulmadan kalır
+const steps = {
+  1: (d: Record<string, unknown>) => ({ ...d, level2: true }),
+  2: (d: Record<string, unknown>) => ({ ...d, level3: true }),
+};
+const migrated = applyProfileMigrations({ schemaVersion: 1, wins: 4 }, steps, 3);
+assert(migrated.level2 === true && migrated.level3 === true && migrated.schemaVersion === 3 && migrated.wins === 4, "göç zinciri v1 -> v2 -> v3 sırayla çalışır ve alanları korur");
+const noStep = applyProfileMigrations({ schemaVersion: 1, wins: 4 }, {}, 3);
+assert(noStep.wins === 4 && noStep.schemaVersion === 1, "eksik göç adımında kayıt olduğu gibi kalır (çökmez)");
+const stamp = applyProfileMigrations({ wins: 1 }, steps, 2);
+assert(stamp.level2 === true && stamp.schemaVersion === 2, "sürüm damgasız kayıt v1 sayılır");
+assert(parseStoredProfile(serializeProfile({ ...sanitizeStoredProfile({ wins: 2 }) } as never)).wins === 2, "bugünkü sürümde okuma-yazma gidiş dönüşü değişmez");
 
 console.log(`\nPROFILE STORE RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);

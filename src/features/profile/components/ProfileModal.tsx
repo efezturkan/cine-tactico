@@ -312,7 +312,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </div>
 
       {nameError && (
-        <div className="text-xs text-[#E5484D] mb-3 p-2 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-center">
+        <div className="text-xs text-[#EB5258] mb-3 p-2 rounded-lg bg-[#EB5258]/10 border border-[#EB5258]/30 text-center">
           {nameError}
         </div>
       )}
@@ -449,7 +449,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 className={`text-xs p-1.5 rounded text-center ${
                   linkMessage.type === "success"
                     ? "bg-[#D9A441]/10 text-[#D9A441] border border-[#D9A441]/30"
-                    : "bg-[#E5484D]/10 text-[#E5484D] border border-[#E5484D]/30"
+                    : "bg-[#EB5258]/10 text-[#EB5258] border border-[#EB5258]/30"
                 }`}
               >
                 {linkMessage.text}
@@ -512,13 +512,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               setDeleteAccountError(null);
               setShowDeleteAccountModal(true);
             }}
-            className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-left hover:bg-[#E5484D]/20 transition-colors"
+            className="p-2.5 rounded-lg bg-[#EB5258]/10 border border-[#EB5258]/30 text-left hover:bg-[#EB5258]/20 transition-colors"
           >
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#E5484D]">
-              <Trash2 className="w-3.5 h-3.5 text-[#E5484D]" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#EB5258]">
+              <Trash2 className="w-3.5 h-3.5 text-[#EB5258]" />
               <span>{dict.profile.deleteAccount}</span>
             </div>
-            <p className="text-[11px] text-[#E5484D]/70 mt-1 line-clamp-1">
+            <p className="text-[11px] text-[#EB5258]/70 mt-1 line-clamp-1">
               {dict.profile.deleteAccountSub}
             </p>
           </button>
@@ -705,9 +705,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 select-none"
         >
-          <div className="w-full max-w-sm bg-[#14171D] border border-[#E5484D]/40 rounded-2xl p-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 space-y-4">
+          <div className="w-full max-w-sm bg-[#14171D] border border-[#EB5258]/40 rounded-2xl p-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/30 flex items-center justify-center text-[#E5484D]">
+              <div className="w-9 h-9 rounded-xl bg-[#EB5258]/15 border border-[#EB5258]/30 flex items-center justify-center text-[#EB5258]">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
@@ -721,28 +721,28 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {!isSupabaseConfigured ? (
                 isEn ? (
                   <>
-                    This action is <strong className="text-[#E5484D]">IRREVERSIBLE</strong>. Your profile, rank title, reels balance, and stats on this device will be <strong>permanently deleted</strong>.
+                    This action is <strong className="text-[#EB5258]">IRREVERSIBLE</strong>. Your profile, rank title, reels balance, and stats on this device will be <strong>permanently deleted</strong>.
                   </>
                 ) : (
                   <>
-                    Bu işlem <strong className="text-[#E5484D]">GERİ ALINAMAZ</strong>. Bu cihazdaki profilin, unvanın, makara bakiyen ve istatistiklerin <strong>kalıcı olarak silinecek</strong>.
+                    Bu işlem <strong className="text-[#EB5258]">GERİ ALINAMAZ</strong>. Bu cihazdaki profilin, unvanın, makara bakiyen ve istatistiklerin <strong>kalıcı olarak silinecek</strong>.
                   </>
                 )
               ) : (
                 isEn ? (
                 <>
-                  This action is <strong className="text-[#E5484D]">IRREVERSIBLE</strong>. Your anonymous account, rank title, rating, reels balance, and stats on Supabase will be <strong>PERMANENTLY DESTROYED</strong>.
+                  This action is <strong className="text-[#EB5258]">IRREVERSIBLE</strong>. Your anonymous account, rank title, rating, reels balance, and stats on Supabase will be <strong>PERMANENTLY DESTROYED</strong>.
                 </>
               ) : (
                 <>
-                  Bu işlem <strong className="text-[#E5484D]">GERİ ALINAMAZ</strong>. Supabase üzerindeki anonim oyuncu hesabın, unvanın, lig derecen, makara bakiyen ve tüm istatistiklerin <strong>KALICI OLARAK YOK EDİLECEKTİR</strong>.
+                  Bu işlem <strong className="text-[#EB5258]">GERİ ALINAMAZ</strong>. Supabase üzerindeki anonim oyuncu hesabın, unvanın, lig derecen, makara bakiyen ve tüm istatistiklerin <strong>KALICI OLARAK YOK EDİLECEKTİR</strong>.
                 </>
               )
               )}
             </p>
 
             {isSupabaseConfigured && (
-            <div className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/25 text-[11px] text-[#E5484D] leading-tight">
+            <div className="p-2.5 rounded-lg bg-[#EB5258]/10 border border-[#EB5258]/25 text-[11px] text-[#EB5258] leading-tight">
               {isEn
                 ? "Your user references in multiplayer match records will be unlinked (set to null), while your personal profile is completely deleted."
                 : "Çok oyunculu maç kayıtlarındaki kullanıcı bağlantın kaldırılacak (oyuncu kimliği sıfırlanacak), kişisel profilin tamamen silinecek."}
@@ -750,7 +750,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             )}
 
             {deleteAccountError && (
-              <div className="p-2 rounded bg-[#E5484D]/20 border border-[#E5484D]/40 text-xs text-[#E5484D] text-center">
+              <div className="p-2 rounded bg-[#EB5258]/20 border border-[#EB5258]/40 text-xs text-[#EB5258] text-center">
                 {deleteAccountError}
               </div>
             )}
@@ -768,7 +768,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={handleConfirmDeleteAccount}
-                className="w-full py-2.5 px-3 rounded-lg bg-[#E5484D] hover:bg-[#E5484D]/90 text-white font-bold text-xs tracking-wider uppercase transition-colors disabled:opacity-50"
+                className="w-full py-2.5 px-3 rounded-lg bg-[#EB5258] hover:bg-[#EB5258]/90 text-white font-bold text-xs tracking-wider uppercase transition-colors disabled:opacity-50"
               >
                 {isDeletingAccount ? (isEn ? "Deleting..." : "Siliniyor...") : (isEn ? "Permanently Delete Account" : "Hesabı Kalıcı Olarak Sil")}
               </button>

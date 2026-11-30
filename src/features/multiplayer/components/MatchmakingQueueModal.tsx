@@ -104,7 +104,7 @@ export const MatchmakingQueueModal: React.FC<MatchmakingQueueModalProps> = ({
   const PoolIcon = contentPool === "FILM" ? Film : contentPool === "SERIES" ? Tv : Zap;
   const diffLabel =
     difficulty === "HARD" ? (isEn ? "Hard" : "Zor") : difficulty === "NORMAL" ? "Normal" : isEn ? "Easy" : "Kolay";
-  const diffDot = difficulty === "HARD" ? "bg-[#E5484D]" : difficulty === "NORMAL" ? "bg-[#D9A441]" : "bg-[#46A758]";
+  const diffDot = difficulty === "HARD" ? "bg-[#EB5258]" : difficulty === "NORMAL" ? "bg-[#D9A441]" : "bg-[#46A758]";
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 animate-in fade-in select-none">

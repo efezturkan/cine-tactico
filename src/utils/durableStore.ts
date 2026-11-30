@@ -21,6 +21,10 @@ export interface SnapshotBackend {
   read(): Promise<string | null>;
   write(value: string): Promise<void>;
   remove?(): Promise<void>;
+  /** Önceki sağlam anlık görüntü (yazma sırasında bozulma/yarım yazma olursa geri dönüş) */
+  readPrev?(): Promise<string | null>;
+  writePrev?(value: string): Promise<void>;
+  removePrev?(): Promise<void>;
 }
 
 /**
@@ -34,6 +38,7 @@ export async function wipeLocalData(
   const keys = Object.keys(collectSnapshot(storage));
   for (const key of keys) storage.removeItem(key);
   if (backend?.remove) await backend.remove();
+  if (backend?.removePrev) await backend.removePrev();
 }
 
 export function collectSnapshot(storage: StorageLike): Record<string, string> {
@@ -51,29 +56,48 @@ export async function saveSnapshot(storage: StorageLike, backend: SnapshotBacken
   const snapshot = collectSnapshot(storage);
   // Boş durumu kopyalama: aksi halde silinmiş localStorage, sağlam yedeğin üstüne yazılırdı.
   if (Object.keys(snapshot).length === 0) return;
-  await backend.write(JSON.stringify(snapshot));
+  const next = JSON.stringify(snapshot);
+  if (backend.writePrev) {
+    // Yeni yazımdan önce mevcut sağlam kopya "önceki" olarak saklanır; yalnızca geçerli JSON nesnesi saklanır.
+    const current = await backend.read();
+    if (current && current !== next && isRestorableSnapshot(current)) await backend.writePrev(current);
+  }
+  await backend.write(next);
+}
+
+function isRestorableSnapshot(raw: string): boolean {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return !!parsed && typeof parsed === "object" && Object.keys(parsed as object).some((k) => k.startsWith(PREFIX));
+  } catch {
+    return false;
+  }
 }
 
 /** localStorage'ta hiç uygulama anahtarı yoksa ve yedek varsa geri yükler. Yüklediyse true döner. */
 export async function restoreIfEmpty(storage: StorageLike, backend: SnapshotBackend): Promise<boolean> {
   if (Object.keys(collectSnapshot(storage)).length > 0) return false;
-  const raw = await backend.read();
-  if (!raw) return false;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return false; // bozuk yedek yok sayılır; oyun temiz başlar
-  }
-  if (!parsed || typeof parsed !== "object") return false;
-  let restored = 0;
-  for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-    if (key.startsWith(PREFIX) && typeof value === "string") {
-      storage.setItem(key, value);
-      restored++;
+  // Önce son yedek; bozuksa ya da geri yüklenecek anahtar yoksa önceki sağlam kopya denenir.
+  const candidates = [await backend.read(), backend.readPrev ? await backend.readPrev() : null];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      continue; // bozuk yedek yok sayılır; sıradaki denenir, hiçbiri yoksa oyun temiz başlar
     }
+    if (!parsed || typeof parsed !== "object") continue;
+    let restored = 0;
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (key.startsWith(PREFIX) && typeof value === "string") {
+        storage.setItem(key, value);
+        restored++;
+      }
+    }
+    if (restored > 0) return true;
   }
-  return restored > 0;
+  return false;
 }
 
 const nativeBackend: SnapshotBackend = {
@@ -83,6 +107,13 @@ const nativeBackend: SnapshotBackend = {
   },
   remove: async () => {
     await Preferences.remove({ key: SNAPSHOT_KEY });
+  },
+  readPrev: async () => (await Preferences.get({ key: SNAPSHOT_KEY + "_prev" })).value,
+  writePrev: async (value) => {
+    await Preferences.set({ key: SNAPSHOT_KEY + "_prev", value });
+  },
+  removePrev: async () => {
+    await Preferences.remove({ key: SNAPSHOT_KEY + "_prev" });
   },
 };
 

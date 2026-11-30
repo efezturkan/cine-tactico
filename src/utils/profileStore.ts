@@ -53,6 +53,30 @@ export function sanitizeStoredProfile(raw: unknown): Partial<UserProfile> {
   return out as Partial<UserProfile>;
 }
 
+/**
+ * Eski sürüm kayıtlarını adım adım yeniye taşır. Şu an yalnızca v1 var, zincir boş.
+ * İlk şema değişikliğinde `PROFILE_MIGRATIONS[1]` (v1 -> v2) eklenir ve `PROFILE_SCHEMA_VERSION` artırılır.
+ * Adım yoksa kayıt olduğu gibi kalır (sanitize varsayılanları doldurur).
+ */
+export const PROFILE_MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+
+export function applyProfileMigrations(
+  data: Record<string, unknown>,
+  migrations: Record<number, (d: Record<string, unknown>) => Record<string, unknown>> = PROFILE_MIGRATIONS,
+  target: number = PROFILE_SCHEMA_VERSION
+): Record<string, unknown> {
+  let version = typeof data.schemaVersion === "number" ? data.schemaVersion : 1;
+  let out: Record<string, unknown> = { ...data };
+  while (version < target) {
+    const step = migrations[version];
+    if (!step) break;
+    out = step(out);
+    version += 1;
+    out.schemaVersion = version;
+  }
+  return out;
+}
+
 /** Diske yazılacak biçim: sürüm damgalı */
 export function serializeProfile(profile: UserProfile): string {
   return JSON.stringify({ ...profile, schemaVersion: PROFILE_SCHEMA_VERSION });
@@ -75,7 +99,7 @@ export function parseStoredProfile(text: string | null): Partial<UserProfile> {
   try {
     const parsed = JSON.parse(text) as unknown;
     if (isPlainObject(parsed) && typeof parsed.schemaVersion === "number" && parsed.schemaVersion > PROFILE_SCHEMA_VERSION) return {};
-    return sanitizeStoredProfile(parsed);
+    return sanitizeStoredProfile(isPlainObject(parsed) ? applyProfileMigrations(parsed) : parsed);
   } catch {
     return {};
   }

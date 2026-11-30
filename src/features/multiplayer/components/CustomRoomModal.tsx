@@ -324,7 +324,7 @@ export const CustomRoomModal: React.FC<CustomRoomModalProps> = ({
               </div>
 
               {joinError && (
-                <p className="text-xs text-[#E5484D] text-center mt-2.5 font-medium">
+                <p className="text-xs text-[#EB5258] text-center mt-2.5 font-medium">
                   {joinError}
                 </p>
               )}
