@@ -1,5 +1,7 @@
 # Bilinirlik ve Zorluk Planı: "Ben bu filmi bilmiyorum" sorununun çözümü
 
+Adlandırma (2026-11-30): bu plandaki "v1.0.1" = 1.0.0, "v1.1" = 1.0.1 (online).
+
 Durum: PLAN (kod yok). Kapsam: v1.0.1 → v1.1. v1.0 (Build 1) incelemede, dokunulmaz. Ölçümler 2026-11-28, `main` @ `d34312a` kataloğu üzerinde, salt-okunur.
 
 ## 1. Sorun

@@ -1,3 +1,5 @@
+> **Adlandırma (2026-11-30):** Bu klasör artık **1.0.1 (online eşleşme)** arşividir; metindeki "v1.0.1" = 1.0.0, "v1.1.0" = 1.0.1. Yol adı `release-gate.mjs` için aynı kaldı.
+
 # Crosscut `v1.0.1` & `v1.1.0` — Denetim, Skill, Pil Sağlığı, Anti-Cheat ve Ölçekleme Kayıt Defteri
 
 **Tarih:** 28 Kasım 2026  
