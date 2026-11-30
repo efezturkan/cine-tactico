@@ -1,8 +1,9 @@
-import { Criterion, GameBoard, BotDifficulty, movieFame } from "@/core";
+import { Criterion, GameBoard, BotDifficulty, Movie, movieFame } from "@/core";
 import { isMovieMatchingCriterion } from "@/core/engine/validator";
 import { calculateBoardValidCounts } from "@/core/engine/board-generator";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
 import { makeSeededRng } from "@/utils/seededRng";
+import { isCanonDirector } from "@/content/canon";
 
 /**
  * KATALOGTAN OTOMATİK TAHTA ÜRETİMİ
@@ -45,6 +46,8 @@ interface CriteriaPools {
   rows: Criterion[];
   cols: Criterion[];
   sets: Map<string, Set<string>>;
+  /** Satır seçim ağırlığı: kanon yönetmenleri ve kanon filmlerinde oynayan oyuncular daha sık çıkar (varsayılan 1) */
+  rowWeight: Map<string, number>;
 }
 
 let poolCache: CriteriaPools | null = null;
@@ -68,6 +71,12 @@ export const ACTOR_ROW_BILLING_TOP = 3;
  */
 export type DifficultyLane = "CAYLAK" | "SEYIRCI" | "SINEFIL";
 export const ANCHOR_FAME = 0.85;
+/** Kanon ağırlıkları (satır seçimi): kanon yönetmeni ve kanon filmlerinde baş rol alan oyuncu daha sık satır olur. */
+/** Kanon filmleri (NYT/BBC listeleri) tanıdık sayılır: çapa olmaları kolaylaşır. Bot hafıza modeli (movieFame) değişmez. */
+export const canonFameBonus = (m: Movie): number => (m.canonLists ? (m.canonLists >= 2 ? 0.2 : 0.1) : 0);
+export const isAnchorMovie = (m: Movie): boolean => movieFame(m) + canonFameBonus(m) >= ANCHOR_FAME;
+export const CANON_DIRECTOR_WEIGHT = 5;
+export const CANON_ACTOR_WEIGHT = 3;
 export const LANE_RULES: Record<DifficultyLane, { anchorMin: number; deepCellsMin: number; zeroCellsMax: number; rowFilmsMin: number }> = {
   CAYLAK: { anchorMin: 2, deepCellsMin: 0, zeroCellsMax: 0, rowFilmsMin: 8 },
   SEYIRCI: { anchorMin: 1, deepCellsMin: 0, zeroCellsMax: 0, rowFilmsMin: 5 },
@@ -108,8 +117,15 @@ function buildPools(): CriteriaPools {
   const rowStrength = new Map<string, number>();
   for (const [name, n] of directors) rowStrength.set(`DIRECTOR:${name}`, n);
   for (const [name, n] of actors) rowStrength.set(`ACTOR:${name}`, n);
-  const anchors = new Set(FILMS.filter(m => movieFame(m) >= ANCHOR_FAME).map(m => m.id));
-  return { rows, cols, sets, rowStrength, anchors };
+  // Kanon filmleri (NYT/BBC listeleri) tanıdık sayılır: çapa havuzuna girmeleri kolaylaşır. Bot hafıza modeli (movieFame) değişmez.
+  const anchors = new Set(FILMS.filter(isAnchorMovie).map(m => m.id));
+  const rowWeight = new Map<string, number>();
+  const canonBilled = count(FILMS.filter(m => (m.canonLists ?? 0) > 0).flatMap(m => m.cast.slice(0, ACTOR_ROW_BILLING_TOP)));
+  for (const r of rows) {
+    if (r.type === "DIRECTOR" && isCanonDirector(r.value as string)) rowWeight.set(keyOf(r), CANON_DIRECTOR_WEIGHT);
+    else if (r.type === "ACTOR" && (canonBilled.get(r.value as string) ?? 0) >= 2) rowWeight.set(keyOf(r), CANON_ACTOR_WEIGHT);
+  }
+  return { rows, cols, sets, rowStrength, anchors, rowWeight };
 }
 
 function getPools(): CriteriaPools {
@@ -144,6 +160,23 @@ function canFillWithDistinctMovies(cellOptions: string[][]): boolean {
   return true;
 }
 
+/** Ağırlıklı, tekrarsız seçim (aynı tohum aynı sonucu verir). */
+function pickWeightedDistinct<T>(pool: T[], n: number, rng: () => number, weightOf: (x: T) => number): T[] {
+  const copy = [...pool];
+  const out: T[] = [];
+  while (out.length < n && copy.length > 0) {
+    const total = copy.reduce((s, x) => s + weightOf(x), 0);
+    let roll = rng() * total;
+    let idx = 0;
+    for (; idx < copy.length - 1; idx++) {
+      roll -= weightOf(copy[idx]);
+      if (roll < 0) break;
+    }
+    out.push(copy.splice(idx, 1)[0]);
+  }
+  return out;
+}
+
 function pickDistinct<T>(pool: T[], n: number, rng: () => number): T[] {
   const copy = [...pool];
   const out: T[] = [];
@@ -164,12 +197,14 @@ export interface GeneratedBoardOptions {
   lane?: DifficultyLane;
   /** Seans alt başlığı için mod etiketi */
   difficulty?: GameBoard["difficulty"];
+  /** Kanon ağırlığı (varsayılan açık). Yalnızca ölçüm/test için kapatılır. */
+  canon?: boolean;
 }
 
 /** Aynı `seed` her zaman aynı tahtayı döner. Uygun tahta bulunamazsa null (çağıran güvenli tahtaya düşer). */
 export function generateSolvableBoard(seed: number, opts: GeneratedBoardOptions = {}): GameBoard | null {
   const minAnswers = opts.minAnswers ?? 3;
-  const { rows: rowPoolAll, cols: colPool, sets, rowStrength, anchors } = getPools();
+  const { rows: rowPoolAll, cols: colPool, sets, rowStrength, anchors, rowWeight } = getPools();
   const rule = opts.lane ? LANE_RULES[opts.lane] : null;
   const rowPool = rule ? rowPoolAll.filter(r => (rowStrength.get(keyOf(r)) ?? 0) >= rule.rowFilmsMin) : rowPoolAll;
   const anchorCount = (ids: string[]) => ids.reduce((n, id) => n + (anchors.has(id) ? 1 : 0), 0);
@@ -194,7 +229,7 @@ export function generateSolvableBoard(seed: number, opts: GeneratedBoardOptions 
     let rows: Criterion[] = [];
     let solved = false;
     for (let tries = 0; tries < 8 && !solved; tries++) {
-      rows = pickDistinct(eligible, 3, rng);
+      rows = pickWeightedDistinct(eligible, 3, rng, r => opts.canon === false ? 1 : rowWeight.get(keyOf(r)) ?? 1);
       cellOptions = rows.flatMap(r => cols.map(c => overlap(r, c)));
       solved = canFillWithDistinctMovies(cellOptions);
       if (solved && rule) {

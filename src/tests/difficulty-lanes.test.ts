@@ -1,6 +1,6 @@
-import { generateSolvableBoard, LANE_RULES, ANCHOR_FAME, type DifficultyLane } from "../data/generatedBoards";
+import { generateSolvableBoard, LANE_RULES, isAnchorMovie, type DifficultyLane } from "../data/generatedBoards";
 import { MOVIES_DATABASE } from "../content/adapters/gameCatalog";
-import { findMatchingMovies, movieFame } from "../core";
+import { findMatchingMovies } from "../core";
 
 let passed = 0, failed = 0;
 function assert(cond: boolean, msg: string) {
@@ -22,7 +22,7 @@ for (const lane of ["CAYLAK", "SEYIRCI", "SINEFIL"] as DifficultyLane[]) {
     let deep = 0;
     for (const r of b.rows) for (const c of b.cols) {
       const answers = findMatchingMovies(r, c, FILMS);
-      const anchors = answers.filter(m => movieFame(m) >= ANCHOR_FAME).length;
+      const anchors = answers.filter(isAnchorMovie).length;
       st.cells++; st.anchorSum += anchors; st.minAnswers = Math.min(st.minAnswers, answers.length);
       if (anchors === 0) st.zeroCells++;
       if (anchors <= 1) deep++;

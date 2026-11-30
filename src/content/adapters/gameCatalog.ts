@@ -4,6 +4,7 @@ import type { Actor, Movie } from "@/core";
 import type { GenreId } from "../types";
 import { canonicalCatalog } from "../index";
 import { normalizeForSearch } from "../search/normalize";
+import { canonListCount } from "../canon";
 
 const GAME_GENRE_LABEL: Record<GenreId, string> = {
   ACTION: "Action",
@@ -128,13 +129,18 @@ const dedupeKey = (movie: Movie): string => {
 };
 const curatedKeys = new Set(curatedMovies.map(dedupeKey).filter(Boolean));
 
+const withCanon = (movie: Movie): Movie => {
+  const canonLists = canonListCount(movie);
+  return canonLists > 0 ? { ...movie, canonLists } : movie;
+};
+
 export const MOVIES_DATABASE: Movie[] = [
   ...curatedMovies,
   ...pilotMovies().filter((movie) => {
     const key = dedupeKey(movie);
     return !key || !curatedKeys.has(key);
   }),
-];
+].map(withCanon);
 
 function buildActorsDatabase(): Actor[] {
   const result: Actor[] = [];

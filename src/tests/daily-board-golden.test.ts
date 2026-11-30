@@ -14,10 +14,11 @@ const sig = (k: string) => {
 // Altın değerler: katalog ya da üretici KASITLI değiştirilirse güncellenir. Habersiz değişirse gün içinde
 // oyuncuların tahtası farklılaşır ve paylaşılan sonuçlar karşılaştırılamaz.
 const GOLDEN: Record<string, string> = {
-  // Kasıtlı değişiklik (v1.0.1): film havuzu + "Star Power" satır kuralı + Seyirci şeridi + Oscar/yıl/başlık veri düzeltmeleri.
-  "2026-11-05": "Willem Dafoe|Daniel Craig|Leonardo DiCaprio#Dram|Gerilim|2010 Sonrası",
-  "2026-11-24": "Emma Watson|Brad Pitt|Geoffrey Rush#Dram|Macera|2000'ler",
-  "2026-12-31": "Tom Hardy|Zoe Saldana|Mark Ruffalo#Bilim Kurgu|2010 Sonrası|Aksiyon",
+  // Kasıtlı değişiklik (1.0.0): film havuzu + "Star Power" satır kuralı + Seyirci şeridi + Oscar/yıl/başlık veri düzeltmeleri
+  // + kanon ağırlığı (NYT/BBC listeleri: kanon yönetmenleri ve kanon filmlerinin oyuncuları satır seçiminde öne çıkar).
+  "2026-11-05": "Willem Dafoe|Joaquin Phoenix|Quentin Tarantino#Dram|Gerilim|2010 Sonrası",
+  "2026-11-24": "Zoe Saldana|Robert Downey Jr.|Geoffrey Rush#Dram|Macera|2000'ler",
+  "2026-12-31": "Denis Villeneuve|Sigourney Weaver|James Gunn#Bilim Kurgu|2010 Sonrası|Aksiyon",
 };
 for (const [day, expected] of Object.entries(GOLDEN)) {
   assert(sig(day) === expected, `${day} tahtası sabit (değiştiyse katalog/üretici değişti: bilerek ise altın değeri güncelle)`);

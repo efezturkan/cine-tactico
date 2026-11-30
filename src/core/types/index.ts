@@ -104,6 +104,8 @@ export interface Movie {
   franchise?: "DC" | "MARVEL" | "LOTR" | "HARRY_POTTER" | "DUNE" | "STAR_WARS" | "OTHER" | string;
   themes?: (CultThemeKey | string)[];
   mediaType?: "FILM" | "SERIES";
+  /** Filmin yer aldığı kanon listesi sayısı (NYT/BBC). Gizli ağırlık sinyali; ekranda gösterilmez (bkz. src/content/canon). */
+  canonLists?: number;
   overview?: string;
   /** Wikidata / external database identifiers */
   sourceIds?: {
