@@ -2,13 +2,13 @@
 
 **App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
-**Version:** 1.0.0 (Build 3)  
+**Version:** 1.0.0 (Build 4)  
 **Platform:** iPhone (iOS 15.0+), portrait  
 **Category:** Games → Trivia (Secondary: Games → Puzzle) · **Age Rating:** 4+
 
 ### Dear Apple App Review Team,
 
-Thank you for reviewing **Crosscut**. This is an updated build (Build 3) of version 1.0, replacing Build 1.
+Thank you for reviewing **Crosscut**. This is an updated build (Build 4) of version 1.0, replacing Build 1.
 
 **What changed since Build 1:**
 - New 1024×1024 app icon and 12 bundled original character illustrations for the player card and offline bots.
