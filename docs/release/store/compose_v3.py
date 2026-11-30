@@ -18,13 +18,15 @@ SETS = {
     "en": [("01", "01-twelve-seconds", "Twelve seconds.", "No excuses."),
            ("02", "02-reverse-frame", "Name the", "shared star."),
            ("03", "03-daily-reel", "Today's board.", "Same for all."),
-           ("04", "04-instant-search", "1,000+ films.", "Instant search."),
-           ("05", "05-offline", "No ads. No login.", "Offline.")],
+           ("04", "04-instant-search", "850+ films.", "Instant search."),
+           ("05", "05-offline", "No ads. No login.", "Offline."),
+           ("06", "06-choose-opponent", "Pick your rival.", "Read their style.")],
     "tr": [("01", "01-on-iki-saniye", "On iki saniye.", "Bahane yok."),
            ("02", "02-ters-kadraj", "Ortak yıldızı", "bul."),
            ("03", "03-gunun-kadraji", "Bugünün tahtası.", "Herkese aynı."),
-           ("04", "04-aninda-arama", "1.000+ yapım.", "Anında arama."),
-           ("05", "05-cevrimdisi", "Reklamsız. Hesapsız.", "Çevrimdışı.")],
+           ("04", "04-aninda-arama", "850+ film.", "Anında arama."),
+           ("05", "05-cevrimdisi", "Reklamsız. Hesapsız.", "Çevrimdışı."),
+           ("06", "06-rakibini-sec", "Rakibini seç.", "Tarzını çöz.")],
 }
 
 
@@ -48,11 +50,20 @@ def frame(lang, raw_id, name, l1, l2, size):
     ph = int(shot.size[1] * pw / shot.size[0])
     shot = shot.resize((pw, ph), Image.LANCZOS)
     x = (W - pw) // 2
-    mask = Image.new("L", (pw, ph), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph + 400), 96, fill=255)
-    border = Image.new("RGB", (pw + 8, ph + 8), (70, 58, 36))
-    bm = Image.new("L", (pw + 8, ph + 8), 0)
-    ImageDraw.Draw(bm).rounded_rectangle((0, 0, pw + 7, ph + 408), 100, fill=255)
+    # Compact duel captures (01/02): show as a complete 4-corner rounded card with zero dead void!
+    if ph < H - top - 40:
+        top = top + (H - top - ph) // 2 - 20
+        mask = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph - 1), 92, fill=255)
+        border = Image.new("RGB", (pw + 8, ph + 8), (70, 58, 36))
+        bm = Image.new("L", (pw + 8, ph + 8), 0)
+        ImageDraw.Draw(bm).rounded_rectangle((0, 0, pw + 7, ph + 7), 96, fill=255)
+    else:
+        mask = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph + 400), 96, fill=255)
+        border = Image.new("RGB", (pw + 8, ph + 8), (70, 58, 36))
+        bm = Image.new("L", (pw + 8, ph + 8), 0)
+        ImageDraw.Draw(bm).rounded_rectangle((0, 0, pw + 7, ph + 408), 100, fill=255)
     img.paste(border, (x - 4, top - 4), bm)
     img.paste(shot, (x, top), mask)
     out_dir = os.path.join(HERE, lang)
@@ -61,12 +72,19 @@ def frame(lang, raw_id, name, l1, l2, size):
     img.save(path, optimize=True)
     print("wrote", path)
 
+    # Also emit 1206x2622 RGB for App Store Connect medium Dynamic Island slot (ASC_RUNBOOK.md §3)
+    out_med = os.path.join(HERE, f"{lang}-1206x2622")
+    os.makedirs(out_med, exist_ok=True)
+    med_path = os.path.join(out_med, name + ".png")
+    img.resize((1206, 2622), Image.LANCZOS).save(med_path, optimize=True)
+    print("wrote", med_path)
+
 
 def common_size(items):
-    """One headline size for the whole set: the largest that fits the widest line."""
+    """One headline size for the whole set: the largest that fits the widest line with generous side margins."""
     probe = ImageDraw.Draw(Image.new("RGB", (W, 10)))
     size = 156
-    while size > 60 and max(probe.textlength(t, font=font(SERIF, size)) for it in items for t in (it[2], it[3])) > W - 130:
+    while size > 60 and max(probe.textlength(t, font=font(SERIF, size)) for it in items for t in (it[2], it[3])) > W - 240:
         size -= 2
     return size
 

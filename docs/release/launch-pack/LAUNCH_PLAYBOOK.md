@@ -2,7 +2,7 @@
 
 Dosyalar: `launch-pack/videos/01-app-preview-duel.mp4` (20 sn), `02-reverse-and-daily.mp4` (16 sn), `launch-pack/raw-screens/{en,tr}/`, vitrin kareleri `store/en|tr/`. Videolar sessiz ve yazısız (ffmpeg'de drawtext yok): yazıları CapCut/Instagram'da aşağıdaki saniye planına göre ekle. Videolar İngilizce arayüzlü; TR yayında yazı TR olur.
 
-Dürüstlük çizgisi: yalnızca 1.0'da çalışanı söyle (12 sn düello, Klasik + Ters Kadraj + Günlük Kadraj, bot, 1.000+ yapım, EN+TR arama, çevrimdışı, reklamsız, hesapsız). PvP, canlı nadirlik yüzdesi, büyük Türkçe arşiv iddiası yok. Rakip adını mağaza metninde yazma; sosyalde de günahı vur, markayı değil.
+Dürüstlük çizgisi: yalnızca 1.0'da çalışanı söyle (12 sn düello, Klasik + Ters Kadraj + Günlük Kadraj, bot, 850+ film, EN+TR arama, çevrimdışı, reklamsız, hesapsız). PvP, canlı nadirlik yüzdesi, büyük Türkçe arşiv iddiası yok. Rakip adını mağaza metninde yazma; sosyalde de günahı vur, markayı değil.
 
 ## Slogan
 - EN: Not a quiz. A twelve-second duel over nine squares.
@@ -17,7 +17,7 @@ Dürüstlük çizgisi: yalnızca 1.0'da çalışanı söyle (12 sn düello, Klas
 6. Sinyal kesilince çalışmayanlar var: uçakta, metroda ölür.
 7. Reklamsız/hesapsız rakip de var (Callback): bu yüzden "reklamsız" ana vaat değil, kanıt.
 8. Bizim fark: sayaç. İki ipucuna uyan filmi 12 saniyede bul, bot hattını keserken.
-9. Vitrin sırası dönüşüm sırasıdır: önce gerilim (12 sn), sonra yeni his (Ters Kadraj), sonra alışkanlık (günlük tahta + paylaşım), sonra güven (hızlı arama, 1.000+), en sonda risk kaldırıcı (çevrimdışı, reklamsız, hesapsız).
+9. Vitrin sırası dönüşüm sırasıdır: önce gerilim (12 sn), sonra yeni his (Ters Kadraj), sonra alışkanlık (günlük tahta + paylaşım), sonra güven (hızlı arama, 850+ film), en sonda risk kaldırıcı (çevrimdışı, reklamsız, hesapsız).
 10. İlk üç kare arama sonucunda görünür: gerilim, yenilik, alışkanlık orada satılmalı; "reklamsız" ilk kareye değil sona.
 
 ## Yatırımcı / arkadaş DM (2 cümle)
@@ -38,14 +38,14 @@ Dürüstlük çizgisi: yalnızca 1.0'da çalışanı söyle (12 sn düello, Klas
 2. "Each square crosses two clues, say an actor and a genre. Name a film that fits both before the clock hits zero, or the bot blocks your line." [ek: `store/en/01-twelve-seconds.png`]
 3. "Reverse Frame flips it: two films meet at a square, you name the actor in both." [ek: `videos/02-reverse-and-daily.mp4`]
 4. "Daily Reel: the same nine squares for everyone, one attempt, and a result card that spoils nothing." [ek: `store/en/03-daily-reel.png`]
-5. "1,000+ films, instant search, no ads, no account, works offline. Coming to the App Store." [ek: `store/en/05-offline.png`]
+5. "850+ films, instant search, no ads, no account, works offline. Coming to the App Store." [ek: `store/en/05-offline.png`]
 
 **Thread (TR)** — ek: aynı dosyalar, TR kareler `store/tr/01-on-iki-saniye.png`, `03-gunun-kadraji.png`, `05-cevrimdisi.png`
 1. "Her karesi iki ipucu olan, on iki saniyen olan bir film oyunu yaptım. Quiz değil, düello. 🧵" [ek: `videos/01-app-preview-duel.mp4`]
 2. "Her kare iki ipucunun kesişimi, mesela bir oyuncu ve bir tür. Sayaç sıfırlanmadan ikisine de uyan filmi bul; yoksa bot hattını keser." [ek: `store/tr/01-on-iki-saniye.png`]
 3. "Ters Kadraj kuralı çevirir: iki film bir karede buluşur, ikisinde de oynayan oyuncuyu bul." [ek: `videos/02-reverse-and-daily.mp4`]
-4. "Günün Kadrası: herkese aynı dokuz kare, tek hak, hiçbir şey sızdırmayan sonuç kartı." [ek: `store/tr/03-gunun-kadraji.png`]
-5. "1.000+ film, anında arama, reklam yok, hesap yok, çevrimdışı çalışır. Yakında App Store'da." [ek: `store/tr/05-cevrimdisi.png`]
+4. "Günün Kadrajı: herkese aynı dokuz kare, tek hak, hiçbir şey sızdırmayan sonuç kartı." [ek: `store/tr/03-gunun-kadraji.png`]
+5. "850+ film, anında arama, reklam yok, hesap yok, çevrimdışı çalışır. Yakında App Store'da." [ek: `store/tr/05-cevrimdisi.png`]
 
 **3 bağımsız gönderi**
 - EN A (ek `store/en/02-reverse-frame.png`): "Thor. Spotlight. Avengers. Which actor is in the film that fits? Twelve seconds."
