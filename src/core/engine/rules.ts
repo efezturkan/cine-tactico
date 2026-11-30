@@ -150,6 +150,23 @@ export function evaluateReverseBoardState(
   if (totalRarityX > totalRarityO) return { winner: "X", line: null };
   if (totalRarityO > totalRarityX) return { winner: "O", line: null };
 
-  // Foto-finiş mutlak kuralı: 0% beraberlik (ilk hamle sahibi / X kazanır)
-  return { winner: "X", line: null };
+  // Kare ve puan eşit: toplam doğru cevap süresi KISA olan kazanır (spec).
+  // Süre yalnızca İKİ tarafın da bütün cevaplarında geçerli süre verisi varsa karşılaştırılır (eski/eksik kayıt 0 sn sayılmaz).
+  let timeX = 0;
+  let timeO = 0;
+  let timesValid = true;
+  for (const c of cells) {
+    if (c?.answeredBy !== "X" && c?.answeredBy !== "O") continue;
+    const t = c.answerSeconds;
+    if (typeof t !== "number" || !Number.isFinite(t) || t < 0) { timesValid = false; break; }
+    if (c.answeredBy === "X") timeX += t; else timeO += t;
+  }
+  if (timesValid) {
+    if (timeX < timeO) return { winner: "X", line: null };
+    if (timeO < timeX) return { winner: "O", line: null };
+  }
+
+  // Beraberlik oranı %0: tam eşitlikte ikinci oyuncu (O) kazanır. İlk oynayanın yapısal avantajını dengeler
+  // (ölçüm: eşit beceride ilk oynayan Ters Kadraj'ın ~%65'ini kazanıyor; bkz. docs/product/RULE_DECISIONS.md).
+  return { winner: "O", line: null };
 }

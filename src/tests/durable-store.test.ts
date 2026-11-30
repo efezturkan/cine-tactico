@@ -1,4 +1,4 @@
-import { collectSnapshot, saveSnapshot, restoreIfEmpty, SnapshotBackend, StorageLike } from "../utils/durableStore";
+import { collectSnapshot, saveSnapshot, restoreIfEmpty, wipeLocalData, SnapshotBackend, StorageLike } from "../utils/durableStore";
 
 let passed = 0, failed = 0;
 function assert(cond: boolean, msg: string) {
@@ -6,7 +6,7 @@ function assert(cond: boolean, msg: string) {
 }
 console.log("KALICI DEPO: WebView verisi silinirse seri ve Günlük Kadraj sonucu yedekten döner");
 
-function makeStorage(seed: Record<string, string> = {}): StorageLike & { wipe(): void } {
+function makeStorage(seed: Record<string, string> = {}): StorageLike & { wipe(): void; removeItem(k: string): void } {
   const m = new Map(Object.entries(seed));
   return {
     get length() { return m.size; },
@@ -14,10 +14,11 @@ function makeStorage(seed: Record<string, string> = {}): StorageLike & { wipe():
     getItem: (k) => m.get(k) ?? null,
     setItem: (k, v) => void m.set(k, v),
     wipe: () => m.clear(),
+    removeItem: (k: string) => void m.delete(k),
   };
 }
 function makeBackend(): SnapshotBackend & { raw: string | null } {
-  const b = { raw: null as string | null, read: async () => b.raw, write: async (v: string) => { b.raw = v; } };
+  const b = { raw: null as string | null, read: async () => b.raw, write: async (v: string) => { b.raw = v; }, remove: async () => { b.raw = null; } };
   return b;
 }
 
@@ -45,6 +46,19 @@ function makeBackend(): SnapshotBackend & { raw: string | null } {
   const target = makeStorage();
   await restoreIfEmpty(target, foreign);
   assert(target.getItem("evil_key") === null && target.getItem("cinexox_ok") === "2", "yalnızca cinexox_ önekli anahtarlar geri yazılır");
+
+  // Yerel Verileri Sıfırla: bütün cinexox_ anahtarları VE yedek silinir; silinen veri geri dirilmez
+  const full = makeStorage({
+    cinexox_player_profile: "{\"wins\":9}", cinexox_bot_records: "[1]", cinexox_daily_progress_v1: "{}",
+    cinexox_daily_result_v2: "{}", cinexox_muted: "1", other_app_key: "keep",
+  });
+  const fb = makeBackend();
+  await saveSnapshot(full, fb);
+  await wipeLocalData(full, fb);
+  assert(collectSnapshot(full) && Object.keys(collectSnapshot(full)).length === 0, "sıfırlama bütün cinexox_ anahtarlarını siler (bot kayıtları, günlük, tercihler dahil)");
+  assert(full.getItem("other_app_key") === "keep", "sıfırlama yabancı anahtara dokunmaz");
+  assert(fb.raw === null, "sıfırlama yerel yedeği de siler");
+  assert((await restoreIfEmpty(full, fb)) === false, "sıfırlanan veri WebView temizlense bile geri dirilmez");
 
   console.log(`\nDURABLE STORE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed > 0) process.exit(1);

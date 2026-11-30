@@ -1,4 +1,4 @@
-import { Criterion, GameBoard } from "@/core";
+import { Criterion, GameBoard, BotDifficulty, movieFame } from "@/core";
 import { isMovieMatchingCriterion } from "@/core/engine/validator";
 import { calculateBoardValidCounts } from "@/core/engine/board-generator";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
@@ -8,7 +8,7 @@ import { makeSeededRng } from "@/utils/seededRng";
  * KATALOGTAN OTOMATİK TAHTA ÜRETİMİ
  * Her hücresinde en az `minAnswers` geçerli cevabı olan, 9 hücreye 9 farklı filmin
  * aynı anda yerleştirilebildiği (Hall koşulu) 3×3 tahtalar üretir. Aynı tohum aynı tahtayı verir
- * (Günün Kadrası için dünya genelinde tek tahta).
+ * (Günün Kadrajı için dünya genelinde tek tahta).
  */
 
 const GENRE_LABELS: Record<string, string> = {
@@ -38,6 +38,10 @@ const AWARDS: Criterion[] = [
 ];
 
 interface CriteriaPools {
+  /** Satır olabilecek oyuncu/yönetmenin ilk-3 kadro film sayısı (şeritler satır eşiğini buradan okur) */
+  rowStrength: Map<string, number>;
+  /** Çapa (genel izleyicinin bildiği) film kimlikleri */
+  anchors: Set<string>;
   rows: Criterion[];
   cols: Criterion[];
   sets: Map<string, Set<string>>;
@@ -55,14 +59,34 @@ export const ACTOR_ROW_MIN_FILMS = 5;
 /** "Star Power": oyuncu satır olacaksa filmin ilk bu kadar kadro sırasında olmalı (figüran satır başlığı olmaz). */
 export const ACTOR_ROW_BILLING_TOP = 3;
 
+/**
+ * ZORLUK ŞERİTLERİ: bot düğmesi yalnızca rakibin hafızasını değil, TAHTAYI da belirler.
+ * "Çapa" cevap: genel izleyicinin bildiği film (movieFame >= ANCHOR_FAME: gişe filmi ya da Oscar'lı yeni film).
+ * - CAYLAK: her hücrede en az 2 çapa. Yalnızca çok bilinen oyuncu/yönetmen satır olur.
+ * - SEYIRCI: her hücrede en az 1 çapa. (Günün Kadrajı da bu şerittir.)
+ * - SINEFIL: en az 3 "derin" hücre (<= 1 çapa) vardır, ama en çok 2 hücre tamamen çapasızdır (tahta adil kalır); her hücrenin >= minAnswers cevabı olur.
+ */
+export type DifficultyLane = "CAYLAK" | "SEYIRCI" | "SINEFIL";
+export const ANCHOR_FAME = 0.85;
+export const LANE_RULES: Record<DifficultyLane, { anchorMin: number; deepCellsMin: number; zeroCellsMax: number; rowFilmsMin: number }> = {
+  CAYLAK: { anchorMin: 2, deepCellsMin: 0, zeroCellsMax: 0, rowFilmsMin: 8 },
+  SEYIRCI: { anchorMin: 1, deepCellsMin: 0, zeroCellsMax: 0, rowFilmsMin: 5 },
+  SINEFIL: { anchorMin: 0, deepCellsMin: 3, zeroCellsMax: 2, rowFilmsMin: 5 },
+};
+export function laneForDifficulty(d: BotDifficulty): DifficultyLane {
+  return d === "EASY" ? "CAYLAK" : d === "HARD" ? "SINEFIL" : "SEYIRCI";
+}
+
 function buildPools(): CriteriaPools {
+  // Film modları varsayılan olarak yalnızca film havuzunu kullanır: dizi cevabı hücreyi "çözülebilir" gösterip oyuncuyu yanıltmasın.
+  const FILMS = MOVIES_DATABASE.filter(m => m.mediaType !== "SERIES");
   const count = (xs: string[]) => {
     const m = new Map<string, number>();
     for (const x of xs) if (x) m.set(x, (m.get(x) ?? 0) + 1);
     return m;
   };
-  const directors = Array.from(count(MOVIES_DATABASE.map(m => m.director)).entries()).filter(([, n]) => n >= DIRECTOR_ROW_MIN_FILMS);
-  const actors = Array.from(count(MOVIES_DATABASE.flatMap(m => m.cast.slice(0, ACTOR_ROW_BILLING_TOP))).entries()).filter(([, n]) => n >= ACTOR_ROW_MIN_FILMS);
+  const directors = Array.from(count(FILMS.map(m => m.director)).entries()).filter(([, n]) => n >= DIRECTOR_ROW_MIN_FILMS);
+  const actors = Array.from(count(FILMS.flatMap(m => m.cast.slice(0, ACTOR_ROW_BILLING_TOP))).entries()).filter(([, n]) => n >= ACTOR_ROW_MIN_FILMS);
 
   const rows: Criterion[] = [
     ...directors.map(([name]): Criterion => ({ type: "DIRECTOR", label: name, value: name })),
@@ -79,9 +103,13 @@ function buildPools(): CriteriaPools {
 
   const sets = new Map<string, Set<string>>();
   for (const c of [...rows, ...cols]) {
-    sets.set(keyOf(c), new Set(MOVIES_DATABASE.filter(m => isMovieMatchingCriterion(m, c)).map(m => m.id)));
+    sets.set(keyOf(c), new Set(FILMS.filter(m => isMovieMatchingCriterion(m, c)).map(m => m.id)));
   }
-  return { rows, cols, sets };
+  const rowStrength = new Map<string, number>();
+  for (const [name, n] of directors) rowStrength.set(`DIRECTOR:${name}`, n);
+  for (const [name, n] of actors) rowStrength.set(`ACTOR:${name}`, n);
+  const anchors = new Set(FILMS.filter(m => movieFame(m) >= ANCHOR_FAME).map(m => m.id));
+  return { rows, cols, sets, rowStrength, anchors };
 }
 
 function getPools(): CriteriaPools {
@@ -132,6 +160,8 @@ function surname(fullName: string): string {
 
 export interface GeneratedBoardOptions {
   minAnswers?: number;
+  /** Zorluk şeridi: tahta seçimini ve cevap dağılımını gerçekten değiştirir (bkz. LANE_RULES) */
+  lane?: DifficultyLane;
   /** Seans alt başlığı için mod etiketi */
   difficulty?: GameBoard["difficulty"];
 }
@@ -139,7 +169,10 @@ export interface GeneratedBoardOptions {
 /** Aynı `seed` her zaman aynı tahtayı döner. Uygun tahta bulunamazsa null (çağıran güvenli tahtaya düşer). */
 export function generateSolvableBoard(seed: number, opts: GeneratedBoardOptions = {}): GameBoard | null {
   const minAnswers = opts.minAnswers ?? 3;
-  const { rows: rowPool, cols: colPool, sets } = getPools();
+  const { rows: rowPoolAll, cols: colPool, sets, rowStrength, anchors } = getPools();
+  const rule = opts.lane ? LANE_RULES[opts.lane] : null;
+  const rowPool = rule ? rowPoolAll.filter(r => (rowStrength.get(keyOf(r)) ?? 0) >= rule.rowFilmsMin) : rowPoolAll;
+  const anchorCount = (ids: string[]) => ids.reduce((n, id) => n + (anchors.has(id) ? 1 : 0), 0);
   const rng = makeSeededRng(seed);
 
   const overlap = (r: Criterion, c: Criterion) => intersect(sets.get(keyOf(r))!, sets.get(keyOf(c))!);
@@ -149,7 +182,12 @@ export function generateSolvableBoard(seed: number, opts: GeneratedBoardOptions 
     const cols = pickDistinct(colPool, 3, rng);
     // Aynı türden üç sütun (örn. üç tür) tahtayı tekdüze yapar: en az iki farklı tür
     if (new Set(cols.map(c => c.type)).size < 2) continue;
-    const eligible = rowPool.filter(r => cols.every(c => overlap(r, c).length >= minAnswers));
+    const eligible = rowPool.filter(r =>
+      cols.every(c => {
+        const ids = overlap(r, c);
+        return ids.length >= minAnswers && (!rule || anchorCount(ids) >= rule.anchorMin);
+      })
+    );
     if (eligible.length < 3) continue;
 
     let cellOptions: string[][] = [];
@@ -159,6 +197,11 @@ export function generateSolvableBoard(seed: number, opts: GeneratedBoardOptions 
       rows = pickDistinct(eligible, 3, rng);
       cellOptions = rows.flatMap(r => cols.map(c => overlap(r, c)));
       solved = canFillWithDistinctMovies(cellOptions);
+      if (solved && rule) {
+        solved =
+          cellOptions.filter(ids => anchorCount(ids) <= 1).length >= rule.deepCellsMin &&
+          cellOptions.filter(ids => anchorCount(ids) === 0).length <= rule.zeroCellsMax;
+      }
     }
     if (!solved) continue;
 
@@ -184,41 +227,58 @@ export function generateSolvableBoard(seed: number, opts: GeneratedBoardOptions 
  * Satır ve sütun filmleri birbirinden farklıdır, başlıklar katalogda tektir (cevap araması başlıkla yapılır).
  * Aynı `seed` aynı tahtayı verir.
  */
-let reversePoolCache: { films: typeof MOVIES_DATABASE; byActor: Map<string, number[]>; hubs: number[] } | null = null;
+let reversePoolCache: {
+  films: typeof MOVIES_DATABASE;
+  byActor: Map<string, number[]>;
+  hubs: number[];
+  strongNeighbors: number[][];
+} | null = null;
 
 function getReversePool() {
   if (reversePoolCache) return reversePoolCache;
+  // Ters Kadraj yalnızca sinema filmlerinden oluşur (dizi başlığı satır/sütun olamaz).
+  const onlyFilms = MOVIES_DATABASE.filter(m => m.mediaType !== "SERIES");
   const titleCount = new Map<string, number>();
-  for (const m of MOVIES_DATABASE) {
+  for (const m of onlyFilms) {
     const t = m.title.toLowerCase();
     titleCount.set(t, (titleCount.get(t) ?? 0) + 1);
   }
-  const films = MOVIES_DATABASE.filter(m => (m.cast?.length ?? 0) >= 5 && titleCount.get(m.title.toLowerCase()) === 1);
+  const films = onlyFilms.filter(m => (m.cast?.length ?? 0) >= 5 && titleCount.get(m.title.toLowerCase()) === 1);
   const byActor = new Map<string, number[]>();
   films.forEach((m, i) => m.cast.forEach(a => byActor.set(a, [...(byActor.get(a) ?? []), i])));
-  // Sütun filmi adayları: en çok başka filmle ≥2 ortak oyuncusu olanlar (rastgele film çoğu zaman uygun satır bulamaz)
-  const degree = films.map((m, i) => {
+  // Sütun filmi adayları: en az ≥2 ortak oyuncusu olan güçlü komşuları yüksek filmler.
+  // 9 hücreye 9 farklı aktör (Hall koşulu) ancak yoğun kesişim kümelerinde güvenilir bulunur.
+  const strongNeighbors: number[][] = films.map((m, i) => {
     const hits = new Map<number, number>();
     m.cast.forEach(a => (byActor.get(a) ?? []).forEach(j => j !== i && hits.set(j, (hits.get(j) ?? 0) + 1)));
-    let d = 0;
-    hits.forEach(n => n >= 2 && d++);
-    return { i, d };
+    return Array.from(hits.entries()).filter(([, n]) => n >= 2).map(([j]) => j);
   });
-  const hubs = degree.sort((a, b) => b.d - a.d).slice(0, 700).map(x => x.i);
-  reversePoolCache = { films, byActor, hubs };
+  const hubs = strongNeighbors
+    .map((ns, i) => ({ i, d: ns.length }))
+    .filter(x => x.d >= 4)
+    .sort((a, b) => b.d - a.d)
+    .map(x => x.i);
+  reversePoolCache = { films, byActor, hubs, strongNeighbors };
   return reversePoolCache;
 }
 
 export function generateReverseBoard(seed: number, minShared = 1, minTotal = 14): GameBoard | null {
-  const { films, byActor, hubs } = getReversePool();
+  const { films, byActor, hubs, strongNeighbors } = getReversePool();
+  if (hubs.length < 3) return null;
   const rng = makeSeededRng(seed);
-  const shared = (a: number, b: number) => {
-    const cb = new Set(films[b].cast);
-    return films[a].cast.filter(x => cb.has(x)).length;
-  };
+  const castSets = films.map(f => new Set(f.cast));
+  const sharedActors = (a: number, b: number): string[] =>
+    films[a].cast.filter(x => castSets[b].has(x));
 
-  for (let attempt = 0; attempt < 3000; attempt++) {
-    const cols = pickDistinct(hubs, 3, rng);
+  for (let attempt = 0; attempt < 600; attempt++) {
+    // 1 merkez film seç, diğer 2 sütunu onun güçlü komşularından (veya yoğun hub havuzundan) al
+    const anchor = hubs[Math.floor(rng() * hubs.length)];
+    const nbrs = strongNeighbors[anchor];
+    const cols =
+      nbrs.length >= 2 && rng() < 0.85
+        ? [anchor, ...pickDistinct(nbrs, 2, rng)]
+        : pickDistinct(hubs, 3, rng);
+
     // Sütun filmlerinin hepsiyle yeterli ortak oyuncusu olan adaylar
     const counts = new Map<number, number>();
     for (const c of cols) {
@@ -227,10 +287,23 @@ export function generateReverseBoard(seed: number, minShared = 1, minTotal = 14)
       seen.forEach(i => counts.set(i, (counts.get(i) ?? 0) + 1));
     }
     const eligible = Array.from(counts.entries())
-      .filter(([i, n]) => n === 3 && !cols.includes(i) && cols.every(c => shared(i, c) >= minShared))
+      .filter(([i, n]) => n === 3 && !cols.includes(i) && cols.every(c => sharedActors(i, c).length >= minShared))
       .map(([i]) => i);
     if (eligible.length < 3) continue;
-    const rows = pickDistinct(eligible, 3, rng);
+
+    let rows: number[] = [];
+    let solved = false;
+    for (let tries = 0; tries < 10 && !solved; tries++) {
+      rows = pickDistinct(eligible, 3, rng);
+      const cellActors = rows.flatMap(r => cols.map(c => sharedActors(r, c)));
+      const total = cellActors.reduce((a, xs) => a + xs.length, 0);
+      // Hall koşulu: bir aktör tahtada en fazla bir kez kullanılabildiği için 9 hücreye 9 farklı aktör atanabilmeli.
+      if (total >= minTotal && canFillWithDistinctMovies(cellActors)) {
+        solved = true;
+      }
+    }
+    if (!solved) continue;
+
     const board: GameBoard = {
       id: `genrev_${seed}`,
       title: `${films[rows[0]].title} · ${films[rows[1]].title} · ${films[rows[2]].title}`,

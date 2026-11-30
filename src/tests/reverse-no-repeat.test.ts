@@ -56,5 +56,28 @@ assert(boards >= 30, `yeterli Ters Kadraj tahtası üretildi (${boards})`);
 assert(moves >= 100, `yeterli bot hamlesi denendi (${moves})`);
 assert(repeats === 0, `bot hiçbir tahtada aynı oyuncuyu ikinci kez kullanmadı (tekrar: ${repeats})`);
 
+// Regresyon: kalan tek açık hücrenin tüm ortak oyuncuları başka hücrelerde kullanıldıysa
+// bot null yerine miss:true döndürmeli (hak yanar, sonsuz tur döngüsü oluşmaz).
+const exhaustedBoard = generateReverseBoard(5);
+if (exhaustedBoard) {
+  const filled: (CellAnswer | null)[] = Array(9).fill(null).map((_, idx) =>
+    idx === 6 ? null : cellOf(idx === 3 ? "Paul Walker" : `DummyActor_${idx}`, "X")
+  );
+  const exhaustedDecision = calculateBotMove(
+    exhaustedBoard,
+    filled,
+    [],
+    "HARD",
+    "O",
+    { 6: { X: true, O: false } },
+    { recall: 1, cult: 1, informed: 1 },
+    mulberry32(99)
+  );
+  assert(
+    exhaustedDecision !== null && exhaustedDecision.miss === true && exhaustedDecision.cellIndex === 6,
+    "tükenen son Ters Kadraj hücresinde bot null değil miss:true döndürür (sonsuz döngü yok)"
+  );
+}
+
 console.log(`\nREVERSE NO-REPEAT RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);

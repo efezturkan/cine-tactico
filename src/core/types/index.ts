@@ -144,6 +144,8 @@ export interface CellAnswer {
   answeredBy: PlayerSymbol | "NEUTRAL";
   timestamp: number;
   pointsEarned?: number;
+  /** Doğru cevabın verildiği süre (sn): Ters Kadraj'da kare ve puan eşitse toplam süre kısa olan kazanır */
+  answerSeconds?: number;
   rarityTier?: RarityTier;
   rarityScore?: number;
   comboCount?: number;

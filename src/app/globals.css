@@ -49,6 +49,32 @@ html {
   background-color: #0B0D12;
 }
 
+/* Güvenli alan: body bu boşlukları dolgu olarak taşır. Ekranlar `100dvh` alırsa belge dolgu kadar (iPhone'da ~80 pt)
+   taşar, sayfa yukarı aşağı kayar ve alttaki süre çubuğu ekran dışında kalır. Ekranlar bu yüzden
+   `h-app` / `min-h-app` (= görünür yükseklik − güvenli alanlar) kullanır; belge ekrana tam oturur. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --app-h: calc(100vh - var(--safe-t) - var(--safe-b));
+}
+@supports (height: 100dvh) {
+  :root {
+    --app-h: calc(100dvh - var(--safe-t) - var(--safe-b));
+  }
+}
+/* @layer utilities: `sm:h-auto` gibi duyarlı yardımcılar bunun üstüne yazabilsin */
+@layer utilities {
+  .h-app { height: var(--app-h); }
+  .min-h-app { min-height: var(--app-h); }
+}
+
+/* Maç sırasında sayfa asla kaymaz: kadraj sabit durur (iOS WebView'da belge taşması ve lastik etkisi biter). */
+html[data-view="GAME"],
+html[data-view="GAME"] body {
+  overflow: hidden;
+  height: 100%;
+}
+
 body {
   color: var(--foreground);
   background: #0B0D12;
@@ -329,3 +355,8 @@ button[aria-label$="(O)"]::after {
 }
 button[aria-label$="(X)"]::after { content: "X"; color: #D9A441; }
 button[aria-label$="(O)"]::after { content: "O"; color: #4FA3C7; }
+
+/* Açık bir pencere/sheet varken projeksiyon konisi çizilmez: perde arkadaki ışığı keser (iOS 15.4+ :has) */
+body:has([role="dialog"]) .salon-beam {
+  display: none;
+}

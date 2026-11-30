@@ -419,7 +419,7 @@ export const CustomRoomModal: React.FC<CustomRoomModalProps> = ({
   // Sayfa modu (Alttan sekme çubuğunun üstünde normal akış)
   if (isPage) {
     return (
-      <div className="min-h-screen bg-[#0B0D12] flex flex-col pt-4 pb-28">
+      <div className="min-h-app bg-[#0B0D12] flex flex-col pt-4 pb-28">
         {content}
       </div>
     );

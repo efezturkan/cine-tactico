@@ -178,7 +178,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div
-      className="w-full max-w-full sm:max-w-[430px] mx-auto h-[100dvh] sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl"
+      className="w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl"
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
       }}
@@ -248,7 +248,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             {/* 7A.5 Seri Sayısı (Pill'siz) */}
             <div
-              className="flex items-center gap-1 text-xs font-mono font-bold text-[#D9A441] px-1"
+              className="flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-[#181B22] border border-white/10 text-xs font-mono font-bold text-[#D9A441]"
               title={`${isEn ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
             >
               <Flame className="w-4 h-4 fill-[#D9A441] text-[#D9A441]" />
@@ -378,7 +378,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-checked={isSelected}
                   data-testid={`mode-card-${m.id}`}
                   onClick={() => handleSelectModeCard(m.id)}
-                  className={`flex-1 min-w-[94px] sm:min-w-[115px] p-3 rounded-2xl flex flex-col items-center justify-between text-center gap-2 transition active:scale-[0.98] relative cursor-pointer snap-start shrink-0 select-none ${
+                  className={`flex-1 min-w-[84px] min-[360px]:min-w-[94px] sm:min-w-[115px] p-2.5 min-[360px]:p-3 rounded-2xl flex flex-col items-center justify-between text-center gap-2 transition active:scale-[0.98] relative cursor-pointer snap-start shrink-0 select-none ${
                     isSelected
                       ? "border-[1.5px] border-[#D9A441]"
                       : "border border-white/10 hover:border-white/20"
@@ -420,7 +420,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
 
-        {/* ── 5. GÜNÜN KADRASI (7A.4: NO.xx tarihten, GÜNLÜK rozet kaldırıldı) ─── */}
+        {/* ── 5. GÜNÜN KADRAJI (7A.4: NO.xx tarihten, GÜNLÜK rozet kaldırıldı) ─── */}
         <button
           type="button"
           onClick={() => {

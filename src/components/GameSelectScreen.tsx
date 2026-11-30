@@ -86,7 +86,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[430px] min-h-[100dvh] flex flex-col font-sans bg-[#0B0D12] select-none">
+    <div className="w-full max-w-[430px] min-h-app flex flex-col font-sans bg-[#0B0D12] select-none">
       {/* Başlık: Sinefil Kartı ile aynı serif başlık dili */}
       <header className="relative flex items-center justify-center px-4 pt-8 pb-3">
         <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center">
@@ -142,7 +142,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
               );
             })}
 
-            {/* 4. mod: Günün Kadrası (bilet kupürü diliyle) */}
+            {/* 4. mod: Günün Kadrajı (bilet kupürü diliyle) */}
             <button
               type="button"
               data-testid="vizyon-mode-DAILY"

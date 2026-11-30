@@ -11,7 +11,7 @@ export const LEGACY_MOVIE_RECORDS: Movie[] = [
     director: "Christopher Nolan",
     cast: ["Leonardo DiCaprio", "Cillian Murphy", "Joseph Gordon-Levitt", "Elliot Page", "Tom Hardy", "Michael Caine", "Marion Cotillard"],
     genres: ["Sci-Fi", "Action", "Thriller"],
-    themes: ["HEIST","PLOT_TWIST","AI"],
+    themes: ["HEIST","PLOT_TWIST"],
     hasOscar: true,
     boxOfficeCategory: "BLOCKBUSTER",
     overview: "A thief who steals corporate secrets through dream-sharing technology."

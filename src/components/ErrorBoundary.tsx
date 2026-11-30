@@ -2,7 +2,9 @@
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { RotateCcw, Film } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { Button } from "@/components/ui/Button";
+import { wipeAllLocalData } from "@/utils/durableStore";
 
 interface Props {
   children: ReactNode;
@@ -75,6 +77,18 @@ export class ErrorBoundary extends Component<Props, State> {
       } catch {
         // Silinemiyorsa yeniden yükleme yine denenir.
       }
+      // Native iOS/Android'de Capacitor Preferences yedeğini (crosscut_snapshot_v1) de sil,
+      // yoksa yenileme bozuk veriyi geri yükleyip çökme döngüsü yaratır.
+      try {
+        if (Capacitor.isNativePlatform()) {
+          void wipeAllLocalData().finally(() => {
+            window.location.href = "/";
+          });
+          return;
+        }
+      } catch {
+        // Native kontrolü başarısızsa standart yönlendirmeye düş.
+      }
     }
     window.location.href = "/";
   };
@@ -84,15 +98,22 @@ export class ErrorBoundary extends Component<Props, State> {
       let isEn = false;
       try {
         // Safari gizli mod / engelli depolamada erişim SecurityError fırlatabilir
-        isEn =
-          typeof window !== "undefined" &&
-          window.localStorage?.getItem("cinexox_locale") === "en";
+        if (typeof window !== "undefined") {
+          const saved = window.localStorage?.getItem("cinexox_locale");
+          if (saved === "en" || saved === "tr") {
+            isEn = saved === "en";
+          } else {
+            const docLang = typeof document !== "undefined" ? document.documentElement?.lang : "";
+            const navLang = typeof navigator !== "undefined" ? navigator.language : "";
+            isEn = (docLang || navLang || "").toLowerCase().startsWith("en");
+          }
+        }
       } catch {
         isEn = false;
       }
 
       return (
-        <div className="min-h-screen bg-[#0B0D12] text-[#E8E6E1] flex flex-col items-center justify-center p-6 text-center select-none font-sans">
+        <div className="min-h-app bg-[#0B0D12] text-[#E8E6E1] flex flex-col items-center justify-center p-6 text-center select-none font-sans">
           {/* Tek Renk Film/Makara İkonu */}
           <div className="w-14 h-14 rounded-2xl bg-[#14171D] border border-white/10 flex items-center justify-center mb-4">
             <Film className="w-7 h-7 text-[#D9A441]" />

@@ -13,6 +13,20 @@ export type BotRecordBook = Record<string, BotRecord>;
 
 const FORBIDDEN_RECORD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
+/** v1.0 → v1.0.1 bot yeniden adlandırma eşlemesi: mevcut oyuncuların W/L/D rekorları korunur. */
+const LEGACY_BOT_NAME_MAP: Record<string, string> = {
+  PatlamisMisirci: "PatlamışMısırcı",
+  PopcornCanavari: "MısırCanavarı",
+  NolanZihni: "ZamanBükücü",
+  AltinMakaraAvcisi: "AltınMakaraAvcısı",
+  DuneSeyyahi: "ÇölSeyyahı",
+  FincherDedektif: "NoirDedektif",
+  TarantinoKult: "KasetKültü",
+  BesYildizEfsanesi: "BeşYıldızEfsanesi",
+  ScorseseAilesi: "KlaketUstası",
+  KubrickBakisli: "KadrajBakışlı",
+};
+
 /** Depodan gelen ham metni güvenle çözer: bozuk, eksik ya da tuhaf veri boş kayda döner. */
 export function parseBotRecords(raw: string | null): BotRecordBook {
   if (!raw) return {};
@@ -21,10 +35,18 @@ export function parseBotRecords(raw: string | null): BotRecordBook {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
     const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 99999) : 0);
     const book: BotRecordBook = {};
-    for (const [name, rec] of Object.entries(parsed as Record<string, Partial<BotRecord> | null>)) {
-      if (FORBIDDEN_RECORD_KEYS.has(name) || name.length === 0 || name.length > 80) continue;
+    for (const [rawName, rec] of Object.entries(parsed as Record<string, Partial<BotRecord> | null>)) {
+      if (FORBIDDEN_RECORD_KEYS.has(rawName) || rawName.length === 0 || rawName.length > 80) continue;
       if (!rec || typeof rec !== "object" || Array.isArray(rec)) continue;
-      book[name] = { w: n(rec.w), l: n(rec.l), d: n(rec.d) };
+      const name = Object.prototype.hasOwnProperty.call(LEGACY_BOT_NAME_MAP, rawName)
+        ? LEGACY_BOT_NAME_MAP[rawName]
+        : rawName;
+      const prev = Object.prototype.hasOwnProperty.call(book, name) ? book[name] : { w: 0, l: 0, d: 0 };
+      book[name] = {
+        w: Math.min(prev.w + n(rec.w), 99999),
+        l: Math.min(prev.l + n(rec.l), 99999),
+        d: Math.min(prev.d + n(rec.d), 99999),
+      };
     }
     return book;
   } catch {

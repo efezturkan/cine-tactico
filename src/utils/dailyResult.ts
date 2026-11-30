@@ -1,7 +1,7 @@
 import type { CellAnswer, PlayerSymbol } from "@/core/types";
 
 /**
- * Günün Kadrası tek şans: biten sonucun bugünkü kaydı.
+ * Günün Kadrajı tek şans: biten sonucun bugünkü kaydı.
  * Yeniden açılışta yeni maç başlatmak yerine bu kayıt gösterilir.
  */
 export const DAILY_RESULT_KEY = "cinexox_daily_result_v2";

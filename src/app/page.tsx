@@ -102,7 +102,39 @@ function CineXoxApp() {
   }, [showSplash]);
 
   // iOS WebView verisini silerse seri ve Günlük Kadraj sonucu yerel yedekten döner.
-  useEffect(() => startDurableStore(), []);
+  // Yedek kontrolü bitmeden varsayılan profil localStorage'a yazılmaz (yarış/ezme koruması).
+  const [durableStoreReady, setDurableStoreReady] = useState<boolean>(false);
+  useEffect(() => startDurableStore(() => setDurableStoreReady(true)), []);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const submittingCellRef = useRef<number | null>(null);
+  const activeFeaturedBoardIndexRef = useRef<number | null>(null);
+
+  const showTransientHint = useCallback((msg: string | null, ms = 2500) => {
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setHintMessage(msg);
+    if (msg && ms > 0) {
+      hintTimerRef.current = setTimeout(() => {
+        setHintMessage(null);
+        hintTimerRef.current = null;
+      }, ms);
+    }
+  }, []);
+
+  const triggerCellShake = useCallback((idx: number) => {
+    if (shakeTimerRef.current) {
+      clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = null;
+    }
+    setShakingCellIndex(idx);
+    shakeTimerRef.current = setTimeout(() => {
+      setShakingCellIndex(null);
+      shakeTimerRef.current = null;
+    }, 120);
+  }, []);
 
   // Modallar
   const [showDailyShare, setShowDailyShare] = useState<boolean>(false);
@@ -191,6 +223,8 @@ function CineXoxApp() {
     }
   }, []);
   const [claimedQuestIds, setClaimedQuestIds] = useState<string[]>([]);
+  // Kayıtlı profil okunmadan varsayılan profil diske yazılmaz (ilk render'da kayıtlı veriyi ezmesin)
+  const [profileHydrated, setProfileHydrated] = useState<boolean>(false);
 
   // LocalStorage senkronizasyonu (Çevrimdışı ve Misafir Oyuncu Koruması)
   useEffect(() => {
@@ -243,9 +277,11 @@ function CineXoxApp() {
     } catch {
       // ignore
     }
+    setProfileHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!profileHydrated || !durableStoreReady) return;
     try {
       // Daha yeni sürümün kaydı varsa (eski sürüme dönülmüş) üzerine yazılmaz
       if (!isNewerSchema(localStorage.getItem("cinexox_player_profile"))) {
@@ -254,7 +290,7 @@ function CineXoxApp() {
     } catch {
       // ignore
     }
-  }, [profile]);
+  }, [profile, profileHydrated, durableStoreReady]);
 
   // Otomatik anonim oyuncu kimliği başlatma / mevcut oturumu yükleme
   useEffect(() => {
@@ -283,6 +319,7 @@ function CineXoxApp() {
     cells,
     currentTurn,
     winner,
+    decidedByFotoFinish,
     winningLine,
     secondsRemaining,
     usedMovieIds,
@@ -310,7 +347,8 @@ function CineXoxApp() {
     botDifficulty,
     customShotClock,
     currentView === "GAME" && !showMatchFound && !isGameIntroActive,
-    botSkill
+    botSkill,
+    showSurrenderConfirm
   );
 
   useEffect(() => {
@@ -511,50 +549,54 @@ function CineXoxApp() {
 
   const handleMovieChosen = (movie: Movie) => {
     if (activeCellIndex === null) return;
+    if (submittingCellRef.current === activeCellIndex) return;
     if (mode === "VS_BOT" && currentTurn === "O") return;
     if (mode === "ONLINE_ROOM") {
       const mySymbol: PlayerSymbol = isHost ? "X" : "O";
       if (currentTurn !== mySymbol) return;
     }
     const targetIdx = activeCellIndex;
+    submittingCellRef.current = targetIdx;
     setActiveCellIndex(null);
     const result = submitMove(targetIdx, movie);
+    submittingCellRef.current = null;
     if (result.success) {
       setMovieSearchError(null);
+      showTransientHint(null, 0);
       if (mode === "ONLINE_ROOM" && customRoomCode) {
         broadcastMove(targetIdx, movie, currentTurn);
       }
     } else {
       audio.playError();
       haptic.wrong();
-      setShakingCellIndex(targetIdx);
-      setTimeout(() => setShakingCellIndex(null), 120);
+      triggerCellShake(targetIdx);
       setMovieSearchError(null);
-      setHintMessage(result.message || dict.game.msgWrongShot);
-      setTimeout(() => setHintMessage(null), 2500);
+      showTransientHint(result.message || dict.game.msgWrongShot, 2500);
     }
   };
 
   const handleActorChosen = (actorName: string) => {
     if (activeCellIndex === null) return;
+    if (submittingCellRef.current === activeCellIndex) return;
     if (mode === "VS_BOT" && currentTurn === "O") return;
     if (mode === "ONLINE_ROOM") {
       const mySymbol: PlayerSymbol = isHost ? "X" : "O";
       if (currentTurn !== mySymbol) return;
     }
     const targetIdx = activeCellIndex;
+    submittingCellRef.current = targetIdx;
     setActiveCellIndex(null);
     const result = submitActorMove(targetIdx, actorName);
+    submittingCellRef.current = null;
     if (result.success) {
       setMovieSearchError(null);
+      showTransientHint(null, 0);
     } else {
       audio.playError();
       haptic.wrong();
-      setShakingCellIndex(targetIdx);
-      setTimeout(() => setShakingCellIndex(null), 120);
+      triggerCellShake(targetIdx);
       setMovieSearchError(null);
-      setHintMessage(result.message || dict.game.msgWrongShot);
-      setTimeout(() => setHintMessage(null), 2500);
+      showTransientHint(result.message || dict.game.msgWrongShot, 2500);
     }
   };
 
@@ -564,7 +606,7 @@ function CineXoxApp() {
       setShowSurrenderConfirm(true);
       return;
     }
-    const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex);
+    const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex, botDifficulty);
     const opp = pendingOpponent; // rövanş: aynı rakip, aranızdaki skor sürer
     setBoardIndex(nextIdx);
     setPendingBoardIndex(nextIdx);
@@ -621,7 +663,7 @@ function CineXoxApp() {
     setMode(targetMode);
     setCustomShotClock(12);
     if (targetMode === "VS_BOT") {
-      const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex);
+      const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex, botDifficulty);
       const opp = getRandomOpponent(botDifficulty, pendingOpponent.name);
       setBoardIndex(nextIdx);
       setPendingBoardIndex(nextIdx);
@@ -640,12 +682,20 @@ function CineXoxApp() {
   };
 
   const handleConfirmSurrender = () => {
+    setShowSurrenderConfirm(false);
+    // Maç zaten bittiyse çift mağlubiyet kaydını engelle
+    if (winner !== null) {
+      showTransientHint(null, 0);
+      resetGame();
+      setCurrentView("HOME");
+      return;
+    }
     audio.stopAll();
     audio.playError();
-    setShowSurrenderConfirm(false);
     if (mode === "DAILY_SOLO") {
       // Günlük'te "terk" sonuçtur: aldığın kareler sayılır, bugünün hakkı tükenir (bot düellosu kaydı yok)
       concludeDailyEarly(cells);
+      showTransientHint(null, 0);
       resetGame();
       setCurrentView("HOME");
       return;
@@ -660,8 +710,7 @@ function CineXoxApp() {
         lastFiveMatches: updatedLast5,
       };
     });
-    setHintMessage(locale === "en" ? "You forfeited. A loss was recorded." : "Maçı terk ettin. Mağlubiyet kaydedildi.");
-    setTimeout(() => setHintMessage(null), 4000);
+    showTransientHint(null, 0);
     resetGame();
 
     if (pendingSwitchMode) {
@@ -670,7 +719,7 @@ function CineXoxApp() {
       setMode(targetMode);
       setCustomShotClock(12);
       if (targetMode === "VS_BOT") {
-        const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex);
+        const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex, botDifficulty);
         const opp = getRandomOpponent(botDifficulty, pendingOpponent.name);
         setBoardIndex(nextIdx);
         setPendingBoardIndex(nextIdx);
@@ -794,6 +843,7 @@ function CineXoxApp() {
     setBotDifficulty(bot.difficulty);
 
     if (target.kind === "MODE") {
+      activeFeaturedBoardIndexRef.current = null;
       setQueueMode(target.mode);
       setQueueDifficulty(uiDiff);
       setShowMatchmakingQueue(true);
@@ -801,9 +851,15 @@ function CineXoxApp() {
     }
 
     // Öne çıkan tahta: eşleşme kuyruğu atlanır, doğrudan "Rakip bulundu"
-    const randomized = createRandomizedBoard(PRESET_BOARDS[target.boardIndex]);
+    activeFeaturedBoardIndexRef.current = target.boardIndex;
+    const presetBoard = PRESET_BOARDS[target.boardIndex];
+    if (presetBoard?.boardMode) {
+      setQueueMode(presetBoard.boardMode);
+    }
+    const randomized = createRandomizedBoard(presetBoard);
     setBoardIndex(target.boardIndex);
     setBoard(randomized);
+    showTransientHint(null, 0);
     resetGame(randomized);
     setMode("VS_BOT");
     setCustomShotClock(12);
@@ -857,7 +913,7 @@ function CineXoxApp() {
     const targetDiff = difficultyMap[diff];
     setBotDifficulty(targetDiff);
 
-    const result = getBoardForMode(modeType, boardIndex);
+    const result = getBoardForMode(modeType, boardIndex, targetDiff);
     const targetIdx = result.index;
     const nextBoard = result.board;
     // Seçilen bot burada sıfırlanmaz: kuyruk modalı dev (StrictMode) ortamında onMatchFound'u iki kez
@@ -1010,7 +1066,7 @@ function CineXoxApp() {
   // 1. HOME SCREEN VIEW
   if (currentView === "HOME") {
     return (
-      <main className="w-full min-h-[100dvh] bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
+      <main className="w-full min-h-app bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
         <HomeScreen
           profile={profile}
           selectedMode={queueMode === "SINEFIL" ? "CINE_CONCEPT" : queueMode}
@@ -1075,7 +1131,7 @@ function CineXoxApp() {
   // 2. GAME SELECT SCREEN VIEW
   if (currentView === "GAME_SELECT") {
     return (
-      <main className="min-h-[100dvh] bg-night flex flex-col items-center tab-fade-in">
+      <main className="min-h-app bg-night flex flex-col items-center tab-fade-in">
         <GameSelectScreen
           onBack={() => setCurrentView("HOME")}
           onStartMode={handleDirectStartMode}
@@ -1106,7 +1162,7 @@ function CineXoxApp() {
   // 3. CUSTOM ROOM (ÖZEL GÖSTERİM) SCREEN VIEW
   if (currentView === "CUSTOM_ROOM") {
     return (
-      <main className="min-h-[100dvh] bg-[#0B0D12] flex flex-col items-center tab-fade-in">
+      <main className="min-h-app bg-[#0B0D12] flex flex-col items-center tab-fade-in">
         <CustomRoomModal
           isPage={true}
           onCreateRoom={handleCreateCustomRoom}
@@ -1131,7 +1187,7 @@ function CineXoxApp() {
   // 4. PROFILE (SİNEFİL KARTI) SCREEN VIEW
   if (currentView === "PROFILE") {
     return (
-      <main className="min-h-[100dvh] bg-[#0B0D12] flex flex-col items-center tab-fade-in">
+      <main className="min-h-app bg-[#0B0D12] flex flex-col items-center tab-fade-in">
         <ProfileModal
           isPage={true}
           profile={profile}
@@ -1169,6 +1225,7 @@ function CineXoxApp() {
         currentTurn={currentTurn}
         winner={winner}
         winningLine={winningLine}
+        decidedByFotoFinish={decidedByFotoFinish}
         secondsRemaining={secondsRemaining}
         customShotClock={customShotClock}
         isBotThinking={isBotThinking}
@@ -1231,7 +1288,12 @@ function CineXoxApp() {
         onResolveGoldenReelAnswer={resolveGoldenReelAnswer}
         onResolveGoldenReelTimeout={resolveGoldenReelTimeout}
         onPlayAgain={() => {
-          const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode, boardIndex);
+          showTransientHint(null, 0);
+          const featuredIdx = activeFeaturedBoardIndexRef.current;
+          const { board: nextBoard, index: nextIdx } =
+            featuredIdx !== null && PRESET_BOARDS[featuredIdx]
+              ? { board: createRandomizedBoard(PRESET_BOARDS[featuredIdx]), index: featuredIdx }
+              : getBoardForMode(queueMode, boardIndex, botDifficulty);
           const opp = pendingOpponent; // rövanş: aynı rakip, aranızdaki skor sürer
           setPendingBoardIndex(nextIdx);
           setPendingOpponent(opp);
@@ -1243,6 +1305,9 @@ function CineXoxApp() {
         onBackToHome={() => {
           audio.stopAll();
           audio.playSelect();
+          activeFeaturedBoardIndexRef.current = null;
+          showTransientHint(null, 0);
+          setIsGameIntroActive(false);
           resetGame();
           setCurrentView("HOME");
         }}

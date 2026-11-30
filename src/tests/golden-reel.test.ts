@@ -1,4 +1,4 @@
-import { evaluateReverseBoardState, createLockedNeutralCell, resolveFotoFinish, getBotGoldenReelPlan, GOLDEN_REEL_BOT, goldenReelAnswerer } from "../core";
+import { evaluateReverseBoardState, createLockedNeutralCell, resolveFotoFinish, fotoFinishBreakdown, type CellAnswer, getBotGoldenReelPlan, GOLDEN_REEL_BOT, goldenReelAnswerer } from "../core";
 import { generateSolvableBoard } from "../data/generatedBoards";
 import { shuffled } from "../utils/shuffle";
 import { simulateMatch, makeRng, checkInvariants, Agent } from "./sim-helpers";
@@ -27,6 +27,21 @@ assert(evaluateReverseBoardState(allLocked, 0, 0).winner === "O", "Ters Kadraj: 
 // Eski çağrı biçimi (hücre sayısı yok) bozulmadı
 assert(resolveFotoFinish(45, 30) === "X" && resolveFotoFinish(22, 40) === "O" && resolveFotoFinish(35, 35) === "X", "sayı verilmeyen eski çağrı aynı sonucu verir");
 
+// Ters Kadraj eşitlik zinciri: kare sayısı → toplam puan → toplam doğru cevap süresi (kısa olan) → ikinci oyuncu (O)
+const mkCell = (who: "X" | "O", sec?: number) => ({ movie: { id: "m", title: "T", year: 2000, director: "", cast: [], genres: [], hasOscar: false }, answeredBy: who, timestamp: 0, answerSeconds: sec } as unknown as CellAnswer);
+const lock = (i: number) => createLockedNeutralCell(i);
+const tie44 = (tx: number, to: number) => [mkCell("X", tx), mkCell("X", tx), mkCell("X", tx), mkCell("X", tx), mkCell("O", to), mkCell("O", to), mkCell("O", to), mkCell("O", to), lock(8)];
+assert(evaluateReverseBoardState(tie44(5, 9), 40, 40).winner === "X", "Ters Kadraj: kare ve puan eşit, X daha kısa sürede cevapladı: X kazanır");
+assert(evaluateReverseBoardState(tie44(9, 5), 40, 40).winner === "O", "Ters Kadraj: kare ve puan eşit, O daha kısa sürede cevapladı: O kazanır");
+assert(evaluateReverseBoardState(tie44(7, 7), 40, 40).winner === "O", "Ters Kadraj: kare, puan ve süre eşit: ikinci oyuncu (O) kazanır (ilk oynayanın yapısal avantajı)");
+assert(evaluateReverseBoardState(tie44(undefined as never, undefined as never), 40, 40).winner === "O", "Ters Kadraj: süre verisi yoksa süre basamağı atlanır (0 sn sayılmaz): ikinci oyuncu");
+const halfMissing = [mkCell("X", 1), mkCell("X", 1), mkCell("X", 1), mkCell("X", undefined), mkCell("O", 9), mkCell("O", 9), mkCell("O", 9), mkCell("O", 9), lock(8)];
+assert(evaluateReverseBoardState(halfMissing, 40, 40).winner === "O", "Ters Kadraj: bir tarafın süre verisi eksikse süre karşılaştırılmaz (kısa görünen X kazanmaz)");
+const bd = fotoFinishBreakdown([{ ...mkCell("X"), rarityScore: 12 }, { ...mkCell("X"), rarityScore: 15 }, { ...mkCell("O"), rarityScore: 10 }, null]);
+assert(bd.cellsX === 2 && bd.cellsO === 1 && bd.avgX === 13.5 && bd.avgO === 10, "foto-finiş gerekçesi: kare sayıları ve hücre başına ortalama doğru hesaplanır");
+assert(evaluateReverseBoardState(tie44(1, 20), 40, 41).winner === "O", "Ters Kadraj: puan süreden önce gelir (40<41: O)");
+assert(evaluateReverseBoardState([mkCell("X"), mkCell("X"), mkCell("X"), mkCell("O"), mkCell("O"), lock(5), lock(6), lock(7), lock(8)], 0, 99).winner === "X", "Ters Kadraj: kare sayısı puandan önce gelir (3-2: X, puan 0-99 olsa da)");
+
 // Cevabı kim yazar
 assert(goldenReelAnswerer("VS_BOT", "O") === "X", "VS_BOT: sıra botta olsa bile cevabı yazan insan (X)");
 assert(goldenReelAnswerer("DAILY_SOLO", "O") === "X", "DAILY_SOLO: cevabı yazan X");
@@ -54,7 +69,7 @@ assert(
 const boards = Array.from({ length: 150 }, (_, i) => generateSolvableBoard(i * 7919 + 1)).filter(Boolean) as NonNullable<ReturnType<typeof generateSolvableBoard>>[];
 const bot = (d: "MEDIUM" | "HARD"): Agent => ({ kind: "BOT", difficulty: d });
 let ff = 0, ffX = 0, bad = 0;
-for (let i = 0; i < 1500; i++) {
+for (let i = 0; i < 3000; i++) {
   const b = boards[i % boards.length];
   const r = simulateMatch(b, bot("MEDIUM"), bot("MEDIUM"), makeRng(i * 31 + 7), "X");
   if (checkInvariants(b, r).length > 0) bad++;
@@ -63,7 +78,7 @@ for (let i = 0; i < 1500; i++) {
 console.log(`  foto-finiş: ${ff} maç, X ${(ffX / Math.max(1, ff) * 100).toFixed(0)}%`);
 assert(ff >= 30, "örneklem yeterli (en az 30 foto-finiş)");
 assert(ffX / ff > 0.35 && ffX / ff < 0.65, "foto-finişte X oranı %35-65 bandında");
-assert(bad === 0, "1500 simüle maçta kural ihlali yok");
+assert(bad === 0, "3000 simüle maçta kural ihlali yok");
 
 // Karıştırma: elemanları korur, girdiyi bozmaz, ilk eleman yaklaşık eşit dağılır
 const src = [1, 2, 3, 4];

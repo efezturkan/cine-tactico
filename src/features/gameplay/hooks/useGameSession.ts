@@ -47,19 +47,31 @@ export interface MoveResult {
   combo?: number;
 }
 
+/**
+ * Doğru cevabın süresi (sn). Uygulama arka plandayken saat değeri güncellenmez (bayat kalır, botun süresi yapay
+ * düşük görünürdü); bu durumda süre KAYDEDİLMEZ ve eşitlik zincirinde süre basamağı atlanır.
+ */
+function answerSecondsFrom(limit: number, remaining: number): number | undefined {
+  if (typeof document !== "undefined" && document.hidden) return undefined;
+  return Math.max(0, limit - remaining);
+}
+
 export function useGameSession(
   initialBoard: GameBoard,
   mode: GameMode = "VS_BOT",
   botDifficulty: BotDifficulty = "MEDIUM",
   shotClockLimit: number = 12, // 12s Blitz (Hile ve dış kaynak aramasını önleme standardı)
   isActive: boolean = true,
-  botSkill?: Partial<BotSkill>
+  botSkill?: Partial<BotSkill>,
+  isPaused: boolean = false
 ) {
   const { dict } = useTranslation();
   const [board, setBoard] = useState<GameBoard>(initialBoard);
   const [cells, setCells] = useState<(CellAnswer | null)[]>(Array(9).fill(null));
   const [currentTurn, setCurrentTurn] = useState<PlayerSymbol>("X");
   const [winner, setWinner] = useState<PlayerSymbol | "DRAW" | null>(null);
+  // Maçı Foto-finiş (hücre başına ortalama) kararı bitirdi mi? Sonuç kartı gerekçeyi buna göre yazar.
+  const [decidedByFotoFinish, setDecidedByFotoFinish] = useState<boolean>(false);
   const [winningLine, setWinningLine] = useState<[number, number, number] | null>(null);
   const [secondsRemaining, setSecondsRemaining] = useState<number>(shotClockLimit);
   const [isTimerActive, setIsTimerActive] = useState<boolean>(true);
@@ -220,6 +232,23 @@ export function useGameSession(
     recordFailedAttemptRef.current = recordFailedAttempt;
   }, [currentTurn, recordFailedAttempt]);
 
+  // Ref senkronizasyonu: duraklatma (showSurrenderConfirm) ve çift-tıklama koruması
+  const isPausedRef = useRef<boolean>(isPaused);
+  const pauseStartRef = useRef<number | null>(null);
+  const winnerRef = useRef<PlayerSymbol | "DRAW" | null>(winner);
+  winnerRef.current = winner;
+
+  useEffect(() => {
+    if (isPaused && !isPausedRef.current) {
+      pauseStartRef.current = performance.now();
+    } else if (!isPaused && isPausedRef.current && pauseStartRef.current !== null) {
+      const pausedMs = performance.now() - pauseStartRef.current;
+      turnStartTimeRef.current = shiftTurnStart(turnStartTimeRef.current, pausedMs, performance.now());
+      pauseStartRef.current = null;
+    }
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
+
   // Timer Tick Cycle (performance.now() tabanlı drift-free sayaç)
   useEffect(() => {
     if (!isActive || !isTimerActive || winner !== null || isGoldenReelActive) {
@@ -235,7 +264,8 @@ export function useGameSession(
     setSecondsRemaining(shotClockLimit);
 
     timerRef.current = setInterval(() => {
-      // Tek oyunculu modlarda uygulama arka plandayken tur yanmaz; ONLINE_ROOM'da süre sekme değiştirerek durdurulamaz (anti-cheat)
+      // Duraklatma (çıkış onayı) veya arka planda (tek oyunculu) tur yanmaz; ONLINE_ROOM'da sekme hilesi kapalı
+      if (mode !== "ONLINE_ROOM" && isPausedRef.current) return;
       if (mode !== "ONLINE_ROOM" && typeof document !== "undefined" && document.hidden) return;
       const now = performance.now();
       const elapsedSec = Math.floor((now - turnStartTimeRef.current) / 1000);
@@ -251,10 +281,15 @@ export function useGameSession(
         setComboStreak(0);
         const openCell = clockCellRef.current;
         clockCellRef.current = null;
-        // Spec: süre aşımı 1 yanlış denemedir. Kare açık değilse hakkı kalan rastgele bir kare yanar;
-        // böylece AFK bir oyuncu maçı sonsuza uzatamaz (her süre aşımı bir hak tüketir).
+        // Spec: süre aşımı 1 yanlış denemedir. Kare açık değilse (veya oyuncu o kareyi zaten yaktıysa)
+        // hakkı kalan rastgele bir kare yanar; böylece AFK bir oyuncu maçı sonsuza uzatamaz.
         const player = currentTurnRef.current;
-        let burn = openCell !== null && cellsRef.current[openCell] === null ? openCell : null;
+        let burn =
+          openCell !== null &&
+          cellsRef.current[openCell] === null &&
+          !hasPlayerTriedCell(attemptsRef.current, openCell, player)
+            ? openCell
+            : null;
         if (burn === null) {
           const candidates = cellsRef.current
             .map((c, i) => (c === null && !hasPlayerTriedCell(attemptsRef.current, i, player) ? i : -1))
@@ -376,7 +411,7 @@ export function useGameSession(
       }
 
       // Hücre içi havuz üzerinden Rarity: Temel 10 + nadirlik bonusu (0/2/5/8/12)
-      const validPool = findMatchingMovies(rowCrit, colCrit);
+      const validPool = findMatchingMovies(rowCrit, colCrit, undefined, "FILM");
       const rarity = calculateCellRarity(movie, validPool);
       const newCombo = comboStreak + 1;
 
@@ -389,6 +424,7 @@ export function useGameSession(
           movie,
           answeredBy: player,
           timestamp: Date.now(),
+          answerSeconds: answerSecondsFrom(shotClockLimit, secondsRemainingRef.current),
           rarityTier: rarity.tier,
           rarityScore: rarity.totalPoints,
           pointsEarned: rarity.totalPoints,
@@ -399,7 +435,7 @@ export function useGameSession(
       );
       return { success: true, points: rarity.totalPoints, combo: newCombo };
     },
-    [guardMove, failMove, commitCorrectMove, board.rows, board.cols, comboStreak, dict]
+    [guardMove, failMove, commitCorrectMove, board.rows, board.cols, comboStreak, dict, shotClockLimit]
   );
 
   // Execute Actor Move (Ters Kadraj Modu)
@@ -442,6 +478,7 @@ export function useGameSession(
           actorName: matchedActor,
           answeredBy: player,
           timestamp: Date.now(),
+          answerSeconds: answerSecondsFrom(shotClockLimit, secondsRemainingRef.current),
           rarityTier: rarity.tier,
           rarityScore: rarity.totalPoints,
           pointsEarned: points,
@@ -452,20 +489,21 @@ export function useGameSession(
       );
       return { success: true, points, combo: newCombo };
     },
-    [guardMove, failMove, commitCorrectMove, board.rows, board.cols, comboStreak, dict]
+    [guardMove, failMove, commitCorrectMove, board.rows, board.cols, comboStreak, dict, shotClockLimit]
   );
 
   // Altın Makara (Sudden Death) Cevap Çözümleme
   const resolveGoldenReelAnswer = useCallback(
     (movie: Movie, playerSymbol: PlayerSymbol) => {
-      if (winner !== null) return { success: false, message: dict.game.msgGameOver };
-      if (usedMovieIds.includes(movie.id)) {
+      if (winnerRef.current !== null || !isGoldenReelActive) return { success: false, message: dict.game.msgGameOver };
+      if (usedMovieIdsRef.current.includes(movie.id)) {
         return { success: false, message: dict.game.goldenReelUsed };
       }
       if (movie.hasOscar || movie.boxOfficeCategory === "BLOCKBUSTER") {
         // Tek oyunculu modlarda cevabı yazan her zaman insandır (X). `currentTurn` son hamleyi
         // yapana bağlı olduğundan botun adına yazılmasın.
         const answerer = goldenReelAnswerer(mode, playerSymbol);
+        winnerRef.current = answerer;
         setWinner(answerer);
         setIsGoldenReelActive(false);
         handleVictoryEffects(answerer);
@@ -473,31 +511,36 @@ export function useGameSession(
       }
       return { success: false, message: dict.game.goldenReelRejected };
     },
-    [handleVictoryEffects, usedMovieIds, dict, mode, winner]
+    [handleVictoryEffects, isGoldenReelActive, dict, mode]
   );
 
   // Altın Makara Süre Bitimi: Foto-finiş (Foto-finish) kararı!
   const resolveGoldenReelTimeout = useCallback(() => {
-    if (winner !== null) return;
+    if (winnerRef.current !== null) return;
     const cellCount = (s: PlayerSymbol) => cellsRef.current.filter(c => c?.answeredBy === s).length;
     const finalWinner = resolveFotoFinish(scoreRarityX, scoreRarityO, cellCount("X"), cellCount("O"));
+    winnerRef.current = finalWinner;
     setWinner(finalWinner);
+    setDecidedByFotoFinish(true);
     setIsGoldenReelActive(false);
     handleVictoryEffects(finalWinner);
-  }, [scoreRarityX, scoreRarityO, handleVictoryEffects, winner]);
+  }, [scoreRarityX, scoreRarityO, handleVictoryEffects]);
 
   // Altın Makara yarışı: VS_BOT'ta bot da aynı soruyu yanıtlayabilir; önce cevaplayan kazanır.
   useEffect(() => {
-    if (!isGoldenReelActive || mode !== "VS_BOT" || winner !== null) return;
+    if (!isGoldenReelActive || mode !== "VS_BOT" || winner !== null || isPaused) return;
     const plan = getBotGoldenReelPlan(botDifficulty);
     if (!plan.answers) return;
     const t = setTimeout(() => {
+      if (winnerRef.current !== null) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+      winnerRef.current = "O";
       setWinner("O");
       setIsGoldenReelActive(false);
       handleVictoryEffects("O");
     }, plan.delayMs);
     return () => clearTimeout(t);
-  }, [isGoldenReelActive, mode, winner, botDifficulty, handleVictoryEffects]);
+  }, [isGoldenReelActive, mode, winner, isPaused, botDifficulty, handleVictoryEffects]);
 
   // Bot kararı verirken en güncel fonksiyonlara ihtiyaç duyar; efektin yeniden kurulup
   // düşünme süresini sıfırlamaması için referanslardan okunur.
@@ -508,7 +551,7 @@ export function useGameSession(
 
   // BOT AI TURN AUTOMATION
   useEffect(() => {
-    if (!isActive || mode !== "VS_BOT" || currentTurn !== "O" || winner !== null || isGoldenReelActive) {
+    if (!isActive || isPaused || mode !== "VS_BOT" || currentTurn !== "O" || winner !== null || isGoldenReelActive) {
       if (botTimeoutRef.current) {
         clearTimeout(botTimeoutRef.current);
         botTimeoutRef.current = null;
@@ -570,7 +613,7 @@ export function useGameSession(
         botTimeoutRef.current = null;
       }
     };
-  }, [isActive, mode, currentTurn, winner, isGoldenReelActive, board, botDifficulty, botSkill, dict, switchTurn]);
+  }, [isActive, isPaused, mode, currentTurn, winner, isGoldenReelActive, board, botDifficulty, botSkill, dict, switchTurn]);
 
   // Sıradaki oyuncunun açık karelerin hepsinde hakkı bittiyse 12 sn boşuna beklenmez, sıra geçer.
   useEffect(() => {
@@ -597,6 +640,7 @@ export function useGameSession(
       setCells(Array(9).fill(null));
       setCurrentTurn("X");
       setWinner(null);
+      setDecidedByFotoFinish(false);
       setWinningLine(null);
       turnStartTimeRef.current = performance.now();
       setSecondsRemaining(shotClockLimit);
@@ -618,6 +662,7 @@ export function useGameSession(
     cells,
     currentTurn,
     winner,
+    decidedByFotoFinish,
     winningLine,
     secondsRemaining,
     usedMovieIds,

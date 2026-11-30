@@ -20,6 +20,20 @@ export interface StorageLike {
 export interface SnapshotBackend {
   read(): Promise<string | null>;
   write(value: string): Promise<void>;
+  remove?(): Promise<void>;
+}
+
+/**
+ * "Yerel Verileri Sıfırla": cinexox_ önekli TÜM anahtarlar (profil, geçmiş, bot kayıtları, günlük kadraj,
+ * tercihler) ve yerel yedek silinir. Yedek kalırsa WebView temizlendiğinde silinen veri geri dirilirdi.
+ */
+export async function wipeLocalData(
+  storage: StorageLike & { removeItem(key: string): void },
+  backend?: SnapshotBackend
+): Promise<void> {
+  const keys = Object.keys(collectSnapshot(storage));
+  for (const key of keys) storage.removeItem(key);
+  if (backend?.remove) await backend.remove();
 }
 
 export function collectSnapshot(storage: StorageLike): Record<string, string> {
@@ -67,11 +81,23 @@ const nativeBackend: SnapshotBackend = {
   write: async (value) => {
     await Preferences.set({ key: SNAPSHOT_KEY, value });
   },
+  remove: async () => {
+    await Preferences.remove({ key: SNAPSHOT_KEY });
+  },
 };
 
+/** Arayüzden çağrılır: yerelde yedek de silinir (web'de yalnızca localStorage). */
+export async function wipeAllLocalData(): Promise<void> {
+  const backend = typeof window !== "undefined" && Capacitor.isNativePlatform() ? nativeBackend : undefined;
+  await wipeLocalData(window.localStorage, backend);
+}
+
 /** Yalnızca yerel (iOS/Android) uygulamada çalışır. Geri yükleme olduysa sayfayı bir kez yeniler. */
-export function startDurableStore(): () => void {
-  if (typeof window === "undefined" || !Capacitor.isNativePlatform()) return () => {};
+export function startDurableStore(onReady?: () => void): () => void {
+  if (typeof window === "undefined" || !Capacitor.isNativePlatform()) {
+    onReady?.();
+    return () => {};
+  }
   let cancelled = false;
   const save = () => {
     saveSnapshot(window.localStorage, nativeBackend).catch((error) =>
@@ -81,10 +107,17 @@ export function startDurableStore(): () => void {
   restoreIfEmpty(window.localStorage, nativeBackend)
     .then((restored) => {
       if (cancelled) return;
-      if (restored) window.location.reload();
-      else window.setTimeout(save, 3000);
+      if (restored) {
+        window.location.reload();
+        return;
+      }
+      onReady?.();
+      window.setTimeout(save, 3000);
     })
-    .catch((error) => console.warn("[durableStore] yedek okunamadı", error));
+    .catch((error) => {
+      console.warn("[durableStore] yedek okunamadı", error);
+      if (!cancelled) onReady?.();
+    });
   const onHide = () => {
     if (document.visibilityState === "hidden") save();
   };

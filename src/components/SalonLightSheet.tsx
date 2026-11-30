@@ -51,6 +51,19 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        audio.playSelect();
+        applySalonConfigToDom(initialConfigRef.current);
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const update = (patch: Partial<SalonConfig>) => {
@@ -125,7 +138,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
   );
 
   return (
-    <div className="fixed inset-0 z-50 select-none">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 select-none">
       {/* Önizleme yüzeyi: dokununca ayarlar gizlenir / gelir. Altındaki ekrana tıklama geçmez. */}
       <div
         className="absolute inset-0"
@@ -244,7 +257,9 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                 onChange={(e) => update({ [tab]: Number(e.target.value) } as Partial<SalonConfig>)}
                 className="flex-1 h-8 accent-[#D9A441] cursor-pointer"
               />
-              <span className="w-12 text-right text-sm font-mono font-bold text-[#D9A441]">%{config[tab]}</span>
+              <span className="w-12 text-right text-sm font-mono font-bold text-[#D9A441]">
+                {locale === "en" ? `${config[tab]}%` : `%${config[tab]}`}
+              </span>
             </div>
           )}
 

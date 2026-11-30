@@ -33,7 +33,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 select-none animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-[#14171D] border border-white/10 p-5 sm:p-6 flex flex-col shadow-2xl relative">
+      <div className="w-full max-w-sm max-h-[92dvh] rounded-2xl bg-[#14171D] border border-white/10 p-5 sm:p-6 flex flex-col shadow-2xl relative">
         {/* Viewfinder corner brackets */}
         <div className="absolute top-2.5 left-2.5 w-2 h-2 border-t border-l border-white/20 pointer-events-none" />
         <div className="absolute top-2.5 right-2.5 w-2 h-2 border-t border-r border-white/20 pointer-events-none" />
@@ -49,7 +49,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
         </div>
 
         {/* 3 Parça Tek Kartta (İç içe kutular ve numara daireleri kaldırıldı) */}
-        <div className="flex flex-col my-3">
+        <div className="flex flex-col my-3 min-h-0 overflow-y-auto">
           {/* a) Kesişim Görseli: 2x2 Mini Düzen */}
           <div className="pb-3.5 border-b border-white/5 flex flex-col items-center">
             <div className="grid grid-cols-2 gap-1.5 w-full max-w-[210px] items-center justify-center">
@@ -140,10 +140,26 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               {isEn ? "Three cells in a row, column, or diagonal: Scene's yours!" : "Yatay, dikey ya da çapraz üç kare: Sahne senin!"}
             </p>
           </div>
+
+          {/* d) Diğer modlar: mod başına tek cümle */}
+          <ul className="mt-3.5 pt-3.5 border-t border-white/5 space-y-1.5 text-[11px] leading-snug text-[#8A8F9A]">
+            <li>
+              <span className="font-bold text-[#E8E6E1]">{isEn ? "Reverse Frame: " : "Ters Kadraj: "}</span>
+              {isEn ? "name the actor in both films. No lines, most squares wins." : "iki filmin ortak oyuncusunu yaz. Çizgi yok, çok kare alan kazanır."}
+            </li>
+            <li>
+              <span className="font-bold text-[#E8E6E1]">{isEn ? "Daily Reel: " : "Günün Kadrajı: "}</span>
+              {isEn ? "solo, one try per square. Five squares are enough." : "tek başına, kare başına tek hak. Beş kare yeter."}
+            </li>
+            <li>
+              <span className="font-bold text-[#E8E6E1]">{isEn ? "Golden Reel: " : "Altın Makara: "}</span>
+              {isEn ? "if nobody makes a line, one last question decides." : "hat çıkmazsa tek bir soru belirler."}
+            </li>
+          </ul>
         </div>
 
         {/* Ana Buton (Tek buton: ANLADIM) */}
-        <Button variant="primary" onClick={handleDismiss} className="w-full mt-2">
+        <Button variant="primary" onClick={handleDismiss} className="w-full mt-2 shrink-0">
           {isEn ? "GOT IT" : "ANLADIM"}
         </Button>
       </div>

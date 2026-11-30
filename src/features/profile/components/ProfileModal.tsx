@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   UserProfile,
   AVATAR_OPTIONS,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
+import { wipeAllLocalData } from "@/utils/durableStore";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
@@ -167,20 +169,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowAvatarPicker(false);
   };
 
-  const handleResetLocalData = () => {
+  const handleResetLocalData = async () => {
     try {
       setIsResettingLocal(true);
-      const localKeys = [
-        "cinexox_player_profile",
-        "cinexox_match_history",
-        "cinexox_last_streak_date",
-        "cinexox_last_streak_utc",
-        "cinexox_salon_config",
-        "cinexox_ipucu_ters",
-        "cinexox_ipucu_konsept",
-        "cinexox_rehber_v1",
-      ];
-      localKeys.forEach((key) => localStorage.removeItem(key));
+      await wipeAllLocalData();
       haptic.light();
       window.location.reload();
     } catch {
@@ -289,8 +281,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsEditingName(true)}
-                className="text-[#8A8F9A] hover:text-[#D9A441] transition-colors p-1"
+                className="text-[#8A8F9A] hover:text-[#D9A441] transition-colors w-11 h-11 -my-2 flex items-center justify-center"
                 title={dict.profile.editName}
+                aria-label={dict.profile.editName}
               >
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
@@ -483,12 +476,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {dict.profile.dataPrivacy}
             </span>
           </div>
-          <a
+          <Link
             href="/privacy"
+            onClick={() => audio.playSelect()}
             className="inline-flex items-center min-h-[44px] -my-3 pl-3 text-xs font-sans font-semibold text-[#D9A441] hover:underline"
           >
             {dict.profile.readPolicy}
-          </a>
+          </Link>
         </div>
 
         <div className={`grid gap-2 pt-1 ${isSupabaseConfigured ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -535,6 +529,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       {/* 7D.2 Avatar Seçici Alt Sheet */}
       {showAvatarPicker && (
         <div
+          role="dialog"
+          aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowAvatarPicker(false);
           }}
@@ -598,6 +594,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       {/* Yönetmen Seçici Alt Sheet */}
       {showDirectorPicker && (
         <div
+          role="dialog"
+          aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowDirectorPicker(false);
           }}
@@ -642,6 +640,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       {/* Yerel Veri Sıfırlama Onay Modalı */}
       {showResetLocalModal && (
         <div
+          role="dialog"
+          aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget && !isResettingLocal) setShowResetLocalModal(false);
           }}
@@ -661,8 +661,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
             <p className="text-xs text-[#8A8F9A] leading-relaxed">
               {isEn
-                ? "This clears offline bot match records, auditorium ambience preferences, and UI onboarding flags stored on this device."
-                : "Bu işlem cihazında kayıtlı çevrimdışı bot maç geçmişini, salon ambiyans tercihlerini ve arayüz ipuçlarını sıfırlar."}
+                ? "This permanently clears your local profile (username, avatar, stats, daily streak), Daily Reel results, bot match records, and auditorium preferences stored on this device."
+                : "Bu işlem cihazında kayıtlı profilini (kullanıcı adı, avatar, istatistikler, günlük seri), Günün Kadrajı sonuçlarını, bot maç kayıtlarını ve salon tercihlerini kalıcı olarak siler."}
             </p>
             {isSupabaseConfigured && (
             <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400">
@@ -697,6 +697,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       {/* Hesabı ve Tüm Verileri Silme Onay Modalı (Apple 5.1.1(v)) */}
       {showDeleteAccountModal && (
         <div
+          role="dialog"
+          aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget && !isDeletingAccount) setShowDeleteAccountModal(false);
           }}
@@ -778,7 +780,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (isPage) {
     return (
-      <div className="w-full max-w-[430px] min-h-[100dvh] bg-[#0B0D12] flex flex-col pt-4 pb-28">
+      <div className="w-full max-w-[430px] min-h-app bg-[#0B0D12] flex flex-col pt-4 pb-28">
         {content}
       </div>
     );

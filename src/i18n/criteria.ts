@@ -114,7 +114,8 @@ export const BOT_TITLES_EN: Record<string, string> = {
   "Gişe Çırağı": "Box Office Apprentice",
   "Zaman Büken Sinefil": "Mind-Bending Cinephile",
   "Akademi Tahmincisi": "Academy Predictor",
-  "Arrakis Bilgesi": "Sage of Arrakis",
+  "Bilimkurgu Bilgesi": "Sci-Fi Sage",
+  "Arrakis Bilgesi": "Sci-Fi Sage",
   "Karanlık Zihinler Dedektifi": "Dark Mind Detective",
   "Altın Palmiye Gurusu": "Palme d'Or Guru",
   "5 Yıldız Koleksiyoneri": "Five-Star Collector",
@@ -128,17 +129,29 @@ export const BOT_TITLES_EN: Record<string, string> = {
 };
 
 export const BOT_NAMES_EN: Record<string, string> = {
-  PatlamisMisirci: "PopcornClerk",
+  // Güncel v1.0.1 özgün sinefil bot adları (gerçek kişi / tescilli marka adı içermez)
+  PatlamışMısırcı: "PopcornClerk",
   SeansGezgini: "MatineeDrifter",
+  MısırCanavarı: "PopcornFiend",
+  ZamanBükücü: "TimeBender",
+  AltınMakaraAvcısı: "GoldenReelHunter",
+  ÇölSeyyahı: "SandWanderer",
+  NoirDedektif: "NoirSleuth",
+  KasetKültü: "TapeCultist",
+  BeşYıldızEfsanesi: "FiveStarLegend",
+  KlaketUstası: "StudioMaestro",
+  KadrajBakışlı: "FrameGazer",
+  // Eski v1.0 maç geçmişi kayıtları için geriye dönük çeviri desteği
+  PatlamisMisirci: "PopcornClerk",
   PopcornCanavari: "PopcornFiend",
-  NolanZihni: "NolanMind",
+  NolanZihni: "TimeBender",
   AltinMakaraAvcisi: "GoldenReelHunter",
-  DuneSeyyahi: "DuneWanderer",
-  FincherDedektif: "FincherSleuth",
-  TarantinoKult: "TarantinoCult",
+  DuneSeyyahi: "SandWanderer",
+  FincherDedektif: "NoirSleuth",
+  TarantinoKult: "TapeCultist",
   BesYildizEfsanesi: "FiveStarLegend",
-  ScorseseAilesi: "ScorseseClan",
-  KubrickBakisli: "KubrickGaze",
+  ScorseseAilesi: "StudioMaestro",
+  KubrickBakisli: "FrameGazer",
 };
 
 export function translateBoardTitle(title: string, locale: Locale): string {

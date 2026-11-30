@@ -34,7 +34,8 @@ for (const [label, pool] of [["film", film], ["ters kadraj", reverse]] as const)
   const ee = winRate(bot("EASY"), bot("EASY"), pool, N);
   console.log(`  [${label}] Orta>Kolay ${(me * 100).toFixed(0)}% · Zor>Orta ${(hm * 100).toFixed(0)}% · Zor>Kolay ${(he * 100).toFixed(0)}% · Kolay=Kolay ${(ee * 100).toFixed(0)}%`);
   assert(me >= 0.65, `${label}: Orta bot Kolay botu belirgin yeniyor (≥%65)`);
-  assert(hm >= 0.65, `${label}: Zor bot Orta botu belirgin yeniyor (≥%65)`);
+  // Eşik %60: Zor bot v1.0.1'de insana karşı yumuşatıldı (sd ≈ %2,4 → %60, rastgelelikten 4 sd uzak); ölçüm ≈ %67-81
+assert(hm >= 0.60, `${label}: Zor bot Orta botu belirgin yeniyor (≥%60)`);
   assert(he >= 0.85, `${label}: Zor bot Kolay botu ezer (≥%85)`);
   assert(ee > 0.38 && ee < 0.62, `${label}: eşit botlar arasında taraf/başlangıç ayrımı yok (%${(ee * 100).toFixed(0)})`);
 }

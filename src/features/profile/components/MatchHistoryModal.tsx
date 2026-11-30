@@ -64,6 +64,8 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -169,8 +171,8 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                             : "Sahne senin!"
                           : isDraw
                           ? isEn
-                            ? "Blind frame"
-                            : "Kör kadraj"
+                            ? "Tied duel"
+                            : "Berabere"
                           : isEn
                           ? "Not this take"
                           : "Bu çekim olmadı"}
