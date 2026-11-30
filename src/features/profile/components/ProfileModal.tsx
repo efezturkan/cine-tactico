@@ -243,6 +243,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           <button
             type="button"
             onClick={() => setShowAvatarPicker(true)}
+            aria-label={dict.profile.avatarPicker}
             className="w-20 h-20 rounded-2xl bg-[#181B22] border border-white/15 flex items-center justify-center shadow-md relative active:scale-95 transition-transform"
           >
             <AvatarIcon id={selectedAvatar} className="w-full h-full rounded-2xl" />

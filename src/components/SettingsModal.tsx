@@ -103,6 +103,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 audio.playSelect();
                 if (onToggleMute) onToggleMute();
               }}
+              role="switch"
+              aria-checked={!muted}
+              aria-label={dict.settings.soundEffects}
               className={`w-11 h-6 shrink-0 rounded-full transition-colors relative before:content-[''] before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center px-0.5 ${
                 !muted ? "bg-[#D9A441]" : "bg-white/10"
               }`}
@@ -154,6 +157,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={handleToggleHaptics}
+              role="switch"
+              aria-checked={hapticsEnabled}
+              aria-label={dict.settings.haptics}
               className={`w-11 h-6 shrink-0 rounded-full transition-colors relative before:content-[''] before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center px-0.5 ${
                 hapticsEnabled ? "bg-[#D9A441]" : "bg-white/10"
               }`}

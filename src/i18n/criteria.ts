@@ -47,7 +47,7 @@ export const CRITERIA_LABELS_EN: Record<string, string> = {
   "Dram (Drama)": "Drama",
   "Dram": "Drama",
   "Hayatta Kalma (Survival)": "Survival",
-  "Karanlık Gelecek (Distopya)": "Dark Future (Dystopia)",
+  "Karanlık Gelecek (Distopya)": "Dark Future",
   "Katil Kim? (Whodunnit)": "Whodunnit",
   "Kült Gişe Fiyaskosu": "Cult Box Office Flop",
   "Literally Me": "Literally Me",
@@ -62,7 +62,7 @@ export const CRITERIA_LABELS_EN: Record<string, string> = {
   "Suç (Crime)": "Crime",
   "Tek Mekan (Single Location)": "Single Location",
   "Ters Köşe (Plot Twist)": "Plot Twist",
-  "Yapay Zekâ (AI)": "Artificial Intelligence (AI)",
+  "Yapay Zekâ (AI)": "Artificial Intelligence",
   "Zaman Yolculuğu": "Time Travel",
   "İntikam (Revenge)": "Revenge",
 };
@@ -162,7 +162,7 @@ export function translateBoardTitle(title: string, locale: Locale): string {
 export function translateCriterionLabel(label: string, locale: Locale): string {
   // TR: parantezli İngilizce eklemeler yasak (tasarım anayasası 1.2): "Suç (Crime)" -> "Suç".
   // Yalnızca ASCII parantez eki silinir; Türkçe karakterli ekler ("Batman Begins (Batman Başlıyor)") korunur.
-  if (locale === "tr") return label.replace(/\s*\([A-Za-z0-9 .'&-]+\)\s*$/, "");
+  if (locale === "tr") return label.replace(/\s*\([A-Za-z0-9 .'&-]+\)\s*$/, "").replace(/^(Neo-Noir) \(Karanlık Şehir\)$/, "$1");
   // EN: eski küratörlü kayıtlardaki Türkçe parantez eki ("The Godfather (Baba)") İngilizce arayüzde görünmez.
   return CRITERIA_LABELS_EN[label] || label.replace(/\s*\([^)]*[çğıöşüÇĞİÖŞÜ][^)]*\)\s*$/, "");
 }
