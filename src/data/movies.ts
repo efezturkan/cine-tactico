@@ -331,6 +331,7 @@ export const LEGACY_MOVIE_RECORDS: Movie[] = [
     id: "m_se7en",
     title: "Se7en",
     originalTitle: "Se7en",
+    aliases: ["Seven"],
     year: 1995,
     director: "David Fincher",
     cast: ["Brad Pitt", "Morgan Freeman", "Gwyneth Paltrow", "Kevin Spacey"],

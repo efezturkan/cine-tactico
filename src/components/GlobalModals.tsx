@@ -123,6 +123,7 @@ export function GlobalModals(props: GlobalModalsProps) {
         onClose={props.onCloseDailyShare}
         cells={props.dailyCells}
         winner={props.dailyWinner}
+        streak={props.profile.dailyStreak}
       />
 
       <CustomRoomModal

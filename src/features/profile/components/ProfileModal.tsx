@@ -348,6 +348,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </span>
           </div>
         </div>
+        <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-center gap-4 text-[11px] font-sans text-[#8A8F9A]">
+          <span>
+            {dict.profile.dailyStreak}: <span className="font-mono font-bold text-[#E8E6E1]">{profile.dailyStreak || 0}</span>
+          </span>
+          <span>
+            {dict.profile.bestStreak}: <span className="font-mono font-bold text-[#D9A441]">{Math.max(profile.bestStreak ?? 0, profile.dailyStreak || 0)}</span>
+          </span>
+        </div>
       </div>
 
       {/* 7D.5 Son 5 Düello (Dokununca Arşiv açılır) */}

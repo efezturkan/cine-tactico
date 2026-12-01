@@ -168,6 +168,7 @@ export interface TranslationDictionary {
     winRate: string;
     reelsBalance: string;
     dailyStreak: string;
+    bestStreak: string;
     highestCombo: string;
     dataPrivacy: string;
     readPolicy: string;
@@ -196,6 +197,7 @@ export interface TranslationDictionary {
     caption: string;
     shareTitle: string;
     shareHeader: string;
+    streakLine: string;
     share: string;
     copy: string;
     copied: string;

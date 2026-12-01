@@ -15,8 +15,9 @@ const sig = (k: string) => {
 // oyuncuların tahtası farklılaşır ve paylaşılan sonuçlar karşılaştırılamaz.
 const GOLDEN: Record<string, string> = {
   // Kasıtlı değişiklik (1.0.0): film havuzu + "Star Power" satır kuralı + Seyirci şeridi + Oscar/yıl/başlık veri düzeltmeleri
-  // + kanon ağırlığı (NYT/BBC listeleri: kanon yönetmenleri ve kanon filmlerinin oyuncuları satır seçiminde öne çıkar).
-  "2026-11-05": "Willem Dafoe|Joaquin Phoenix|Quentin Tarantino#Dram|Gerilim|2010 Sonrası",
+  // + kanon ağırlığı (NYT/BBC listeleri: kanon yönetmenleri ve kanon filmlerinin oyuncuları satır seçiminde öne çıkar)
+  // + günlük tekrar engeli (v1.0.1: son 45 günün taban tahtalarıyla çakışan tahta atlanır).
+  "2026-11-05": "Robert Downey Jr.|Matt Damon|Brad Pitt#2010 Sonrası|2000'ler|Macera",
   "2026-11-24": "Zoe Saldana|Robert Downey Jr.|Geoffrey Rush#Dram|Macera|2000'ler",
   "2026-12-31": "Denis Villeneuve|Sigourney Weaver|James Gunn#Bilim Kurgu|2010 Sonrası|Aksiyon",
 };

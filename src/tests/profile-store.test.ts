@@ -52,5 +52,12 @@ const stamp = applyProfileMigrations({ wins: 1 }, steps, 2);
 assert(stamp.level2 === true && stamp.schemaVersion === 2, "sürüm damgasız kayıt v1 sayılır");
 assert(parseStoredProfile(serializeProfile({ ...sanitizeStoredProfile({ wins: 2 }) } as never)).wins === 2, "bugünkü sürümde okuma-yazma gidiş dönüşü değişmez");
 
+// Gerçek zincir: v1 kaydı okununca en uzun seri mevcut seriden doldurulur, yeni kayıt v2 damgalıdır
+assert(PROFILE_SCHEMA_VERSION === 2, "şema sürümü 2 (bestStreak)");
+const v1 = JSON.stringify({ wins: 3, dailyStreak: 5, schemaVersion: 1 });
+assert(parseStoredProfile(v1).bestStreak === 5, "v1 kaydı okununca bestStreak = mevcut seri (5)");
+assert(parseStoredProfile(JSON.stringify({ wins: 1 })).bestStreak === 0, "sürüm damgasız ve serisiz kayıtta bestStreak 0");
+assert(parseStoredProfile(JSON.stringify({ dailyStreak: 2, bestStreak: 9, schemaVersion: 2 })).bestStreak === 9, "v2 kaydında bestStreak korunur");
+
 console.log(`\nPROFILE STORE RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);

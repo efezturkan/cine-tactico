@@ -25,6 +25,8 @@ interface DailyShareModalProps {
   onClose: () => void;
   cells: (CellAnswer | null)[];
   winner?: "X" | "O" | "DRAW" | null;
+  /** Günlük seri; 2 ve üstündeyse paylaşım metnine eklenir (spoiler yok, yalnızca sayı) */
+  streak?: number;
 }
 
 export const DailyShareModal: React.FC<DailyShareModalProps> = ({
@@ -32,6 +34,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
   onClose,
   cells,
   winner,
+  streak = 0,
 }) => {
   const [copiedText, setCopiedText] = useState(false);
   const { dict } = useTranslation();
@@ -43,8 +46,8 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
   const summary = summarizeDailyShare(cells, winner, card);
   const dayStr = getDailyEditionNumber();
   const shareBody = `${fillN(card.shareHeader, dayStr)}\n\n${summary.emojiGrid}\n${summary.resultLine}\n${
-    publicOrigin()
-  }`;
+    streak >= 2 ? `${fillN(card.streakLine, String(streak))}\n` : ""
+  }${publicOrigin()}`;
 
   const flashCopied = () => {
     setCopiedText(true);

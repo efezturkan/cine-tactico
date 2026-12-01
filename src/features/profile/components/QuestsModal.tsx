@@ -17,7 +17,7 @@ interface QuestsModalProps {
 export const QuestsModal: React.FC<QuestsModalProps> = ({
   isOpen,
   onClose,
-  dailyStreak = 3,
+  dailyStreak = 0,
   onClaimDaily,
   claimedDaily,
   claimedQuestIds = [],

@@ -49,6 +49,8 @@ export interface UserProfile {
   draws: number;
   highestCombo: number;
   dailyStreak: number;
+  /** En uzun Günlük serisi (şema v2). Eski kayıtlarda göçle mevcut seriden doldurulur. */
+  bestStreak?: number;
   lastStreakDateUtc?: string; // ISO 8601 YYYY-MM-DD (UTC Server Time Authority)
   streakProtected?: boolean; // Duolingo Seri Koruması
   favoriteGenre: string;

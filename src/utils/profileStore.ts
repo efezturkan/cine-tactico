@@ -5,10 +5,10 @@ import type { UserProfile } from "@/types/profile";
  * Bozuk, eksik ya da elle değiştirilmiş kayıt oyunu çökertmez ve ekranda NaN göstermez:
  * yalnızca bilinen alanlar, doğru türde ve makul aralıkta alınır; gerisi varsayılanda kalır.
  */
-export const PROFILE_SCHEMA_VERSION = 1;
+export const PROFILE_SCHEMA_VERSION = 2;
 
 const NUMBER_KEYS = [
-  "rankLevel", "totalMatches", "wins", "losses", "draws", "highestCombo", "dailyStreak", "reelsBalance", "diamondsBalance",
+  "rankLevel", "totalMatches", "wins", "losses", "draws", "highestCombo", "dailyStreak", "bestStreak", "reelsBalance", "diamondsBalance",
 ] as const;
 const STRING_KEYS = ["avatarId", "rankTitle", "favoriteGenre", "favoriteDirector", "favoriteMode", "letterboxdUsername"] as const;
 const MAX_NUMBER = 1_000_000_000;
@@ -54,11 +54,14 @@ export function sanitizeStoredProfile(raw: unknown): Partial<UserProfile> {
 }
 
 /**
- * Eski sürüm kayıtlarını adım adım yeniye taşır. Şu an yalnızca v1 var, zincir boş.
- * İlk şema değişikliğinde `PROFILE_MIGRATIONS[1]` (v1 -> v2) eklenir ve `PROFILE_SCHEMA_VERSION` artırılır.
+ * Eski sürüm kayıtlarını adım adım yeniye taşır. v1 -> v2 (bestStreak) uygulanmıştır.
+ * Sonraki şema değişikliğinde `PROFILE_MIGRATIONS[2]` eklenir ve `PROFILE_SCHEMA_VERSION` artırılır.
  * Adım yoksa kayıt olduğu gibi kalır (sanitize varsayılanları doldurur).
  */
-export const PROFILE_MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+export const PROFILE_MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  // v1 -> v2: en uzun seri alanı eklendi; mevcut seri en az o kadar uzun sayılır.
+  1: (d) => ({ ...d, bestStreak: typeof d.dailyStreak === "number" && d.dailyStreak > 0 ? d.dailyStreak : 0 }),
+};
 
 export function applyProfileMigrations(
   data: Record<string, unknown>,

@@ -1096,15 +1096,53 @@ function getDailyPoolIndices(): number[] {
   return dailyPoolCache;
 }
 
+/** Günlük tahta tekrar engeli: aynı üçlü satır+sütun son 45 günde, ya da 3 satırdan 2'si son 5 günde yinelenmez. */
+const DAILY_RETRY_SEEDS = 12;
+const DAILY_RETRY_STRIDE = 1_000_003;
+const DAILY_SIGNATURE_WINDOW = 45;
+const DAILY_ROW_WINDOW = 5;
+const dailyBaseCache = new Map<number, { sig: string; rows: string[] } | null>();
+
+function dailyBaseBoard(dayNumber: number): { sig: string; rows: string[] } | null {
+  const hit = dailyBaseCache.get(dayNumber);
+  if (hit !== undefined) return hit;
+  const b = generateSolvableBoard(dayNumber, { minAnswers: DAILY_MIN_ANSWERS, difficulty: "MEDIUM", lane: "SEYIRCI" });
+  const value = b
+    ? { sig: `${b.rows.map(r => r.label).sort().join("|")}#${b.cols.map(c => c.label).sort().join("|")}`, rows: b.rows.map(r => r.label) }
+    : null;
+  dailyBaseCache.set(dayNumber, value);
+  return value;
+}
+
+function dailyBoardRepeats(dayNumber: number, board: GameBoard): boolean {
+  const rows = board.rows.map(r => r.label);
+  const sig = `${[...rows].sort().join("|")}#${board.cols.map(c => c.label).sort().join("|")}`;
+  for (let d = 1; d <= DAILY_SIGNATURE_WINDOW; d++) {
+    const prev = dailyBaseBoard(dayNumber - d);
+    if (!prev) continue;
+    if (prev.sig === sig) return true;
+    if (d <= DAILY_ROW_WINDOW && prev.rows.filter(r => rows.includes(r)).length >= 2) return true;
+  }
+  return false;
+}
+
 export function getDailyBoardForDate(dateKey: string): { board: GameBoard; index: number } {
   const parsed = Date.parse(`${dateKey}T00:00:00Z`);
   // Bozuk tarih anahtarı çökertmez: ilk güne düşer
   const dayNumber = Number.isFinite(parsed) ? Math.floor(parsed / 86_400_000) : 0;
   const anchor = PRESET_BOARDS.findIndex(b => b.id === "board_daily_today");
 
-  // Her UTC günü için dünya genelinde aynı, katalogdan üretilmiş ve doğrulanmış tahta
-  const generated = generateSolvableBoard(dayNumber, { minAnswers: DAILY_MIN_ANSWERS, difficulty: "MEDIUM", lane: "SEYIRCI" });
-  if (generated) return { board: { ...generated, id: `daily_${dateKey}` }, index: anchor === -1 ? 0 : anchor };
+  // Her UTC günü için dünya genelinde aynı, katalogdan üretilmiş ve doğrulanmış tahta.
+  // Tekrar engeli: önceki günlerin TABAN tahtalarıyla (tohum = gün numarası) çakışan tahta atlanır, sonraki tohum denenir.
+  // Taban tahtalar yalnızca gün numarasından hesaplanır, bu yüzden sonuç her cihazda aynıdır (zincirleme bağımlılık yok).
+  for (let k = 0; k < DAILY_RETRY_SEEDS; k++) {
+    const seed = k === 0 ? dayNumber : dayNumber + k * DAILY_RETRY_STRIDE;
+    const candidate = generateSolvableBoard(seed, { minAnswers: DAILY_MIN_ANSWERS, difficulty: "MEDIUM", lane: "SEYIRCI" });
+    if (!candidate) continue;
+    if (k === DAILY_RETRY_SEEDS - 1 || !dailyBoardRepeats(dayNumber, candidate)) {
+      return { board: { ...candidate, id: `daily_${dateKey}` }, index: anchor === -1 ? 0 : anchor };
+    }
+  }
 
   // Üretim başarısız olursa (beklenmez): elle seçilmiş güvenli havuzdan döndür
   const pool = getDailyPoolIndices();

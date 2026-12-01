@@ -12,6 +12,7 @@ export function applyDailyResultToProfile(
   cells: readonly (CellAnswer | null)[],
   dateKey: string
 ): UserProfile {
+  const streak = nextDailyStreak(prev.dailyStreak, prev.lastStreakDateUtc, dateKey);
   return {
     ...prev,
     totalMatches: prev.totalMatches + 1,
@@ -19,7 +20,8 @@ export function applyDailyResultToProfile(
     losses: winner === "O" ? prev.losses + 1 : prev.losses,
     // Makara bakiyesi MVP'de gizli (SHOW_COIN_ECONOMY); ödül sessizce biriktirilir
     reelsBalance: prev.reelsBalance + DAILY_REWARD_REELS[dailyTierFor(countDailyFrames(cells))],
-    dailyStreak: nextDailyStreak(prev.dailyStreak, prev.lastStreakDateUtc, dateKey),
+    dailyStreak: streak,
+    bestStreak: Math.max(prev.bestStreak ?? 0, prev.dailyStreak || 0, streak),
     lastStreakDateUtc: dateKey,
   };
 }
