@@ -35,3 +35,6 @@ local.properties
 skills-lock.json
 .env*
 !.env.example
+
+# local agent tooling
+.claude/
