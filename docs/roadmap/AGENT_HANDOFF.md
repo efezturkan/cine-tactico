@@ -49,6 +49,8 @@ Kronolojik, tek satır. 11-30'a kadar "yok" yazan işlerin hepsi `c335e7c`/`c8de
 
 **Yanlış/eskimiş çıkan eski iddialar (kullanma):** "şeritler v1.0.2'dir"; "saat onay penceresinde durmuyor" (kodda duraklatılıyor, hissi ölçülmedi); "tüm P0–P3 kapatıldı" (Bölüm 8 açık kodu var); "1.000+ film"; sekme başlığı 16 px zıplaması (ölçüm: 32/32); ActorSearch "ONAYLA" gereksiz (yazarak gönderim o düğmeden geçer); Gemini'nin "43/43 test" ve "47/47 gate" sayıları (bu turda yalnızca `npm test` çıkış 0 doğrulandı).
 
+**2026-12-01 (Ajan):** `release/v1.0.1` dalı açıldı (push edildi, `58a5b93`). Rapor bulgularından kodlananlar: arama toleransı + devam filmi katlama, günlük tahta tekrar engeli, profil şeması v2 + en iyi seri, bot/Görevler metin düzeltmeleri. `tsc`, `npm test`, `npm run gate` yeşil. Build 4 hâlâ Waiting for Review; v1.0.1'de yalnızca online eşleşme kaldı. Gerçek cihazda denenmedi. Gönderme/birleştirme yok; main ve `v1.0.0` etiketi onaydan sonra.
+
 ## 4. `6df1c63` için Ajanın okuma notları (birleştirmeden önce)
 Okuduğum kadarıyla (tam denetim değil):
 - **Düşük riskli, mantıklı:** `validateActorIntersection` bulanık eşleşmede uzunluk ön filtresi (mesafe ≥ uzunluk farkı, doğru); Levenshtein iki satırlı bellek sürümü; `botRecord`/`dailyResult` girdi doğrulaması; `matches.ts` UUID/limit koruması.

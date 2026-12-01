@@ -10,6 +10,14 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 ## [Unreleased]
 - Planlananlar yol haritası belgesindedir; burada yalnızca yazılmış ve `main`'e girmiş değişiklikler tutulur.
 
+### 1.0.1 hazırlığı (dal `release/v1.0.1`, commit `58a5b93`; ne gönderildi ne main'e girdi)
+- Arama: yalnızca normal eşleşme yokken yazım toleransı; devam filmi katlama (II/2/Two); Se7en takma adı.
+- Günün Kadrajı: son 45 günde aynı tahta, son 5 günde aynı satır tekrar etmez (golden bilerek güncellendi).
+- Profil şeması v2 (göç zinciri), en iyi seri profilde ve günlük paylaşım kartında.
+- Metin: bot satırları sinema dilinde; Görevler'de sahte "3 gün seri" varsayılanı kalktı (0).
+- Test: search-fuzzy, daily-repeat, profil göçü. `tsc`, `npm test`, `npm run gate` yeşil.
+- Kalan çekirdek iş: **online eşleşme**. Ertelenenler: yerel bildirim, iOS bounce, paket bölme, animasyon klasikleri, 22 oyuncu adı, istatistik/arşiv ekranı, mağaza ekran görüntüsü sırası/anahtar kelime (onaydan sonra), OG görseli (main birleşince).
+
 ## [1.0.0] — Build 2 hazır, Apple onayı bekleniyor (Build 1 `d34312a` 2026-11-28'de gönderildi, "Waiting for Review")
 İlk sürüm. Tamamen çevrimdışı; hesap, reklam, satın alma ve veri toplama yok. Güncel build `1.0.0 (4)` (Build 2 ve 3 atlandı: ikon ve kanon ağırlığı), Build 1'in yerine gönderilir; Build 1 geri çekilir ve `v1.0.0` etiketi onaydan sonra Build 2'nin commit'ine taşınır.
 
