@@ -2,7 +2,7 @@
 /**
  * Crosscut v1.0.1 — Deterministic Asset Pack & Anti-Slop Auditor (sloplint + HIG)
  *
- * Herhangi bir dış ajan (Ajan, Cursor, Antigravity) tek komutla çalıştırabilir:
+ * Tek komutla çalıştırılabilir:
  *   node docs/updates/v1.0.1/asset-pack/audit-asset-pack.mjs
  */
 

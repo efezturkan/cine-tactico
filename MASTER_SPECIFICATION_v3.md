@@ -228,7 +228,7 @@ Klasik Düello ve Sinefil Konsept modlarında 9 hücre sonuçlandığı halde 3'
 
 # 5. NEO-NOIR CINE-HUD TASARIM SİSTEMİ (ÖZET ŞARTNAME)
 
-*Tam teknik detaylar, hareket eğrileri ve akustik spesifikasyon için [NEO_NOIR_CINE_HUD_MASTER_SPEC.md](file:///Users/efe/.gemini/antigravity/brain/20c8c16d-e8b6-4450-a72f-391921098fc9/NEO_NOIR_CINE_HUD_MASTER_SPEC.md) belgesi esastır.*
+*Tam teknik detaylar için `docs/design/DESIGN.md` (CineXOX Tasarım Anayasası) esastır.*
 
 Oyun, Letterboxd tipografik asaleti, ARRI/RED yönetmen monitörü HUD disiplini ve Chess.com'un gözü dinlendiren mat zemin sadeliğini birleştiren 35mm analog sinema arcade kimliği taşır.
 

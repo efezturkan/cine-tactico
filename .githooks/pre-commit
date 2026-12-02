@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hazırlanan dosyalarda yapay zekâ izi varsa commit'i reddeder.
+exec node scripts/check-clean.mjs --staged

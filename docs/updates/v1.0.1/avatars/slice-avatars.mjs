@@ -173,7 +173,7 @@ async function main() {
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background: #0B0D12; color: #ECEAE4; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
     .serif { font-family: "Newsreader", "Iowan Old Style", Georgia, serif; }

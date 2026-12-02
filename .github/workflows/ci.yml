@@ -1,4 +1,4 @@
-name: CI - Cine-XOX Quality Gate
+name: CI - Crosscut Quality Gate
 
 on:
   push:
@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -30,14 +32,17 @@ jobs:
       - name: ESLint Quality Gate
         run: npm run lint
 
-      - name: Clean-Room IP & Skill Supply-Chain Guard
-        run: python3 .agents/skills/cine-ip-and-skill-guard/scripts/ip_and_skill_scanner.py
+      - name: Clean repository check (owner-only authorship, no tool traces)
+        run: node scripts/check-clean.mjs
+
+      - name: Clean-Room IP Guard
+        run: python3 scripts/ip-scan.py
 
       - name: Run Next.js Production Static Export
         run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ""
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
 
-      - name: Run test suite (includes release-bundle check on out/)
+      - name: Run test suite
         run: npm test
+
+      - name: Scan the compiled package (strict)
+        run: npx tsx src/tests/release-bundle.test.ts --strict

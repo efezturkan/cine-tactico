@@ -2,7 +2,7 @@
 
 > **Adlandırma:** Bu belge artık **1.0.0** (Build 2) denetimidir; dosya adı değişmedi. Dal: `release/v1.0.0`.
 >
-> **Durum notu (2026-11-30):** Bu belge 2026-11-29 tarihli ölçüm kaydıdır. Güncel iş durumu için `docs/roadmap/AGENT_HANDOFF.md`. Eskiyenler: §9 "Build numarası 2 ile arşiv" yapıldı (Build 2 TestFlight'ta, commit'siz ağaçtan); §10-11'deki "saat onay penceresinde durmuyor" eskidi, saat kodda duraklatılıyor (hissi telefonda ölçülmedi).
+> **Durum notu (2026-11-30):** Bu belge 2026-11-29 tarihli ölçüm kaydıdır. Güncel iş durumu için `docs/roadmap/STATUS.md`. Eskiyenler: §9 "Build numarası 2 ile arşiv" yapıldı (Build 2 TestFlight'ta, commit'siz ağaçtan); §10-11'deki "saat onay penceresinde durmuyor" eskidi, saat kodda duraklatılıyor (hissi telefonda ölçülmedi).
 
 Dal: `release/v1.0.1` (yerel, push yok). Bu turdaki değişiklikler **commit edilmedi**; çalışma ağacında duruyor.
 Kapsam kararı: v1.0.1 çevrimdışı kalır, online ayrı sürümdür (NO-GO).
@@ -83,4 +83,4 @@ Araçlar (gate dışı, yeniden çalıştırılabilir): `src/tests/analysis-foto
 **Bot kalibrasyonu.** Kazanma (3 tohum bloğu × 250, Wilson %95; güçlü ilk/ikinci): Klasik Zor>Orta %87/%69, Orta>Kolay %88/%71, Zor>Kolay %98/%91. Ters: Zor>Orta %97/%64, Orta>Kolay %86/%70, Zor>Kolay %100/%86. Taktik doğruluk (maçtan ayrı, 600 konum): kazanan hamleyi görme Kolay %45, Orta %87, Zor %98; hattı kesme Kolay %36, Orta %76, Zor %95. Sınır: botlar insan değil.
 **Nasıl oynanır vs gerçek kurallar.** Kartta yalnızca Klasik var ("ortak film", 12 sn, üçlü hat = Sahne senin). Eksik: Ters Kadraj (oyuncu adı yazılır, üçlü hat yok, çok kare kazanır), Günün Kadrajı (rakipsiz, kare başına tek hak, >=5 kare), Altın Makara (hat yoksa tek soru), yanlış/sürenin hak yakması, sahipsiz kare. Önerilen mod başına tek cümle yazıldı, uygulanmadı (üretim UI'ı).
 **Cihaz testi gerektirenler (otomatik testle kapatılamaz):** 320/375 px'te satır ve film adı kesilmesi; saatin çıkış onayı penceresinde durması (hook değişikliği + cihazda his); iki saat biçimi ve rozetin okunurluğu; Hamle/Altın Makara etiketi; kaydırma ve klavye altında arama kâğıdı; profil kalıcılığı ve Yerel Sıfırla (iOS Preferences); şeritli tahtaların oyun hissi.
-**Bu turda uygulanan küçük düzeltmeler (Gemini'nin gerçek-DOM bulguları):** GameView ve PostGameAnalysisModal'da (X)/(O) etiketleri `font-mono` → `font-sans` (O rakam 0 gibi çiziliyordu; `a11y-ownership.test.ts` aynı nedenle XoxBoard'da sans şart koşuyor); SettingsModal dil satırına `gap-3`.
+**Bu turda uygulanan küçük düzeltmeler (gerçek-DOM bulguları):** GameView ve PostGameAnalysisModal'da (X)/(O) etiketleri `font-mono` → `font-sans` (O rakam 0 gibi çiziliyordu; `a11y-ownership.test.ts` aynı nedenle XoxBoard'da sans şart koşuyor); SettingsModal dil satırına `gap-3`.

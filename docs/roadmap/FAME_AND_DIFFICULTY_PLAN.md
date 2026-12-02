@@ -102,8 +102,8 @@ Oyuncular "bu filmi bilmiyorum" diyor. Çeşit ve rekabet için katalog büyüt�
 3. **Günlük F5:** kaldığı yerden devam; yalnızca o an açık kare yanar (yenileyip yeniden denemeyi önler, günü kurtarır).
 4. **Yanlış cevap:** modal ~1,2 sn kırmızı hata gösterip kapansın; hücrede belirgin kırmızı vurgu.
 
-## 10. Kesin kararlar ve Gemini'nin önerileriyle uzlaşma (2026-11-28)
-Girdi: `katalog_ve_zorluk_stratejisi.md` (Gemini) + kullanıcı kararı "TR sinemasını yok et, küresel ol". Kod incelemesiyle doğrulandı: `getBoardForMode`'da CLASSIC ve REVERSE **her zaman prosedürel üretici**; elle seçilmiş `PRESET_BOARDS` yalnızca üretici başarısız olursa kullanılıyor; `ACTOR_ROW_MIN_FILMS = 7` rol sırasına bakmıyor. Gemini'nin bu teşhisi doğru.
+## 10. Kesin kararlar ve dış önerilerle uzlaşma (2026-11-28)
+Girdi: `katalog_ve_zorluk_stratejisi.md` (dış öneri) + kullanıcı kararı "TR sinemasını yok et, küresel ol". Kod incelemesiyle doğrulandı: `getBoardForMode`'da CLASSIC ve REVERSE **her zaman prosedürel üretici**; elle seçilmiş `PRESET_BOARDS` yalnızca üretici başarısız olursa kullanılıyor; `ACTOR_ROW_MIN_FILMS = 7` rol sırasına bakmıyor. dış önerinin bu teşhisi doğru.
 
 **Kabul edilenler:** Başrol gücü kuralı; hücre başına "çapa cevap" garantisi (şeritler); aynı tahtada aynı seriden en fazla 1 film (Ters Kadraj); Ters Kadraj'da ortak oyuncu iki filmde de ilk 6 oyuncudan olsun; aynı oyuncu tekrar yasağı (insan + bot); Kolay bot S, Orta bot S+A'dan seçer; 2+1 kuralı (en zor tahtada bile satırlardan biri Tier S); Sinefil Konsept için tema başına ~25 ikonik film beyaz listesi; günün tahtasında "kolay köşeden zora" merdiven; lig adları ve oda "kitle seçici".
 **Reddedilenler (neden):**

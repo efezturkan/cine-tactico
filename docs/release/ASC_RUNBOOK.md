@@ -1,6 +1,6 @@
 # App Store Connect işletim kılavuzu (Runbook)
 
-Bu belge, **bir sürümü yayına almanın adımlarını** ve v1.0'da öğrendiğimiz somut tuzakları tutar. Ne yapılacağının "kapıları" için `docs/roadmap/VERSION_ROADMAP_AND_GATES.md`, kural dosyaları için `AGENTS.md`. Burası yalnızca "tıklanacak yerler ve gerçek sınırlar".
+Bu belge, **bir sürümü yayına almanın adımlarını** ve v1.0'da öğrendiğimiz somut tuzakları tutar. Ne yapılacağının "kapıları" için `docs/roadmap/VERSION_ROADMAP_AND_GATES.md`. Burası yalnızca "tıklanacak yerler ve gerçek sınırlar".
 
 Uygulama kimliği: bundle ID `com.crosscutgame.app`, SKU `crosscut-ios-1`, Apple ID (uygulama) `6840294898`, takım `2T8SDVZF4G`.
 

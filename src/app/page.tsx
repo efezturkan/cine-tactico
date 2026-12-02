@@ -301,14 +301,9 @@ function CineXoxApp() {
   const isDailyLive = mode === "DAILY_SOLO" && currentView === "GAME" && !isGameIntroActive;
   const isMatchInProgress = winner === null && (cells.some(c => c !== null) || isDailyLive);
 
-  // Açılış parametreleri (?view=game) ve İlk Gişe Açılış Rehberi
+  // İlk Gişe açılışında tek seferlik rehber kartı
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("view") === "game" || params.get("play") === "1") {
-      setCurrentView("GAME");
-    }
-    // İlk Gişe açılışında tek seferlik rehber kartı
     if (!hasSeenGuide()) {
       setShowHelp(true);
     }

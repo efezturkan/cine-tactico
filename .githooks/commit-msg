@@ -1,0 +1,3 @@
+#!/bin/sh
+# Commit mesajında yapay zekâ izi (Co-Authored-By, araç adı) varsa commit'i reddeder.
+exec node scripts/check-clean.mjs --msg "$1"

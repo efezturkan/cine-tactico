@@ -6,7 +6,7 @@
 
 ## 1. İptal Edilen Hatalar (Asla Geri Getirilmeyecek)
 
-1. **4-Uçlu AI Yıldızı (`✦`) Yasağı:** Kelime markasına (`CROSS·CUT`), biletlere, alevlere veya mod ikonlarına `✦` koymak "AI Copilot / SaaS" sinyali verdiği için tamamen yasaklandı. Crosscut'ın görsel metaforu **dik açı kesişimi (`×` / `+`), 45° klaket şeridi ve 35mm perfore karedir**.
+1. **4 uçlu yıldız (`✦`) yasağı:** Kelime markasına (`CROSS·CUT`), biletlere, alevlere veya mod ikonlarına `✦` koymak "genel SaaS ürünü" sinyali verdiği için tamamen yasaklandı. Crosscut'ın görsel metaforu **dik açı kesişimi (`×` / `+`), 45° klaket şeridi ve 35mm perfore karedir**.
 2. **2013 Tarzı Plastik Vektör Gradyan / Perçin Yasağı:** Düz lineer gri-mavi gradyanlı "programcı SVG'si" uygulama ikonu silindi (`DESIGN_SYSTEM.md` Madde 22: sahte plastik gölge ve kart bevel'ı yasaktır).
 3. **Dijital Parlaklık (Airbrush) Uyumsuzluğu:** Portrelerdeki aşırı doygun dijital boyama parlaması **Kodak 2383 Mat 35mm Film Baskısı LUT** (`%12–17` doygunluk dizgini + mat siyah taban `RGB(10,11,14)` + `%2.2` gümüş halojenür gren) ile `#0B0D12` arayüzle aynı film banyosuna çekildi.
 4. **Broşür Tarzı OG Paylaşım Kartı Yasağı:** Özellik maddeleri sıralayan sıkıcı sosyal kart yerine **Zeigarnik Etkisi** kullanan canlı soru kancası (`D. Villeneuve × Amy Adams = ? [00:08]`) tasarlandı.

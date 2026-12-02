@@ -1,8 +1,8 @@
 # Crosscut `v1.0.1` Güncelleme Çalışma Merkezi (Multi-Agent Hub)
 
-> **Adlandırma (2026-11-30):** Bu klasör artık **1.0.0** çalışma arşividir (eski "v1.0.1"); online eşleşme 1.0.1'dir (`docs/updates/v1.1.0/`). Klasör adı bilerek değişmedi. Güncel durum: `docs/roadmap/AGENT_HANDOFF.md`.
+> **Adlandırma (2026-11-30):** Bu klasör artık **1.0.0** çalışma arşividir (eski "v1.0.1"); online eşleşme 1.0.1'dir (`docs/updates/v1.1.0/`). Klasör adı bilerek değişmedi. Güncel durum: `docs/roadmap/STATUS.md`.
 >
-> **Tüm Ajanlar İçin Ortak Rehber (Ajan · Cursor · Antigravity)**
+> **Ortak rehber**
 > - **v1.0 Durumu (`main` = `d34312a`):** App Store Connect inceleme sürecinde. v1.0 onaylanıp yayınlanana kadar `main` üzerindeki takip edilen (tracked) dosyalara dokunmayın ve `git push` çalıştırmayın.
 > - **v1.0.1 Durumu:** Onaylanan tasarımlar, yüksek çözünürlüklü master kaynaklar, tekrar çalıştırılabilir betikler ve hazır kod dalı bu klasör altında tutulmaktadır. Geçmişte elenen tüm taslaklar (altın madalyonlar, monokrom büstler, elenen ikon açıları 2/4/5) kafa karışıklığı yaratmaması için tamamen silindi.
 
@@ -79,7 +79,7 @@ Bkz. `docs/v1.1-tech-debt.md` satır 29–35:
 
 ---
 
-## Gemini (Antigravity) çıktıları: envanter (29 Kasım)
+## Dış araç çıktıları: envanter (29 Kasım)
 Hepsi bilinir ve konumları belli. **Kod ve yayın paketine girenler** ile **yalnızca referans olanlar** ayrı tutulur.
 
 | Çıktı | Nerede | Durum |
@@ -87,10 +87,10 @@ Hepsi bilinir ve konumları belli. **Kod ve yayın paketine girenler** ile **yal
 | 3A App Icon (1024 RGB), splash 2732², OG 1200x630, favicon `.ico`, manifest | `public/`, `ios/.../AppIcon.appiconset`, `app-icon/`, `asset-pack/brand/` | **Pakette** (release/v1.0.1) |
 | 12 karakter portresi (WebP) + `OpponentPickerSheet` | `public/avatars/`, `avatars/masters`, `avatars/SPEC.md` | **Pakette**; inceleme notunda beyan edildi |
 | Tam akış denetim paftaları (`sheet_01..06`, `xray_01..02`) ve 29 ham ekran | `full-flow-audit/` | Referans (paketten hariç) |
-| Konsept/karar paftaları, avatar üretim paftaları, canlı doğrulama, denetim raporu `.md`, üreten betikler | `gemini-archive/` (bu turda `~/.gemini/antigravity/brain/...` dışından buraya kopyalandı) | Referans; **önce yalnızca Gemini klasöründeydi** |
+| Konsept/karar paftaları, avatar üretim paftaları, canlı doğrulama, denetim raporu `.md`, üreten betikler | `arsiv/` (bu turda harici çalışma klasöründen buraya kopyalandı) | Referans; **önce yalnızca dış araç klasöründeydi** |
 | `CinemaIcons` (17 SVG), `avatars-35mm`, BottomNav/wordmark | `asset-pack/` | **Ertelendi (v1.2)**, uygulanmadı |
 | Lansman videoları (9:16 TR, 16:9 EN) | `launch-videos/`, `docs/release/launch-pack/videos/` | Yayın sonrası kullanılır (ikon/portre yeni olduğu için 1.0.1 yayınlanınca) |
 | Tanıtım filmi çalışmaları (HyperFrames) | `promo/` (118 MB, git'te izlenmiyor) | Yerel; depoya eklenmez, büyük (yedek ayrı) |
 | Adalet/kural analiz araçları | `src/tests/analysis-*.ts`, `sim-human-skill.ts`, `docs/product/RULE_DECISIONS.md` | Gate dışı, yeniden çalıştırılabilir |
 
-Not (2026-11-30): mağaza görselleri sonradan 6 EN + 6 TR olarak yenilendi (`docs/release/store`, `1320×2868` ve `1206×2622`). Güncel iş durumu: `docs/roadmap/AGENT_HANDOFF.md`.
+Not (2026-11-30): mağaza görselleri sonradan 6 EN + 6 TR olarak yenilendi (`docs/release/store`, `1320×2868` ve `1206×2622`). Güncel iş durumu: `docs/roadmap/STATUS.md`.

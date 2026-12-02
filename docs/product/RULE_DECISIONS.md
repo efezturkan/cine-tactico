@@ -41,5 +41,5 @@ Zor bot yumuşatıldı (recall .96, cult .7, attack .97, defend .95, informed .9
 
 ## Bekleyenler
 - Sonuç kartı gerekçe cümlesi (foto-finiş ortalaması) kodda (`PostGameAnalysisModal`, `decidedByFotoFinish`). Telefonda foto-finişe düşen bir maçta görülmedi. Yeniden yazma.
-- "Nasıl oynanır" hâlâ yalnızca klasik çizgiyi öğretiyor. Ayrı açık: Ters Kadraj / Konsept ipucu klaket açıkken basılıyor, klaket ekranı kapattığı için okunmadan `görüldü` oluyor. Ayrıntı `docs/roadmap/AGENT_HANDOFF.md` Bölüm 8.
+- "Nasıl oynanır" hâlâ yalnızca klasik çizgiyi öğretiyor. Ayrı açık: Ters Kadraj / Konsept ipucu klaket açıkken basılıyor, klaket ekranı kapattığı için okunmadan `görüldü` oluyor. Ayrıntı `docs/roadmap/STATUS.md` Bölüm 8.
 - Saat çıkış onayında kodda duruyor (`page.tsx` `showSurrenderConfirm` → `useGameSession` `isPaused`). "Durdur" işini tekrar açma. Telefonda his ölçülmedi.

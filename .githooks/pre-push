@@ -1,0 +1,3 @@
+#!/bin/sh
+# Push öncesi tüm takip edilen dosyalar ve commit geçmişi taranır.
+exec node scripts/check-clean.mjs

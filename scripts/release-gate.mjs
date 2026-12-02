@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Crosscut (Cine-XOX) — Ömürlük Sürüm ve Kalite Kapısı (Release Gate)
+ * Crosscut — Ömürlük Sürüm ve Kalite Kapısı (Release Gate)
  *
  * Kullanım:
- *   npm run gate           -> Şema + Bayrak/Gizlilik + tsc + lint + IP/Skill Guard + 44 Test Süiti
- *   npm run gate -- --fast -> Şema + Bayrak/Gizlilik + tsc + lint + IP/Skill Guard (hızlı ön kontrol)
+ *   npm run gate           -> Şema + gizlilik + temiz depo + tsc + lint + IP taraması + testler + paket taraması
+ *   npm run gate -- --fast -> Şema + gizlilik + temiz depo + tsc + lint + IP taraması (hızlı ön kontrol)
  */
 
 import fs from "node:fs";
@@ -37,7 +37,6 @@ console.log("==========================================================\n");
 console.log("▶ [Kapı 1/4] Kanonik Dosya Şeması, Paket Kimliği ve Gizlilik Uyumu");
 
 const requiredFiles = [
-  "AGENTS.md",
   "MASTER_SPECIFICATION_v3.md",
   "project.yaml",
   "docs/product/MVP_SCOPE.md",
@@ -98,6 +97,14 @@ try {
   warn("Git dal durumu okunamadı.");
 }
 
+// Temiz depo: yalnızca sahibin izi (araç adı, Co-Authored-By, yabancı yazar yok)
+try {
+  execSync("node scripts/check-clean.mjs", { stdio: "inherit", cwd: ROOT });
+  pass("Temiz depo kontrolü geçti");
+} catch {
+  fail("Temiz depo kontrolü başarısız (yukarıdaki izleri temizle)");
+}
+
 if (failures > 0) {
   console.error(`\n❌ Şema ve gizlilik kapısında ${failures} hata bulundu. İşlem durduruldu.`);
   process.exit(1);
@@ -117,8 +124,8 @@ function runStep(label, cmd) {
 
 runStep("[Kapı 2/4] TypeScript Tip Kontrolü & ESLint", "npx tsc --noEmit && npm run lint");
 runStep(
-  "[Kapı 3/4] Temiz Oda Telif (IP) & Skill Güvenlik Taraması",
-  "python3 .agents/skills/cine-ip-and-skill-guard/scripts/ip_and_skill_scanner.py"
+  "[Kapı 3/4] Temiz Oda Telif (IP) Taraması",
+  "python3 scripts/ip-scan.py"
 );
 
 if (!isFast) {

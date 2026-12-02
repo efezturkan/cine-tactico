@@ -11,7 +11,6 @@ Depoda dağınıklığı ve sürüm karışıklığını sonsuza dek önlemek i�
 
 ```text
 / (Proje Kökü)
-├── AGENTS.md                        # Tüm AI ajanları için stüdyo kuralları ve başlangıç kapısı
 ├── CHANGELOG.md                     # Yayınlanan her sürümün kaydı + mağaza "What's New" metinleri (EN/TR); kökte tek dosya
 ├── MASTER_SPECIFICATION_v3.md       # Değişmez oyun kuralları anayasası (hücre çalma yasak vb.)
 ├── project.yaml                     # Ürün hedefleri, dokunulmaz dosyalar ve aktif MVP dilimi
@@ -37,7 +36,7 @@ Depoda dağınıklığı ve sürüm karışıklığını sonsuza dek önlemek i�
     ├── roadmap/                     # ÖMÜRLÜK SÜRÜM YOL HARİTASI VE CHECKLIST MERKEZİ (Bu klasör)
     │   ├── VERSION_ROADMAP_AND_GATES.md
     │   ├── FAME_AND_DIFFICULTY_PLAN.md  # Bilinirlik katmanları, adil tahta şeritleri, bilgi puanı, bot/online zorluk planı
-    │   └── AGENT_HANDOFF.md         # Ajan devir kaydı: durum, dal sahipleri, yapılanlar, sıradaki iş, ajan kuralları
+    │   └── STATUS.md         # Durum kaydı: durum, dal sahipleri, yapılanlar, sıradaki iş, ajan kuralları
     ├── updates/                     # Sürüm bazlı çalışma paketleri, varlıklar ve teknik hazırlık notları
     │   ├── v1.0.1/                  # 3A App Icon, 12 karakter portresi, lansman videoları (hazır dal: feat/v1.0.1-cinema-avatars)
     │   └── v1.1.0/                  # Güvenlik, pil, ölçekleme ve Cloudflare Worker denetim/mimari notları
@@ -55,7 +54,7 @@ Depoda dağınıklığı ve sürüm karışıklığını sonsuza dek önlemek i�
 1. **Kökteki Eski Plan Dosyası:** `PRIVACY_ACCOUNT_DELETION_IMPLEMENTATION_PLAN.md` kök dizinden `docs/legal/` (veya `docs/qa/`) altına taşınacak.
 2. **Takip Edilmeyen `promo/` Klasörü:** Resmi videolar `docs/updates/v1.0.1/launch-videos/` ve `docs/release/launch-pack/videos/` altında olduğu için kökteki `promo/` klasörü arşivlenip kaldırılacak veya `.gitignore`'a eklenecek.
 3. **Bayat Doküman Uyarısı:** `docs/launch/MOVIE-DATA-AND-LICENSE-AUDIT.md` eski 100 filmli dönemden kalmadır; başına `ARŞİV — Güncel katalog 1.040 yapım (Wikidata CC0)` şeridi eklenecek.
-4. **`.DS_Store` Kalıntıları:** `docs/.DS_Store`, `.cursor/skills/.DS_Store` gibi işletim sistemi dosyaları temizlenecek.
+4. **`.DS_Store` Kalıntıları:** `docs/.DS_Store` gibi işletim sistemi dosyaları temizlenecek.
 
 ---
 
@@ -89,7 +88,7 @@ Yeni bir sürüm (`v1.0.1`, `v1.2.0`...) çıkmadan önce sırasıyla bu 8 kapı
 - [ ] `npm run lint` → **0 uyarı, 0 hata**
 
 ### Kapı 3 — Temiz Oda Telif (IP) & Tedarik Zinciri Güvenliği (Otomatik: `npm run gate`)
-- [ ] `python3 .agents/skills/cine-ip-and-skill-guard/scripts/ip_and_skill_scanner.py` → **0 IP ihlali, 0 skill/Unicode enjeksiyonu**
+- [ ] `python3 scripts/ip-scan.py` → **0 IP ihlali**; `node scripts/check-clean.mjs` → **0 iz**
 - [ ] `npm audit --omit=dev` kontrol edildi; üretim çalışma zamanını etkileyen açık CVE yok.
 - [ ] `.env.local` veya hiçbir gizli anahtar/token git'te izlenmiyor.
 
@@ -133,8 +132,8 @@ Adım adım uygulama `docs/release/ASC_RUNBOOK.md` içindedir; burada yalnızca 
 | `release/vX.Y.Z` | Yayına hazırlanan sürüm | Kapı 1-8 yeşil olunca `main`'e alınır, `vX.Y.Z` etiketlenir. |
 
 Kurallar:
-1. **Bir çalışma dizini, bir ajan:** Aynı klasörde iki ajan birlikte düzenleme yapmaz. Dal değiştirmeden/stash yapmadan önce `git branch --show-current` ve `git status` bakılır; başka ajanın commit'siz işi stash'lenmez, sahibi commit eder.
-2. Başka ajanın doğrulanmamış işi, doğrulanmadan commit edilmez; `npm run gate` (veya `gate:fast` + `npm test`) yeşil olmadan merge yok.
+1. **Bir çalışma dizini, bir oturum:** Aynı klasörde iki oturum birlikte düzenleme yapmaz. Dal değiştirmeden/stash yapmadan önce `git branch --show-current` ve `git status` bakılır; başka ajanın commit'siz işi stash'lenmez, sahibi commit eder.
+2. Doğrulanmamış iş, doğrulanmadan commit edilmez; `npm run gate` (veya `gate:fast` + `npm test`) yeşil olmadan merge yok.
 3. Sürüm numarası kuralı: bkz. `docs/release/ASC_RUNBOOK.md` bölüm 1. Kullanıcıya görünen sürüm artar, aynı sürümde her yükleme için build numarası artar.
 4. Bir sürüm yayına alındığında: etiket (`git tag vX.Y.Z`), `CHANGELOG.md` yayın tarihi, `RELEASE_CHECKLIST.md` durumu ve bu belgedeki sürüm tablosu güncellenir.
 5. İnceleme reddedilirse: yeni sürüm açılmaz; aynı sürümde düzeltme build'i (build+1) yüklenir.

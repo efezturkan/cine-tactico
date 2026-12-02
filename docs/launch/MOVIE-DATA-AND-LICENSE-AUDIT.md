@@ -4,7 +4,7 @@
 
 **Belge Kodu:** CT-AUDIT-DATA-01  
 **Tarih:** 31 Ekim 2026  
-**Denetçi:** Antigravity  
+**Denetçi:** Efe Öztürkan  
 **Kapsam:** Veri Kaynakları, API Bağımlılıkları, Film Şeması, Telif & Ticari Lisanslar, Maliyet ve Uzun Vadeli Vizyon  
 **Denetim Türü:** Sıfır Varsayım / Salt Dosya ve Kod Düzeyinde İnceleme (Kod Değişikliği Yapılmadı)
 

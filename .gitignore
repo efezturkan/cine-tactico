@@ -35,3 +35,9 @@ local.properties
 skills-lock.json
 .env*
 !.env.example
+
+# Yerel araç yapılandırması (depoya girmez)
+AGENTS.md
+.cursor/
+.claude/
+.gemini/
