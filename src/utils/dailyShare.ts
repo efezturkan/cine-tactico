@@ -68,6 +68,8 @@ export interface DuelShareOptions {
   rarityScore?: number;
   locale: "tr" | "en";
   siteUrl: string;
+  /** İsteğe bağlı ek satır (web: Cult Skoru). Bağlantıdan hemen önce yazılır. */
+  extraLine?: string;
 }
 
 /**
@@ -118,7 +120,8 @@ export function buildDuelSharePayload(opts: DuelShareOptions): { title: string; 
         : ` · Nadirlik %${opts.rarityScore}`
       : "";
   const scoreLine = `${mine}–${theirs}${vsPart} · ${outcomeLabel}${rarityPart}`;
-  const text = `${header}\n\n${rows.join("\n")}\n\n${scoreLine}\n${opts.siteUrl}`;
+  const extra = opts.extraLine ? `${opts.extraLine}\n` : "";
+  const text = `${header}\n\n${rows.join("\n")}\n\n${scoreLine}\n${extra}${opts.siteUrl}`;
   return {
     title: isEn ? `${BRAND_NAME} Duel` : `${BRAND_NAME} Düellosu`,
     text,

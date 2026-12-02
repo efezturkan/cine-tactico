@@ -12,6 +12,10 @@ import { useTranslation } from "@/i18n";
 import { buildDuelSharePayload } from "@/utils/dailyShare";
 import { shareText } from "@/utils/share";
 import { SITE_URL } from "@/config/brand";
+import { IS_WEB_TARGET } from "@/config/target";
+import { CultPanel } from "@/web/components/CultPanel";
+import { computeCultScore } from "@/web/cultScore";
+import { cultCopy } from "@/web/webCopy";
 
 interface PostGameAnalysisModalProps {
   winner: PlayerSymbol | "DRAW" | null;
@@ -108,6 +112,13 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
       opponentName: opponentName ? tBotName(opponentName) : undefined,
       locale,
       siteUrl: publicSiteUrl,
+      extraLine: IS_WEB_TARGET
+        ? (() => {
+            const cult = computeCultScore(cells);
+            const copy = cultCopy(locale === "en" ? "en" : "tr");
+            return cult.owned > 0 ? copy.shareLine(cult.score, copy.band(cult.band)) : undefined;
+          })()
+        : undefined,
     });
     const outcome = await shareText(payload.title, payload.text);
     if (outcome === "copied") {
@@ -180,6 +191,8 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
         <div className="flex justify-center my-2">
           <MiniKadrajPreview cells={cells} size="md" />
         </div>
+
+        {IS_WEB_TARGET && <CultPanel cells={cells} />}
 
         {/* Clean Match Summary Card (2 sütun: SEN | RAKİP) */}
         <div className="w-full my-3 py-3 px-2 rounded-xl bg-[#0F1115] border border-white/5 grid grid-cols-2 divide-x divide-white/5 text-center">
