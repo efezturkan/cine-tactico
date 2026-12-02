@@ -5,6 +5,7 @@ import type { UserProfile } from "@/types/profile";
 import { useTranslation } from "@/i18n";
 import { listDailyResults } from "@/utils/dailyResult";
 import { computeWebStats } from "../stats";
+import { loadOnlineRecord } from "../online/client/onlineRecord";
 import { WebPage } from "./WebPage";
 
 export function StatsView({
@@ -28,6 +29,7 @@ export function StatsView({
     return computeWebStats(profile, results);
   }, [profile]);
 
+  const online = useMemo(() => loadOnlineRecord(), [profile]);
   const dash = "-";
   const pct = (v: number | null) => (v === null ? dash : `${v}%`);
   const tiles: [string, string, string][] = [
@@ -38,6 +40,13 @@ export function StatsView({
     ["longest", en ? "Longest streak" : "En uzun seri", String(stats.longestStreak)],
     ["cult", en ? "Average Cult Score" : "Ortalama Cult Skoru", stats.avgCult === null ? dash : String(stats.avgCult)],
   ];
+  if (online.played > 0) {
+    tiles.push(
+      ["online-played", en ? "Online matches" : "Online maç", String(online.played)],
+      ["online-wins", en ? "Online wins" : "Online galibiyet", String(online.wins)],
+      ["online-winrate", en ? "Online win rate" : "Online kazanma", `${Math.round((online.wins / online.played) * 100)}%`],
+    );
+  }
   const total = stats.modes.reduce((a, m) => a + m.count, 0);
   const modeName = (m: string) =>
     m === "CLASSIC" ? (en ? "Classic" : "Klasik") : m === "REVERSE_CAST" ? (en ? "Reverse" : "Ters Kadro") : m === "CINE_CONCEPT" ? (en ? "Concept" : "Konsept") : en ? "Daily Reel" : "Günün Kadrajı";

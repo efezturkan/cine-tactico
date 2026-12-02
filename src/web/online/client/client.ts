@@ -45,6 +45,10 @@ export const online = {
   roomsList: () => call<{ rooms: PublicRoom[] }>("rooms-list", { query: { pid: guestPid() } }),
   roomJoin: (name: string, code: string) => call<JoinResponse>("room-join", { body: { pid: guestPid(), name, code } }),
   leave: () => call<{ ok: boolean }>("leave", { body: { pid: guestPid() } }),
+  /** Sekme kapanırken: oda/sıra anında kapatılır (yanıt beklenmez). */
+  leaveBeacon: () => {
+    try { navigator.sendBeacon?.("/api/online?op=leave", JSON.stringify({ pid: guestPid() })); } catch { /* tarayıcı desteklemiyor: 30 sn sonra kendiliğinden kapanır */ }
+  },
   match: (id: string) => call<PublicMatch>("match", { query: { pid: guestPid(), id } }),
   move: (id: string, cell: number, answer: string) => call<MoveResponse>("move", { body: { pid: guestPid(), id, cell, answer } }),
   forfeit: (id: string) => call<unknown>("forfeit", { body: { pid: guestPid(), id } }),

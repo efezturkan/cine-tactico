@@ -4,6 +4,8 @@
  */
 export interface Store {
   get(key: string): Promise<string | null>;
+  /** Toplu okuma: Upstash'ta tek komut sayılır (açık oda listesi bunu kullanır). */
+  mget(keys: string[]): Promise<(string | null)[]>;
   set(key: string, value: string, ttlS?: number): Promise<void>;
   setNx(key: string, value: string, ttlMs: number): Promise<boolean>;
   del(key: string): Promise<void>;
@@ -12,23 +14,24 @@ export interface Store {
   incr(key: string, ttlS: number): Promise<number>;
 }
 
-export function memoryStore(): Store {
+export function memoryStore(clock: () => number = Date.now): Store {
   const kv = new Map<string, { v: string; exp: number }>();
   const lists = new Map<string, string[]>();
   const alive = (k: string) => {
     const e = kv.get(k);
     if (!e) return null;
-    if (e.exp && e.exp < Date.now()) { kv.delete(k); return null; }
+    if (e.exp && e.exp < clock()) { kv.delete(k); return null; }
     return e;
   };
   return {
     async get(k) { return alive(k)?.v ?? null; },
-    async set(k, v, ttl) { kv.set(k, { v, exp: ttl ? Date.now() + ttl * 1000 : 0 }); },
-    async setNx(k, v, ttlMs) { if (alive(k)) return false; kv.set(k, { v, exp: Date.now() + ttlMs }); return true; },
+    async mget(ks) { return ks.map((k) => alive(k)?.v ?? null); },
+    async set(k, v, ttl) { kv.set(k, { v, exp: ttl ? clock() + ttl * 1000 : 0 }); },
+    async setNx(k, v, ttlMs) { if (alive(k)) return false; kv.set(k, { v, exp: clock() + ttlMs }); return true; },
     async del(k) { kv.delete(k); },
     async rpush(k, v) { const l = lists.get(k) ?? []; l.push(v); lists.set(k, l); },
     async lpop(k) { return lists.get(k)?.shift() ?? null; },
-    async incr(k, ttl) { const cur = Number(alive(k)?.v ?? 0) + 1; kv.set(k, { v: String(cur), exp: alive(k)?.exp || Date.now() + ttl * 1000 }); return cur; },
+    async incr(k, ttl) { const cur = Number(alive(k)?.v ?? 0) + 1; kv.set(k, { v: String(cur), exp: alive(k)?.exp || clock() + ttl * 1000 }); return cur; },
   };
 }
 
@@ -40,6 +43,7 @@ export function upstashStore(url: string, token: string): Store {
   };
   return {
     async get(k) { return (await run(["GET", k])) as string | null; },
+    async mget(ks) { return ks.length === 0 ? [] : ((await run(["MGET", ...ks])) as (string | null)[]); },
     async set(k, v, ttl) { await run(ttl ? ["SET", k, v, "EX", ttl] : ["SET", k, v]); },
     async setNx(k, v, ttlMs) { return (await run(["SET", k, v, "NX", "PX", ttlMs])) === "OK"; },
     async del(k) { await run(["DEL", k]); },

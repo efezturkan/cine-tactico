@@ -6,7 +6,6 @@ async function newPlayer(browser: any, name: string, viewport = { width: 1280, h
   await page.addInitScript((n: string) => {
     sessionStorage.setItem("crosscut_splash_seen", "1");
     try {
-      localStorage.setItem("crosscut_guest_nick", n); // hesapsız takma ad
       const raw = localStorage.getItem("crosscut_player_profile");
       const p = raw ? JSON.parse(raw) : {};
       localStorage.setItem("crosscut_player_profile", JSON.stringify({ ...p, username: n }));
@@ -147,7 +146,7 @@ test("açık oda: listede ayarlarıyla görünür, tek tıkla katılınır; dolu
   await a.ctx.close(); await b.ctx.close(); await c.ctx.close();
 });
 
-test("takma ad: boş bırakılırsa rastgele sinema adı atanır ve kalıcıdır", async ({ browser }) => {
+test("takma ad profil kartıyla tek kimliktir: lobide değiştir, yenilemeden sonra da durur", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
@@ -155,13 +154,19 @@ test("takma ad: boş bırakılırsa rastgele sinema adı atanır ve kalıcıdır
   const got = page.getByRole("button", { name: /got it|anladım/i });
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
   await goOnline(page);
-  const nick = await page.getByTestId("online-nick").inputValue();
-  expect(nick).toMatch(/^[A-Za-z]+\d{2}$/);
+  const input = page.getByTestId("online-nick");
+  await input.fill("Ayse Film");
+  await page.getByTestId("online-nick-random").click();
+  const rnd = await input.inputValue();
+  expect(rnd).toMatch(/^[A-Za-z]+\d{2}$/);
+  await input.fill("Ayse Film");
   await page.reload();
   const got2 = page.getByRole("button", { name: /got it|anladım/i });
   if (await got2.first().isVisible().catch(() => false)) await got2.first().click();
   await goOnline(page);
-  expect(await page.getByTestId("online-nick").inputValue()).toBe(nick);
+  expect(await page.getByTestId("online-nick").inputValue()).toBe("Ayse Film");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("crosscut_player_profile") || "{}").username);
+  expect(stored).toBe("Ayse Film");
   await ctx.close();
 });
 
@@ -199,4 +204,32 @@ test("lobi telefon boyutunda taşmadan açılır ve kaydırılabilir", async ({ 
   await a.page.getByTestId("online-room-create-go").scrollIntoViewIfNeeded();
   await expect(a.page.getByTestId("online-room-create-go")).toBeVisible();
   await a.ctx.close();
+});
+
+test("odayı kurup sekmeyi kapatınca oda açık listeden kalkar (takılı kalmaz)", async ({ browser }) => {
+  const a = await newPlayer(browser, "Hale");
+  const b = await newPlayer(browser, "Gul");
+  await createRoom(a.page, { clock: 60, pub: true });
+  await goOnline(b.page);
+  await expect(b.page.getByTestId("open-room").first()).toContainText("Hale", { timeout: 8000 });
+  await a.ctx.close(); // tarayıcı bağlamı gider: beacon ulaşmasa da 30 sn'lik kalp atışı biter
+  // Sunucu en geç 30 sn içinde bırakır; anında kapatma (beacon) çalışırsa çok daha kısa
+  await expect(b.page.getByTestId("open-room")).toHaveCount(0, { timeout: 45_000 });
+  await b.ctx.close();
+});
+
+test("maç sırasında sayfa yenilenince aynı maça dönülür", async ({ browser }) => {
+  const a = await newPlayer(browser, "Ada");
+  const b = await newPlayer(browser, "Bora");
+  await goQuick(a.page);
+  await goQuick(b.page);
+  await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  await a.page.reload();
+  const got = a.page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  await goOnline(a.page);
+  await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  await expect(a.page.locator(".game-root")).toContainText("Bora");
+  await a.ctx.close(); await b.ctx.close();
 });

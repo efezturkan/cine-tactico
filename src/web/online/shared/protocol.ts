@@ -21,9 +21,31 @@ export interface PublicRoom { code: string; name: string; mode: RoomMode; lane: 
 export const SHOT_CLOCK_MS = 12_000;
 /** Ağ gecikmesi payı: bu kadar geç gelen cevap kabul edilir */
 export const CLOCK_GRACE_MS = 800;
-export const QUEUE_TTL_S = 20;
+/** Bağlantı sinyali (hb) süresi: sekmesi kapanan oyuncu/kurucu bu kadar sonra "yok" sayılır. İstemci en az bunun yarısı sıklıkta yoklar. */
+export const QUEUE_TTL_S = 30;
 export const MATCH_TTL_S = 1800;
-export const POLL_MS = 1000;
+/**
+ * Yoklama aralıkları (ücretsiz Redis kotası: ayda 500K komut). Maç içinde sırası olan oyuncu sık yoklamaz:
+ * kendi sırasında 15 sn'de bir nabız, rakibin sırasında 3 sn, süre dolunca hemen.
+ */
+export const POLL_WAIT_MS = 3000;
+export const POLL_OWN_TURN_MS = 15_000;
+export const POLL_HOST_MS = 4000;
+export const POLL_LOBBY_MS = 8000;
+/** Hızlı eşleşmede rakip bulunamazsa arama bu kadar sonra bırakılır (botla oyna önerilir). */
+export const QUICK_SEARCH_MAX_S = 90;
+export const POLL_MS = POLL_WAIT_MS;
+
+/** Güvenli sınırlar: ücretsiz katmanda fatura/çökme olmasın. Env ile (ONLINE_*) değiştirilebilir. */
+export interface Limits {
+  /** Günde en çok kaç online maç başlar (Redis komut bütçesi: maç başına ~600 komut) */
+  dailyMatches: number;
+  /** Aynı anda listelenen en çok açık oda */
+  publicRooms: number;
+  /** 15 dakikada en çok kaç oda kurulur (özel + açık) */
+  roomsPer15Min: number;
+}
+export const DEFAULT_LIMITS: Limits = { dailyMatches: 30, publicRooms: 20, roomsPer15Min: 150 };
 
 export type Side = "X" | "O";
 

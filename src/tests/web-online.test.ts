@@ -170,6 +170,58 @@ async function main() {
   }
   void shared;
 
+  // ── Ücretsiz katman koruması: tavanlar, takılı oda yok ────────────────────────────
+  {
+    let t = 5_000_000, ipn = 0;
+    const st = memoryStore(() => t);
+    const c = async (op: string, method: "GET" | "POST", payload: Record<string, unknown>, limits: Record<string, number> = {}) => {
+      const ip = `10.1.0.${(ipn++ % 200) + 1}`;
+      const q = method === "GET" ? "&" + new URLSearchParams(payload as Record<string, string>).toString() : "";
+      const res = await handle(new Request(`http://x/api/online?op=${op}${q}`, { method, headers: { "x-forwarded-for": ip, "content-type": "application/json" }, body: method === "POST" ? JSON.stringify(payload) : undefined }), st, t, limits);
+      return { status: res.status, body: (await res.json()) as any };
+    };
+    const P = (n: number) => n.toString(16).padStart(2, "0").repeat(16);
+
+    // Açık oda tavanı
+    const lim = { publicRooms: 2 };
+    const o1 = await c("room-create", "POST", { pid: P(1), name: "A", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
+    const o2 = await c("room-create", "POST", { pid: P(2), name: "B", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
+    const o3 = await c("room-create", "POST", { pid: P(3), name: "C", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
+    assert(o1.status === 200 && o2.status === 200 && o3.status === 503 && o3.body.error === "lobby-full", "açık oda tavanı: dolunca temiz 'lobby-full' (503)");
+    const lst = await c("rooms-list", "GET", { pid: P(9) }, lim);
+    assert(lst.body.rooms.length === 2, "açık oda listesi tavan kadar");
+
+    // Sahibi giderse (hb 30 sn) oda listeden düşer ve katılınamaz
+    t += 40_000;
+    const lst2 = await c("rooms-list", "GET", { pid: P(9) }, lim);
+    assert(lst2.body.rooms.length === 0, "sahibi kopan oda listede görünmez (sekme kapandı)");
+    const dead = await c("room-join", "POST", { pid: P(8), name: "Z", code: o1.body.code }, lim);
+    assert(dead.status === 404 && dead.body.error === "room-gone", "sahibi kopan odaya katılınamaz (room-gone)");
+
+    // Çıkış odayı kapatır ve listeden siler
+    const o4 = await c("room-create", "POST", { pid: P(4), name: "D", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
+    const l4 = await c("rooms-list", "GET", { pid: P(9) }, lim);
+    assert(l4.body.rooms.some((r: any) => r.code === o4.body.code), "yeni açık oda listede");
+    await c("leave", "POST", { pid: P(4) }, lim);
+    const l5 = await c("rooms-list", "GET", { pid: P(9) }, lim);
+    assert(!l5.body.rooms.some((r: any) => r.code === o4.body.code), "leave odayı listeden siler");
+    const j4 = await c("room-join", "POST", { pid: P(7), name: "Y", code: o4.body.code }, lim);
+    assert(j4.status === 404, "leave sonrası oda kapalı");
+
+    // Günlük maç tavanı
+    const dl = { dailyMatches: 1 };
+    const a1 = await c("join", "POST", { pid: P(11), name: "A", mode: "CLASSIC" }, dl);
+    const a2 = await c("join", "POST", { pid: P(12), name: "B", mode: "CLASSIC" }, dl);
+    assert(a1.body.status === "waiting" && a2.body.status === "matched", "tavan altında eşleşir");
+    const a3 = await c("join", "POST", { pid: P(13), name: "C", mode: "CLASSIC" }, dl);
+    const a4 = await c("join", "POST", { pid: P(14), name: "D", mode: "CLASSIC" }, dl);
+    assert(a4.status === 503 && a4.body.error === "day-full" || a3.status === 503, "günlük maç tavanı dolunca 'day-full' (503), çökme yok");
+    // Kendi odasına katılma
+    const so = await c("room-create", "POST", { pid: P(21), name: "S", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: false }, { dailyMatches: 99 });
+    const sj = await c("room-join", "POST", { pid: P(21), name: "S", code: so.body.code }, { dailyMatches: 99 });
+    assert(sj.status === 409 && sj.body.error === "room-self", "kendi odana katılamazsın");
+  }
+
   // Platformdan bağımsızlık: shared/ ve server/ tarayıcı API'si kullanmaz (yalnız client/ kullanır)
   const fs = await import("node:fs");
   const path = await import("node:path");

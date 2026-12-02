@@ -14,15 +14,38 @@ Durum: yerelde tam çalışıyor ve test edildi; canlı depo (Redis) hesap şart
 ## Kapsam
 Klasik Düello ve Sinefil Konsept. Ters Kadraj (oyuncu adı yazılan mod) ve Günlük Kadraj online değil. Altın Makara yerine foto-finiş (kare başı ortalama nadirlik) kararı verir.
 
-## Sınırlar ve ölçek
-- Yoklama (1 sn) basit ve güvenilir ama komut harcar: maç başına yaklaşık 4-6 komut/sn. Ücretsiz katman yoğunlukta dolar; ölçek büyürse sunucu kaynaklı olay akışına (SSE) geçilir.
-- Hız sınırı: IP başına 10 sn'de 120 istek.
-- Gizlilik: oyuncu adı (rastgele "Guest1234" ya da profildeki takma ad) maç boyunca ve en çok 30 dk sunucuda durur. Hesap, e-posta, cihaz kimliği yok. `/privacy` metni canlıya çıkmadan güncellenmeli.
-- Kopmuş oyuncu tespiti ve yeniden bağlanma basit: 15 sn.
+## Sınırlar ve ölçek (tam ücretsiz plan)
+
+Hedef: fatura çıkmasın, kota dolunca çökme değil temiz uyarı olsun. Upstash ücretsiz plan: ayda 500 bin komut. Plan seçilirken **ücretsiz plan** seçilmeli (PAYG kapalı kalmalı).
+
+| Ne | Değer |
+|---|---|
+| Bekleme yoklaması (hızlı eşleş) | 3 sn, en çok 90 sn; rakip yoksa "rakip bulunamadı" + botla oyna |
+| Bekleme yoklaması (oda kuran) | 4 sn, en çok 15 dk; sonra oda kapanır |
+| Maçta rakibin sırası | 3 sn |
+| Maçta kendi sıram | 15 sn (süre dolduysa 1,5 sn) |
+| Sekme arka plandaysa | 15 sn; açık oda listesi durur |
+| Açık oda listesi | 8 sn, yalnız lobi açık ve sekme görünürken; sunucuda 4 sn önbellek |
+| Hız sınırı | bellekte (Redis komutu harcamaz): IP başına 10 sn'de 120 istek, katılma 12/dk, oda kurma 8/dk |
+| Açık oda tavanı | 20 (`ONLINE_PUBLIC_ROOM_CAP`); dolunca `lobby-full` (503) |
+| Oda kurma tavanı | 15 dk'da 150 |
+| Günlük maç tavanı | 30 (`ONLINE_DAILY_MATCH_CAP`); dolunca `day-full` (503), istemci "bugün doldu, botla oyna" der |
+| Tahmini maliyet | maç başına yaklaşık 550-700 komut; günde 30 maç ≈ 20 bin komut, ayda en çok yaklaşık 500 bin altı |
+
+### Odalar takılı kalmaz
+- Her bekleyen oyuncunun kalp atışı (`hb:`) 30 sn TTL'dir. Sekme kapanır, ağ kesilir, telefon uyursa 30 sn sonra oda listeden düşer ve katılınamaz (`room-gone`).
+- Sekme kapanırken `pagehide` ile `leave` işaret isteği gider: oda ve sıra anında kapanır (ulaşmazsa TTL devreye girer).
+- Lobiden/odadan çıkınca `leave` odayı ve açık liste kaydını siler. Aynı kişi ikinci oda kurarsa eskisi kapanır.
+- Tüm anahtarların TTL'i vardır: oda 15 dk, maç 30 dk, bilet 2 dk, açık oda dizini 15 dk. Kalıcı anahtar yok.
+- Sayfa yenilenirse süren maça (`sessionStorage`) otomatik dönülür.
+
+### Kimlik
+- Oyuncu adı profil kartındaki addır (lobide ya da profilden değişir; "Rastgele" düğmesi vardır). Maç sonucu yerel olarak sayılır ve İstatistikler sayfasında "Online maç / galibiyet / kazanma" olarak görünür. Sunucuda hesap, e-posta, cihaz kimliği yok; ad maç boyunca en çok 30 dk durur.
+- Kopmuş oyuncu: 45 sn sonra hükmen.
 
 ## Test
-- `src/tests/web-online.test.ts`: eşleşme, kimlik, sıra, doğru/yanlış hamle, süre aşımı, kopma, hız sınırı (26 kontrol).
-- `e2e/tests/online.spec.ts`: iki tarayıcı, gerçek arayüz, eşleşme ve sıra değişimi.
+- `src/tests/web-online.test.ts`: eşleşme, kimlik, sıra, doğru/yanlış hamle, süre aşımı, kopma, hız sınırı (tavanlar, takılı oda, leave, hız sınırı dahil 55 kontrol).
+- `e2e/tests/online.spec.ts` (11 test; chromium + webkit): iki tarayıcı, eşleşme, sıra, oda kur/katıl, dolu oda, ad kalıcılığı, sekme kapanınca oda kalkar, yenilemede maça dönüş.
 
 ## Odalar (özel ve açık)
 

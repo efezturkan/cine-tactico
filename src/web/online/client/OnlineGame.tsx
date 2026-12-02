@@ -10,8 +10,10 @@ import type { CellAnswer, Movie, PlayerSymbol } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
-import { OnlineLobby, loadNick, saveNick, MODE_LABEL, LANE_LABEL, clockLabel } from "./OnlineLobby";
-import { CLOCK_GRACE_MS, POLL_MS, DEFAULT_ROOM, DISCONNECT_S, OnlineMode, PublicMatch, RoomSettings, Side, WireCell } from "../shared/protocol";
+import { OnlineLobby, MODE_LABEL, LANE_LABEL, clockLabel } from "./OnlineLobby";
+import { activeMatch, recordOnlineResult } from "./onlineRecord";
+import { cleanNick } from "../shared/nicknames";
+import { CLOCK_GRACE_MS, POLL_WAIT_MS, POLL_HOST_MS, POLL_OWN_TURN_MS, QUICK_SEARCH_MAX_S, DEFAULT_ROOM, OnlineMode, PublicMatch, RoomSettings, Side, WireCell } from "../shared/protocol";
 
 const flip = (s: Side): PlayerSymbol => s as PlayerSymbol;
 
@@ -24,11 +26,13 @@ interface Props {
   onPlayBot: () => void;
   onOpenProfile: () => void;
   onOpenHelp: () => void;
+  /** Lobide ad değişince profil kartındaki ad da değişir (tek kimlik). */
+  onRename: (name: string) => void;
   /** Davet bağlantısından gelen oda kodu: doğrudan o odaya katılır. */
   initialRoom?: string;
 }
 
-type Intent = { kind: "choose" } | { kind: "quick" } | { kind: "create"; cfg: RoomSettings; pub: boolean } | { kind: "join"; code: string };
+type Intent = { kind: "choose" } | { kind: "resume"; id: string } | { kind: "quick" } | { kind: "create"; cfg: RoomSettings; pub: boolean } | { kind: "join"; code: string };
 
 /**
  * Misafir online maç: eşleşme + sunucu hakemli oyun.
@@ -37,9 +41,13 @@ type Intent = { kind: "choose" } | { kind: "quick" } | { kind: "create"; cfg: Ro
 export function OnlineGame(props: Props) {
   const { dict, locale } = useTranslation();
   const isEn = locale === "en";
-  const [intent, setIntent] = useState<Intent>(() => (props.initialRoom ? { kind: "join", code: props.initialRoom } : { kind: "choose" }));
+  const [intent, setIntent] = useState<Intent>(() => {
+    if (props.initialRoom) return { kind: "join", code: props.initialRoom };
+    const live = activeMatch.get(); // sekme yenilendiyse süren maça dön
+    return live ? { kind: "resume", id: live } : { kind: "choose" };
+  });
   const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [errKind, setErrKind] = useState<"net" | "room-gone" | "room-full" | "room-self">("net");
+  const [errKind, setErrKind] = useState<"net" | "room-gone" | "room-full" | "room-self" | "no-opponent" | "day-full" | "lobby-full" | "busy">("net");
   const [copied, setCopied] = useState(false);
   const [phase, setPhase] = useState<"searching" | "playing" | "error">("searching");
   const [waited, setWaited] = useState(0);
@@ -54,10 +62,15 @@ export function OnlineGame(props: Props) {
   const [searchEpoch, setSearchEpoch] = useState(0);
   const matchIdRef = useRef<string | null>(null);
   const busyRef = useRef(false);
-  const [name, setNameState] = useState<string>(() => loadNick());
-  const setName = (n: string) => { setNameState(n); saveNick(n); };
-  // Boş bırakılırsa rastgele sinema takma adı kalır (loadNick zaten bir ad üretir)
-  const playName = name.trim() || "Guest";
+  // Tek kimlik: ad profil kartındaki addır (ProfileModal'dan da değiştirilir)
+  const name = props.profile.username;
+  const setName = (n: string) => props.onRename(n);
+  const playName = cleanNick(name) || "Guest";
+  const lastFetchRef = useRef(0);
+  const matchRef = useRef<PublicMatch | null>(null);
+  const skewRef = useRef(0);
+  matchRef.current = match;
+  skewRef.current = skew;
 
   // ── 1. Eşleşme: hızlı sıra ya da özel oda; 1 sn'de bir durum sor ──────────────────
   useEffect(() => {
@@ -76,38 +89,60 @@ export function OnlineGame(props: Props) {
     const matched = (id: string) => {
       if (dead || matchIdRef.current) return;
       matchIdRef.current = id;
+      activeMatch.set(id);
       void online.match(id).then((m) => {
         if (dead) return;
+        lastFetchRef.current = Date.now();
         setSkew(m.serverNow - Date.now());
         setMatch(m);
+        setIntro(m.version === 0);
         setPhase("playing");
-      }).catch(() => !dead && setPhase("error"));
-    };
-    const poll = (withMode: boolean) => {
-      timer = setInterval(() => {
-        setWaited(Math.floor((Date.now() - started) / 1000));
-        online.status(playName, withMode ? props.mode : undefined).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
-      }, POLL_MS);
+      }).catch(() => { activeMatch.clear(); if (!dead) setPhase("error"); });
     };
     const fail = (e: unknown) => {
       if (dead) return;
       const msg = String((e as Error)?.message ?? "");
-      setErrKind(msg === "room-gone" || msg === "404" ? "room-gone" : msg === "room-full" ? "room-full" : msg === "room-self" ? "room-self" : "net");
+      setErrKind(
+        msg === "room-gone" || msg === "404" ? "room-gone"
+        : msg === "room-full" ? "room-full" : msg === "room-self" ? "room-self"
+        : msg === "day-full" ? "day-full" : msg === "lobby-full" ? "lobby-full"
+        : msg === "busy" || msg === "rate" || msg === "503" || msg === "429" ? "busy" : "net"
+      );
       setPhase("error");
+    };
+    // Bekleme yoklaması: 2 komutluk `status`; rakip bulunamazsa ya da oda süresi dolarsa bırakılır
+    const poll = (everyMs: number, maxS: number, onGiveUp: () => void) => {
+      timer = setInterval(() => {
+        const sec = Math.floor((Date.now() - started) / 1000);
+        setWaited(sec);
+        if (sec >= maxS) {
+          if (timer) clearInterval(timer);
+          void online.leave().catch(() => {});
+          onGiveUp();
+          return;
+        }
+        online.status(playName).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
+      }, everyMs);
     };
 
     if (intent.kind === "quick") {
       online.join(playName, props.mode).then((r) => {
         if (dead) return;
         if (r.status === "matched") return matched(r.matchId);
-        poll(true);
+        poll(POLL_WAIT_MS, QUICK_SEARCH_MAX_S, () => !dead && (setErrKind("no-opponent"), setPhase("error")));
       }).catch(fail);
     } else if (intent.kind === "create") {
       online.roomCreate(playName, intent.cfg, intent.pub).then((r) => {
         if (dead) return;
         setRoomCode(r.code);
-        poll(false);
+        poll(POLL_HOST_MS, 900, () => !dead && (setErrKind("room-gone"), setPhase("error")));
       }).catch(fail);
+    } else if (intent.kind === "resume") {
+      online.match(intent.id).then((m) => {
+        if (dead) return;
+        if (m.winner !== null) { activeMatch.clear(); setIntent({ kind: "choose" }); return; }
+        matched(intent.id);
+      }).catch(() => { activeMatch.clear(); if (!dead) setIntent({ kind: "choose" }); });
     } else {
       online.roomJoin(playName, intent.code).then((r) => {
         if (dead) return;
@@ -115,25 +150,43 @@ export function OnlineGame(props: Props) {
       }).catch(fail);
     }
 
+    // Sekme kapanırsa oda/sıra anında kapanır (kapanamazsa 30 sn sonra kendiliğinden düşer)
+    const onHide = () => { if (!matchIdRef.current) online.leaveBeacon(); };
+    window.addEventListener("pagehide", onHide);
+
     return () => {
       dead = true;
+      window.removeEventListener("pagehide", onHide);
       if (timer) clearInterval(timer);
       if (!matchIdRef.current) void online.leave().catch(() => {});
     };
   }, [playName, props.mode, searchEpoch, intent]);
 
-  // ── 2. Maç: 1 sn'de bir sunucu durumu; bitince durur ─────────────────────────────
+  // ── 2. Maç: uyarlamalı yoklama (rakibin sırasında 3 sn, kendi sırada 15 sn, sekme arkadaysa 15 sn) ──
   useEffect(() => {
     if (phase !== "playing" || !match || match.winner !== null) return;
     const t = setInterval(() => {
       if (busyRef.current || !matchIdRef.current) return;
+      const m0 = matchRef.current;
+      const mine = !!m0 && m0.turn === me;
+      const overdue = !!m0 && m0.deadline > 0 && Date.now() + skewRef.current > m0.deadline;
+      const every = document.hidden ? POLL_OWN_TURN_MS : mine ? (overdue ? POLL_WAIT_MS / 2 : POLL_OWN_TURN_MS) : POLL_WAIT_MS;
+      if (Date.now() - lastFetchRef.current < every - 200) return;
+      lastFetchRef.current = Date.now();
       online.match(matchIdRef.current).then((m) => {
         setSkew(m.serverNow - Date.now());
         setMatch((prev) => (prev && prev.version > m.version ? prev : m));
       }).catch(() => {});
-    }, POLL_MS);
+    }, 1000);
     return () => clearInterval(t);
   }, [phase, match?.winner, match?.id]);
+
+  // Maç bitince: kayıtlı maçı bırak, sonucu bir kez yerel kayda yaz
+  useEffect(() => {
+    if (!match || match.winner === null) return;
+    activeMatch.clear();
+    recordOnlineResult(match.id, match.winner === "DRAW" ? "DRAW" : match.winner === me ? "WIN" : "LOSS");
+  }, [match?.winner, match?.id]);
 
   // Saat görüntüsü: 250 ms'de bir yeniden çiz
   useEffect(() => {

@@ -1117,6 +1117,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           }}
           onOpenProfile={() => setShowProfile(true)}
           onOpenHelp={() => setShowHelp(true)}
+          onRename={(n) => { if (n.trim()) handleUpdateProfile({ username: n }); }}
         />
         <GlobalModals {...globalModalsProps} />
       </>

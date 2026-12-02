@@ -4,24 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { online } from "./client";
 import { cleanNick, randomCinemaNick } from "../shared/nicknames";
-import { DEFAULT_ROOM, ROOM_CODE_LEN } from "../shared/protocol";
+import { DEFAULT_ROOM, ROOM_CODE_LEN, POLL_LOBBY_MS } from "../shared/protocol";
 import type { ClockSeconds, Lane, PublicRoom, RoomMode, RoomSettings } from "../shared/protocol";
-
-const NICK_KEY = "crosscut_guest_nick";
-
-/** Takma ad: kayıtlıysa o, yoksa rastgele sinema takma adı. Hesap yok; yalnızca bu cihazda durur. */
-export function loadNick(): string {
-  try {
-    const have = cleanNick(localStorage.getItem(NICK_KEY));
-    if (have) return have;
-  } catch { /* depolama kapalı */ }
-  const fresh = randomCinemaNick();
-  try { localStorage.setItem(NICK_KEY, fresh); } catch { /* depolama kapalı */ }
-  return fresh;
-}
-export function saveNick(n: string) {
-  try { localStorage.setItem(NICK_KEY, cleanNick(n)); } catch { /* depolama kapalı */ }
-}
 
 export const LANE_LABEL: Record<Lane, { tr: string; en: string }> = {
   CAYLAK: { tr: "Popüler Gişe", en: "Popular Box Office" },
@@ -78,14 +62,18 @@ export function OnlineLobby(p: Props) {
   const [isPublic, setIsPublic] = useState(false);
   const [code, setCode] = useState("");
   const [rooms, setRooms] = useState<PublicRoom[]>([]);
+  // Ad profil kartıyla aynıdır: burada değiştirmek profilini de değiştirir. Boş bırakılırsa eski ad kalır.
+  const [text, setText] = useState(p.name);
+  useEffect(() => setText(p.name), [p.name]);
 
-  // Açık odalar: lobi açıkken 3 sn'de bir tazele
+  // Açık odalar: lobi açıkken ve sekme görünürken 8 sn'de bir tazele; sekme arka plandaysa durur (komut bütçesi)
   useEffect(() => {
     let dead = false;
-    const load = () => online.roomsList().then((r) => !dead && setRooms(r.rooms)).catch(() => {});
+    const load = () => { if (!document.hidden) online.roomsList().then((r) => !dead && setRooms(r.rooms)).catch(() => {}); };
     load();
-    const t = setInterval(load, 3000);
-    return () => { dead = true; clearInterval(t); };
+    const t = setInterval(load, POLL_LOBBY_MS);
+    document.addEventListener("visibilitychange", load);
+    return () => { dead = true; clearInterval(t); document.removeEventListener("visibilitychange", load); };
   }, []);
 
   const t = (tr: string, en: string) => (isEn ? en : tr);
@@ -96,19 +84,23 @@ export function OnlineLobby(p: Props) {
       <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center gap-5 px-6 py-8 text-center">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">{t("Online oyna", "Play online")}</h1>
 
-        <label className="text-left">
+        <div className="text-left">
           <span className="mb-1.5 block text-xs uppercase tracking-wider text-[#A5A8B0]">{t("Takma adın", "Your nickname")}</span>
-          <input
-            value={p.name}
-            onChange={(e) => p.onName(cleanNick(e.target.value))}
-            maxLength={18}
-            autoComplete="off"
-            spellCheck={false}
-            className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-[#E8E6E1]"
-            data-testid="online-nick"
-          />
-          <span className="mt-1 block text-xs text-[#A5A8B0]">{t("Hesap yok. Boş bırakırsan rastgele bir ad verilir.", "No account. Leave it empty for a random name.")}</span>
-        </label>
+          <span className="flex gap-2">
+            <input
+              value={text}
+              onChange={(e) => { const c = cleanNick(e.target.value); setText(c); if (c) p.onName(c); }}
+              onBlur={() => { if (!text.trim()) setText(p.name); }}
+              maxLength={18}
+              autoComplete="off"
+              spellCheck={false}
+              className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-[#E8E6E1]"
+              data-testid="online-nick"
+            />
+            <Button variant="secondary" type="button" onClick={() => { const n = randomCinemaNick(); setText(n); p.onName(n); }} data-testid="online-nick-random">{t("Rastgele", "Random")}</Button>
+          </span>
+          <span className="mt-1 block text-xs text-[#A5A8B0]">{t("Hesap yok. Bu ad Sinefil Kartı'nda da görünür.", "No account. This name also shows on your Cinephile Card.")}</span>
+        </div>
 
         <Button variant="primary" onClick={p.onQuick} data-testid="online-quick">{t("Hızlı eşleş", "Quick match")}</Button>
 
