@@ -209,6 +209,8 @@ export function GameView(props: GameViewProps) {
           onComplete={handleIntroComplete}
           onPhaseChange={setIntroPhase}
           isMuted={props.muted}
+          skippable={process.env.NEXT_PUBLIC_APP_TARGET === "web"}
+          skipLabel={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (isEn ? "Tap to skip" : "Atlamak için dokun") : ""}
         />
       )}
 

@@ -10,6 +10,13 @@ const limits = {
   ...(num(env.ONLINE_DAILY_MATCH_CAP) !== undefined ? { dailyMatches: num(env.ONLINE_DAILY_MATCH_CAP)! } : {}),
   ...(num(env.ONLINE_PUBLIC_ROOM_CAP) !== undefined ? { publicRooms: num(env.ONLINE_PUBLIC_ROOM_CAP)! } : {}),
 };
-const run = (req: Request) => handle(req, store, Date.now(), limits);
+// Depo (Redis) kotası dolar ya da erişilemezse çökme değil temiz "yoğun" yanıtı: istemci uyarı gösterir, bot seçeneği kalır.
+const run = async (req: Request) => {
+  try {
+    return await handle(req, store, Date.now(), limits);
+  } catch {
+    return new Response(JSON.stringify({ error: "busy" }), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
+};
 export const GET = run;
 export const POST = run;

@@ -11,6 +11,9 @@ interface ClapperCountdownProps {
   onImpact?: () => void;
   isMuted?: boolean;
   onPhaseChange?: (phase: IntroPhase) => void;
+  /** Yalnızca web: dokunma/tıklama/tuş klaketi hemen bitirir. iOS 1.0.0'da kapalı (atlanamaz akış korunur). */
+  skippable?: boolean;
+  skipLabel?: string;
 }
 
 export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
@@ -18,6 +21,8 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
   onImpact,
   isMuted = false,
   onPhaseChange,
+  skippable = false,
+  skipLabel = "",
 }) => {
   const [isLetterboxOpen, setIsLetterboxOpen] = useState<boolean>(true);
   const isCompletedRef = useRef<boolean>(false);
@@ -98,6 +103,22 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
     }, 160);
   }, [completeCountdown, safePlayAudio, safePlayHaptic]);
 
+  const skippedRef = useRef<boolean>(false);
+  const skip = useCallback(() => {
+    if (!skippable || skippedRef.current || isCompletedRef.current) return;
+    skippedRef.current = true;
+    triggerActionAndComplete(); // normal bitiş sekansı (~0,36 sn): sayaç ve ses akışı bozulmaz
+  }, [skippable, triggerActionAndComplete]);
+
+  useEffect(() => {
+    if (!skippable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); skip(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [skippable, skip]);
+
   // ── TEMPO KURALI (Toplam sekans <= 3.2 sn) ───
   // Mount anında tek seferlik başlar; dokunmaya duyarsız (unskippable) doğal akışında tamamlanır
   useEffect(() => {
@@ -149,17 +170,28 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          skip();
         }}
         onTouchStart={(e) => {
           e.preventDefault();
           e.stopPropagation();
         }}
-        className="fixed inset-0 z-40 select-none cursor-default overflow-hidden pointer-events-auto"
+        onTouchEnd={() => skip()}
+        role={skippable ? "button" : undefined}
+        aria-label={skippable ? skipLabel : undefined}
+        data-testid={process.env.NEXT_PUBLIC_APP_TARGET === "web" && skippable ? "clapper-skip" : undefined}
+        className={`fixed inset-0 z-40 select-none overflow-hidden pointer-events-auto ${skippable ? "cursor-pointer" : "cursor-default"}`}
         style={{
           background: "transparent",
           touchAction: "none",
         }}
-      />
+      >
+        {skippable && (
+          <span className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center text-xs tracking-widest uppercase text-[#E8E6E1]/60">
+            {skipLabel}
+          </span>
+        )}
+      </div>
     </>
   );
 };

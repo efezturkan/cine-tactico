@@ -46,3 +46,14 @@ Kanıt: `src/tests/release-bundle.test.ts` iOS çıktısında çevrimiçi kod, o
 - App Store bağlantısı: iOS onayı gelince Vercel ortam değişkeni `NEXT_PUBLIC_APP_STORE_URL=https://apps.apple.com/...` verilip yeniden derlenir; alt bilgide "iOS uygulamasını indir" bağlantısı çıkar. Boşsa hiçbir şey çıkmaz. `next.config.js` yalnızca `https://apps.apple.com/` ile başlayan değeri kabul eder. Özellik bayrağı yok; iOS paketine girmez (rozet bileşeni web hedefinde).
 - Bot politikası tek yerde: `src/data/crawlerPolicy.json` (`trainingBots`, `scraperClients`, `allowedBots`). `robots.txt`, API'nin 403 listesi ve `vercel.json` içindeki kullanıcı ajanı yönlendirmesi buradan beslenir; `vercel.json` regex'i elle eşlenir, `e2e/tests/protection.spec.ts` ikisinin uyumunu denetler.
 - Sayfa düzeyinde hız sınırı statik CDN'de yoktur: Vercel Firewall'da (panel) "rate limit" kuralı önerilir; API'de bellek içi sınır vardır.
+
+## Geçmiş ve dal düzeni (iki taraf karışmaz)
+| Ne | Nerede | Kural |
+|---|---|---|
+| iOS 1.0.0 (App Review'da) | `release/v1.0.0-b5` ve etiketleri | Web işi buraya **hiç** girmez; yalnız App Review düzeltmeleri |
+| Web sürümü | `feat/web-desktop-shell` (release/v1.0.0-b5'ten dallandı, yalnız ileri) | Her şey `NEXT_PUBLIC_APP_TARGET=web` ile kapılı; commit'ler küçük ve konu başına |
+| iOS'a taşıma (1.0.1) | onay sonrası yeni dal `release/v1.0.1` + yeni hedef `ios-full` | Web dalından özellik özellik taşınır (`git cherry-pick`/birleştirme), `ios-offline` hedefi değişmez |
+| Kanıt | `src/tests/release-bundle.test.ts` (13/13) | iOS paketinde online/oda/web ifadesi çıkarsa `npm run gate` kırmızı olur |
+| Paylaşılan dosyalar | `GameView`, `ClapperCountdown`, `MatchFoundModal`, `WebFooter` | Web davranışı yalnız satır içi `process.env.NEXT_PUBLIC_APP_TARGET === "web"` ile açılır; iOS çıktısı aynı kalır |
+
+Web'e özel davranışlar (iOS 1.0.0'da kapalı): klaket ve rakip tanıtımı dokunarak atlanır, kendi kanonik adresli gizlilik/destek sayfaları, App Store bağlantı alanı, çevrimiçi katman.

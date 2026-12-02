@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { audio } from "@/utils/audio";
 import { Swords, Film } from "lucide-react";
 import { UserProfile, AVATAR_OPTIONS } from "@/types/profile";
@@ -36,6 +36,12 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
   const isEn = locale === "en";
 
   const [, setCountdown] = useState<number>(3);
+  const finishedRef = useRef(false);
+  const finish = () => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    onCountdownComplete();
+  };
 
   const userAvatar =
     AVATAR_OPTIONS.find((a) => a.id === userProfile.avatarId) || AVATAR_OPTIONS[0];
@@ -45,6 +51,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setCountdown(3);
+      finishedRef.current = false;
       return;
     }
 
@@ -55,16 +62,24 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
     const timer = setTimeout(() => {
       setCountdown(0);
       audio.playCombo(3);
-      onCountdownComplete();
+      finish();
     }, 1500);
 
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, onCountdownComplete]);
 
   if (!isOpen) return null;
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-200 select-none">
+    <div
+      role="dialog"
+      aria-modal="true"
+      // Yalnızca web: dokununca rakip tanıtımı atlanır (iOS 1.0.0'da kapalı)
+      onClick={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? finish : undefined}
+      data-testid={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "match-found" : undefined}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-200 select-none"
+    >
       <div
         className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center relative text-[#F1EEE7] overflow-hidden"
         style={{

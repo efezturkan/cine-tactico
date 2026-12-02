@@ -70,3 +70,36 @@ test("ilk oyun: giriş duvarı yok, ana sayfadan klaket dahil 5 sn içinde oyun 
   expect(took).toBeLessThan(5000);
   expect((await page.locator("body").innerText()).toLowerCase()).not.toMatch(/sign in|log in|oturum aç|kayıt ol/);
 });
+
+test("klaket açılışı dokunarak atlanır (web)", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  await page.goto("/");
+  const got = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  await page.locator('[data-testid="hero-start-duel-btn"]:visible, [data-testid="desktop-start-duel-btn"]:visible').first().click();
+  await page.getByTestId("opponent-confirm-play").click();
+  const tStart = Date.now();
+  await page.getByTestId("match-found").click({ timeout: 4000 }).catch(() => {}); // rakip tanıtımı atlanır
+  const skip = page.getByTestId("clapper-skip");
+  await expect(skip).toBeVisible({ timeout: 4000 });
+  const t0 = Date.now();
+  await skip.click();
+  await expect(skip).toHaveCount(0, { timeout: 2000 });
+  expect(Date.now() - t0).toBeLessThan(1500);
+  await expect(page.locator(".game-root")).toBeVisible();
+  // Atlama sonrası ilk hamle ekranı: kuyruk + tanıtım + klaket olmadan 4 sn içinde
+  expect(Date.now() - tStart).toBeLessThan(4500);
+});
+
+test("kanonik adresler: her sayfa kendi adresine işaret eder, hepsi üretim alan adında", async ({ request }) => {
+  for (const p of ["/", "/daily", "/archive", "/stats", "/boards", "/privacy", "/support"]) {
+    const html = await (await request.get(p)).text();
+    const m = html.match(/rel="canonical" href="([^"]*)"/);
+    expect(m?.[1], p).toBe(`https://crosscutgame.vercel.app${p === "/" ? "" : p}`);
+    expect(html).toContain('og:image" content="https://crosscutgame.vercel.app/og-image.png"');
+  }
+  const sm = await (await request.get("/sitemap.xml")).text();
+  const hosts = [...sm.matchAll(/<loc>https?:\/\/([^/<]+)/g)].map((x) => x[1]);
+  expect(hosts.length).toBeGreaterThan(10);
+  expect(new Set(hosts)).toEqual(new Set(["crosscutgame.vercel.app"]));
+});
