@@ -32,6 +32,9 @@ Hedef: fatura çıkmasın, kota dolunca çökme değil temiz uyarı olsun. Upsta
 | Günlük maç tavanı | 30 (`ONLINE_DAILY_MATCH_CAP`); dolunca `day-full` (503), istemci "bugün doldu, botla oyna" der |
 | Tahmini maliyet | maç başına yaklaşık 550-700 komut; günde 30 maç ≈ 20 bin komut, ayda en çok yaklaşık 500 bin altı |
 
+### Vercel Firewall (panelde yayında, kodda değil)
+Kural `online-api-rate-limit`: yol `/api/online` ile başlıyorsa IP başına 60 sn'de 80 istekten sonra 429. Bir oyuncu normalde dakikada yaklaşık 25 istek atar. Görmek/kapatmak için: `vercel firewall rules list`, `vercel firewall rules disable online-api-rate-limit` (ardından `publish`). Uygulama içi sınır (10 sn'de 120) ayrıca durur; AI/kazıma istemcileri API'de 403 alır.
+
 ### Odalar takılı kalmaz
 - Her bekleyen oyuncunun kalp atışı (`hb:`) 30 sn TTL'dir. Sekme kapanır, ağ kesilir, telefon uyursa 30 sn sonra oda listeden düşer ve katılınamaz (`room-gone`).
 - Sekme kapanırken `pagehide` ile `leave` işaret isteği gider: oda ve sıra anında kapanır (ulaşmazsa TTL devreye girer).
