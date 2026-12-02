@@ -19,6 +19,8 @@ interface XoxBoardProps {
   shakingCellIndex?: number | null;
   isReviewMode?: boolean;
   selectedReviewCellIndex?: number | null;
+  /** Web: kriter başlığına dokununca bilgi kartı. Verilmezse başlıklar düz kalır (iOS). */
+  onCriterionInfo?: (crit: Criterion) => void;
 }
 
 /**
@@ -77,6 +79,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
   shakingCellIndex = null,
   isReviewMode = false,
   selectedReviewCellIndex = null,
+  onCriterionInfo,
 }) => {
   const { tCriterion, locale, dict } = useTranslation();
 
@@ -134,7 +137,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
       iconElement = <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#D9A441]/70" />;
     }
 
-    return (
+    const header = (
       <div className="flex flex-col items-center justify-center text-center w-full h-full px-0 py-0.5 sm:p-1 md:p-1.5 select-none min-w-0 overflow-hidden">
         {/* İnce Çerçeveli KARE (Yüzey-2 Zemin, Altın %70 Harf / Çizgi İkon) */}
         <div className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-md bg-[#181B22] border border-white/10 flex items-center justify-center shrink-0 mb-0.5 sm:mb-1">
@@ -149,6 +152,17 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
           {tCriterion(crit.label)}
         </span>
       </div>
+    );
+    if (!onCriterionInfo) return header;
+    return (
+      <button
+        type="button"
+        onClick={() => onCriterionInfo(crit)}
+        aria-label={`${tCriterion(crit.label)}: ${isEn ? "show info" : "bilgi göster"}`}
+        className="w-full h-full rounded-lg hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+      >
+        {header}
+      </button>
     );
   };
 

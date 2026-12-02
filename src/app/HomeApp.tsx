@@ -42,6 +42,7 @@ import { IS_WEB_TARGET } from "@/config/target";
 import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
 import { ArchiveView } from "@/web/components/ArchiveView";
 import { StatsView } from "@/web/components/StatsView";
+import { useWebDialogs } from "@/web/useWebDialogs";
 import { LanguageProvider, useTranslation } from "@/i18n";
 import { resolveInitialLocale, LOCALE_STORAGE_KEY } from "@/i18n/LanguageContext";
 
@@ -839,6 +840,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   };
 
   // Tur 10B: 8. Açılış logo tek seferlik 300 ms fade-in, sonra Gişe
+  useWebDialogs(IS_WEB_TARGET);
+
   // ── Web: URL ↔ ekran senkronu (derin bağlantı, geri/ileri, yenileme). iOS hedefinde ölü koddur, ayıklanır. ──
   const routeAppliedRef = useRef(false);
   const fromPopRef = useRef(false);

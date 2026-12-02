@@ -1,0 +1,47 @@
+"use client";
+
+import React from "react";
+import { useTranslation } from "@/i18n";
+import { IS_WEB_TARGET } from "@/config/target";
+
+/** Küçük web alt bilgisi: dil, nasıl oynanır, gizlilik, iletişim. Sosyal hesaplar açılınca eklenir. */
+function WebFooterImpl({ onOpenHowToPlay, className = "" }: { onOpenHowToPlay?: () => void; className?: string }) {
+  const { locale, setLocale } = useTranslation();
+  const en = locale === "en";
+  const link = "hover:text-[#E8E6E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] rounded";
+  return (
+    <footer className={`border-t border-white/10 py-6 ${className}`} data-testid="web-footer">
+      <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-[#8A8F9A]">
+        <span translate="no">© Crosscut</span>
+        <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {onOpenHowToPlay && (
+            <button type="button" className={link} onClick={onOpenHowToPlay}>
+              {en ? "How to play" : "Nasıl oynanır"}
+            </button>
+          )}
+          <a className={link} href="/privacy">{en ? "Privacy" : "Gizlilik"}</a>
+          <a className={link} href="/support">{en ? "Contact" : "İletişim"}</a>
+          <span role="group" aria-label={en ? "Language" : "Dil"} className="flex items-center gap-1">
+            {(["en", "tr"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                lang={l}
+                aria-pressed={locale === l}
+                onClick={() => setLocale(l)}
+                className={`h-8 min-w-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                  locale === l ? "bg-[#181B22] text-[#D9A441]" : "hover:text-[#E8E6E1]"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </span>
+        </span>
+      </div>
+    </footer>
+  );
+}
+
+/** iOS hedefinde sabit koşul sayesinde gerçek bileşen pakete girmez. */
+export const WebFooter: React.FC<{ onOpenHowToPlay?: () => void; className?: string }> = IS_WEB_TARGET ? WebFooterImpl : () => null;

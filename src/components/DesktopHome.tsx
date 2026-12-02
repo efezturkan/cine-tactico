@@ -1,5 +1,6 @@
 "use client";
 
+import { WebFooter } from "@/web/components/WebFooter";
 import React from "react";
 import { Play, Flame, Settings, Volume2, VolumeX, Ticket, Clapperboard, Users, Compass, HelpCircle } from "lucide-react";
 import { UserProfile } from "@/types/profile";
@@ -339,15 +340,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         </div>
       </section>
 
-      <footer className="border-t border-white/10 py-6">
-        <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between text-xs text-[#8A8F9A]">
-          <span translate="no">© Crosscut</span>
-          <span className="flex gap-5">
-            <a className="hover:text-[#E8E6E1]" href="/privacy">{isEn ? "Privacy" : "Gizlilik"}</a>
-            <a className="hover:text-[#E8E6E1]" href="/support">{isEn ? "Support" : "Destek"}</a>
-          </span>
-        </div>
-      </footer>
+      <WebFooter onOpenHowToPlay={onOpenHowToPlay} />
     </div>
   );
 };

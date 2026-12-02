@@ -22,6 +22,9 @@ import { ClapperCountdown, IntroPhase } from "./ClapperCountdown";
 import { X, Film, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
+import { IS_WEB_TARGET } from "@/config/target";
+import { CriterionInfoCard } from "@/web/components/CriterionInfoCard";
+import type { Criterion } from "@/core";
 
 export interface GameViewProps {
   board: GameBoard;
@@ -98,6 +101,7 @@ export function GameView(props: GameViewProps) {
   const [isReviewMode, setIsReviewMode] = useState<boolean>(false);
   const [showPostGameModal, setShowPostGameModal] = useState<boolean>(true);
   const [selectedReviewCellIndex, setSelectedReviewCellIndex] = useState<number | null>(null);
+  const [infoCrit, setInfoCrit] = useState<Criterion | null>(null);
 
   // Tur 10B: 3. Kazanan hat 350ms çizildikten sonra sonuç kartı 400ms nefes payıyla gelir
   useEffect(() => {
@@ -320,12 +324,14 @@ export function GameView(props: GameViewProps) {
                   }
                 : props.onCellSelect
             }
+            onCriterionInfo={IS_WEB_TARGET && !isIntro ? setInfoCrit : undefined}
             isIntro={isIntro}
             introPhase={isIntro ? introPhase : null}
             shakingCellIndex={props.shakingCellIndex}
             isReviewMode={isReviewMode}
             selectedReviewCellIndex={selectedReviewCellIndex}
           />
+          {IS_WEB_TARGET && infoCrit && <CriterionInfoCard crit={infoCrit} onClose={() => setInfoCrit(null)} />}
         </main>
 
         {/* ── 4. ALTA: 12 SANİYE SÜRE ÇUBUĞU + HAMLE SENDE VEYA İNCELEME MODU AKSİYONLARI ─── */}

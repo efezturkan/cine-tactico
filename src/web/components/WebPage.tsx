@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { BRAND_WORDMARK } from "@/config/brand";
 import { useTranslation } from "@/i18n";
+import { WebFooter } from "./WebFooter";
 
 /** Arşiv ve İstatistik için ortak web sayfa kabuğu: üst çubuk, geri, sağda diğer sayfaya bağlantı. ESC geri döner. */
 export function WebPage({
@@ -69,6 +70,7 @@ export function WebPage({
         <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#F1EEE7] text-balance">{title}</h1>
         {children}
       </main>
+      <WebFooter />
     </div>
   );
 }
