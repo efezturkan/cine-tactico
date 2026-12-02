@@ -222,6 +222,25 @@ async function main() {
     assert(sj.status === 409 && sj.body.error === "room-self", "kendi odana katılamazsın");
   }
 
+  // ── Kazıma ve enjeksiyon koruması ─────────────────────────────────────────────────
+  {
+    const st = memoryStore();
+    const raw = (ua: string, body?: string, ip = "10.9.0.1") => handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": ip, "user-agent": ua, "content-type": "application/json" }, body }), st, 9_000_000);
+    const okBody = JSON.stringify({ pid: "d".repeat(32), name: "Ada", mode: "CLASSIC" });
+    assert((await raw(`Mozilla/5.0 ${(await import("../data/crawlerPolicy.json")).default.trainingBots[0]}/1.1`, okBody, "10.9.0.2")).status === 403, "yapay zekâ botu API'ye giremez (403)");
+    assert((await raw("python-requests/2.31", okBody, "10.9.0.3")).status === 403, "kazıma istemcisi API'ye giremez (403)");
+    assert((await raw("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605.1.15 Safari/604.1", okBody, "10.9.0.4")).status === 200, "normal tarayıcı geçer");
+    assert((await raw("Mozilla/5.0 Safari", JSON.stringify({ pid: "d".repeat(32), name: "x".repeat(5000) }), "10.9.0.5")).status === 413, "aşırı büyük gövde reddedilir (413)");
+    assert((await raw("Mozilla/5.0 Safari", "[1,2]", "10.9.0.6")).status === 400, "dizi/yanlış şema reddedilir");
+    assert((await raw("Mozilla/5.0 Safari", "{bozuk", "10.9.0.7")).status === 400, "bozuk JSON reddedilir");
+    const xss = await handle(new Request("http://x/api/online?op=room-create", { method: "POST", headers: { "x-forwarded-for": "10.9.0.8", "user-agent": "Mozilla/5.0 Safari" }, body: JSON.stringify({ pid: "e".repeat(32), name: "<img src=x onerror=alert(1)>\u0000\u202e", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }) }), st, 9_000_000);
+    const xl = await handle(new Request("http://x/api/online?op=rooms-list&pid=" + "f".repeat(32), { headers: { "x-forwarded-for": "10.9.0.9", "user-agent": "Mozilla/5.0 Safari" } }), st, 9_000_000);
+    const nm = ((await xl.json()) as any).rooms?.[0]?.name as string;
+    assert(xss.status === 200 && typeof nm === "string" && !/[<>=()\u0000\u202e]/.test(nm), "takma addaki HTML/kontrol karakterleri sunucuda süzülür");
+    const badCode = await handle(new Request("http://x/api/online?op=room-join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.10", "user-agent": "Mozilla/5.0 Safari" }, body: JSON.stringify({ pid: "a1".repeat(16), name: "Z", code: "<s>" }) }), st, 9_000_000);
+    assert(badCode.status === 400, "oda kodu şeması dışı değer reddedilir");
+  }
+
   // Platformdan bağımsızlık: shared/ ve server/ tarayıcı API'si kullanmaz (yalnız client/ kullanır)
   const fs = await import("node:fs");
   const path = await import("node:path");

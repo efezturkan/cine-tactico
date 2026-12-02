@@ -65,7 +65,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i).*(GPTBot|ClaudeBot|anthropic-ai|CCBot|Google-Extended|Applebot-Extended|Bytespider|meta-externalagent|cohere-ai|Diffbot|ImagesiftBot|omgili|PetalBot|Amazonbot|ChatGPT-User|OAI-SearchBot|Claude-Web|Claude-User|PerplexityBot|Perplexity-User|FirecrawlAgent|Firecrawl|Scrapy).*"
+          "value": "(?i).*(GPTBot|OAI-SearchBot|ClaudeBot|anthropic-ai|CCBot|Google-Extended|Applebot-Extended|Bytespider|meta-externalagent|cohere-ai|Diffbot|ImagesiftBot|omgili|PetalBot|Amazonbot|ChatGPT-User|Claude-Web|Claude-User|PerplexityBot|Perplexity-User|FirecrawlAgent|Firecrawl|Scrapy).*"
         }
       ],
       "destination": "/robots.txt",

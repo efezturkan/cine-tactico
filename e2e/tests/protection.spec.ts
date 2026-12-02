@@ -28,3 +28,45 @@ test("ana sayfa imza yorumu, tdm meta, tek h1, giriş duvarı yok", async ({ pag
   const body = (await page.locator("body").innerText()).toLowerCase();
   expect(body).not.toMatch(/sign in|log in|giriş yap|oturum aç/);
 });
+
+test("robots.txt: paylaşım ve arama botları açık, yapay zekâ botları kapalı", async ({ request }) => {
+  const r = await (await request.get("/robots.txt")).text();
+  for (const bot of ["Twitterbot", "Googlebot", "WhatsApp", "Discordbot", "facebookexternalhit"]) expect(r).toContain(`User-agent: ${bot}\nAllow: /`);
+  const mustBlock = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../src/data/crawlerPolicy.json"), "utf8")).trainingBots as string[];
+  expect(mustBlock.length).toBeGreaterThanOrEqual(18);
+  for (const bot of mustBlock) expect(r).toContain(`User-agent: ${bot}
+Disallow: /
+`);
+});
+
+test("vercel.json: güvenlik başlıkları ve bot yönlendirmesi paylaşım botlarını etkilemez", () => {
+  const v = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8"));
+  const h = Object.fromEntries(v.headers[0].headers.map((x: any) => [x.key, x.value]));
+  expect(h["X-Robots-Tag"]).toBe("noai, noimageai");
+  expect(h["X-Content-Type-Options"]).toBe("nosniff");
+  expect(h["X-Frame-Options"]).toBe("DENY");
+  expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
+  expect(h["Permissions-Policy"]).toMatch(/camera=\(\).*microphone=\(\).*geolocation=\(\)/);
+  expect(h["Content-Security-Policy"]).toMatch(/frame-ancestors 'none'/);
+  expect(h["Content-Security-Policy"]).toMatch(/default-src 'self'/);
+  expect(h["Content-Security-Policy"]).not.toMatch(/unsafe-eval|\*/);
+  const ua = new RegExp(v.redirects[0].has[0].value.replace(/^\(\?i\)/, ""), "i");
+  for (const ok of ["Twitterbot/1.0", "Googlebot/2.1", "WhatsApp/2.23", "Discordbot/2.0", "facebookexternalhit/1.1", "Mozilla/5.0 (iPhone) Safari"]) expect(ua.test(ok)).toBe(false);
+  const policy = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../src/data/crawlerPolicy.json"), "utf8"));
+  for (const bad of policy.trainingBots as string[]) expect(ua.test(`${bad}/1.0`)).toBe(true);
+});
+
+test("ilk oyun: giriş duvarı yok, ana sayfadan klaket dahil 5 sn içinde oyun ekranı", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  await page.goto("/");
+  const got = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  const t0 = Date.now();
+  await page.locator('[data-testid="hero-start-duel-btn"]:visible, [data-testid="desktop-start-duel-btn"]:visible').first().click({ timeout: 3000 });
+  await page.getByTestId("opponent-confirm-play").click({ timeout: 3000 });
+  await expect(page.locator(".game-root")).toBeVisible({ timeout: 10_000 });
+  const took = Date.now() - t0;
+  // 3-2-1 klaket açılışı kasıtlı (~3 sn); ağ, giriş, kayıt beklemesi yok
+  expect(took).toBeLessThan(5000);
+  expect((await page.locator("body").innerText()).toLowerCase()).not.toMatch(/sign in|log in|oturum aç|kayıt ol/);
+});

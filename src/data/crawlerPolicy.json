@@ -1,6 +1,7 @@
 {
   "trainingBots": [
     "GPTBot",
+    "OAI-SearchBot",
     "ClaudeBot",
     "anthropic-ai",
     "CCBot",
@@ -13,6 +14,35 @@
     "ImagesiftBot",
     "omgili",
     "PetalBot",
-    "Amazonbot"
+    "Amazonbot",
+    "ChatGPT-User",
+    "Claude-Web",
+    "Claude-User",
+    "PerplexityBot",
+    "Perplexity-User"
+  ],
+  "allowedBots": [
+    "Googlebot",
+    "Bingbot",
+    "Twitterbot",
+    "WhatsApp",
+    "Discordbot",
+    "facebookexternalhit",
+    "TelegramBot",
+    "LinkedInBot",
+    "Slackbot"
+  ],
+  "scraperClients": [
+    "FirecrawlAgent",
+    "Firecrawl",
+    "Scrapy",
+    "python-requests",
+    "aiohttp",
+    "node-fetch",
+    "undici",
+    "curl/",
+    "wget",
+    "HeadlessChrome",
+    "PhantomJS"
   ]
 }

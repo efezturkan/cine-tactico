@@ -55,8 +55,11 @@ if (maps.length) {
 }
 
 // Eğitim amaçlı tarayıcılar kapalı; Googlebot, Bingbot ve cevap/arama botları açık kalır (SEO bozulmaz).
-const TRAINING_BOTS = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/data/crawlerPolicy.json"), "utf8")).trainingBots;
-const robots = `User-agent: *\nAllow: /\nDisallow: /room\n\n` + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
+const POLICY = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/data/crawlerPolicy.json"), "utf8"));
+const TRAINING_BOTS = POLICY.trainingBots;
+// Paylaşım kartı ve arama botları açık: kendi grubu olan bot "*" kuralını okumaz, o yüzden /room kapalılığı burada da yazılır.
+const ALLOWED = (POLICY.allowedBots || []).map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /room\n`).join("\n");
+const robots = `User-agent: *\nAllow: /\nDisallow: /room\n\n` + ALLOWED + "\n" + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
 fs.writeFileSync(path.join(OUT, "robots.txt"), robots);
 
 const CANARY = "crosscut-xover-9f3c";

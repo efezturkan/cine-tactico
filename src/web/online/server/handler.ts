@@ -6,6 +6,7 @@
  * 2-3 komut), hız sınırı bellekte tutulur (Redis'e yazmaz), günlük maç ve oda sayısı sınırlıdır, her anahtarın
  * ömrü vardır (terk edilen oda/maç kendiliğinden silinir).
  */
+import policy from "../../../data/crawlerPolicy.json";
 import { getBoardForMode } from "@/data/boards";
 import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyTimeouts, forfeit, toPublic } from "./engine";
@@ -123,16 +124,27 @@ async function tryPair(store: Store, limits: Limits, mode: OnlineMode, me: Ticke
   return null;
 }
 
+/** Bilinen yapay zekâ/kazıma istemcileri API'ye giremez (tarayıcı oyuncuları etkilenmez). */
+const SCRAPER_UA = new RegExp(`(${[...policy.trainingBots, ...policy.scraperClients].join("|")})`, "i");
+const MAX_BODY = 2048;
+
 export async function handle(req: Request, store: Store, now: number = Date.now(), limitsIn: Partial<Limits> = {}): Promise<Response> {
   const limits: Limits = { ...DEFAULT_LIMITS, ...limitsIn };
   const url = new URL(req.url);
   const op = url.searchParams.get("op") || "";
   const ip = (req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
+  if (SCRAPER_UA.test(req.headers.get("user-agent") || "")) return json({ error: "forbidden" }, 403);
   if (!allow(`rl:${ip}`, 120, 10_000, now)) return json({ error: "rate" }, 429);
 
   let body: Record<string, unknown> = {};
   if (req.method === "POST") {
-    try { body = (await req.json()) as Record<string, unknown>; } catch { return json({ error: "json" }, 400); }
+    try {
+      const raw = await req.text();
+      if (raw.length > MAX_BODY) return json({ error: "too-large" }, 413);
+      const parsed = JSON.parse(raw) as unknown;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "json" }, 400);
+      body = parsed as Record<string, unknown>;
+    } catch { return json({ error: "json" }, 400); }
   }
   const pid = (req.method === "POST" ? body.pid : url.searchParams.get("pid")) as unknown;
   if (op !== "ping" && !validPid(pid)) return json({ error: "pid" }, 400);
