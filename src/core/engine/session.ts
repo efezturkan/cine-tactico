@@ -1,7 +1,17 @@
 import { CellAnswer, GameBoard, PlayerSymbol } from "../types";
 import { countDailyFrames, isDailyWin } from "./dailyTier";
-import { evaluateBoardState, evaluateReverseBoardState, createLockedNeutralCell, isCellDeadlocked, WINNING_LINES } from "./rules";
-import { normalizeCinemaString } from "./validator";
+import {
+  evaluateBoardState,
+  evaluateReverseBoardState,
+  createLockedNeutralCell,
+  isCellDeadlocked,
+  resolveFotoFinish,
+  WINNING_LINES,
+} from "./rules";
+import { findMatchingMovies, getSharedActors, normalizeCinemaString } from "./validator";
+
+/** Option A düello kuralı: iki taraftan toplam 6 ardışık boş/hatalı tur sonunda maç erken biter. */
+export const MAX_CONSECUTIVE_MISSES = 6;
 
 /** Bir hamleden sonra maçın ne durumda olduğu. Hook, bot ve testler aynı kararı kullanır. */
 export type BoardOutcome =
@@ -141,4 +151,79 @@ export function fotoFinishBreakdown(cells: readonly (CellAnswer | null)[]): {
     if (c?.answeredBy === "O") { cellsO++; sumO += c.rarityScore ?? 0; }
   }
   return { cellsX, cellsO, avgX: cellsX ? sumX / cellsX : 0, avgO: cellsO ? sumO / cellsO : 0 };
+}
+
+/**
+ * Option A: Kullanılmamış geçerli cevabı (film veya ortak oyuncu) kalmayan boş kareleri anında kilitler.
+ * Saf fonksiyon: girdi dizisini bozmaz.
+ */
+export function lockExhaustedCells(
+  board: GameBoard,
+  cells: readonly (CellAnswer | null)[],
+  usedMovieIds: readonly string[]
+): { cells: (CellAnswer | null)[]; lockedIndices: number[] } {
+  const nextCells = [...cells];
+  const lockedIndices: number[] = [];
+  const usedMovieSet = new Set(usedMovieIds);
+  const usedActors = board.boardMode === "REVERSE_CAST" ? getUsedActors(nextCells) : null;
+
+  for (let i = 0; i < nextCells.length; i++) {
+    if (nextCells[i] !== null) continue;
+    const row = board.rows[Math.floor(i / 3)];
+    const col = board.cols[i % 3];
+    if (!row || !col) continue;
+
+    const hasValid =
+      board.boardMode === "REVERSE_CAST"
+        ? getSharedActors(row.value, col.value).some(a => !usedActors!.has(normalizeActorName(a)))
+        : findMatchingMovies(row, col, undefined, "FILM").some(m => !usedMovieSet.has(m.id));
+
+    if (!hasValid) {
+      nextCells[i] = createLockedNeutralCell(i);
+      lockedIndices.push(i);
+    }
+  }
+
+  return { cells: nextCells, lockedIndices };
+}
+
+/**
+ * Option A erken bitiş (6 ardışık boş/hatalı tur):
+ * - Kalan boş kareler kilitli nötr olarak kapatılır (oyuncu puanına/karesine sayılmaz).
+ * - Ters Kadrajda `evaluateReverseBoardState` çalışır (en çok kare -> rarity -> süre -> O).
+ * - Klasik/Konsept'te en çok kare kazanan alır; kare sayısı eşitse Foto-Finiş (hücre başı ort. Rarity -> O).
+ *   Kimse kare alamadıysa (0-0) zafer ikinci oyuncuya (O) yazılır.
+ */
+export function evaluateStalemateOutcome(
+  boardMode: GameBoard["boardMode"],
+  cells: readonly (CellAnswer | null)[],
+  rarityX: number,
+  rarityO: number
+): { winner: PlayerSymbol; decidedByFotoFinish: boolean; settledCells: (CellAnswer | null)[] } {
+  const settledCells = cells.map((c, idx) => c ?? createLockedNeutralCell(idx));
+
+  if (boardMode === "REVERSE_CAST") {
+    const r = evaluateReverseBoardState(settledCells, rarityX, rarityO);
+    const winner: PlayerSymbol = r.winner === "X" ? "X" : "O";
+    return { winner, decidedByFotoFinish: false, settledCells };
+  }
+
+  let cellsX = 0;
+  let cellsO = 0;
+  for (const c of settledCells) {
+    if (c && !c.isLockedNeutral && c.answeredBy === "X") cellsX++;
+    else if (c && !c.isLockedNeutral && c.answeredBy === "O") cellsO++;
+  }
+
+  if (cellsX === 0 && cellsO === 0) {
+    return { winner: "O", decidedByFotoFinish: false, settledCells };
+  }
+  if (cellsX > cellsO) return { winner: "X", decidedByFotoFinish: false, settledCells };
+  if (cellsO > cellsX) return { winner: "O", decidedByFotoFinish: false, settledCells };
+
+  return {
+    winner: resolveFotoFinish(rarityX, rarityO, cellsX, cellsO),
+    decidedByFotoFinish: true,
+    settledCells,
+  };
 }

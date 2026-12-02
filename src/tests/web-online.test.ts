@@ -13,8 +13,11 @@ let T = 1_000_000;
 let ipSeq = 0;
 async function call(op: string, method: "GET" | "POST", payload: Record<string, unknown>) {
   const ip = `10.0.0.${(ipSeq++ % 200) + 1}`; // hız sınırını bu testte aşmamak için dağıt
-  const q = method === "GET" ? "&" + new URLSearchParams(payload as Record<string, string>).toString() : "";
-  const req = new Request(`http://x/api/online?op=${op}${q}`, { method, headers: { "x-forwarded-for": ip, "content-type": "application/json" }, body: method === "POST" ? JSON.stringify(payload) : undefined });
+  const { pid, ...rest } = payload;
+  const q = method === "GET" ? "&" + new URLSearchParams(rest as Record<string, string>).toString() : "";
+  const headers: Record<string, string> = { "x-forwarded-for": ip, "content-type": "application/json" };
+  if (method === "GET" && typeof pid === "string") headers["x-player-id"] = pid;
+  const req = new Request(`http://x/api/online?op=${op}${q}`, { method, headers, body: method === "POST" ? JSON.stringify(payload) : undefined });
   const res = await handle(req, store, T);
   return { status: res.status, body: (await res.json()) as any };
 }
@@ -85,7 +88,7 @@ async function main() {
   const after = await call("move", "POST", { id, pid: pidA, cell: 0, movieId: "x" });
   assert(after.body.ok === false && after.body.code === "over", "biten maçta hamle yok");
 
-  // İkinci maç: yanlış cevap hak yakar; süre aşımı sıra devreder
+  // İkinci maç: Option A — yanlış cevap ve süre aşımı kareyi kilitlemeden sırayı devreder
   await call("join", "POST", { pid: pidA, name: "Ada", mode: "CINE_CONCEPT" });
   const j2 = await call("join", "POST", { pid: pidC, name: "Can", mode: "CINE_CONCEPT" });
   const id2 = j2.body.matchId as string;
@@ -94,12 +97,21 @@ async function main() {
   const wrongMovie = (await import("../content/adapters/gameCatalog")).MOVIES_DATABASE.find((mv) => !findMatchingMovies(row, col, undefined, "FILM").some((x) => x.id === mv.id))!;
   const w = await call("move", "POST", { id: id2, pid: pidA, cell: 0, movieId: wrongMovie.id });
   assert(w.body.ok === false && w.body.code === "wrong", "yanlış film reddedilir");
-  assert(w.body.match.turn === "O" && w.body.match.attempts[0]?.X === true, "yanlış cevap hakkı yakar ve sırayı geçirir");
+  assert(
+    w.body.match.turn === "O" &&
+      !w.body.match.attempts[0]?.X &&
+      w.body.match.cells[0] === null &&
+      w.body.match.consecutiveMisses === 1,
+    "Option A: yanlış cevapta kare açık kalır, hak yanmaz, ardışık boş sayaç 1 olur ve sıra geçer"
+  );
 
-  // O oynamaz: süre dolunca O bir hak yakar, sıra X'e döner
+  // O oynamaz: süre dolunca kare kilitlenmeden sıra X'e döner
   T += SHOT_CLOCK_MS + 2000;
   m2 = (await call("match", "GET", { id: id2, pid: pidA })).body as PublicMatch;
-  assert(m2.turn === "X" && Object.values(m2.attempts).some((a: any) => a.O), "süre aşımı rakibe bir hak yakar");
+  assert(
+    m2.turn === "X" && m2.consecutiveMisses === 2 && m2.cells.every((c) => c === null),
+    "Option A: süre aşımı kare kilitlemez, ardışık sayaç artar ve sıra döner"
+  );
 
   // Kopuş: rakip hiç görünmezse maç düşer
   T += 50_000;
@@ -146,7 +158,11 @@ async function main() {
   const junk = await call("room-create", "POST", { pid: pidS, name: "Sel", mode: "HACK", lane: "X", clock: 5, public: "yes" });
   const jj = await call("room-join", "POST", { pid: pidP, name: "Pınar", code: junk.body.code });
   const mj = (await call("match", "GET", { id: jj.body.matchId, pid: pidP })).body as PublicMatch;
-  assert(mj.clockMs === 60_000 && mj.board.boardMode !== "REVERSE_CAST", "geçersiz ayar varsayılana düşer (60 sn, klasik)");
+  assert(mj.clockMs === 12_000 && mj.board.boardMode !== "REVERSE_CAST", "geçersiz ayar varsayılana düşer (12 sn, klasik)");
+  const legacyClock = await call("room-create", "POST", { pid: pidS, name: "Sel", mode: "CLASSIC", lane: "SEYIRCI", clock: 60, public: false });
+  const lj = await call("room-join", "POST", { pid: pidP, name: "Pınar", code: legacyClock.body.code });
+  const lm = (await call("match", "GET", { id: lj.body.matchId, pid: pidP })).body as PublicMatch;
+  assert(lm.clockMs === 12_000, "eski 60 sn değeri 12 sn varsayılana düşer");
   const jr = await call("room-join", "POST", { pid: pidQ, name: "Kaan", code: priv.body.code });
   const mr = (await call("match", "GET", { id: jr.body.matchId, pid: pidR })).body as PublicMatch;
   assert(mr.clockMs === 0 && mr.deadline === 0 && mr.board.boardMode === "REVERSE_CAST", "süresiz Ters Kadraj odası");
@@ -156,7 +172,7 @@ async function main() {
   // Ters Kadraj: oyuncu adı sunucuda doğrulanır
   const r0 = mr.board.rows[0], c0 = mr.board.cols[0];
   const shared = getSharedActors(r0.value, c0.value);
-  const fresh = await call("room-create", "POST", { pid: pidS, name: "Sel", mode: "REVERSE_CAST", lane: "SEYIRCI", clock: 60, public: false });
+  const fresh = await call("room-create", "POST", { pid: pidS, name: "Sel", mode: "REVERSE_CAST", lane: "SEYIRCI", clock: 12, public: false });
   const fj = await call("room-join", "POST", { pid: pidR, name: "Rıza", code: fresh.body.code });
   const fm = (await call("match", "GET", { id: fj.body.matchId, pid: pidS })).body as PublicMatch;
   const sh = getSharedActors(fm.board.rows[0].value, fm.board.cols[0].value);
@@ -170,23 +186,83 @@ async function main() {
   }
   void shared;
 
+  // Option A: Süresiz odada 6 ardışık boş/yanlış hamle kilitsiz sonlandırır
+  {
+    const infRoom = await call("room-create", "POST", { pid: pidH, name: "Hale", mode: "CLASSIC", lane: "CAYLAK", clock: 0, public: false });
+    const infJoin = await call("room-join", "POST", { pid: pidG, name: "Gül", code: infRoom.body.code });
+    let im = (await call("match", "GET", { id: infJoin.body.matchId, pid: pidH })).body as PublicMatch;
+    const rInf = im.board.rows[0], cInf = im.board.cols[0];
+    const wrongInf = (await import("../content/adapters/gameCatalog")).MOVIES_DATABASE.find(
+      (mv) => !findMatchingMovies(rInf, cInf, undefined, "FILM").some((x) => x.id === mv.id)
+    )!;
+    for (let k = 0; k < 6; k++) {
+      const mover = im.turn === "X" ? pidH : pidG;
+      const res = await call("move", "POST", { id: im.id, pid: mover, cell: 0, answer: wrongInf.id });
+      im = res.body.match;
+    }
+    assert(im.winner === "O" && im.endedBy === "stalemate" && im.consecutiveMisses === 6, "süresiz odada 6 ardışık boş hamlede maç O'ya biter (0-0 kuralı, kilit yok)");
+  }
+
+  // Online Altın Makara: 9 kare hat olmadan dolunca devreye girer, doğru film kazanır, timeout foto-finiş çözer
+  {
+    const { createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts } = await import("../web/online/server/engine");
+    const { PRESET_BOARDS } = await import("../data/boards");
+    const { MOVIES_DATABASE } = await import("../content/adapters/gameCatalog");
+    const b0 = PRESET_BOARDS[0];
+    let gm = createMatch({
+      id: "0123456789abcdef",
+      mode: "CLASSIC",
+      board: b0,
+      x: { name: "Ada", authHash: "xhash" },
+      o: { name: "Bora", authHash: "ohash" },
+      now: 1_000_000,
+      clockMs: 12_000,
+    });
+    // Beraberlik dizilimi (3'lü hat yok): X, O, X, O, O, X, X, X, O -> X sırası: 0,2,5,6,7; O sırası: 1,3,4,8
+    // Sırayla oynanan hamle sırası: X:0, O:1, X:2, O:3, X:5, O:4, X:6, O:8, X:7 (hiçbir adımda 3'lü hat oluşmaz)
+    const seq: [Side: "X" | "O", cell: number][] = [
+      ["X", 0], ["O", 1], ["X", 2], ["O", 3], ["X", 5], ["O", 4], ["X", 6], ["O", 8], ["X", 7],
+    ];
+    const usedIds = new Set<string>();
+    let t0 = 1_001_000;
+    for (const [side, cell] of seq) {
+      const row = b0.rows[Math.floor(cell / 3)], col = b0.cols[cell % 3];
+      const mv = findMatchingMovies(row, col, undefined, "FILM").find((m) => !usedIds.has(m.id))!;
+      usedIds.add(mv.id);
+      t0 += 500;
+      gm = applyMove(gm, side, cell, mv.id, t0).state;
+    }
+    assert(gm.winner === null && gm.goldenReel?.active === true, "online: 9 kare hat çıkmadan dolunca Altın Makara aktifleşir");
+    const indieNoOscar = MOVIES_DATABASE.find((m) => !m.hasOscar && m.boxOfficeCategory !== "BLOCKBUSTER" && !usedIds.has(m.id))!;
+    const badGr = applyGoldenReelAnswer(gm, "O", indieNoOscar.id, t0 + 500);
+    assert(badGr.ok === false && badGr.code === "wrong" && badGr.state.goldenReel?.active === true, "online Altın Makara: geçersiz film reddedilir, yarış sürer");
+    const oscarWin = MOVIES_DATABASE.find((m) => m.hasOscar && !usedIds.has(m.id))!;
+    const okGr = applyGoldenReelAnswer(badGr.state, "O", oscarWin.id, t0 + 1000);
+    assert(okGr.ok === true && okGr.state.winner === "O" && okGr.state.endedBy === "golden_reel" && !okGr.state.goldenReel?.active, "online Altın Makara: ilk doğru Oscar/Gişe filmi maçı kazandırır");
+    const timedOutGr = applyTimeouts(badGr.state, t0 + 20_000);
+    assert(timedOutGr.winner !== null && timedOutGr.decidedByFotoFinish === true && timedOutGr.endedBy === "foto", "online Altın Makara: süre dolunca Foto-Finiş kazananı belirler");
+  }
+
   // ── Ücretsiz katman koruması: tavanlar, takılı oda yok ────────────────────────────
   {
     let t = 5_000_000, ipn = 0;
     const st = memoryStore(() => t);
     const c = async (op: string, method: "GET" | "POST", payload: Record<string, unknown>, limits: Record<string, number> = {}) => {
       const ip = `10.1.0.${(ipn++ % 200) + 1}`;
-      const q = method === "GET" ? "&" + new URLSearchParams(payload as Record<string, string>).toString() : "";
-      const res = await handle(new Request(`http://x/api/online?op=${op}${q}`, { method, headers: { "x-forwarded-for": ip, "content-type": "application/json" }, body: method === "POST" ? JSON.stringify(payload) : undefined }), st, t, limits);
+      const { pid, ...rest } = payload;
+      const q = method === "GET" ? "&" + new URLSearchParams(rest as Record<string, string>).toString() : "";
+      const headers: Record<string, string> = { "x-forwarded-for": ip, "content-type": "application/json" };
+      if (method === "GET" && typeof pid === "string") headers["x-player-id"] = pid;
+      const res = await handle(new Request(`http://x/api/online?op=${op}${q}`, { method, headers, body: method === "POST" ? JSON.stringify(payload) : undefined }), st, t, limits);
       return { status: res.status, body: (await res.json()) as any };
     };
     const P = (n: number) => n.toString(16).padStart(2, "0").repeat(16);
 
     // Açık oda tavanı
     const lim = { publicRooms: 2 };
-    const o1 = await c("room-create", "POST", { pid: P(1), name: "A", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
-    const o2 = await c("room-create", "POST", { pid: P(2), name: "B", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
-    const o3 = await c("room-create", "POST", { pid: P(3), name: "C", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
+    const o1 = await c("room-create", "POST", { pid: P(1), name: "A", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: true }, lim);
+    const o2 = await c("room-create", "POST", { pid: P(2), name: "B", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: true }, lim);
+    const o3 = await c("room-create", "POST", { pid: P(3), name: "C", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: true }, lim);
     assert(o1.status === 200 && o2.status === 200 && o3.status === 503 && o3.body.error === "lobby-full", "açık oda tavanı: dolunca temiz 'lobby-full' (503)");
     const lst = await c("rooms-list", "GET", { pid: P(9) }, lim);
     assert(lst.body.rooms.length === 2, "açık oda listesi tavan kadar");
@@ -199,7 +275,7 @@ async function main() {
     assert(dead.status === 404 && dead.body.error === "room-gone", "sahibi kopan odaya katılınamaz (room-gone)");
 
     // Çıkış odayı kapatır ve listeden siler
-    const o4 = await c("room-create", "POST", { pid: P(4), name: "D", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }, lim);
+    const o4 = await c("room-create", "POST", { pid: P(4), name: "D", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: true }, lim);
     const l4 = await c("rooms-list", "GET", { pid: P(9) }, lim);
     assert(l4.body.rooms.some((r: any) => r.code === o4.body.code), "yeni açık oda listede");
     await c("leave", "POST", { pid: P(4) }, lim);
@@ -217,7 +293,7 @@ async function main() {
     const a4 = await c("join", "POST", { pid: P(14), name: "D", mode: "CLASSIC" }, dl);
     assert(a4.status === 503 && a4.body.error === "day-full" || a3.status === 503, "günlük maç tavanı dolunca 'day-full' (503), çökme yok");
     // Kendi odasına katılma
-    const so = await c("room-create", "POST", { pid: P(21), name: "S", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: false }, { dailyMatches: 99 });
+    const so = await c("room-create", "POST", { pid: P(21), name: "S", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: false }, { dailyMatches: 99 });
     const sj = await c("room-join", "POST", { pid: P(21), name: "S", code: so.body.code }, { dailyMatches: 99 });
     assert(sj.status === 409 && sj.body.error === "room-self", "kendi odana katılamazsın");
   }
@@ -233,8 +309,8 @@ async function main() {
     assert((await raw("Mozilla/5.0 Safari", JSON.stringify({ pid: "d".repeat(32), name: "x".repeat(5000) }), "10.9.0.5")).status === 413, "aşırı büyük gövde reddedilir (413)");
     assert((await raw("Mozilla/5.0 Safari", "[1,2]", "10.9.0.6")).status === 400, "dizi/yanlış şema reddedilir");
     assert((await raw("Mozilla/5.0 Safari", "{bozuk", "10.9.0.7")).status === 400, "bozuk JSON reddedilir");
-    const xss = await handle(new Request("http://x/api/online?op=room-create", { method: "POST", headers: { "x-forwarded-for": "10.9.0.8", "user-agent": "Mozilla/5.0 Safari" }, body: JSON.stringify({ pid: "e".repeat(32), name: "<img src=x onerror=alert(1)>\u0000\u202e", mode: "CLASSIC", lane: "CAYLAK", clock: 60, public: true }) }), st, 9_000_000);
-    const xl = await handle(new Request("http://x/api/online?op=rooms-list&pid=" + "f".repeat(32), { headers: { "x-forwarded-for": "10.9.0.9", "user-agent": "Mozilla/5.0 Safari" } }), st, 9_000_000);
+    const xss = await handle(new Request("http://x/api/online?op=room-create", { method: "POST", headers: { "x-forwarded-for": "10.9.0.8", "user-agent": "Mozilla/5.0 Safari" }, body: JSON.stringify({ pid: "e".repeat(32), name: "<img src=x onerror=alert(1)>\u0000\u202e", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: true }) }), st, 9_000_000);
+    const xl = await handle(new Request("http://x/api/online?op=rooms-list", { headers: { "x-forwarded-for": "10.9.0.9", "user-agent": "Mozilla/5.0 Safari", "x-player-id": "f".repeat(32) } }), st, 9_000_000);
     const nm = ((await xl.json()) as any).rooms?.[0]?.name as string;
     assert(xss.status === 200 && typeof nm === "string" && !/[<>=()\u0000\u202e]/.test(nm), "takma addaki HTML/kontrol karakterleri sunucuda süzülür");
     const badCode = await handle(new Request("http://x/api/online?op=room-join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.10", "user-agent": "Mozilla/5.0 Safari" }, body: JSON.stringify({ pid: "a1".repeat(16), name: "Z", code: "<s>" }) }), st, 9_000_000);
@@ -262,6 +338,64 @@ async function main() {
     if (res.status === 429) blocked = true;
   }
   assert(blocked, "aşırı istek 429 ile durdurulur");
+
+  // Sertleştirme ek kontrolleri: tip zorlaması, UTF-8 bayt sınırı, HTTP metod, Origin, güvenlik başlıkları, 503, kuyruk TTL
+  {
+    const st2 = memoryStore();
+    const hA = "11".repeat(16), hB = "22".repeat(16);
+    const r1 = await handle(new Request("http://x/api/online?op=room-create", { method: "POST", headers: { "x-forwarded-for": "10.8.0.1" }, body: JSON.stringify({ pid: hA, name: "A", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: false }) }), st2, 10_000_000);
+    const code1 = ((await r1.json()) as any).code;
+    const j1 = await handle(new Request("http://x/api/online?op=room-join", { method: "POST", headers: { "x-forwarded-for": "10.8.0.2" }, body: JSON.stringify({ pid: hB, name: "B", code: code1 }) }), st2, 10_000_000);
+    const mid = ((await j1.json()) as any).matchId;
+
+    for (const badCell of [null, "", false, true, []]) {
+      const bm = await handle(new Request("http://x/api/online?op=move", { method: "POST", headers: { "x-forwarded-for": "10.8.0.3" }, body: JSON.stringify({ pid: hA, id: mid, cell: badCell, movieId: "x" }) }), st2, 10_000_000);
+      const bmb = (await bm.json()) as any;
+      assert(bmb.ok === false && bmb.code === "bad", `sayı olmayan cell (${JSON.stringify(badCell)}) reddedilir`);
+    }
+
+    const multiByteStr = "ğ".repeat(1100);
+    const bigRes = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.8.0.4" }, body: JSON.stringify({ pid: hA, name: multiByteStr, mode: "CLASSIC" }) }), st2, 10_000_000);
+    assert(bigRes.status === 413, "çok baytlı UTF-8 >2KB gövde 413 alır");
+
+    const getLeave = await handle(new Request("http://x/api/online?op=leave", { method: "GET", headers: { "x-forwarded-for": "10.8.0.5", "x-player-id": hA } }), st2, 10_000_000);
+    assert(getLeave.status === 405, "GET leave reddedilir (405)");
+    const postStatus = await handle(new Request("http://x/api/online?op=status", { method: "POST", headers: { "x-forwarded-for": "10.8.0.6" }, body: JSON.stringify({ pid: hA }) }), st2, 10_000_000);
+    assert(postStatus.status === 405, "POST status reddedilir (405)");
+
+    const csRes = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.8.0.7", "sec-fetch-site": "cross-site" }, body: JSON.stringify({ pid: hA, name: "A", mode: "CLASSIC" }) }), st2, 10_000_000);
+    assert(csRes.status === 403, "cross-site POST reddedilir (403)");
+    const orgRes = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.8.0.8", "origin": "https://evil.example" }, body: JSON.stringify({ pid: hA, name: "A", mode: "CLASSIC" }) }), st2, 10_000_000);
+    assert(orgRes.status === 403, "yabancı Origin POST reddedilir (403)");
+
+    const okPing = await handle(new Request("http://x/api/online?op=ping", { headers: { "x-forwarded-for": "10.8.0.9" } }), st2, 10_000_000);
+    assert(okPing.headers.get("x-content-type-options") === "nosniff" && okPing.headers.get("x-frame-options") === "DENY" && (okPing.headers.get("x-robots-tag") || "").includes("noai"), "API yanıtlarında güvenlik başlıkları var");
+
+    let qt = 11_000_000;
+    const qst = memoryStore(() => qt);
+    for (let i = 0; i < 15; i++) {
+      await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": `10.7.0.${i + 1}` }, body: JSON.stringify({ pid: (i + 10).toString(16).padStart(2, "0").repeat(16), name: `G${i}`, mode: "CLASSIC" }) }), qst, qt);
+    }
+    qt += 40_000;
+    await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.7.0.50" }, body: JSON.stringify({ pid: "aa".repeat(16), name: "Real1", mode: "CLASSIC" }) }), qst, qt);
+    const paired = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.7.0.51" }, body: JSON.stringify({ pid: "bb".repeat(16), name: "Real2", mode: "CLASSIC" }) }), qst, qt);
+    assert(((await paired.json()) as any).status === "matched", "bayat kuyruk girişleri gerçek oyuncuları kilitlemez");
+
+    const brokenStore = {
+      ...st2,
+      async set() { throw new Error("quota"); },
+      async get() { throw new Error("quota"); },
+      async mget() { throw new Error("quota"); },
+      async setNx() { throw new Error("quota"); },
+      async del() { throw new Error("quota"); },
+      async delIfEq() { throw new Error("quota"); },
+      async rpush() { throw new Error("quota"); },
+      async lpop() { throw new Error("quota"); },
+      async incr() { throw new Error("quota"); },
+    };
+    const err503 = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.8.0.10" }, body: JSON.stringify({ pid: hA, name: "A", mode: "CLASSIC" }) }), brokenStore, 10_000_000);
+    assert(err503.status === 503 && ((await err503.json()) as any).error === "busy", "Redis hatası/kotada 503 busy döner");
+  }
 
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed) process.exit(1);

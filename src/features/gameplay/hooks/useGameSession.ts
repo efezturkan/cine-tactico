@@ -21,11 +21,13 @@ import {
   countDailyFrames,
   DAILY_FEEDBACK,
   dailyTierFor,
-  registerFailedAttempt,
   registerSoloFailedAttempt,
   isSoloMode,
   nextTurnAfter,
   hasPlayerTriedCell,
+  MAX_CONSECUTIVE_MISSES,
+  lockExhaustedCells,
+  evaluateStalemateOutcome,
   BoardOutcome,
   AttemptsPerCell,
   resolveFotoFinish,
@@ -115,6 +117,8 @@ export function useGameSession(
   const attemptsRef = useRef<AttemptsPerCell>({});
   const rarityRef = useRef<{ x: number; o: number }>({ x: 0, o: 0 });
   const usedMovieIdsRef = useRef<string[]>([]);
+  const consecutiveMissesRef = useRef<number>(0);
+  const botRecentMissesRef = useRef<Set<number>>(new Set());
   const recordFailedAttemptRef = useRef<(cellIndex: number, player: PlayerSymbol) => boolean>(() => false);
   const setClockCell = useCallback((cellIndex: number | null) => {
     clockCellRef.current = cellIndex;
@@ -210,20 +214,43 @@ export function useGameSession(
     setCells(next);
   }, []);
 
-  // Deadlock Kuralı: yanlış cevap / süre aşımı hakkı yakar; iki taraf da yakarsa kare kilitlenir.
-  // Referanslar üzerinden saf çalışır (state güncelleyici içinde yan etki yok). Maç bittiyse true döner.
+  // Option A Düello / Günlük Başarısız Hamle Kaydı:
+  // - Günlük (Tek Kişilik): kare anında sahipsiz kilitlenir (9 kare = 9 hak).
+  // - Düello (VS_BOT): kare açık kalır, ardışık boş/hatalı tur sayacı artar; 6'da erken bitiş tetiklenir.
   const recordFailedAttempt = useCallback(
     (cellIndex: number, player: PlayerSymbol): boolean => {
-      const result = isSoloMode(mode)
-        ? registerSoloFailedAttempt(attemptsRef.current, cellsRef.current, cellIndex)
-        : registerFailedAttempt(attemptsRef.current, cellsRef.current, cellIndex, player);
-      attemptsRef.current = result.attempts;
-      setAttemptsPerCell(result.attempts);
-      if (!result.locked) return false;
-      commitCells(result.cells);
-      return applyOutcome(outcomeFor(result.cells));
+      if (isSoloMode(mode)) {
+        const result = registerSoloFailedAttempt(attemptsRef.current, cellsRef.current, cellIndex);
+        attemptsRef.current = result.attempts;
+        setAttemptsPerCell(result.attempts);
+        if (!result.locked) return false;
+        commitCells(result.cells);
+        return applyOutcome(outcomeFor(result.cells));
+      }
+
+      consecutiveMissesRef.current += 1;
+      if (player === "O" && cellIndex >= 0) {
+        botRecentMissesRef.current.add(cellIndex);
+      }
+      if (consecutiveMissesRef.current >= MAX_CONSECUTIVE_MISSES) {
+        const stalemate = evaluateStalemateOutcome(
+          board.boardMode,
+          cellsRef.current,
+          rarityRef.current.x,
+          rarityRef.current.o
+        );
+        commitCells(stalemate.settledCells);
+        winnerRef.current = stalemate.winner;
+        setWinner(stalemate.winner);
+        setDecidedByFotoFinish(stalemate.decidedByFotoFinish);
+        setWinningLine(null);
+        setIsTimerActive(false);
+        handleVictoryEffects(stalemate.winner);
+        return true;
+      }
+      return false;
     },
-    [mode, outcomeFor, applyOutcome, commitCells]
+    [mode, board.boardMode, outcomeFor, applyOutcome, commitCells, handleVictoryEffects]
   );
 
   useEffect(() => {
@@ -280,22 +307,26 @@ export function useGameSession(
         setComboStreak(0);
         const openCell = clockCellRef.current;
         clockCellRef.current = null;
-        // Spec: süre aşımı 1 yanlış denemedir. Kare açık değilse (veya oyuncu o kareyi zaten yaktıysa)
-        // hakkı kalan rastgele bir kare yanar; böylece AFK bir oyuncu maçı sonsuza uzatamaz.
         const player = currentTurnRef.current;
-        let burn =
-          openCell !== null &&
-          cellsRef.current[openCell] === null &&
-          !hasPlayerTriedCell(attemptsRef.current, openCell, player)
-            ? openCell
-            : null;
-        if (burn === null) {
-          const candidates = cellsRef.current
-            .map((c, i) => (c === null && !hasPlayerTriedCell(attemptsRef.current, i, player) ? i : -1))
-            .filter(i => i >= 0);
-          if (candidates.length > 0) burn = candidates[Math.floor(Math.random() * candidates.length)];
+        let ended = false;
+        if (isSoloMode(mode)) {
+          let burn =
+            openCell !== null &&
+            cellsRef.current[openCell] === null &&
+            !hasPlayerTriedCell(attemptsRef.current, openCell, player)
+              ? openCell
+              : null;
+          if (burn === null) {
+            const candidates = cellsRef.current
+              .map((c, i) => (c === null && !hasPlayerTriedCell(attemptsRef.current, i, player) ? i : -1))
+              .filter(i => i >= 0);
+            if (candidates.length > 0) burn = candidates[Math.floor(Math.random() * candidates.length)];
+          }
+          ended = burn !== null ? recordFailedAttemptRef.current(burn, player) : false;
+        } else {
+          // Option A düelloda süre dolması kare kilitlemez; ardışık boş tur sayacını artırıp sırayı geçirir
+          ended = recordFailedAttemptRef.current(-1, player);
         }
-        const ended = burn !== null ? recordFailedAttemptRef.current(burn, player) : false;
         if (!ended) switchTurn();
         return;
       }
@@ -334,12 +365,12 @@ export function useGameSession(
         return { success: false, message: dict.game.msgCellTaken };
       }
       if (cellsRef.current[cellIndex] !== null) return { success: false, message: dict.game.msgCellTaken };
-      if (hasPlayerTriedCell(attemptsRef.current, cellIndex, player)) {
+      if (isSoloMode(mode) && hasPlayerTriedCell(attemptsRef.current, cellIndex, player)) {
         return { success: false, message: dict.game.msgCellBurned };
       }
       return null;
     },
-    [winner, isGoldenReelActive, dict]
+    [winner, isGoldenReelActive, dict, mode]
   );
 
   // Ortak: yanlış cevap sonrası sırayı rakibe geçir (maç bittiyse geçirme)
@@ -365,6 +396,8 @@ export function useGameSession(
       points: number,
       newCombo: number
     ) => {
+      consecutiveMissesRef.current = 0;
+      botRecentMissesRef.current.clear();
       setComboStreak(newCombo);
       rarityRef.current = {
         x: player === "X" ? rarityRef.current.x + rarityPoints : rarityRef.current.x,
@@ -381,12 +414,15 @@ export function useGameSession(
 
       const next = [...cellsRef.current];
       next[cellIndex] = answer;
-      commitCells(next);
+      const { cells: settledNext } = isSoloMode(mode)
+        ? { cells: next }
+        : lockExhaustedCells(board, next, usedMovieIdsRef.current);
+      commitCells(settledNext);
 
-      const ended = applyOutcome(outcomeFor(next));
+      const ended = applyOutcome(outcomeFor(settledNext));
       if (!ended) switchTurn();
     },
-    [outcomeFor, applyOutcome, commitCells, switchTurn]
+    [board, mode, outcomeFor, applyOutcome, commitCells, switchTurn]
   );
 
   // Execute Film Move (Klasik Düello ve Sinefil Konsept)
@@ -579,8 +615,10 @@ export function useGameSession(
         usedMovieIdsRef.current,
         botDifficulty,
         "O",
-        attemptsRef.current,
-        botSkill
+        {},
+        botSkill,
+        Math.random,
+        botRecentMissesRef.current
       );
       const actions = moveActionsRef.current;
 
@@ -611,17 +649,6 @@ export function useGameSession(
     };
   }, [isActive, isPaused, mode, currentTurn, winner, isGoldenReelActive, board, botDifficulty, botSkill, dict, switchTurn]);
 
-  // Sıradaki oyuncunun açık karelerin hepsinde hakkı bittiyse 12 sn boşuna beklenmez, sıra geçer.
-  useEffect(() => {
-    if (!isActive || winner !== null || isGoldenReelActive) return;
-    if (mode === "VS_BOT" && currentTurn === "O") return; // bot kendi akışında karar verir
-    const open = cells.map((c, i) => (c === null ? i : -1)).filter(i => i >= 0);
-    if (open.length > 0 && open.every(i => hasPlayerTriedCell(attemptsPerCell, i, currentTurn))) {
-      const t = setTimeout(() => switchTurn(), 700);
-      return () => clearTimeout(t);
-    }
-  }, [isActive, winner, isGoldenReelActive, mode, currentTurn, cells, attemptsPerCell, switchTurn]);
-
   const resetGame = useCallback(
     (newBoard?: GameBoard) => {
       if (botTimeoutRef.current) {
@@ -631,6 +658,8 @@ export function useGameSession(
       if (newBoard) setBoard(newBoard);
       cellsRef.current = Array(9).fill(null);
       attemptsRef.current = {};
+      consecutiveMissesRef.current = 0;
+      botRecentMissesRef.current.clear();
       rarityRef.current = { x: 0, o: 0 };
       usedMovieIdsRef.current = [];
       setCells(Array(9).fill(null));

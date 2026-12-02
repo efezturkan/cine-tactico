@@ -26,6 +26,7 @@ interface PostGameAnalysisModalProps {
   opponentName?: string;
   totalArcadeScore?: number;
   onPlayAgain: () => void;
+  playAgainLabel?: string;
   onNextBoard?: () => void;
   onBackToHome?: () => void;
   onDoubleReward?: () => void;
@@ -61,6 +62,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   decidedByFotoFinish,
   opponentName,
   onPlayAgain,
+  playAgainLabel,
   onBackToHome,
   onReviewKadraj,
 }) => {
@@ -171,7 +173,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
 
           {isDraw && (
             <p className="text-xs text-[#8A8F9A] font-sans mt-0.5">
-              {isEn ? "Draw." : "Berabere."}
+              {isEn ? "Even score." : "Eşit skor."}
             </p>
           )}
 
@@ -243,7 +245,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
             className="w-full"
           >
             <RotateCcw className="w-4 h-4 stroke-[2.5]" />
-            <span>{dict.game.playAgain}</span>
+            <span>{playAgainLabel || dict.game.playAgain}</span>
           </Button>
 
           <div className={onReviewKadraj ? "grid grid-cols-2 gap-2" : "w-full"}>
@@ -286,6 +288,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
 
           <Button
             variant="secondary"
+            data-dialog-close="true"
             onClick={() => {
               audio.playSelect();
               if (onBackToHome) onBackToHome();

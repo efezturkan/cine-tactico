@@ -1,5 +1,5 @@
 /**
- * Web'e özel metinler (iOS paketine girmez: yalnızca `IS_WEB_TARGET` dalları bu modülü kullanır).
+ * Web'e özel metinler (iOS paketine girmez: yalnızca `process.env.NEXT_PUBLIC_APP_TARGET === "web"` dalları bu modülü kullanır).
  * Dil: arayüz dilinden gelen "tr" | "en".
  */
 import type { RarityTier } from "@/core";

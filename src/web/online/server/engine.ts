@@ -1,11 +1,10 @@
 /**
- * Sunucuda koşan maç makinesi. Kurallar `src/core` ile aynı: tek kaynak.
+ * Sunucuda koşan maç makinesi. Kurallar `src/core` ile aynı: tek kaynak (Option A).
  * Saf fonksiyonlar: girdi durumu değiştirilmez, zaman dışarıdan verilir (test edilebilir).
  */
 import {
   GameBoard,
   CellAnswer,
-  PlayerSymbol,
   validateMove,
   findMatchingMovies,
   calculateCellRarity,
@@ -13,14 +12,24 @@ import {
   validateActorIntersection,
   normalizeActorName,
   evaluateOutcome,
-  registerFailedAttempt,
-  hasPlayerTriedCell,
+  lockExhaustedCells,
+  evaluateStalemateOutcome,
+  MAX_CONSECUTIVE_MISSES,
   resolveFotoFinish,
   AttemptsPerCell,
 } from "@/core";
 import type { Movie } from "@/core";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
-import { CLOCK_GRACE_MS, SHOT_CLOCK_MS, Side, WireCell, PublicMatch, OnlineMode, Lane } from "../shared/protocol";
+import {
+  CLOCK_GRACE_MS,
+  SHOT_CLOCK_MS,
+  Side,
+  WireCell,
+  PublicGoldenReel,
+  PublicMatch,
+  OnlineMode,
+  Lane,
+} from "../shared/protocol";
 
 export interface MatchState {
   id: string;
@@ -34,6 +43,9 @@ export interface MatchState {
   usedMovieIds: string[];
   rarity: { X: number; O: number };
   turn: Side;
+  consecutiveMisses: number;
+  turnStartedAt: number;
+  goldenReel: PublicGoldenReel | null;
   /** Bu turun bitişi (ms); 0 = süresiz */
   deadline: number;
   /** Hamle süresi ms; 0 = süresiz oda */
@@ -63,10 +75,25 @@ function toCellAnswers(cells: (WireCell | null)[]): (CellAnswer | null)[] {
       return { movie: MOVIES_DATABASE[0], answeredBy: "NEUTRAL", timestamp: 0, isLockedNeutral: true } as CellAnswer;
     }
     if (c.actor) {
-      return { movie: { id: `actor_${i}`, title: c.actor, year: 0, director: "", cast: [c.actor], genres: [], hasOscar: false }, actorName: c.actor, answeredBy: c.by, timestamp: i, rarityScore: c.rarityScore, pointsEarned: c.points } as CellAnswer;
+      return {
+        movie: { id: `actor_${i}`, title: c.actor, year: 0, director: "", cast: [c.actor], genres: [], hasOscar: false },
+        actorName: c.actor,
+        answeredBy: c.by,
+        timestamp: i,
+        rarityScore: c.rarityScore,
+        pointsEarned: c.points,
+        answerSeconds: c.answerSeconds,
+      } as CellAnswer;
     }
     const movie = (c.movieId && movieById(c.movieId)) || MOVIES_DATABASE[0];
-    return { movie, answeredBy: c.by, timestamp: i, rarityScore: c.rarityScore, pointsEarned: c.points } as CellAnswer;
+    return {
+      movie,
+      answeredBy: c.by,
+      timestamp: i,
+      rarityScore: c.rarityScore,
+      pointsEarned: c.points,
+      answerSeconds: c.answerSeconds,
+    } as CellAnswer;
   });
 }
 
@@ -93,6 +120,9 @@ export function createMatch(args: {
     usedMovieIds: [],
     rarity: { X: 0, O: 0 },
     turn: "X",
+    consecutiveMisses: 0,
+    turnStartedAt: args.now,
+    goldenReel: null,
     deadline: clockMs === 0 ? 0 : args.now + clockMs + CLOCK_GRACE_MS + 3000, // ilk tura giriş sayacı payı
     clockMs,
     lane: args.lane ?? null,
@@ -109,30 +139,54 @@ export function createMatch(args: {
 
 const withScore = (s: MatchState): MatchState => ({ ...s, scoreX: s.winner === "X" ? 1 : 0, scoreO: s.winner === "O" ? 1 : 0 });
 
-/** Hamleden sonra tahtayı karara bağlar: hat, ya da 9 kare dolunca foto-finiş. */
-function settle(s: MatchState): MatchState {
+/** Hamleden sonra tahtayı karara bağlar: hat, ya da 9 kare dolunca Altın Makara. */
+function settle(s: MatchState, now: number): MatchState {
   const answers = toCellAnswers(s.cells);
   const outcome = evaluateOutcome(s.board.boardMode, answers, s.rarity.X, s.rarity.O);
   if (outcome.kind === "WIN") {
     return withScore({ ...s, winner: outcome.winner as Side, winningLine: outcome.line, endedBy: "line" });
   }
   if (outcome.kind === "GOLDEN_REEL") {
-    const cx = s.cells.filter((c) => c?.by === "X").length;
-    const co = s.cells.filter((c) => c?.by === "O").length;
-    const w = resolveFotoFinish(s.rarity.X, s.rarity.O, cx, co);
-    return withScore({ ...s, winner: w, decidedByFotoFinish: true, endedBy: "foto" });
+    const deadline = now + SHOT_CLOCK_MS + CLOCK_GRACE_MS;
+    return {
+      ...s,
+      goldenReel: { active: true, startedAt: now, deadline },
+      deadline,
+      version: s.version + 1,
+    };
   }
   return s;
 }
 
-function burn(s: MatchState, cell: number, side: Side, now: number): MatchState {
-  const r = registerFailedAttempt(s.attempts, toCellAnswers(s.cells), cell, side as PlayerSymbol);
-  const cells = [...s.cells];
-  if (r.locked) cells[cell] = { by: "NEUTRAL", locked: true };
-  let next: MatchState = { ...s, attempts: r.attempts, cells, version: s.version + 1 };
-  if (r.locked) next = settle(next);
-  if (next.winner === null) next = { ...next, turn: other(side), deadline: nextDeadline(s.clockMs, now) };
-  return next;
+/**
+ * Option A başarısız/boş hamle kaydı:
+ * Kare açık kalır, yalnızca ardışık boş/hatalı tur sayacı artar ve sıra rakibe geçer.
+ * 6 ardışık başarısız hamlede maç deterministik olarak sonlandırılır.
+ */
+function recordMiss(s: MatchState, side: Side, now: number): MatchState {
+  const consecutiveMisses = (s.consecutiveMisses ?? 0) + 1;
+  if (consecutiveMisses >= MAX_CONSECUTIVE_MISSES) {
+    const stalemate = evaluateStalemateOutcome(s.board.boardMode, toCellAnswers(s.cells), s.rarity.X, s.rarity.O);
+    const nextCells = s.cells.map((c) => c ?? ({ by: "NEUTRAL", locked: true } as WireCell));
+    return withScore({
+      ...s,
+      cells: nextCells,
+      consecutiveMisses,
+      winner: stalemate.winner as Side,
+      winningLine: null,
+      decidedByFotoFinish: stalemate.decidedByFotoFinish,
+      endedBy: stalemate.decidedByFotoFinish ? "foto" : "stalemate",
+      version: s.version + 1,
+    });
+  }
+  return {
+    ...s,
+    consecutiveMisses,
+    turn: other(side),
+    turnStartedAt: now,
+    deadline: nextDeadline(s.clockMs, now),
+    version: s.version + 1,
+  };
 }
 
 export type MoveCode = "wrong" | "used" | "taken" | "burned" | "turn" | "over" | "bad";
@@ -142,24 +196,26 @@ export interface MoveResult {
   code?: MoveCode;
 }
 
-/** Süre dolduysa sırası gelen oyuncu bir hak yakar (kural: süre aşımı bir yanlış denemedir). Birden çok tur bir seferde işlenebilir. */
-export function applyTimeouts(state: MatchState, now: number, rnd: () => number = Math.random): MatchState {
+/** Süre dolduysa Altın Makara Foto-Finiş ile biter; normal turda sıra rakibe geçer (Option A). */
+export function applyTimeouts(state: MatchState, now: number): MatchState {
   let s = state;
+  if (s.winner === null && s.goldenReel?.active && now > s.goldenReel.deadline) {
+    const cx = s.cells.filter((c) => c?.by === "X").length;
+    const co = s.cells.filter((c) => c?.by === "O").length;
+    const w = resolveFotoFinish(s.rarity.X, s.rarity.O, cx, co);
+    return withScore({
+      ...s,
+      winner: w,
+      decidedByFotoFinish: true,
+      endedBy: "foto",
+      goldenReel: { ...s.goldenReel, active: false },
+      version: s.version + 1,
+    });
+  }
   let guard = 0;
-  while (s.winner === null && s.deadline > 0 && now > s.deadline && guard++ < 20) {
-    const side = s.turn;
-    const candidates = s.cells
-      .map((c, i) => (c === null && !hasPlayerTriedCell(s.attempts, i, side as PlayerSymbol) ? i : -1))
-      .filter((i) => i >= 0);
-    if (candidates.length === 0) {
-      // Oynayacak kare kalmadı: maç sonuçlandırılır
-      s = settle({ ...s, cells: s.cells.map((c) => c ?? { by: "NEUTRAL", locked: true } as WireCell) });
-      if (s.winner === null) s = withScore({ ...s, winner: "DRAW", endedBy: "abandoned" });
-      break;
-    }
-    const cell = candidates[Math.floor(rnd() * candidates.length)];
+  while (s.winner === null && !s.goldenReel?.active && s.deadline > 0 && now > s.deadline && guard++ < 20) {
     // Zaman aşımı turu `deadline` anından sayılır (istek gecikse bile ardışık turlar doğru işler)
-    s = burn(s, cell, side, s.deadline);
+    s = recordMiss(s, s.turn, s.deadline);
   }
   return s;
 }
@@ -167,26 +223,45 @@ export function applyTimeouts(state: MatchState, now: number, rnd: () => number 
 /** `answer`: klasik/konsept modda film kimliği, Ters Kadrajda yazılan oyuncu adı. */
 export function applyMove(state: MatchState, side: Side, cell: number, answer: string, now: number): MoveResult {
   let s = applyTimeouts(state, now);
-  if (s.winner !== null) return { state: s, ok: false, code: "over" };
+  if (s.winner !== null || s.goldenReel?.active) return { state: s, ok: false, code: "over" };
   if (s.turn !== side) return { state: s, ok: false, code: "turn" };
   if (!Number.isInteger(cell) || cell < 0 || cell > 8) return { state: s, ok: false, code: "bad" };
   if (s.cells[cell] !== null) return { state: s, ok: false, code: "taken" };
-  if (hasPlayerTriedCell(s.attempts, cell, side as PlayerSymbol)) return { state: s, ok: false, code: "burned" };
   const row = s.board.rows[Math.floor(cell / 3)];
   const col = s.board.cols[cell % 3];
+  const answerSeconds =
+    s.clockMs === 0 ? undefined : Math.max(0, Math.round((now - (s.turnStartedAt ?? s.createdAt)) / 1000));
 
   if (s.board.boardMode === "REVERSE_CAST") {
     const input = String(answer ?? "").slice(0, 80);
     const v = validateActorIntersection(input, row.value, col.value);
-    if (!v.isValid || !v.matchedActor) return { state: burn(s, cell, side, now), ok: false, code: "wrong" };
+    if (!v.isValid || !v.matchedActor) return { state: recordMiss(s, side, now), ok: false, code: "wrong" };
     const key = "a:" + normalizeActorName(v.matchedActor);
-    if (s.usedMovieIds.includes(key)) return { state: burn(s, cell, side, now), ok: false, code: "used" };
+    if (s.usedMovieIds.includes(key)) return { state: recordMiss(s, side, now), ok: false, code: "used" };
     const ar = calculateActorRarity(v.matchedActor, row.value, col.value);
     const acells = [...s.cells];
-    acells[cell] = { by: side, actor: v.matchedActor, points: ar.totalPoints, rarityScore: ar.totalPoints };
-    s = { ...s, cells: acells, usedMovieIds: [...s.usedMovieIds, key], rarity: { ...s.rarity, [side]: s.rarity[side] + ar.totalPoints }, version: s.version + 1 };
-    s = settle(s);
-    if (s.winner === null) s = { ...s, turn: other(side), deadline: nextDeadline(s.clockMs, now) };
+    acells[cell] = {
+      by: side,
+      actor: v.matchedActor,
+      points: ar.totalPoints,
+      rarityScore: ar.totalPoints,
+      answerSeconds,
+    };
+    const usedMovieIds = [...s.usedMovieIds, key];
+    const { lockedIndices } = lockExhaustedCells(s.board, toCellAnswers(acells), usedMovieIds);
+    for (const idx of lockedIndices) acells[idx] = { by: "NEUTRAL", locked: true };
+    s = {
+      ...s,
+      cells: acells,
+      usedMovieIds,
+      consecutiveMisses: 0,
+      rarity: { ...s.rarity, [side]: s.rarity[side] + ar.totalPoints },
+      version: s.version + 1,
+    };
+    s = settle(s, now);
+    if (s.winner === null && !s.goldenReel?.active) {
+      s = { ...s, turn: other(side), turnStartedAt: now, deadline: nextDeadline(s.clockMs, now) };
+    }
     return { state: s, ok: true };
   }
 
@@ -194,22 +269,60 @@ export function applyMove(state: MatchState, side: Side, cell: number, answer: s
   if (!movie) return { state: s, ok: false, code: "bad" };
 
   if (s.usedMovieIds.includes(movie.id) || !validateMove(movie, row, col)) {
-    return { state: burn(s, cell, side, now), ok: false, code: s.usedMovieIds.includes(movie.id) ? "used" : "wrong" };
+    return {
+      state: recordMiss(s, side, now),
+      ok: false,
+      code: s.usedMovieIds.includes(movie.id) ? "used" : "wrong",
+    };
   }
 
   const rarity = calculateCellRarity(movie, findMatchingMovies(row, col, undefined, "FILM"));
   const cells = [...s.cells];
-  cells[cell] = { by: side, movieId: movie.id, points: rarity.totalPoints, rarityScore: rarity.totalPoints };
+  cells[cell] = {
+    by: side,
+    movieId: movie.id,
+    points: rarity.totalPoints,
+    rarityScore: rarity.totalPoints,
+    answerSeconds,
+  };
+  const usedMovieIds = [...s.usedMovieIds, movie.id];
+  const { lockedIndices } = lockExhaustedCells(s.board, toCellAnswers(cells), usedMovieIds);
+  for (const idx of lockedIndices) cells[idx] = { by: "NEUTRAL", locked: true };
   s = {
     ...s,
     cells,
-    usedMovieIds: [...s.usedMovieIds, movie.id],
+    usedMovieIds,
+    consecutiveMisses: 0,
     rarity: { ...s.rarity, [side]: s.rarity[side] + rarity.totalPoints },
     version: s.version + 1,
   };
-  s = settle(s);
-  if (s.winner === null) s = { ...s, turn: other(side), deadline: nextDeadline(s.clockMs, now) };
+  s = settle(s, now);
+  if (s.winner === null && !s.goldenReel?.active) {
+    s = { ...s, turn: other(side), turnStartedAt: now, deadline: nextDeadline(s.clockMs, now) };
+  }
   return { state: s, ok: true };
+}
+
+/** Altın Makara (Sudden Death) sunucu doğrulaması: ilk doğru Oscar/Gişe filmini sunucuya ulaştıran kazanır. */
+export function applyGoldenReelAnswer(state: MatchState, side: Side, movieId: string, now: number): MoveResult {
+  let s = applyTimeouts(state, now);
+  if (s.winner !== null || !s.goldenReel?.active) return { state: s, ok: false, code: "over" };
+  const movie = movieById(movieId);
+  if (!movie) return { state: s, ok: false, code: "bad" };
+  if (s.usedMovieIds.includes(movie.id)) return { state: s, ok: false, code: "used" };
+  if (movie.hasOscar || movie.boxOfficeCategory === "BLOCKBUSTER") {
+    return {
+      state: withScore({
+        ...s,
+        winner: side,
+        endedBy: "golden_reel",
+        goldenReel: { ...s.goldenReel, active: false },
+        version: s.version + 1,
+      }),
+      ok: true,
+    };
+  }
+  return { state: s, ok: false, code: "wrong" };
 }
 
 export function forfeit(state: MatchState, side: Side): MatchState {
@@ -229,6 +342,8 @@ export function toPublic(state: MatchState, me: Side, now: number): PublicMatch 
     attempts: state.attempts as PublicMatch["attempts"],
     usedMovieIds: state.usedMovieIds,
     turn: state.turn,
+    consecutiveMisses: state.consecutiveMisses ?? 0,
+    goldenReel: state.goldenReel ?? null,
     deadline: state.deadline,
     clockMs: state.clockMs,
     serverNow: now,

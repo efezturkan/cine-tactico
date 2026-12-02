@@ -9,6 +9,9 @@ export default function PrivacyPage() {
 
   useEffect(() => {
     try {
+      const qLang = process.env.NEXT_PUBLIC_APP_TARGET === "web" ? new URLSearchParams(window.location.search).get("lang") : null;
+      if (qLang === "en") { setLang("EN"); return; }
+      if (qLang === "tr") { setLang("TR"); return; }
       const saved = window.localStorage?.getItem("crosscut_locale");
       if (saved === "en") {
         setLang("EN");
@@ -29,10 +32,10 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-app bg-[#0B0D12] text-[#E8E6E1] py-12 px-4 sm:px-6 max-w-3xl mx-auto">
       {/* Üst Bar: Geri Dönüş ve Dil Değiştirici */}
-      <div className="flex items-center justify-between mb-8">
+      <nav aria-label={lang === "TR" ? "Üst gezinme" : "Top navigation"} className="flex items-center justify-between mb-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#D9A441] hover:opacity-85 transition-opacity"
+          className="min-h-[44px] inline-flex items-center gap-2 text-xs font-bold text-[#D9A441] hover:opacity-85 transition-opacity"
         >
           <ArrowLeft className="w-4 h-4" /> {lang === "TR" ? "Oyuna Dön" : "Back to Game"}
         </Link>
@@ -41,7 +44,7 @@ export default function PrivacyPage() {
           <button
             type="button"
             onClick={() => setLang("TR")}
-            className={`px-2.5 py-1 text-xs font-mono font-bold rounded-md transition-colors ${
+            className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md transition-colors ${
               lang === "TR" ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
             }`}
           >
@@ -50,14 +53,16 @@ export default function PrivacyPage() {
           <button
             type="button"
             onClick={() => setLang("EN")}
-            className={`px-2.5 py-1 text-xs font-mono font-bold rounded-md transition-colors ${
+            className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md transition-colors ${
               lang === "EN" ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
             }`}
           >
             EN
           </button>
         </div>
-      </div>
+      </nav>
+
+      <main>
 
       {/* Başlık */}
       <div className="flex items-center gap-3 mb-6">
@@ -83,7 +88,9 @@ export default function PrivacyPage() {
                 <Lock className="w-4 h-4 text-[#D9A441]" /> 1. Toplanan Veriler
               </h2>
               <p>
-                <strong>Crosscut</strong> hesap, kayıt ya da giriş istemez. Ad, e-posta, telefon, konum veya cihaz kimliği toplamaz; hiçbir veriyi sunucuya göndermez.
+                {process.env.NEXT_PUBLIC_APP_TARGET === "web"
+                  ? <><strong>Crosscut</strong> hesap, kayıt ya da giriş istemez. Ad, e-posta, telefon veya konum toplamaz; tek oyunculu ve günlük modlarda hiçbir veriyi sunucuya göndermez (isteğe bağlı misafir çevrimiçi odalar Bölüm 6&apos;da açıklanır).</>
+                  : <><strong>Crosscut</strong> hesap, kayıt ya da giriş istemez. Ad, e-posta, telefon, konum veya cihaz kimliği toplamaz; hiçbir veriyi sunucuya göndermez.</>}
               </p>
               <p className="mt-2 text-xs text-[#8A8F9A]">
                 Yalnızca kendi cihazının yerel belleğinde (web&apos;de <code className="font-mono">localStorage</code>, iOS&apos;ta ayrıca <code className="font-mono">UserDefaults</code> — Apple beyan kodu <code className="font-mono">CA92.1</code>) şunlar tutulur: takma adın, seçtiğin avatar, bot maç geçmişin ve istatistiklerin, Günün Kadrajı sonuçların ve serin, ses/titreşim ve salon ambiyans tercihlerin.
@@ -94,7 +101,9 @@ export default function PrivacyPage() {
                 <Smartphone className="w-4 h-4 text-[#4FA3C7]" /> 2. Ağ Erişimi
               </h2>
               <p>
-                Bu sürümdeki tüm oyun modları (Klasik Düello, Ters Kadraj, Sinefil Konsept, Günün Kadrajı) internet bağlantısı olmadan çalışır. Uygulama oyun sırasında hiçbir sunucuya veri göndermez. Gelecekte çevrimiçi özellik eklenirse bu politika önceden güncellenir.
+                {process.env.NEXT_PUBLIC_APP_TARGET === "web"
+                  ? "Klasik Düello, Ters Kadraj, Sinefil Konsept ve Günün Kadrajı tarayıcıda sunucuya veri göndermeden çalışır. Yalnızca isteğe bağlı misafir çevrimiçi eşleşme/özel oda kullandığında geçici maç verileri sunucuyla paylaşılır (bkz. Bölüm 6)."
+                  : "Bu sürümdeki tüm oyun modları (Klasik Düello, Ters Kadraj, Sinefil Konsept, Günün Kadrajı) internet bağlantısı olmadan çalışır. Uygulama oyun sırasında hiçbir sunucuya veri göndermez. Gelecekte çevrimiçi özellik eklenirse bu politika önceden güncellenir."}
               </p>
             </section>
             <section>
@@ -131,7 +140,7 @@ export default function PrivacyPage() {
                   <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Çevrimiçi oyun (yalnızca web sürümü)
                 </h2>
                 <p>
-                  Web&apos;de hızlı eşleşme ya da özel/açık oda kullanırsan, yazdığın takma ad, tarayıcında rastgele üretilen anonim bir kimliğin özeti, oda ayarların ve maç hamlelerin maç boyunca sunucuda (Vercel ve Upstash Redis) tutulur. Hesap, e-posta, konum veya reklam kimliği yoktur. Oda en çok 15 dakika, maç kaydı en çok 30 dakika sonra kendiliğinden silinir. Kötüye kullanımı sınırlamak için IP adresin yalnızca 10 saniyelik bir istek sayacı anahtarı olarak tutulur. Çevrimiçi oynamazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulaması çevrimdışıdır ve bunların hiçbirini içermez.
+                  Web&apos;de hızlı eşleşme ya da özel/açık oda kullanırsan, yazdığın takma ad, tarayıcında rastgele üretilen anonim bir kimliğin özeti, oda ayarların ve maç hamlelerin maç boyunca sunucuda (Vercel ve Upstash Redis) tutulur. Hesap, e-posta, konum veya reklam kimliği yoktur. Oda en çok 15 dakika, maç kaydı en çok 30 dakika sonra kendiliğinden silinir. Kötüye kullanımı sınırlamak için IP adresin yalnızca sunucu belleğinde 10 saniyelik genel istek ve 60 saniyelik eşleşme/oda açma sayacı anahtarı olarak tutulur. Çevrimiçi oynamazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulaması çevrimdışıdır ve bunların hiçbirini içermez.
                 </p>
               </section>
             )}
@@ -143,7 +152,9 @@ export default function PrivacyPage() {
                 <Lock className="w-4 h-4 text-[#D9A441]" /> 1. Data Collection
               </h2>
               <p>
-                <strong>Crosscut</strong> needs no account, sign-up, or login. It does not collect your name, email, phone number, location, or device identifiers, and it does not send your data to any server.
+                {process.env.NEXT_PUBLIC_APP_TARGET === "web"
+                  ? <><strong>Crosscut</strong> needs no account, sign-up, or login. It does not collect your name, email, phone number, or location, and solo/daily modes send no data to any server (optional guest online rooms are explained in Section 6).</>
+                  : <><strong>Crosscut</strong> needs no account, sign-up, or login. It does not collect your name, email, phone number, location, or device identifiers, and it does not send your data to any server.</>}
               </p>
               <p className="mt-2 text-xs text-[#8A8F9A]">
                 Only your own device&apos;s local storage (<code className="font-mono">localStorage</code> on web and <code className="font-mono">UserDefaults</code> on iOS — Apple declared reason <code className="font-mono">CA92.1</code>) holds: your nickname, avatar choice, bot match history and stats, Daily Reel results and streak, and sound, haptic, and ambience preferences.
@@ -154,7 +165,9 @@ export default function PrivacyPage() {
                 <Smartphone className="w-4 h-4 text-[#4FA3C7]" /> 2. Network Access
               </h2>
               <p>
-                Every mode in this version (Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel) works fully offline. The app sends no data to any server during play. If online features are added in a future version, this policy will be updated first.
+                {process.env.NEXT_PUBLIC_APP_TARGET === "web"
+                  ? "Classic Duel, Reverse Frame, Cinephile Concept, and Daily Reel run in your browser without sending gameplay data to a server. Only optional guest online matchmaking and rooms send temporary match state to the server (see Section 6)."
+                  : "Every mode in this version (Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel) works fully offline. The app sends no data to any server during play. If online features are added in a future version, this policy will be updated first."}
               </p>
             </section>
             <section>
@@ -191,7 +204,7 @@ export default function PrivacyPage() {
                   <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Online play (web version only)
                 </h2>
                 <p>
-                  If you use quick match or a private or public room on the web, your nickname, a hash of an anonymous random ID generated in your browser, the room settings and the match moves are kept on a server (Vercel and Upstash Redis) while the match runs. There is no account, email, location or advertising ID. Rooms delete themselves after 15 minutes at most and match records after 30 minutes. To limit abuse your IP address is kept only as a 10-second request-counter key. If you do not play online, none of this is sent. The iOS app is offline and contains none of it.
+                  If you use quick match or a private or public room on the web, your nickname, a hash of an anonymous random ID generated in your browser, the room settings and the match moves are kept on a server (Vercel and Upstash Redis) while the match runs. There is no account, email, location or advertising ID. Rooms delete themselves after 15 minutes at most and match records after 30 minutes. To limit abuse your IP address is kept in serverless memory only as a 10-second general rate-limit key and 60-second matchmaking/room-creation counter key. If you do not play online, none of this is sent. The iOS app is offline and contains none of it.
                 </p>
               </section>
             )}
@@ -208,6 +221,7 @@ export default function PrivacyPage() {
           </p>
         </section>
       </div>
+      </main>
     </div>
   );
 }

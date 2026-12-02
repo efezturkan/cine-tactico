@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   GameBoard,
   CellAnswer,
@@ -9,6 +9,7 @@ import {
   BotDifficulty,
   ContentPoolType,
   Movie,
+  getUsedActors,
 } from "@/core";
 import { UserProfile } from "@/types/profile";
 import { BotOpponentProfile } from "@/data/boards";
@@ -52,8 +53,10 @@ export interface GameViewProps {
   movieSearchError: string | null;
   usedMovieIds: string[];
   contentPool: ContentPoolType;
+  isSubmitting?: boolean;
   isGoldenReelActive: boolean;
   goldenReelQuestion: string;
+  goldenReelSecondsOverride?: number;
   showSurrenderConfirm: boolean;
   pendingSwitchMode: GameMode | null;
   pendingOpponent: BotOpponentProfile;
@@ -61,6 +64,7 @@ export interface GameViewProps {
   isIntroActive?: boolean;
   onCompleteIntro?: () => void;
   shakingCellIndex?: number | null;
+  playAgainLabel?: string;
 
   onToggleMute: () => void;
   onHeaderReset: () => void;
@@ -75,7 +79,10 @@ export interface GameViewProps {
   onCloseSearchModal: () => void;
   onMovieChosen: (movie: Movie) => void;
   onActorChosen: (actor: string) => void;
-  onResolveGoldenReelAnswer: (movie: Movie, playerSymbol: PlayerSymbol) => { success: boolean; message?: string };
+  onResolveGoldenReelAnswer: (
+    movie: Movie,
+    playerSymbol: PlayerSymbol
+  ) => { success: boolean; message?: string } | Promise<{ success: boolean; message?: string }>;
   onResolveGoldenReelTimeout: () => void;
   onPlayAgain: () => void;
   onBackToHome: () => void;
@@ -124,11 +131,11 @@ export function GameView(props: GameViewProps) {
     setSelectedReviewCellIndex(null);
   };
 
-  const handleReturnToResult = () => {
+  const handleReturnToResult = useCallback(() => {
     setIsReviewMode(false);
     setShowPostGameModal(true);
     setSelectedReviewCellIndex(null);
-  };
+  }, []);
 
   // Mod ipuçları (Ters Kadraj: crosscut_ipucu_ters, Sinefil Konsept: crosscut_ipucu_konsept).
   // İpucu klaket kapanınca durum satırında görünür; "görüldü" yalnızca gerçekten gösterilince yazılır
@@ -183,23 +190,75 @@ export function GameView(props: GameViewProps) {
     setIntroPhase(null);
   };
 
+  const { activeCellIndex, showSurrenderConfirm, isGoldenReelActive, onRequestExitGame } = props;
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      if (infoCrit) {
+        e.preventDefault();
+        setInfoCrit(null);
+        return;
+      }
+      if (showClapper) return;
+      if (activeCellIndex !== null || showSurrenderConfirm || isGoldenReelActive || showPostGameModal) return;
+      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+      e.preventDefault();
+      if (isReviewMode) handleReturnToResult();
+      else onRequestExitGame();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [
+    infoCrit,
+    showClapper,
+    activeCellIndex,
+    showSurrenderConfirm,
+    isGoldenReelActive,
+    showPostGameModal,
+    isReviewMode,
+    handleReturnToResult,
+    onRequestExitGame,
+  ]);
+
   const isIntro = showClapper;
 
   const isPlayerTurn = props.currentTurn === "X";
+  const usedActors = useMemo(() => getUsedActors(props.cells), [props.cells]);
 
   // 2.5 Metin kısaltma: displayTitle (kısa ad)
   // Önce TAM başlık çevrilir, sonra ":" öncesi kısa ad alınır (çeviri tablosu tam başlıklarla anahtarlı;
   // eskiden kısa ad çevrilmeye çalışılıyor ve İngilizce arayüzde "Epik Bilim Kurgu" Türkçe kalıyordu)
   const fullTitle = tBoardTitle(props.board.title);
   const displayTitle = fullTitle.includes(":") ? fullTitle.split(":")[0].trim() : fullTitle;
+  const filledCount = props.cells.filter((c) => c !== null).length;
+  const xCount = props.cells.filter((c) => c?.answeredBy === "X").length;
+  const oCount = props.cells.filter((c) => c?.answeredBy === "O").length;
+  const infoModeTitle =
+    props.mode === "DAILY_SOLO"
+      ? (isEn ? "Daily Reel" : "Günün Kadrajı")
+      : props.board.boardMode === "REVERSE_CAST"
+      ? (isEn ? "Reverse Frame" : "Ters Kadraj")
+      : props.board.boardMode === "CINE_CONCEPT"
+      ? (isEn ? "Cinephile Concept" : "Sinefil Konsept")
+      : (isEn ? "Classic Duel" : "Klasik Düello");
+  const infoRuleLine =
+    props.mode === "DAILY_SOLO"
+      ? (isEn ? "Claim 5 cells in 9 moves." : "9 hakta en az 5 kare al.")
+      : props.board.boardMode === "REVERSE_CAST"
+      ? (isEn ? "Name the shared actor. Most cells wins." : "İki filmin ortak oyuncusunu yaz. Çok kare kazanır.")
+      : (isEn ? "Three in a row wins the duel." : "Satır, sütun ya da çaprazda 3 kare kazanır.");
 
   return (
     <div
       className={`game-root${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " game-fit" : ""} h-app text-[#E8E6E1] flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden`}
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
-        // Kadraj genişliği: ekrana yaslı, yükseklikten de taşmaz (üst bar + şerit + sayaç + durum ≈ 230 px ayrılır)
-        ["--game-arena-size" as string]: "min(96vw, max(300px, calc(var(--app-h) - 230px)), 640px)",
+        // Kadraj genişliği: web'de max 560px keskin sahne; yükseklikten taşmaz
+        ["--game-arena-size" as string]:
+          process.env.NEXT_PUBLIC_APP_TARGET === "web"
+            ? "min(96vw, max(300px, calc(var(--app-h) - 230px)), 560px)"
+            : "min(96vw, max(300px, calc(var(--app-h) - 230px)), 640px)",
       }}
     >
       {/* Klaket & Geri Sayım Overlay (Doğal akış) */}
@@ -218,9 +277,10 @@ export function GameView(props: GameViewProps) {
       <div className="hidden md:block absolute left-0 top-0 bottom-0 w-3 film-sprockets-left pointer-events-none z-10 opacity-30" />
       <div className="hidden md:block absolute right-0 top-0 bottom-0 w-3 film-sprockets-right pointer-events-none z-10 opacity-30" />
 
-      {/* ── 6C.3 Merkezi Oyun Arenası (Dikey Dengeli Düzen) ─── */}
+      {/* ── 6C.3 Merkezi Oyun Arenası (Web masaüstünde ortalanmış 560px kadraj + sağ bilgi paneli) ─── */}
+      <div className="w-full flex-1 flex flex-col lg:flex-row items-center justify-center lg:gap-8 min-h-0 px-2 sm:px-4 relative z-20">
       <div
-        className="w-full flex-1 flex flex-col items-center mx-auto relative z-20 pt-2 px-2 sm:px-3 min-h-0"
+        className="w-full flex-1 lg:flex-none flex flex-col items-center mx-auto lg:mx-0 pt-2 min-h-0"
         style={{ maxWidth: "var(--game-arena-size)" }}
       >
         {/* ── 1. ÜST BAR: SOL REC | ORTA DISPLAYTITLE | SAĞ X BUTONU ─── */}
@@ -228,7 +288,7 @@ export function GameView(props: GameViewProps) {
           {/* Sol: REC işareti. Statik ve küçük (yanıp sönmez); sağdaki 44 px çıkış düğmesiyle aynı genişlikte sütun, başlığı ortada tutar */}
           <div className="flex items-center gap-1.5 justify-self-start" aria-hidden="true">
             <span
-              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-[#EB5258]" : "bg-[#8A8F9A]/40"}`}
+              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-[#E5484D]" : "bg-[#8A8F9A]/40"}`}
             />
             <span className="font-mono text-[10px] font-bold text-[#8A8F9A] uppercase tracking-wider">REC</span>
           </div>
@@ -299,7 +359,7 @@ export function GameView(props: GameViewProps) {
               <div
                 className={`font-mono text-xs sm:text-sm font-bold tracking-[0.2em] pl-[0.2em] px-3 py-0.5 rounded-md border transition duration-300 ${
                   props.secondsRemaining >= 0 && props.secondsRemaining <= 3
-                    ? "text-[#EB5258] border-[#EB5258]/40 bg-[#EB5258]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
+                    ? "text-[#E5484D] border-[#E5484D]/40 bg-[#E5484D]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
                     : "text-[#D9A441] border-[#D9A441]/25 bg-[#14171D] shadow-[0_0_8px_rgba(217,164,65,0.08)]"
                 }`}
               >
@@ -342,7 +402,7 @@ export function GameView(props: GameViewProps) {
           {isReviewMode ? (
             <div className="w-full flex flex-col items-center gap-1.5 select-none animate-in fade-in duration-150">
               <span className="text-[11px] text-[#8A8F9A] font-sans">
-                {props.cells.some(c => c === null) ? t("game.reviewTapBlankCellHint") : (isEn ? "Review the board and the answers" : "Tahtayı ve yazılan adları incele")}
+                {props.cells.some(c => c === null) ? t("game.reviewTapBlankCellHint") : (isEn ? "Review the board and the answers" : "Kadrajı ve yazılan adları incele")}
               </span>
               <div className="flex items-stretch gap-2 w-full max-w-sm justify-center">
                 <Button
@@ -372,7 +432,7 @@ export function GameView(props: GameViewProps) {
                 <div className="w-full max-w-sm h-1 bg-[#181B22] rounded-full overflow-hidden border border-white/5">
                   <div
                     className={`h-full transition-all duration-1000 ease-linear rounded-full ${
-                      props.secondsRemaining <= 3 ? "bg-[#EB5258]" : "bg-[#D9A441]"
+                      props.secondsRemaining <= 3 ? "bg-[#E5484D]" : "bg-[#D9A441]"
                     }`}
                     style={{
                       width: `${Math.max(
@@ -408,7 +468,7 @@ export function GameView(props: GameViewProps) {
                   role="status"
                   aria-live="polite"
                   data-testid="game-hint-message"
-                  className="text-xs font-sans font-semibold tracking-wide text-[#EB5258] text-center px-3 animate-in fade-in duration-150"
+                  className="text-xs font-sans font-semibold tracking-wide text-[#E5484D] text-center px-3 animate-in fade-in duration-150"
                 >
                   {props.hintMessage}
                 </p>
@@ -430,7 +490,7 @@ export function GameView(props: GameViewProps) {
                   {props.isGoldenReelActive
                     ? isEn
                       ? "Golden Reel · both of you answer"
-                      : "Altın Makara · ikiniz de yazabilirsiniz"
+                      : "Altın Makara · ilk doğru cevap kazanır"
                     : isPlayerTurn
                     ? isEn
                       ? "Your turn"
@@ -446,6 +506,46 @@ export function GameView(props: GameViewProps) {
         </div>
       </div>
 
+      {/* Web Masaüstü Sağ Bilgi Paneli (iOS paketinde ayıklanır) */}
+      {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (
+        <aside
+          aria-label={isEn ? "Match info" : "Düello bilgisi"}
+          data-testid="desktop-game-info-panel"
+          className="hidden lg:flex flex-col w-[240px] shrink-0 rounded-2xl bg-[#14171D] border border-white/10 p-4 gap-3.5 text-left"
+        >
+          <div>
+            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#D9A441]">
+              {infoModeTitle}
+            </p>
+            <p className="font-serif text-base font-bold text-[#F1EEE7] mt-1 leading-snug">
+              {displayTitle}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="rounded-xl bg-[#181B22] border border-white/5 py-2.5 px-2">
+              <span className="block text-[10px] font-bold uppercase text-[#8A8F9A]">{isEn ? "You (X)" : "Sen (X)"}</span>
+              <span className="block text-lg font-mono font-bold text-[#D9A441] tabular-nums">{xCount}</span>
+            </div>
+            <div className="rounded-xl bg-[#181B22] border border-white/5 py-2.5 px-2">
+              <span className="block text-[10px] font-bold uppercase text-[#8A8F9A]">
+                {props.mode === "DAILY_SOLO" ? (isEn ? "Filled" : "Dolu") : (isEn ? "Opp (O)" : "Rakip (O)")}
+              </span>
+              <span className="block text-lg font-mono font-bold text-[#4FA3C7] tabular-nums">
+                {props.mode === "DAILY_SOLO" ? `${filledCount}/9` : oCount}
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-[#A5A8B0] leading-relaxed">{infoRuleLine}</p>
+          <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-[11px] text-[#8A8F9A]">
+            <p>{isEn ? "Click any clue header for details." : "İpucuna tıklayarak kural kartını aç."}</p>
+            <p className="font-mono text-[10px] text-[#8A8F9A]/90">
+              {isEn ? "←↑↓→ move · Enter pick · ESC exit" : "←↑↓→ kare · Enter seç · ESC çık"}
+            </p>
+          </div>
+        </aside>
+      )}
+      </div>
+
       {/* Film Arama / Ortak Oyuncu Arama (Alt Sheet - Review Modunda Asla Açılmaz) */}
       {!isReviewMode && props.activeCellIndex !== null && props.board.boardMode === "REVERSE_CAST" ? (
         <ActorSearchModal
@@ -453,6 +553,8 @@ export function GameView(props: GameViewProps) {
           onClose={props.onCloseSearchModal}
           rowCrit={props.board.rows[Math.floor(props.activeCellIndex / 3)]}
           colCrit={props.board.cols[props.activeCellIndex % 3]}
+          usedActors={usedActors}
+          isSubmitting={props.isSubmitting}
           onSelectActor={props.onActorChosen}
           secondsRemaining={props.secondsRemaining < 0 ? undefined : props.secondsRemaining}
           shotClock={props.customShotClock || 12}
@@ -465,6 +567,7 @@ export function GameView(props: GameViewProps) {
           rowCrit={props.board.rows[Math.floor(props.activeCellIndex / 3)]}
           colCrit={props.board.cols[props.activeCellIndex % 3]}
           usedMovieIds={props.usedMovieIds}
+          isSubmitting={props.isSubmitting}
           onSelectMovie={props.onMovieChosen}
           contentPool={props.contentPool}
           errorMessage={props.movieSearchError}
@@ -489,6 +592,7 @@ export function GameView(props: GameViewProps) {
         question={props.goldenReelQuestion}
         currentTurn={props.currentTurn}
         usedMovieIds={props.usedMovieIds}
+        secondsOverride={props.goldenReelSecondsOverride}
         onSubmitAnswer={props.onResolveGoldenReelAnswer}
         onTimeout={props.onResolveGoldenReelTimeout}
       />
@@ -503,6 +607,7 @@ export function GameView(props: GameViewProps) {
         opponentName={props.mode === "DAILY_SOLO" ? undefined : props.pendingOpponent?.name}
         totalArcadeScore={props.totalArcadeScore}
         onPlayAgain={props.onPlayAgain}
+        playAgainLabel={props.playAgainLabel}
         onNextBoard={props.onNextBoard}
         onBackToHome={props.onBackToHome}
         onReviewKadraj={handleEnterReviewMode}
@@ -519,7 +624,7 @@ export function GameView(props: GameViewProps) {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 select-none animate-in fade-in duration-150"
         >
           <div className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center text-center text-[#E8E6E1] bg-[#14171D] border border-white/10 shadow-2xl relative">
-            <div className="w-12 h-12 rounded-xl bg-[#EB5258]/15 border border-[#EB5258]/30 flex items-center justify-center text-[#EB5258] mb-3">
+            <div className="w-12 h-12 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/30 flex items-center justify-center text-[#E5484D] mb-3">
               <Film className="w-6 h-6" />
             </div>
 
@@ -551,6 +656,7 @@ export function GameView(props: GameViewProps) {
             <div className="grid grid-cols-2 gap-2.5 w-full">
               <Button
                 variant="primary"
+                data-dialog-close="true"
                 className="!px-3 whitespace-nowrap"
                 onClick={props.onCancelSurrender}
               >
@@ -558,7 +664,7 @@ export function GameView(props: GameViewProps) {
               </Button>
               <Button
                 variant="secondary"
-                className="!px-3 whitespace-nowrap !text-[#EB5258]"
+                className="!px-3 whitespace-nowrap !text-[#E5484D]"
                 onClick={props.onConfirmSurrender}
               >
                 {props.mode === "DAILY_SOLO" ? (isEn ? "End reel" : "Bitir") : isEn ? "Surrender" : "Bırak"}

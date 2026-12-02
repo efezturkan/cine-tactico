@@ -16,6 +16,7 @@ interface MovieSearchModalProps {
   rowCrit: Criterion;
   colCrit: Criterion;
   usedMovieIds: string[];
+  isSubmitting?: boolean;
   onSelectMovie: (movie: Movie) => void;
   contentPool?: ContentPoolType;
   errorMessage?: string | null;
@@ -31,6 +32,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
   rowCrit,
   colCrit,
   usedMovieIds,
+  isSubmitting = false,
   onSelectMovie,
   contentPool = "FILM",
   errorMessage,
@@ -131,7 +133,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         style={{
           maxHeight:
             vpStyle.height !== undefined
-              ? `${Math.max(260, vpStyle.height - 20)}px`
+              ? `${Math.max(180, Math.min(vpStyle.height - 16, 520))}px`
               : "92dvh",
         }}
       >
@@ -169,20 +171,39 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
             <input
               ref={inputRef}
               type="text"
+              maxLength={80}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  if (isSubmitting) return;
+                  const firstValid = visibleMovies.find((m) => !usedIdsSet.has(m.id));
+                  if (firstValid) {
+                    e.preventDefault();
+                    haptic.light();
+                    onSelectMovie(firstValid);
+                  }
+                } else if (e.key === "ArrowDown") {
+                  const firstBtn = (e.currentTarget.closest('[role="dialog"]')?.querySelector('[data-movie-result]') as HTMLButtonElement | null);
+                  if (firstBtn) {
+                    e.preventDefault();
+                    firstBtn.focus();
+                  }
+                }
+              }}
               placeholder={dict.game.searchMoviePlaceholder}
               enterKeyHint="search"
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full pl-10 pr-9 py-2.5 sm:py-3 bg-[#0B0D12] border border-white/10 focus:border-[#D9A441] rounded-xl text-base font-medium text-[#E8E6E1] placeholder:text-[#8A8F9A]/50 focus:outline-none transition-colors"
+              className="w-full pl-10 pr-11 py-2.5 sm:py-3 bg-[#0B0D12] border border-white/10 focus:border-[#D9A441] rounded-xl text-base font-medium text-[#E8E6E1] placeholder:text-[#8A8F9A]/50 focus:outline-none transition-colors"
             />
             {query && (
               <button
                 type="button"
+                aria-label={dict.common.close}
                 onClick={() => setQuery("")}
-                className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -192,8 +213,8 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
 
         {/* Hata Bildirimi */}
         {errorMessage && (
-          <div className="mb-2.5 p-2.5 rounded-xl bg-[#EB5258]/15 border border-[#EB5258]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
-            <AlertTriangle className="w-4 h-4 text-[#EB5258] shrink-0" />
+          <div className="mb-2.5 p-2.5 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
+            <AlertTriangle className="w-4 h-4 text-[#E5484D] shrink-0" />
             <span className="leading-tight">{errorMessage}</span>
           </div>
         )}
@@ -225,15 +246,28 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
                 <button
                   key={movie.id}
                   type="button"
-                  disabled={isUsed}
+                  data-movie-result={isUsed ? undefined : "true"}
+                  disabled={isUsed || isSubmitting}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      const prev = e.currentTarget.previousElementSibling as HTMLElement | null;
+                      if (prev) prev.focus();
+                      else inputRef.current?.focus();
+                    }
+                  }}
                   onClick={() => {
+                    if (isUsed || isSubmitting) return;
                     haptic.light();
                     onSelectMovie(movie);
                   }}
                   className={`w-full p-3 rounded-xl flex items-center justify-between text-left transition border ${
                     isUsed
                       ? "opacity-35 bg-[#0B0D12] border-white/5 cursor-not-allowed"
-                      : "bg-[#181B22] hover:bg-[#1E222B] border-white/10 hover:border-[#D9A441]/50 active:scale-[0.99]"
+                      : "bg-[#181B22] hover:bg-[#1E222B] border-white/10 hover:border-[#D9A441]/50 active:scale-[0.99] disabled:opacity-60"
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 pr-3">
@@ -256,6 +290,10 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
                     {isUsed ? (
                       <span className="text-[11px] text-[#8A8F9A]">
                         {isEn ? "Used" : "Kullanıldı"}
+                      </span>
+                    ) : isSubmitting ? (
+                      <span className="text-[11px] text-[#D9A441]">
+                        {isEn ? "..." : "..."}
                       </span>
                     ) : (
                       <span className="text-[#D9A441] font-bold text-sm">

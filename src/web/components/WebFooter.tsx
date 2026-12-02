@@ -34,7 +34,7 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
                 lang={l}
                 aria-pressed={locale === l}
                 onClick={() => setLocale(l)}
-                className={`h-8 min-w-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                className={`min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-[32px] md:h-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                   locale === l ? "bg-[#181B22] text-[#D9A441]" : "hover:text-[#E8E6E1]"
                 }`}
               >

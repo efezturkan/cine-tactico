@@ -14,11 +14,14 @@ test("ai.txt ve tdmrep.json var", async ({ request }) => {
   expect((await request.get("/ai.txt")).status()).toBe(200);
   expect((await request.get("/.well-known/tdmrep.json")).status()).toBe(200);
 });
-test("pakette kaynak haritası yok", () => {
-  const out = path.resolve(__dirname, "../../out");
-  const maps: string[] = [];
-  (function walk(d: string) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); e.isDirectory() ? walk(f) : e.name.endsWith(".map") && maps.push(f); } })(out);
-  expect(maps).toEqual([]);
+test("pakette ve api/ içinde kaynak haritası yok", () => {
+  for (const dirName of ["../../out", "../../api"]) {
+    const dir = path.resolve(__dirname, dirName);
+    if (!fs.existsSync(dir)) continue;
+    const maps: string[] = [];
+    (function walk(d: string) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); e.isDirectory() ? walk(f) : e.name.endsWith(".map") && maps.push(f); } })(dir);
+    expect(maps).toEqual([]);
+  }
 });
 test("ana sayfa imza yorumu, tdm meta, tek h1, giriş duvarı yok", async ({ page }) => {
   await page.goto("/");
@@ -31,7 +34,7 @@ test("ana sayfa imza yorumu, tdm meta, tek h1, giriş duvarı yok", async ({ pag
 
 test("robots.txt: paylaşım ve arama botları açık, yapay zekâ botları kapalı", async ({ request }) => {
   const r = await (await request.get("/robots.txt")).text();
-  for (const bot of ["Twitterbot", "Googlebot", "WhatsApp", "Discordbot", "facebookexternalhit"]) expect(r).toContain(`User-agent: ${bot}\nAllow: /`);
+  for (const bot of ["Twitterbot", "Googlebot", "WhatsApp", "Discordbot", "TelegramBot", "facebookexternalhit"]) expect(r).toContain(`User-agent: ${bot}\nAllow: /`);
   const mustBlock = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../src/data/crawlerPolicy.json"), "utf8")).trainingBots as string[];
   expect(mustBlock.length).toBeGreaterThanOrEqual(18);
   for (const bot of mustBlock) expect(r).toContain(`User-agent: ${bot}
@@ -39,7 +42,7 @@ Disallow: /
 `);
 });
 
-test("vercel.json: güvenlik başlıkları ve bot yönlendirmesi paylaşım botlarını etkilemez", () => {
+test("vercel.json: güvenlik başlıkları, /api istisnası ve bot yönlendirmesi", async ({ request }) => {
   const v = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8"));
   const h = Object.fromEntries(v.headers[0].headers.map((x: any) => [x.key, x.value]));
   expect(h["X-Robots-Tag"]).toBe("noai, noimageai");
@@ -50,10 +53,34 @@ test("vercel.json: güvenlik başlıkları ve bot yönlendirmesi paylaşım botl
   expect(h["Content-Security-Policy"]).toMatch(/frame-ancestors 'none'/);
   expect(h["Content-Security-Policy"]).toMatch(/default-src 'self'/);
   expect(h["Content-Security-Policy"]).not.toMatch(/unsafe-eval|\*/);
+  const srcMatch = v.redirects[0].source.replace(/^\/\(/, "^/(") + "$";
+  const pathRe = new RegExp(srcMatch);
+  expect(pathRe.test("/api/online")).toBe(false);
+  expect(pathRe.test("/")).toBe(true);
+  expect(pathRe.test("/daily")).toBe(true);
   const ua = new RegExp(v.redirects[0].has[0].value.replace(/^\(\?i\)/, ""), "i");
-  for (const ok of ["Twitterbot/1.0", "Googlebot/2.1", "WhatsApp/2.23", "Discordbot/2.0", "facebookexternalhit/1.1", "Mozilla/5.0 (iPhone) Safari"]) expect(ua.test(ok)).toBe(false);
+  for (const ok of ["Twitterbot/1.0", "Googlebot/2.1", "WhatsApp/2.23", "Discordbot/2.0", "TelegramBot (like TwitterBot)", "facebookexternalhit/1.1", "Mozilla/5.0 (iPhone) Safari"]) expect(ua.test(ok)).toBe(false);
   const policy = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../src/data/crawlerPolicy.json"), "utf8"));
   for (const bad of policy.trainingBots as string[]) expect(ua.test(`${bad}/1.0`)).toBe(true);
+
+  // Canlı API güvenlik kontrolleri: AI kazıyıcı 403, >2KB 413, bozuk JSON 400
+  for (const bot of ["GPTBot/1.0", "ClaudeBot/1.0", "PerplexityBot/1.0", "CCBot/2.0", "Bytespider"]) {
+    const r403 = await request.post("/api/online?op=join", {
+      headers: { "user-agent": bot, "content-type": "application/json" },
+      data: JSON.stringify({ pid: "a".repeat(32), name: "Bot", mode: "CLASSIC" }),
+    });
+    expect(r403.status(), bot).toBe(403);
+  }
+  const r413 = await request.post("/api/online?op=join", {
+    headers: { "content-type": "application/json" },
+    data: JSON.stringify({ pid: "a".repeat(32), name: "ğ".repeat(1200), mode: "CLASSIC" }),
+  });
+  expect(r413.status()).toBe(413);
+  const r400 = await request.post("/api/online?op=join", {
+    headers: { "content-type": "application/json" },
+    data: "{bad-json",
+  });
+  expect(r400.status()).toBe(400);
 });
 
 test("ilk oyun: giriş duvarı yok, ana sayfadan klaket dahil 5 sn içinde oyun ekranı", async ({ page }) => {
@@ -62,6 +89,8 @@ test("ilk oyun: giriş duvarı yok, ana sayfadan klaket dahil 5 sn içinde oyun 
   const got = page.getByRole("button", { name: /got it|anladım/i });
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
   const t0 = Date.now();
+  const offlineBtn = page.getByTestId("play-mode-offline");
+  if (await offlineBtn.isVisible().catch(() => false)) await offlineBtn.click();
   await page.locator('[data-testid="hero-start-duel-btn"]:visible, [data-testid="desktop-start-duel-btn"]:visible').first().click({ timeout: 3000 });
   await page.getByTestId("opponent-confirm-play").click({ timeout: 3000 });
   await expect(page.locator(".game-root")).toBeVisible({ timeout: 10_000 });
@@ -76,6 +105,8 @@ test("klaket açılışı dokunarak atlanır (web)", async ({ page }) => {
   await page.goto("/");
   const got = page.getByRole("button", { name: /got it|anladım/i });
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  const offlineBtn = page.getByTestId("play-mode-offline");
+  if (await offlineBtn.isVisible().catch(() => false)) await offlineBtn.click();
   await page.locator('[data-testid="hero-start-duel-btn"]:visible, [data-testid="desktop-start-duel-btn"]:visible').first().click();
   await page.getByTestId("opponent-confirm-play").click();
   const tStart = Date.now();

@@ -16,11 +16,14 @@ if pgrep -f "next dev" >/dev/null 2>&1; then
 fi
 
 echo "1/5 Web build (static export)…"
-# Yayın derlemesiyle aynı: Supabase anahtarı pakete girmesin (build:ios ile aynı boş ortam değişkenleri)
-NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build >/dev/null
+# Yayın derlemesiyle aynı: iOS hedefi kilitli, harici/çevrimiçi anahtarlar pakete girmesin
+NEXT_PUBLIC_APP_TARGET=ios-offline NEXT_PUBLIC_APP_STORE_URL= NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build >/dev/null
 
 echo "2/5 Capacitor sync…"
 npx cap sync ios >/dev/null
+for f in robots.txt sitemap.xml llms.txt _headers og-image.png ai.txt .well-known; do
+  rm -rf "ios/App/App/public/$f"
+done
 
 # Açık simülatör varsa onu, yoksa SIM_NAME'i aç.
 UDID="$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1 || true)"

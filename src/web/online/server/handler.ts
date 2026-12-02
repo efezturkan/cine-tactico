@@ -9,14 +9,22 @@
 import policy from "../../../data/crawlerPolicy.json";
 import { getBoardForMode } from "@/data/boards";
 import { Store } from "./store";
-import { MatchState, createMatch, applyMove, applyTimeouts, forfeit, toPublic } from "./engine";
+import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts, forfeit, toPublic } from "./engine";
+import { cleanNick } from "../shared/nicknames";
 import {
   MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS,
   OnlineMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 
+const SEC_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "x-robots-tag": "noindex, noai, noimageai",
+};
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  new Response(JSON.stringify(body), { status, headers: SEC_HEADERS });
 
 async function sha256(text: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -24,8 +32,12 @@ async function sha256(text: string): Promise<string> {
 }
 
 function cleanName(raw: unknown): string {
-  const s = String(raw ?? "").replace(/[^A-Za-z0-9À-ɏİı _.\-#]/g, "").trim().slice(0, 18);
-  return s || `Guest${Math.floor(1000 + Math.random() * 9000)}`;
+  return cleanNick(typeof raw === "string" ? raw : "") || `Guest${Math.floor(1000 + Math.random() * 9000)}`;
+}
+
+function randomHex(bytesLen: number): string {
+  const b = crypto.getRandomValues(new Uint8Array(bytesLen));
+  return Array.from(b).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 const validPid = (p: unknown): p is string => typeof p === "string" && /^[a-f0-9]{32,64}$/.test(p);
@@ -35,16 +47,19 @@ const LANE_DIFFICULTY: Record<Lane, "EASY" | "MEDIUM" | "HARD"> = { CAYLAK: "EAS
 function cleanSettings(b: Record<string, unknown>): RoomSettings {
   const mode: RoomMode = b.mode === "REVERSE_CAST" ? "REVERSE_CAST" : "CLASSIC";
   const lane: Lane = b.lane === "CAYLAK" || b.lane === "SINEFIL" || b.lane === "SEYIRCI" ? b.lane : DEFAULT_ROOM.lane;
-  const clock: ClockSeconds = b.clock === 30 || b.clock === 0 || b.clock === 60 ? b.clock : DEFAULT_ROOM.clock;
+  const clock: ClockSeconds = b.clock === 30 || b.clock === 0 || b.clock === 12 ? b.clock : DEFAULT_ROOM.clock;
   return { mode, lane, clock };
 }
 
 async function withLock<T>(store: Store, key: string, fn: () => Promise<T>): Promise<T> {
+  const token = randomHex(16);
   for (let i = 0; i < 25; i++) {
-    if (await store.setNx(key, "1", 4000)) {
-      try { return await fn(); } finally { await store.del(key); }
+    if (await store.setNx(key, token, 4000)) {
+      try { return await fn(); } finally {
+        try { await store.delIfEq(key, token); } catch { /* kilit TTL ile açılır */ }
+      }
     }
-    await new Promise((r) => setTimeout(r, 40));
+    await new Promise((r) => setTimeout(r, 30 + Math.floor(Math.random() * 25)));
   }
   throw new Error("busy");
 }
@@ -107,16 +122,17 @@ async function startMatch(store: Store, limits: Limits, now: number, args: Omit<
 
 /** Sırada bekleyen biri varsa eşleştirir. `null` = bekleyen yok, "day-full" = günlük kontenjan doldu. */
 async function tryPair(store: Store, limits: Limits, mode: OnlineMode, me: Ticket, now: number): Promise<string | null | "day-full"> {
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 64; i++) {
     const raw = await store.lpop(`q:${mode}`);
     if (!raw) return null;
-    const t = JSON.parse(raw) as Ticket;
-    if (t.h === me.h) continue;
+    let t: Ticket;
+    try { t = JSON.parse(raw) as Ticket; } catch { continue; }
+    if (!t || t.h === me.h) continue;
     if (!(await store.get(`hb:${t.h}`))) continue; // koptu
     if (await store.get(`ticket:${t.h}`)) continue; // zaten eşleşmiş
     const { board } = getBoardForMode(mode);
     const id = await startMatch(store, limits, now, { mode, board, x: { name: t.name, authHash: t.h }, o: { name: me.name, authHash: me.h } });
-    if (!id) { await store.rpush(`q:${mode}`, raw); return "day-full"; }
+    if (!id) { await store.rpush(`q:${mode}`, raw, QUEUE_TTL_S * 4, 64); return "day-full"; }
     await store.set(`ticket:${t.h}`, id, 120);
     await store.set(`ticket:${me.h}`, id, 120);
     return id;
@@ -125,28 +141,86 @@ async function tryPair(store: Store, limits: Limits, mode: OnlineMode, me: Ticke
 }
 
 /** Bilinen yapay zekâ/kazıma istemcileri API'ye giremez (tarayıcı oyuncuları etkilenmez). */
-const SCRAPER_UA = new RegExp(`(${[...policy.trainingBots, ...policy.scraperClients].join("|")})`, "i");
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const SCRAPER_UA = new RegExp(`(${[...policy.trainingBots, ...policy.scraperClients].map(escRe).join("|")})`, "i");
 const MAX_BODY = 2048;
+const QUEUE_LIST_TTL_S = QUEUE_TTL_S * 4;
+const GET_OPS = new Set(["ping", "status", "rooms-list", "match"]);
+const POST_OPS = new Set(["join", "room-create", "room-join", "leave", "move", "golden", "forfeit"]);
+
+function clientIp(req: Request): string {
+  const vff = req.headers.get("x-vercel-forwarded-for");
+  if (vff) return vff.split(",")[0].trim() || "local";
+  const real = req.headers.get("x-real-ip");
+  if (real) return real.trim() || "local";
+  const xff = req.headers.get("x-forwarded-for");
+  return xff ? (xff.split(",")[0].trim() || "local") : "local";
+}
+
+async function readBoundedBody(req: Request, maxBytes: number): Promise<{ raw?: string; status?: number; error?: string }> {
+  const cl = req.headers.get("content-length");
+  if (cl && /^\d+$/.test(cl.trim()) && Number(cl.trim()) > maxBytes) {
+    return { status: 413, error: "too-large" };
+  }
+  if (!req.body) {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > maxBytes) return { status: 413, error: "too-large" };
+    return { raw };
+  }
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return { status: 413, error: "too-large" };
+        }
+        chunks.push(value);
+      }
+    }
+  } catch {
+    return { status: 400, error: "json" };
+  }
+  const merged = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+  return { raw: new TextDecoder("utf-8").decode(merged) };
+}
 
 export async function handle(req: Request, store: Store, now: number = Date.now(), limitsIn: Partial<Limits> = {}): Promise<Response> {
   const limits: Limits = { ...DEFAULT_LIMITS, ...limitsIn };
   const url = new URL(req.url);
   const op = url.searchParams.get("op") || "";
-  const ip = (req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
+  const ip = clientIp(req);
   if (SCRAPER_UA.test(req.headers.get("user-agent") || "")) return json({ error: "forbidden" }, 403);
   if (!allow(`rl:${ip}`, 120, 10_000, now)) return json({ error: "rate" }, 429);
 
+  if (GET_OPS.has(op) && req.method !== "GET") return json({ error: "method" }, 405);
+  if (POST_OPS.has(op) && req.method !== "POST") return json({ error: "method" }, 405);
+
+  if (req.method === "POST") {
+    const sfs = req.headers.get("sec-fetch-site");
+    if (sfs === "cross-site") return json({ error: "origin" }, 403);
+    const origin = req.headers.get("origin");
+    if (origin && origin !== url.origin) return json({ error: "origin" }, 403);
+  }
+
   let body: Record<string, unknown> = {};
   if (req.method === "POST") {
+    const read = await readBoundedBody(req, MAX_BODY);
+    if (read.error) return json({ error: read.error }, read.status!);
     try {
-      const raw = await req.text();
-      if (raw.length > MAX_BODY) return json({ error: "too-large" }, 413);
-      const parsed = JSON.parse(raw) as unknown;
+      const parsed = JSON.parse(read.raw || "") as unknown;
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "json" }, 400);
       body = parsed as Record<string, unknown>;
     } catch { return json({ error: "json" }, 400); }
   }
-  const pid = (req.method === "POST" ? body.pid : url.searchParams.get("pid")) as unknown;
+  const pid = (req.method === "POST" ? body.pid : req.headers.get("x-player-id")) as unknown;
   if (op !== "ping" && !validPid(pid)) return json({ error: "pid" }, 400);
   if (op === "ping") return json({ ok: true, now });
   const h = await sha256(pid as string);
@@ -161,7 +235,7 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
       await store.del(`ticket:${h}`);
       const found = await withLock(store, "lock:pair", async () => {
         const f = await tryPair(store, limits, mode, me, now);
-        if (f === null) await store.rpush(`q:${mode}`, JSON.stringify(me));
+        if (f === null) await store.rpush(`q:${mode}`, JSON.stringify(me), QUEUE_LIST_TTL_S, 64);
         return f;
       });
       if (found === "day-full") return json({ error: "day-full" }, 503);
@@ -175,7 +249,10 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
       const cfg = cleanSettings(body);
       const isPublic = body.public === true;
       const old = await store.get(`roomOf:${h}`);
-      if (old) { await store.del(`room:${old}`); await dropFromIndex(store, old); }
+      if (old) {
+        await withLock(store, `lock:room:${old}`, async () => { await store.del(`room:${old}`); });
+        await dropFromIndex(store, old);
+      }
       await store.del(`ticket:${h}`);
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       const room: Room = { ...cfg, host: { h, name: cleanName(body.name), ts: now }, pub: isPublic };
@@ -264,16 +341,20 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
       await store.del(`ticket:${h}`);
       const rc = await store.get(`roomOf:${h}`);
       if (rc) {
-        const raw = await store.get(`room:${rc}`);
-        await store.del(`room:${rc}`);
+        let isPub = false;
+        await withLock(store, `lock:room:${rc}`, async () => {
+          const raw = await store.get(`room:${rc}`);
+          isPub = !!(raw && (JSON.parse(raw) as Room).pub);
+          await store.del(`room:${rc}`);
+        });
         await store.del(`roomOf:${h}`);
-        if (raw && (JSON.parse(raw) as Room).pub) await dropFromIndex(store, rc);
+        if (isPub) await dropFromIndex(store, rc);
       }
       return json({ ok: true });
     }
 
-    if (op === "match" || op === "move" || op === "forfeit") {
-      const id = (op === "move" || op === "forfeit" ? body.id : url.searchParams.get("id")) as unknown;
+    if (op === "match" || op === "move" || op === "golden" || op === "forfeit") {
+      const id = (op === "move" || op === "golden" || op === "forfeit" ? body.id : url.searchParams.get("id")) as unknown;
       if (typeof id !== "string" || !/^[a-f0-9]{16}$/.test(id)) return json({ error: "id" }, 400);
 
       // Kilitsiz hızlı yol: yalnızca okuma. Süre dolmadıysa ve rakip görünüyorsa 2-3 komutla biter.
@@ -304,7 +385,12 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
         let m = m0;
         let result: MoveResponse | null = null;
         if (op === "move") {
-          const r = applyMove(m, side, Number(body.cell), String(body.answer ?? body.movieId ?? ""), now);
+          const cell = typeof body.cell === "number" ? body.cell : NaN;
+          const r = applyMove(m, side, cell, String(body.answer ?? body.movieId ?? ""), now);
+          m = r.state;
+          result = { ok: r.ok, code: r.code, match: toPublic(m, side, now) };
+        } else if (op === "golden") {
+          const r = applyGoldenReelAnswer(m, side, String(body.movieId ?? ""), now);
           m = r.state;
           result = { ok: r.ok, code: r.code, match: toPublic(m, side, now) };
         } else if (op === "forfeit") {
@@ -324,7 +410,7 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
     }
 
     return json({ error: "op" }, 400);
-  } catch (e) {
-    return json({ error: (e as Error).message === "busy" ? "busy" : "server" }, 503);
+  } catch {
+    return json({ error: "busy" }, 503);
   }
 }

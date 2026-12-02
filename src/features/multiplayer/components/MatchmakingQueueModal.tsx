@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Film, X, Bot, RefreshCw, Clapperboard, Users, Compass, Trophy, Tv, Zap } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { ContentPoolType } from "@/core";
-import { UserProfile } from "@/types/profile";
+import { UserProfile, calculateRank } from "@/types/profile";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { useTranslation } from "@/i18n";
 
@@ -196,7 +196,7 @@ export const MatchmakingQueueModal: React.FC<MatchmakingQueueModalProps> = ({
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#181B22] border border-white/10 mb-2">
           <AvatarIcon id={userProfile.avatarId} className="w-4 h-4 text-[#D9A441]" />
           <span className="text-[11px] font-bold text-[#F1EEE7]">{userProfile.username}</span>
-          <span className="text-[11px] font-mono text-[#D9A441] font-bold">Lv.{userProfile.rankLevel || 1}</span>
+          <span className="text-[11px] font-mono text-[#D9A441] font-bold">Lv.{calculateRank(userProfile.wins).level}</span>
         </div>
 
         {/* Zaman Sayacı (00:07) */}

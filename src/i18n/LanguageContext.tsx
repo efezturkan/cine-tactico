@@ -98,7 +98,16 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   useIsomorphicLayoutEffect(() => {
     try {
-      const saved = typeof window !== "undefined" ? localStorage.getItem(LOCALE_STORAGE_KEY) : null;
+      const urlLang =
+        process.env.NEXT_PUBLIC_APP_TARGET === "web" && typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("lang")
+          : null;
+      const saved =
+        urlLang === "tr" || urlLang === "en"
+          ? urlLang
+          : typeof window !== "undefined"
+          ? localStorage.getItem(LOCALE_STORAGE_KEY)
+          : null;
       const langs =
         typeof navigator !== "undefined"
           ? navigator.languages && navigator.languages.length > 0

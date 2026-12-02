@@ -26,12 +26,12 @@ const fontDisplay = Barlow_Condensed({
 const WEB_ENTITY_SENTENCE =
   "Crosscut is a free movie trivia game you can play in any browser, on phone or computer, where each square of a 3x3 grid is the crossing of two film clues.";
 const TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
-  ? `${BRAND_NAME}: Free movie trivia duel in your browser | Tarayıcıda film düellosu`
+  ? `${BRAND_NAME}: Free movie trivia game in your browser | Tarayıcıda sinema trivia`
   : `${BRAND_NAME}: A 12-second movie duel for iPhone | 12 saniyelik sinema düellosu`;
 const DESCRIPTION = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
   ? "Play Crosscut free in your browser on phone or computer: name a film that fits two clues, beat the bot in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, tarayıcıda ücretsiz film bilgi oyunu: iki ipucunun kesiştiği filmi bul."
   : "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.";
-const OG_TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? `${BRAND_NAME}: Free movie trivia duel` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
+const OG_TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? `${BRAND_NAME}: Free movie trivia game` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,7 +40,9 @@ export const metadata: Metadata = {
   applicationName: BRAND_NAME,
   other: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? { "tdm-reservation": "1" } : undefined,
   manifest: "/manifest.json",
-  alternates: { canonical: "/" },
+  alternates: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
+    ? { canonical: "/", languages: { en: "/?lang=en", tr: "/?lang=tr", "x-default": "/" } }
+    : { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: ["tr_TR"],
   },
-  twitter: { card: "summary_large_image", title: `${BRAND_NAME}: A 12-second movie duel`, description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title: OG_TITLE, description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png"] },
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
@@ -66,11 +68,13 @@ export const metadata: Metadata = {
 // Yapılandırılmış veri (SEO/GEO): yalnızca doğru olanlar. Puan/yorum, indirme bağlantısı ve sameAs, gerçekleşince eklenecek.
 const JSON_LD = {
   "@context": "https://schema.org",
-  "@type": ["SoftwareApplication", "VideoGame"],
+  "@type": (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? ["WebApplication", "VideoGame"] : ["SoftwareApplication", "VideoGame"],
   name: BRAND_NAME,
   url: SITE_URL,
+  image: `${SITE_URL}/og-image.png`,
   description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
   applicationCategory: "GameApplication",
+  ...(process.env.NEXT_PUBLIC_APP_TARGET === "web" ? { browserRequirements: "Requires JavaScript" } : {}),
   operatingSystem: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "Any (web browser)" : "iOS",
   gamePlatform: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "Web browser" : "iOS",
   genre: ["Trivia", "Puzzle", "Strategy"],

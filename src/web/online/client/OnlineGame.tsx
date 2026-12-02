@@ -13,9 +13,26 @@ import { online } from "./client";
 import { OnlineLobby, MODE_LABEL, LANE_LABEL, clockLabel } from "./OnlineLobby";
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
 import { cleanNick } from "../shared/nicknames";
-import { CLOCK_GRACE_MS, POLL_WAIT_MS, POLL_HOST_MS, POLL_OWN_TURN_MS, QUICK_SEARCH_MAX_S, DEFAULT_ROOM, OnlineMode, PublicMatch, RoomSettings, Side, WireCell } from "../shared/protocol";
+import { shareText } from "@/utils/share";
+import {
+  CLOCK_GRACE_MS,
+  POLL_WAIT_MS,
+  POLL_HOST_MS,
+  POLL_OWN_TURN_MS,
+  POLL_GOLDEN_MS,
+  QUICK_SEARCH_MAX_S,
+  DEFAULT_ROOM,
+  OnlineMode,
+  PublicMatch,
+  RoomSettings,
+  Side,
+  WireCell,
+} from "../shared/protocol";
 
-const flip = (s: Side): PlayerSymbol => s as PlayerSymbol;
+export type OnlineStartIntent =
+  | { kind: "quick"; mode?: OnlineMode }
+  | { kind: "create"; cfg: RoomSettings; pub: boolean }
+  | { kind: "join"; code: string };
 
 interface Props {
   profile: UserProfile;
@@ -30,9 +47,14 @@ interface Props {
   onRename: (name: string) => void;
   /** Davet bağlantısından gelen oda kodu: doğrudan o odaya katılır. */
   initialRoom?: string;
+  /** Ana lobi hub'ından doğrudan başlatılan eşleşme/oda niyeti. */
+  initialIntent?: OnlineStartIntent;
+  onMatchActiveChange?: (active: boolean) => void;
+  onRegisterRequestExit?: (fn: () => void) => void;
 }
 
-type Intent = { kind: "choose" } | { kind: "resume"; id: string } | { kind: "quick" } | { kind: "create"; cfg: RoomSettings; pub: boolean } | { kind: "join"; code: string };
+type Intent = { kind: "choose" } | { kind: "resume"; id: string } | OnlineStartIntent;
+type ErrKind = "net" | "room-gone" | "room-invalid" | "room-full" | "room-self" | "no-opponent" | "day-full" | "lobby-full" | "busy";
 
 /**
  * Misafir online maç: eşleşme + sunucu hakemli oyun.
@@ -42,12 +64,15 @@ export function OnlineGame(props: Props) {
   const { dict, locale } = useTranslation();
   const isEn = locale === "en";
   const [intent, setIntent] = useState<Intent>(() => {
-    if (props.initialRoom) return { kind: "join", code: props.initialRoom };
+    if (props.initialRoom === "__INVALID__") return { kind: "join", code: "__INVALID__" };
     const live = activeMatch.get(); // sekme yenilendiyse süren maça dön
-    return live ? { kind: "resume", id: live } : { kind: "choose" };
+    if (live) return { kind: "resume", id: live };
+    if (props.initialRoom) return { kind: "join", code: props.initialRoom };
+    if (props.initialIntent) return props.initialIntent;
+    return { kind: "choose" };
   });
   const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [errKind, setErrKind] = useState<"net" | "room-gone" | "room-full" | "room-self" | "no-opponent" | "day-full" | "lobby-full" | "busy">("net");
+  const [errKind, setErrKind] = useState<ErrKind>("net");
   const [copied, setCopied] = useState(false);
   const [phase, setPhase] = useState<"searching" | "playing" | "error">("searching");
   const [waited, setWaited] = useState(0);
@@ -59,22 +84,41 @@ export function OnlineGame(props: Props) {
   const [shaking, setShaking] = useState<number | null>(null);
   const [intro, setIntro] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchEpoch, setSearchEpoch] = useState(0);
   const matchIdRef = useRef<string | null>(null);
   const busyRef = useRef(false);
+  const me: Side = match?.me ?? "X";
   // Tek kimlik: ad profil kartındaki addır (ProfileModal'dan da değiştirilir)
   const name = props.profile.username;
   const setName = (n: string) => props.onRename(n);
   const playName = cleanNick(name) || "Guest";
+  const playNameRef = useRef(playName);
+  playNameRef.current = playName;
   const lastFetchRef = useRef(0);
   const matchRef = useRef<PublicMatch | null>(null);
   const skewRef = useRef(0);
   matchRef.current = match;
   skewRef.current = skew;
+  const { onMatchActiveChange, onRegisterRequestExit } = props;
+
+  useEffect(() => {
+    onMatchActiveChange?.(phase === "playing" && !!match && match.winner === null);
+    return () => onMatchActiveChange?.(false);
+  }, [phase, match, onMatchActiveChange]);
+
+  useEffect(() => {
+    onRegisterRequestExit?.(() => setConfirmLeave(true));
+  }, [onRegisterRequestExit]);
 
   // ── 1. Eşleşme: hızlı sıra ya da özel oda; 1 sn'de bir durum sor ──────────────────
   useEffect(() => {
     if (intent.kind === "choose") return;
+    if (intent.kind === "join" && intent.code === "__INVALID__") {
+      setErrKind("room-invalid");
+      setPhase("error");
+      return;
+    }
     let dead = false;
     let timer: ReturnType<typeof setInterval> | null = null;
     setPhase("searching");
@@ -97,16 +141,17 @@ export function OnlineGame(props: Props) {
         setMatch(m);
         setIntro(m.version === 0);
         setPhase("playing");
-      }).catch(() => { activeMatch.clear(); if (!dead) setPhase("error"); });
+      }).catch(() => { activeMatch.clear(); if (!dead) { setErrKind("busy"); setPhase("error"); } });
     };
     const fail = (e: unknown) => {
       if (dead) return;
       const msg = String((e as Error)?.message ?? "");
       setErrKind(
         msg === "room-gone" || msg === "404" ? "room-gone"
+        : msg === "code" ? "room-invalid"
         : msg === "room-full" ? "room-full" : msg === "room-self" ? "room-self"
         : msg === "day-full" ? "day-full" : msg === "lobby-full" ? "lobby-full"
-        : msg === "busy" || msg === "rate" || msg === "503" || msg === "429" ? "busy" : "net"
+        : msg === "busy" || msg === "rate" || msg === "server" || msg === "503" || msg === "429" ? "busy" : "net"
       );
       setPhase("error");
     };
@@ -121,18 +166,18 @@ export function OnlineGame(props: Props) {
           onGiveUp();
           return;
         }
-        online.status(playName).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
+        online.status(playNameRef.current).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
       }, everyMs);
     };
 
     if (intent.kind === "quick") {
-      online.join(playName, props.mode).then((r) => {
+      online.join(playNameRef.current, intent.mode ?? props.mode).then((r) => {
         if (dead) return;
         if (r.status === "matched") return matched(r.matchId);
         poll(POLL_WAIT_MS, QUICK_SEARCH_MAX_S, () => !dead && (setErrKind("no-opponent"), setPhase("error")));
       }).catch(fail);
     } else if (intent.kind === "create") {
-      online.roomCreate(playName, intent.cfg, intent.pub).then((r) => {
+      online.roomCreate(playNameRef.current, intent.cfg, intent.pub).then((r) => {
         if (dead) return;
         setRoomCode(r.code);
         poll(POLL_HOST_MS, 900, () => !dead && (setErrKind("room-gone"), setPhase("error")));
@@ -140,13 +185,19 @@ export function OnlineGame(props: Props) {
     } else if (intent.kind === "resume") {
       online.match(intent.id).then((m) => {
         if (dead) return;
-        if (m.winner !== null) { activeMatch.clear(); setIntent({ kind: "choose" }); return; }
+        if (m.winner !== null) {
+          recordOnlineResult(m.id, m.winner === "DRAW" ? "DRAW" : m.winner === m.me ? "WIN" : "LOSS");
+          activeMatch.clear();
+          setIntent({ kind: "choose" });
+          return;
+        }
         matched(intent.id);
       }).catch(() => { activeMatch.clear(); if (!dead) setIntent({ kind: "choose" }); });
     } else {
-      online.roomJoin(playName, intent.code).then((r) => {
+      online.roomJoin(playNameRef.current, intent.code).then((r) => {
         if (dead) return;
         if (r.status === "matched") matched(r.matchId);
+        else { setErrKind("room-gone"); setPhase("error"); }
       }).catch(fail);
     }
 
@@ -160,33 +211,59 @@ export function OnlineGame(props: Props) {
       if (timer) clearInterval(timer);
       if (!matchIdRef.current) void online.leave().catch(() => {});
     };
-  }, [playName, props.mode, searchEpoch, intent]);
+  }, [props.mode, searchEpoch, intent]);
 
-  // ── 2. Maç: uyarlamalı yoklama (rakibin sırasında 3 sn, kendi sırada 15 sn, sekme arkadaysa 15 sn) ──
+  // ── 2. Maç: uyarlamalı yoklama (rakip 3 sn, kendi sıra 15 sn, Altın Makara 1 sn, sekme dönüşünde anında) ──
+  const matchId = match?.id;
+  const matchWinner = match?.winner ?? null;
+  const fetchMatchNow = useCallback(() => {
+    if (busyRef.current || !matchIdRef.current) return;
+    lastFetchRef.current = Date.now();
+    online.match(matchIdRef.current).then((m) => {
+      setSkew(m.serverNow - Date.now());
+      setMatch((prev) => (prev && prev.version > m.version ? prev : m));
+    }).catch(() => {});
+  }, []);
+
   useEffect(() => {
-    if (phase !== "playing" || !match || match.winner !== null) return;
+    if (phase !== "playing" || !matchId || matchWinner !== null) return;
     const t = setInterval(() => {
       if (busyRef.current || !matchIdRef.current) return;
       const m0 = matchRef.current;
+      const isGolden = Boolean(m0?.goldenReel?.active);
       const mine = !!m0 && m0.turn === me;
       const overdue = !!m0 && m0.deadline > 0 && Date.now() + skewRef.current > m0.deadline;
-      const every = document.hidden ? POLL_OWN_TURN_MS : mine ? (overdue ? POLL_WAIT_MS / 2 : POLL_OWN_TURN_MS) : POLL_WAIT_MS;
+      const every = document.hidden
+        ? POLL_OWN_TURN_MS
+        : isGolden
+        ? POLL_GOLDEN_MS
+        : mine
+        ? (overdue ? POLL_WAIT_MS / 2 : POLL_OWN_TURN_MS)
+        : POLL_WAIT_MS;
       if (Date.now() - lastFetchRef.current < every - 200) return;
-      lastFetchRef.current = Date.now();
-      online.match(matchIdRef.current).then((m) => {
-        setSkew(m.serverNow - Date.now());
-        setMatch((prev) => (prev && prev.version > m.version ? prev : m));
-      }).catch(() => {});
+      fetchMatchNow();
     }, 1000);
-    return () => clearInterval(t);
-  }, [phase, match?.winner, match?.id]);
+    const onVisible = () => {
+      if (!document.hidden) fetchMatchNow();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [phase, matchId, matchWinner, me, fetchMatchNow]);
+
+  // Sıra değişince, Altın Makara açılınca veya maç bitince açık arama modalını kapat
+  useEffect(() => {
+    setActiveCell(null);
+  }, [match?.turn, match?.winner, match?.goldenReel?.active]);
 
   // Maç bitince: kayıtlı maçı bırak, sonucu bir kez yerel kayda yaz
   useEffect(() => {
-    if (!match || match.winner === null) return;
+    if (!matchId || matchWinner === null) return;
     activeMatch.clear();
-    recordOnlineResult(match.id, match.winner === "DRAW" ? "DRAW" : match.winner === me ? "WIN" : "LOSS");
-  }, [match?.winner, match?.id]);
+    recordOnlineResult(matchId, matchWinner === "DRAW" ? "DRAW" : matchWinner === me ? "WIN" : "LOSS");
+  }, [matchId, matchWinner, me]);
 
   // Saat görüntüsü: 250 ms'de bir yeniden çiz
   useEffect(() => {
@@ -194,8 +271,6 @@ export function OnlineGame(props: Props) {
     const t = setInterval(() => setTick((n) => n + 1), 250);
     return () => clearInterval(t);
   }, [phase]);
-
-  const me: Side = match?.me ?? "X";
   const view = useCallback((s: Side | "NEUTRAL" | "DRAW"): PlayerSymbol | "NEUTRAL" | "DRAW" => (s === "NEUTRAL" || s === "DRAW" ? s : s === me ? "X" : "O"), [me]);
 
   // ── Görünüm: kareler (film nesnesi yerel veritabanından geri kurulur) ──────────────
@@ -225,15 +300,23 @@ export function OnlineGame(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [match, skew, tick, intro]);
 
+  const goldenSeconds = useMemo(() => {
+    if (!match?.goldenReel?.active) return undefined;
+    const left = match.goldenReel.deadline - CLOCK_GRACE_MS - (Date.now() + skew);
+    return Math.max(0, Math.min(12, Math.ceil(left / 1000)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match, skew, tick]);
+
   const transientHint = useCallback((msg: string) => {
     setHint(msg);
     window.setTimeout(() => setHint((h) => (h === msg ? null : h)), 2600);
   }, []);
 
   const message = useCallback((code?: string) => {
+    const isReverse = matchRef.current?.board.boardMode === "REVERSE_CAST";
     switch (code) {
-      case "wrong": return dict.game.msgWrongMovie;
-      case "used": return dict.game.msgMovieUsed;
+      case "wrong": return isReverse ? dict.game.msgWrongActor : dict.game.msgWrongMovie;
+      case "used": return isReverse ? dict.game.msgActorUsed : dict.game.msgMovieUsed;
       case "taken": return dict.game.msgCellTaken;
       case "burned": return dict.game.msgCellBurned;
       case "over": return dict.game.msgGameOver;
@@ -242,13 +325,12 @@ export function OnlineGame(props: Props) {
     }
   }, [dict, isEn]);
 
-  const myTurn = !!match && match.winner === null && match.turn === me && !intro;
+  const myTurn = !!match && match.winner === null && !match.goldenReel?.active && match.turn === me && !intro;
 
   const onCellSelect = (i: number) => {
-    if (!match || match.winner !== null) return;
+    if (!match || match.winner !== null || match.goldenReel?.active) return;
     if (!myTurn) return transientHint(isEn ? "Wait for your turn." : "Sıra rakipte.");
     if (match.cells[i] !== null) return transientHint(dict.game.msgCellTaken);
-    if (match.attempts[i]?.[me]) return transientHint(dict.game.msgCellBurned);
     setActiveCell(i);
   };
 
@@ -256,6 +338,7 @@ export function OnlineGame(props: Props) {
     if (!match || activeCell === null || busyRef.current) return;
     const cell = activeCell;
     busyRef.current = true;
+    setIsSubmitting(true);
     online.move(match.id, cell, answer).then((r) => {
       setSkew(r.match.serverNow - Date.now());
       setMatch(r.match);
@@ -265,25 +348,52 @@ export function OnlineGame(props: Props) {
         window.setTimeout(() => setShaking(null), 500);
         transientHint(message(r.code));
       }
-    }).catch(() => transientHint(isEn ? "Connection lost. Retrying." : "Bağlantı koptu, yeniden deneniyor.")).finally(() => { busyRef.current = false; });
+    }).catch(() => transientHint(isEn ? "Connection error. Try again." : "Bağlantı hatası, tekrar dene."))
+      .finally(() => {
+        busyRef.current = false;
+        setIsSubmitting(false);
+      });
+  };
+
+  const resolveGoldenAnswer = async (movie: Movie): Promise<{ success: boolean; message?: string }> => {
+    if (!match || busyRef.current) return { success: false, message: dict.game.msgGameOver };
+    busyRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const r = await online.golden(match.id, movie.id);
+      setSkew(r.match.serverNow - Date.now());
+      setMatch(r.match);
+      if (r.ok) return { success: true };
+      if (r.code === "used") return { success: false, message: dict.game.goldenReelUsed };
+      if (r.code === "over") return { success: false, message: dict.game.msgGameOver };
+      return { success: false, message: dict.game.goldenReelRejected };
+    } catch {
+      return { success: false, message: isEn ? "Connection error. Try again." : "Bağlantı hatası, tekrar dene." };
+    } finally {
+      busyRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   const onMovieChosen = (movie: Movie) => submitAnswer(movie.id);
 
   const leave = () => {
+    if (match && match.winner === null) {
+      recordOnlineResult(match.id, "LOSS");
+    }
+    activeMatch.clear();
     if (matchIdRef.current && match && match.winner === null) void online.forfeit(matchIdRef.current).catch(() => {});
     props.onExit();
   };
 
   const inviteUrl = roomCode && typeof window !== "undefined" ? `${window.location.origin}/room/${roomCode}` : "";
-  const shareInvite = async () => {
-    const text = isEn ? `Play Crosscut with me: ${inviteUrl}` : `Crosscut'ta bana karşı oyna: ${inviteUrl}`;
-    try {
-      if (navigator.share) { await navigator.share({ text }); return; }
-      await navigator.clipboard.writeText(inviteUrl);
+  const copyInvite = async () => {
+    if (!inviteUrl) return;
+    const outcome = await shareText(isEn ? "Crosscut room invite" : "Crosscut oda daveti", inviteUrl);
+    if (outcome !== "cancelled") {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch { /* kullanıcı paylaşımı kapattı */ }
+    }
   };
 
   // ── Lobi: takma ad, hızlı eşleşme, oda kur, açık odalar, kodla katıl ─────────────
@@ -303,59 +413,92 @@ export function OnlineGame(props: Props) {
 
   // ── Eşleşme ekranı ───────────────────────────────────────────────────────────
   if (phase !== "playing" || !match) {
+    const heading = phase === "error"
+      ? errKind === "room-invalid" ? (isEn ? "Invalid room code" : "Geçersiz oda kodu")
+      : errKind === "room-gone" ? (isEn ? "Room expired" : "Oda süresi doldu")
+      : errKind === "room-full" ? (isEn ? "Room is full (2/2)" : "Oda dolu (2/2)")
+      : errKind === "room-self" ? (isEn ? "That's your own room" : "Bu senin odan")
+      : errKind === "day-full" ? (isEn ? "Daily online limit reached" : "Bugünün online kapasitesi doldu")
+      : errKind === "lobby-full" ? (isEn ? "Open rooms are full" : "Açık salonlar dolu")
+      : errKind === "busy" ? (isEn ? "Salon is busy right now" : "Salon şu an yoğun")
+      : errKind === "no-opponent" ? (isEn ? "No opponent found" : "Uygun rakip bulunamadı")
+      : (isEn ? "Can't reach the salon" : "Salona ulaşılamıyor")
+      : intent.kind === "create"
+      ? (roomCode ? (isEn ? "Send this to your friend" : "Arkadaşına gönder") : (isEn ? "Opening your room…" : "Oda açılıyor…"))
+      : intent.kind === "join" ? (isEn ? "Joining the room" : "Odaya katılınıyor")
+      : isEn ? "Finding an opponent" : "Rakip aranıyor";
+
+    const subcopy = phase === "error"
+      ? errKind === "room-invalid"
+        ? (isEn ? "Room codes are 6 characters. Check the link or open a new room." : "Bu kodla açık bir salon bulunamadı. Bağlantıyı kontrol et ya da yeni oda kur.")
+        : errKind === "room-gone"
+        ? (isEn ? "The code is wrong, the host left, or the invite expired (15 min)." : "Bu kodla açık bir salon bulunamadı; kurucu ayrıldı ya da davetin süresi doldu (15 dk).")
+        : errKind === "room-full"
+        ? (isEn ? "Someone already joined this room." : "Bu salona başka biri çoktan katıldı.")
+        : errKind === "room-self"
+        ? (isEn ? "Open the link on your friend's device." : "Bağlantıyı arkadaşının cihazında aç.")
+        : errKind === "day-full"
+        ? (isEn ? "Today's free online capacity is full. Play the bot immediately." : "Bugünün çevrimiçi kapasitesi doldu. Hemen botla oynayabilirsin.")
+        : errKind === "lobby-full"
+        ? (isEn ? "Open rooms are full right now. Try again in a moment or play vs Bot." : "Açık salonlar şu an dolu. Birazdan tekrar dene ya da botla oyna.")
+        : errKind === "busy"
+        ? (isEn ? "Online play is temporarily busy. Jump straight into a bot duel." : "Yoğunluk nedeniyle eşleşme kurulamadı. Botla hemen oyna.")
+        : errKind === "no-opponent"
+        ? (isEn ? "No one else matched in time. Try again or play vs Bot." : "Şu an eşleşen kimse çıkmadı. Tekrar dene ya da botla oyna.")
+        : (isEn ? "The connection failed. Check your network and try again, or play vs Bot." : "Bağlantı kurulamadı. Ağını kontrol edip yeniden dene ya da botla oyna.")
+      : (isEn ? `Playing as ${playName}. No account needed.` : `${playName} olarak oynuyorsun. Hesap gerekmez.`);
+
     return (
-      <main className="h-app w-full flex flex-col items-center justify-center px-6 text-center bg-[#0B0D12] text-[#E8E6E1]" data-testid="online-lobby">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">
-          {phase === "error"
-            ? errKind === "room-gone" ? (isEn ? "Room expired" : "Oda süresi doldu")
-            : errKind === "room-full" ? (isEn ? "Room is full (2/2)" : "Oda dolu (2/2)")
-            : errKind === "room-self" ? (isEn ? "That's your own room" : "Bu senin odan")
-            : (isEn ? "Can't reach the arena" : "Arenaya ulaşılamıyor")
-            : intent.kind === "create" ? (isEn ? "Send this to your friend" : "Arkadaşına gönder")
-            : intent.kind === "join" ? (isEn ? "Joining the room" : "Odaya katılınıyor")
-            : isEn ? "Finding an opponent" : "Rakip aranıyor"}
-        </h1>
-        <p className="mt-3 text-sm text-[#A5A8B0] max-w-sm text-pretty">
-          {phase === "error" && errKind === "room-gone"
-            ? isEn ? "The code is wrong, the host left, or the invite expired (15 min)." : "Kod yanlış, kurucu ayrıldı ya da davetin süresi doldu (15 dk)."
-            : phase === "error" && errKind === "room-full"
-            ? isEn ? "Someone already joined this room." : "Bu odaya başka biri çoktan katıldı."
-            : phase === "error" && errKind === "room-self"
-            ? isEn ? "Open the link on your friend's device." : "Bağlantıyı arkadaşının cihazında aç."
-            : phase === "error"
-            ? isEn ? "The connection failed. Check your network and try again, or play the bot." : "Bağlantı kurulamadı. Ağını kontrol edip yeniden dene ya da botla oyna."
-            : isEn ? `Playing as ${playName}. No account needed.` : `${playName} olarak oynuyorsun. Hesap gerekmez.`}
-        </p>
-        {phase === "searching" && intent.kind === "create" && roomCode && (
-          <div className="mt-6 flex flex-col items-center gap-3" data-testid="online-room">
-            <p className="font-mono text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">{roomCode}</p>
-            <p className="text-xs text-[#A5A8B0] break-all max-w-xs" data-testid="online-room-link">{inviteUrl}</p>
-            <Button variant="primary" onClick={shareInvite} data-testid="online-share">{copied ? (isEn ? "Link copied" : "Bağlantı kopyalandı") : isEn ? "Share invite link" : "Davet bağlantısını paylaş"}</Button>
-            <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
-              {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
-              {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
-              {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
+      <div className="relative h-app w-full flex flex-col bg-[#0B0D12] text-[#E8E6E1]" data-testid="online-lobby">
+        <nav aria-label={isEn ? "Room navigation" : "Salon gezinmesi"} className="w-full max-w-3xl mx-auto px-4 pt-4 flex items-center justify-between">
+          <Button
+            variant="inline"
+            onClick={() => (props.initialIntent ? props.onExit() : props.onExit())}
+            data-testid="online-nav-back"
+            className="min-h-[44px] px-3"
+          >
+            {isEn ? "Back to Home" : "Gişeye dön"}
+          </Button>
+        </nav>
+        <main className="flex-1 w-full flex flex-col items-center justify-center px-6 text-center">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">{heading}</h1>
+          <p className="mt-3 text-sm text-[#A5A8B0] max-w-sm text-pretty">{subcopy}</p>
+          {phase === "searching" && intent.kind === "create" && !roomCode && (
+            <p className="mt-6 text-xs font-mono uppercase tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-creating-spinner">
+              {isEn ? "Creating room…" : "Oda hazırlanıyor…"}
             </p>
-            <p className="text-sm text-[#A5A8B0]">{isEn ? "Waiting for your friend…" : "Arkadaşın bekleniyor…"}</p>
-          </div>
-        )}
-        {phase === "searching" && intent.kind !== "create" && (
-          <p className="mt-6 font-mono text-lg tabular-nums text-[#D9A441]" aria-live="polite" data-testid="online-waited">
-            {String(Math.floor(waited / 60)).padStart(2, "0")}:{String(waited % 60).padStart(2, "0")}
-          </p>
-        )}
-        <div className="mt-8 w-full max-w-xs flex flex-col gap-3">
-          {phase === "error" && (errKind === "room-gone" || errKind === "room-full" || errKind === "room-self") ? (
-            <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create a new room" : "Yeni oda kur"}</Button>
-          ) : phase === "error" ? (
-            <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
-          ) : null}
-          {intent.kind === "quick" && (phase === "error" || waited >= 20) && (
-            <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">{isEn ? "Play the bot now" : "Şimdi botla oyna"}</Button>
           )}
-          <Button variant="inline" onClick={() => setIntent({ kind: "choose" })} data-testid="online-cancel">{isEn ? "Cancel" : "Vazgeç"}</Button>
-        </div>
-      </main>
+          {phase === "searching" && intent.kind === "create" && roomCode && (
+            <div className="mt-6 flex flex-col items-center gap-3" data-testid="online-room">
+              <p className="font-mono text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">{roomCode}</p>
+              <p className="text-xs text-[#A5A8B0] break-all max-w-xs" data-testid="online-room-link">{inviteUrl}</p>
+              <Button variant="primary" onClick={copyInvite} data-testid="online-share">{copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}</Button>
+              <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
+                {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
+                {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
+                {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
+              </p>
+              <p className="text-sm text-[#A5A8B0]">{isEn ? "Waiting for your friend…" : "Arkadaşın bekleniyor…"}</p>
+            </div>
+          )}
+          {phase === "searching" && intent.kind !== "create" && (
+            <p className="mt-6 font-mono text-lg tabular-nums text-[#D9A441]" aria-live="polite" data-testid="online-waited">
+              {String(Math.floor(waited / 60)).padStart(2, "0")}:{String(waited % 60).padStart(2, "0")}
+            </p>
+          )}
+          <div className="mt-8 w-full max-w-xs flex flex-col gap-3">
+            {phase === "error" && (errKind === "room-gone" || errKind === "room-invalid" || errKind === "room-full" || errKind === "room-self") ? (
+              <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create a new room" : "Yeni oda kur"}</Button>
+            ) : phase === "error" ? (
+              <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
+            ) : null}
+            {(phase === "error" || intent.kind === "quick") && (
+              <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">{isEn ? "Play vs Bot" : "Botla Oyna"}</Button>
+            )}
+            <Button variant="inline" className="min-h-[44px]" onClick={() => (props.initialIntent ? props.onExit() : setIntent({ kind: "choose" }))} data-testid="online-cancel">{isEn ? "Cancel" : "Vazgeç"}</Button>
+          </div>
+        </main>
+      </div>
     );
   }
 
@@ -384,7 +527,7 @@ export function OnlineGame(props: Props) {
       winningLine={match.winningLine}
       decidedByFotoFinish={match.decidedByFotoFinish}
       secondsRemaining={seconds}
-      customShotClock={(match.clockMs || 60_000) / 1000}
+      customShotClock={match.clockMs ? match.clockMs / 1000 : 12}
       isBotThinking={false}
       botStatusMessage=""
       scoreX={me === "X" ? match.scoreX : match.scoreO}
@@ -400,9 +543,11 @@ export function OnlineGame(props: Props) {
       activeCellIndex={activeCell}
       movieSearchError={null}
       usedMovieIds={match.usedMovieIds}
-      contentPool="HYBRID"
-      isGoldenReelActive={false}
-      goldenReelQuestion=""
+      contentPool="FILM"
+      isSubmitting={isSubmitting}
+      isGoldenReelActive={Boolean(match.goldenReel?.active)}
+      goldenReelQuestion={dict.game.goldenReelPrompt}
+      goldenReelSecondsOverride={goldenSeconds}
       showSurrenderConfirm={confirmLeave}
       pendingSwitchMode={null}
       pendingOpponent={opponent}
@@ -423,9 +568,10 @@ export function OnlineGame(props: Props) {
       onCloseSearchModal={() => setActiveCell(null)}
       onMovieChosen={onMovieChosen}
       onActorChosen={(actor: string) => submitAnswer(actor)}
-      onResolveGoldenReelAnswer={() => ({ success: false })}
-      onResolveGoldenReelTimeout={() => {}}
-      onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : setIntent({ kind: "choose" }))}
+      onResolveGoldenReelAnswer={resolveGoldenAnswer}
+      onResolveGoldenReelTimeout={fetchMatchNow}
+      onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : props.initialIntent ? props.onExit() : setIntent({ kind: "choose" }))}
+      playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Lobby" : "Lobiye Dön")}
       onBackToHome={props.onExit}
       onCancelSurrender={() => setConfirmLeave(false)}
       onConfirmSurrender={leave}

@@ -66,10 +66,19 @@ const FORBIDDEN: [string, RegExp][] = [
   ["VIP / jokerler", /\bisPro\b|powerups|streakProtected/i],
   ["'yakında' ya da 'coming soon' ibaresi", /coming soon|yakında/i],
   ["eski marka (CINE·XOX / cinexox / cinetactico)", /cine[·\-.\s]?xox|cinetactico|cine-tactico/i],
+  ["web misafir çevrimiçi API", /\/api\/online|room-create|rooms-list|room-join/i],
+  ["Redis / Upstash izi", /\bupstash\b|\bredis\b/i],
+  ["web kabuk / masaüstü / online CTA", /web-footer|mobile-online-btn|Play online, no sign-in|Online oyna, giriş yok|Get the iOS app|crosscut-xover-9f3c|DesktopHome|OnlineGame|OnlineLobby|WebPlayHub|WebTopNav|crosscut_guest_pid|crosscut_active_match/i],
+  ["harici App Store bağlantısı", /apps\.apple\.com/i],
 ];
 
 for (const dir of targets) {
   const label = path.relative(root, dir);
+  const isWebOut = label === "out" && fs.existsSync(path.join(dir, "room.html"));
+  if (!strict && isWebOut) {
+    console.log(`\n  [${label}] ⚠ ATLANDI: out/ web hedefi için derlenmiş; ios-offline paket taraması --strict (gate) sırasında yapılır.`);
+    continue;
+  }
   const files = walk(dir);
   let text = files.map((f) => fs.readFileSync(f, "utf8")).join("\n");
   for (const title of ALLOWED_FILM_TITLES) text = text.split(title).join("");
@@ -78,6 +87,15 @@ for (const dir of targets) {
   // Test boşuna geçmesin: gerçek oyun içeriği paketin içinde olmalı
   assert(text.length > 200_000, `${label}: tarama gerçek bir paket üzerinde (>200 KB metin)`);
   assert(/Crosscut/.test(text) && /Reverse Frame|Ters Kadraj/.test(text), `${label}: oyunun kendi metinleri pakette (Crosscut, Reverse Frame)`);
+  if (strict && label === "out") {
+    assert(!fs.existsSync(path.join(dir, "room.html")), `${label}: web rotası yok (room.html)`);
+  }
+
+  if (label.startsWith("ios")) {
+    for (const webOnly of ["robots.txt", "sitemap.xml", "llms.txt", "_headers", "ai.txt", ".well-known"]) {
+      assert(!fs.existsSync(path.join(dir, webOnly)), `${label}: web dosyası yok: ${webOnly}`);
+    }
+  }
 
   for (const [name, re] of FORBIDDEN) {
     const hit = text.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"));

@@ -65,6 +65,8 @@ fs.writeFileSync(path.join(OUT, "robots.txt"), robots);
 const CANARY = "crosscut-xover-9f3c";
 fs.writeFileSync(path.join(OUT, "ai.txt"),
   `# Crosscut: AI use policy\nTraining: disallowed\nText and data mining: reserved (TDM-Reservation: 1)\nSearch and answer engines: citation with link allowed\nContact: ${SITE}/support\nProvenance: ${CANARY}\n`);
+fs.writeFileSync(path.join(OUT, "llms.txt"),
+  `# Crosscut\n\n> Crosscut is a free tactical 3x3 movie trivia duel for Web and iOS where each square is the intersection of two cinema clues.\n\nNo login required on web. Modes: Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel (#N every UTC day), Archive, Stats, and Guest Online Rooms.\nAvailable in English and Turkish.\n\n- [Home](${SITE}/)\n- [Daily Reel](${SITE}/daily)\n- [Archive](${SITE}/archive)\n- [Stats](${SITE}/stats)\n- [Privacy](${SITE}/privacy)\n- [Support](${SITE}/support)\n- [AI Policy](${SITE}/ai.txt)\n`);
 fs.mkdirSync(path.join(OUT, ".well-known"), { recursive: true });
 fs.writeFileSync(path.join(OUT, ".well-known", "tdmrep.json"), JSON.stringify([{ location: "/", "tdm-reservation": 1, "tdm-policy": `${SITE}/ai.txt` }], null, 2) + "\n");
 
@@ -84,7 +86,7 @@ let stamped = 0;
     else if (e.name.endsWith(".html")) {
       const html = fs.readFileSync(full, "utf8");
       if (!html.includes(CANARY)) {
-        fs.writeFileSync(full, html.replace(/^(<!DOCTYPE html>)/i, `$1<!-- Crosscut original work, 2026. Reuse of text, portraits or icon needs permission. Provenance ${CANARY}. -->`));
+        fs.writeFileSync(full, `${html}\n<!-- Crosscut original work, 2026. Reuse of text, portraits or icon needs permission. Provenance ${CANARY}. -->`);
         stamped++;
       }
     }

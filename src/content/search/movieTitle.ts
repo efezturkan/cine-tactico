@@ -38,6 +38,7 @@ export function movieTitleMatchRank(movie: Movie, query: string): number | null 
   const raw = query.trim().toLowerCase();
   if (raw.length < 2) return null;
   const foldedQuery = normalizeCinemaString(query).replace(LEADING_THE, "");
+  const compactQuery = foldedQuery.replace(/\s+/g, "");
   const names: { text: string; alias: boolean }[] = [
     { text: movie.title, alias: false },
     // Özgün ad, görünen başlıkla aynı kademede değildir: "Dune: Part One"ın özgün adı "Dune"dur, 1984 Dune'u önce gelmeli.
@@ -53,6 +54,12 @@ export function movieTitleMatchRank(movie: Movie, query: string): number | null 
       if (folded === foldedQuery) kind = 0;
       else if (folded.startsWith(foldedQuery)) kind = 1;
       else if (folded.includes(foldedQuery)) kind = 2;
+      else if (compactQuery.length >= 3) {
+        const compact = folded.replace(/\s+/g, "");
+        if (compact === compactQuery) kind = 0;
+        else if (compact.startsWith(compactQuery)) kind = 1;
+        else if (compact.includes(compactQuery)) kind = 2;
+      }
     }
     if (kind === null && text.toLowerCase().includes(raw)) kind = 2;
     if (kind === null) continue;

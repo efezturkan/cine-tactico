@@ -39,7 +39,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       aria-label={locale === "en" ? "Main navigation" : "Ana gezinme çubuğu"}
-      className="fixed bottom-0 left-0 right-0 flex items-center justify-around px-2 sm:px-3 z-40 max-w-[430px] lg:max-w-[560px] lg:rounded-t-2xl lg:border-x lg:border-white/10 mx-auto w-full"
+      className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden " : ""}fixed bottom-0 left-0 right-0 flex items-center justify-around px-2 sm:px-3 z-40 max-w-[430px] lg:max-w-[560px] lg:rounded-t-2xl lg:border-x lg:border-white/10 mx-auto w-full`}
       style={{
         background: "rgba(11, 13, 18, 0.96)",
         borderTop: "1px solid rgba(255, 255, 255, 0.08)",

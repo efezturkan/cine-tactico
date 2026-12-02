@@ -90,7 +90,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
-      if (window.matchMedia && !window.matchMedia("(min-width: 768px)").matches) return;
+      if (window.matchMedia && !window.matchMedia("(min-width: 1024px)").matches) return;
       const idx = ["1", "2", "3"].indexOf(e.key);
       if (idx >= 0 && modes[idx]) {
         onSelectMode(modes[idx].id);
@@ -98,11 +98,15 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         onOpenDaily();
       } else if (e.key === "?") {
         onOpenHowToPlay();
+      } else if (e.key === "Enter" && !(t && (t.tagName === "BUTTON" || t.tagName === "A" || t.tagName === "SUMMARY"))) {
+        e.preventDefault();
+        audio.playSelect();
+        onLaunch();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modes, onSelectMode, onOpenDaily, onOpenHowToPlay]);
+  }, [modes, onSelectMode, onOpenDaily, onOpenHowToPlay, onLaunch]);
 
   const winRate = profile.totalMatches > 0 ? Math.round((profile.wins / profile.totalMatches) * 100) : null;
 
@@ -115,13 +119,13 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
     : [
         ["İki ipucunu oku", "Her kare, satır ve sütun ipucunun kesiştiği yerdedir: oyuncu, yönetmen, tür, tema."],
         ["İkisine de uyan filmi yaz", "12 saniyen var. Adı yaz; iki ipucuna da uyuyorsa kare senindir."],
-        ["Yan yana üçü al", "Satır, sütun ya da çapraz üçlü düelloyu kazandırır. Rakibin aynı tahtada oynar."],
+        ["Yan yana üçü al", "Satır, sütun ya da çapraz üçlü düelloyu kazandırır. Rakibin aynı kadrajda oynar."],
       ];
 
   return (
     <div
       data-testid="desktop-home"
-      className="hidden md:flex w-full h-app overflow-hidden flex-col text-[#E8E6E1] font-sans"
+      className="hidden lg:flex w-full h-app overflow-hidden flex-col text-[#E8E6E1] font-sans"
       >
       <h1 className="sr-only">
         {isEn ? "Crosscut: free movie trivia duel in your browser" : "Crosscut: tarayıcıda ücretsiz film düellosu"}
@@ -138,10 +142,10 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
           <nav aria-label={isEn ? "Main" : "Ana gezinme"} className="flex items-center gap-0 lg:gap-1 min-w-0 mr-auto">
             {[
               [isEn ? "Play" : "Oyna", onLaunch, "desktop-nav-play"],
-              ...(onOpenGameSelect ? [[isEn ? "Boards" : "Tahtalar", onOpenGameSelect, "desktop-nav-boards"]] : []),
+              ...(onOpenGameSelect ? [[isEn ? "Boards" : "Vizyondakiler", onOpenGameSelect, "desktop-nav-boards"]] : []),
               [isEn ? "Daily Reel" : "Günün Kadrajı", onOpenDaily, "desktop-nav-daily"],
               ...(onOpenArchive ? [[isEn ? "Archive" : "Arşiv", onOpenArchive, "desktop-nav-archive"]] : []),
-              ...(onOpenStats ? [[isEn ? "Stats" : "İstatistik", onOpenStats, "desktop-nav-stats"]] : []),
+              ...(onOpenStats ? [[isEn ? "Stats" : "Sinefil sicili", onOpenStats, "desktop-nav-stats"]] : []),
             ].map(([label, fn, id]) => (
               <button
                 key={id as string}

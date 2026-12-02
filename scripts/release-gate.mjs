@@ -131,7 +131,7 @@ runStep(
 if (!isFast) {
   runStep("[Kapı 4/4] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm test");
   // Gerçek derlenmiş paket: atlanamaz. out/ yoksa derler, sonra ham paketi tarar (--strict: out/ yoksa HATA)
-  runStep("[Kapı 5/5] Derlenmiş Paket Taraması (gizli/kapalı özellik izi yok)", "npx next build && npx tsx src/tests/release-bundle.test.ts --strict");
+  runStep("[Kapı 5/5] Derlenmiş Paket Taraması (gizli/kapalı özellik izi yok)", "NEXT_PUBLIC_APP_TARGET=ios-offline NEXT_PUBLIC_APP_STORE_URL= npx next build && npx tsx src/tests/release-bundle.test.ts --strict");
 } else {
   console.log("\n▶ [Kapı 4/4] --fast bayrağı aktif: yalnızca property-fuzz ve v1-release duman testi çalıştırılıyor");
   runStep(

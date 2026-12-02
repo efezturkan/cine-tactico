@@ -37,6 +37,45 @@
           "value": "1"
         }
       ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, noai, noimageai"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/room",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noai, noimageai"
+        }
+      ]
+    },
+    {
+      "source": "/room/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noai, noimageai"
+        }
+      ]
     }
   ],
   "framework": null,
@@ -60,7 +99,7 @@
   },
   "redirects": [
     {
-      "source": "/((?!robots\\.txt|ai\\.txt|tdmrep\\.json|.well-known).*)",
+      "source": "/((?!api(?:/|$)|robots\\.txt$|ai\\.txt$|\\.well-known/tdmrep\\.json$).*)",
       "has": [
         {
           "type": "header",

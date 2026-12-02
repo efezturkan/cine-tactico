@@ -7,7 +7,7 @@ import {
   RARITY_TIERS,
   BASE_CELL_POINTS,
 } from "../types";
-import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
+import { ACTORS_DATABASE, MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
 
 export function matchesContentPool(movie: Movie, pool: ContentPoolType = "HYBRID"): boolean {
   if (pool === "HYBRID") return true;
@@ -252,7 +252,24 @@ export function validateActorIntersection(
     return { isValid: true, matchedActor: exactMatch };
   }
 
-  // 2. AŞAMA: Tam bir ad parçası (örn: "DiCaprio" veya "Leonardo"), en az 3 harf.
+  // 2. AŞAMA: Tescilli alias / takma ad eşleşmesi (ör. "RDJ" -> "Robert Downey Jr.")
+  const sharedByNorm = new Map(shared.map(actor => [normalizeCinemaString(actor), actor] as const));
+  const aliasMatches = new Set<string>();
+  for (const record of ACTORS_DATABASE) {
+    const canonical = sharedByNorm.get(normalizeCinemaString(record.primaryName));
+    if (!canonical) continue;
+    if (
+      record.normalizedName === normalizedInput ||
+      record.normalizedAliases.some(alias => alias === normalizedInput)
+    ) {
+      aliasMatches.add(canonical);
+    }
+  }
+  if (aliasMatches.size === 1) {
+    return { isValid: true, matchedActor: Array.from(aliasMatches)[0] };
+  }
+
+  // 3. AŞAMA: Tam bir ad parçası (örn: "DiCaprio" veya "Leonardo"), en az 3 harf.
   // Rastgele harf dizileri ("an", "ci") KABUL EDİLMEZ; yalnızca ismin bütün bir sözcüğü.
   const containsMatches =
     normalizedInput.length >= 3
@@ -263,7 +280,7 @@ export function validateActorIntersection(
     return { isValid: true, matchedActor: containsMatches[0] };
   }
 
-  // 3. AŞAMA: Kontrollü Fuzzy Eşleşme (Yalnızca 6-128 karakterde 1 harf hatası toleransı)
+  // 4. AŞAMA: Kontrollü Fuzzy Eşleşme (Yalnızca 6-128 karakterde 1 harf hatası toleransı)
   if (normalizedInput.length >= 6 && normalizedInput.length <= 128) {
     const fuzzyCandidates: string[] = [];
     for (const actor of shared) {
@@ -288,21 +305,23 @@ export function getSharedActors(
   movieB: Movie | string,
   database: Movie[] = MOVIES_DATABASE
 ): string[] {
-  const mA = typeof movieA === "string" 
-    ? database.find(m => m.title.toLowerCase() === movieA.toLowerCase() || m.id === movieA) 
-    : movieA;
-  const mB = typeof movieB === "string" 
-    ? database.find(m => m.title.toLowerCase() === movieB.toLowerCase() || m.id === movieB) 
-    : movieB;
+  const mA = resolveMovie(movieA, database);
+  const mB = resolveMovie(movieB, database);
   if (!mA || !mB || !mA.cast || !mB.cast) return [];
   const castBSet = new Set(mB.cast.map(a => normalizeName(a)));
   return mA.cast.filter(actor => castBSet.has(normalizeName(actor)));
 }
 
 function resolveMovie(m: Movie | string, database: Movie[]): Movie | undefined {
-  return typeof m === "string"
-    ? database.find(x => x.title.toLowerCase() === m.toLowerCase() || x.id === m)
-    : m;
+  if (typeof m !== "string") return m;
+  const q = m.toLowerCase();
+  const byId = database.find(x => x.id === m);
+  if (byId) return byId;
+  // Başlık çakışmalarında (aynı adlı film + dizi) önce FİLM tercih edilir
+  return (
+    database.find(x => x.mediaType !== "SERIES" && x.title.toLowerCase() === q) ??
+    database.find(x => x.title.toLowerCase() === q)
+  );
 }
 
 /**

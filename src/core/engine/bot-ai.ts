@@ -130,23 +130,30 @@ export function calculateBotMove(
   botSymbol: PlayerSymbol = "O",
   attempts: AttemptsPerCell = {},
   skillOverride?: Partial<BotSkill>,
-  rand: () => number = Math.random
+  rand: () => number = Math.random,
+  avoidCells?: ReadonlySet<number>
 ): BotMoveDecision | null {
   const skill = getBotSkill(difficulty, skillOverride);
   const opponentSymbol: PlayerSymbol = botSymbol === "X" ? "O" : "X";
 
-  // Bot da insan gibi tek hak kuralına tabidir: yaktığı kareye geri dönmez.
+  // Açık kareler (Option A'da kareler tek taraflı yanmaz; geriye dönük testler için attempts filtresi korunur)
   const openCells: number[] = [];
   cells.forEach((cell, idx) => {
     if (cell === null && !attempts[idx]?.[botSymbol]) openCells.push(idx);
   });
   if (openCells.length === 0) return null;
 
+  const preferFresh = <T extends { idx: number }>(list: T[]): T[] => {
+    if (!avoidCells || avoidCells.size === 0) return list;
+    const fresh = list.filter(o => !avoidCells.has(o.idx));
+    return fresh.length > 0 ? fresh : list;
+  };
+
   // ── TERS KADRAJ ───────────────────────────────────────────────
   if (board.boardMode === "REVERSE_CAST") {
     const usedActors = getUsedActors(cells);
     // Tükenen hücreler (ranked.length === 0) seçeneklerden atılmaz: bot yine de o hücrede
-    // ıskalar (miss: true) ve hakkını yakar; böylece son boş hücrede sonsuz tur döngüsü oluşmaz.
+    // ıskalar (miss: true); böylece son boş hücrede sonsuz tur döngüsü oluşmaz.
     const options = openCells.map(idx => {
       const ranked = getSharedActorsRanked(
         board.rows[Math.floor(idx / 3)].value,
@@ -156,9 +163,9 @@ export function calculateBotMove(
       return { idx, ranked, recalled };
     });
 
-    const informedOptions = options.filter(o => o.recalled.length > 0);
+    const informedOptions = preferFresh(options.filter(o => o.recalled.length > 0));
     const useInformed = informedOptions.length > 0 && rand() < skill.informed;
-    const target = useInformed ? pick(informedOptions, rand) : pick(options, rand);
+    const target = useInformed ? pick(informedOptions, rand) : pick(preferFresh(options), rand);
     if (target.recalled.length === 0) return { cellIndex: target.idx, movie: null, miss: true };
     // Zor bot kadronun ucundaki (nadir) oyuncuyu, kolay bot baş rolü seçer.
     const sorted = [...target.recalled].sort((a, b) => a.avgIndex - b.avgIndex);
@@ -173,8 +180,8 @@ export function calculateBotMove(
       const recalled = available.filter(m => knows(movieFame(m), skill, rand));
       return { idx, available, recalled };
     });
-  // Kalan filmleri tükenmiş kareler de seçenektir: bot orada ıskalar ve hakkı yanar.
-  // Sessizce sıra geçmez; aksi halde iki bot (veya bot ve AFK oyuncu) maçı sonsuza uzatabilir.
+  // Kalan filmleri tükenmiş kareler de seçenektir: bot orada ıskalar (miss: true).
+  // Sessizce sıra geçmez; ardışık boş hamle sayacı 6'ya ulaşınca maç biter.
 
   const tryLine = (mark: PlayerSymbol): BotMoveDecision | null => {
     for (const combo of WINNING_LINES) {
@@ -203,7 +210,7 @@ export function calculateBotMove(
   // Taktik: merkez ve köşeler değerlidir (zor bot bunu bilir).
   const informedOptions = options.filter(o => o.recalled.length > 0);
   const useInformed = informedOptions.length > 0 && rand() < skill.informed;
-  const pool = useInformed ? informedOptions : options;
+  const pool = preferFresh(useInformed ? informedOptions : options);
   const center = pool.find(o => o.idx === 4);
   const corners = pool.filter(o => [0, 2, 6, 8].includes(o.idx));
   const positional = skill.informed >= 0.6 ? 0.7 : 0.1;

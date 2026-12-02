@@ -9,12 +9,18 @@ import { haptic } from "@/utils/haptics";
 import { useTranslation } from "@/i18n";
 import { Sparkles, Film, Clock, X, AlertTriangle } from "lucide-react";
 
+interface GoldenReelResult {
+  success: boolean;
+  message?: string;
+}
+
 interface GoldenReelModalProps {
   isOpen: boolean;
   question: string;
   currentTurn: PlayerSymbol;
   usedMovieIds?: string[];
-  onSubmitAnswer: (movie: Movie, playerSymbol: PlayerSymbol) => { success: boolean; message?: string };
+  secondsOverride?: number;
+  onSubmitAnswer: (movie: Movie, playerSymbol: PlayerSymbol) => GoldenReelResult | Promise<GoldenReelResult>;
   onTimeout: () => void;
 }
 
@@ -25,54 +31,63 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
   question,
   currentTurn,
   usedMovieIds = EMPTY_USED_IDS,
+  secondsOverride,
   onSubmitAnswer,
   onTimeout,
 }) => {
-  const { locale, tCriterion } = useTranslation();
+  const { dict, locale, tCriterion } = useTranslation();
   const isEn = locale === "en";
   const [seconds, setSeconds] = useState<number>(12);
   const [query, setQuery] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPhotoFinish, setIsPhotoFinish] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const photoFinishTimerRef = useRef<NodeJS.Timeout | null>(null);
   const focusTimerRef = useRef<NodeJS.Timeout | null>(null);
   const submittedRef = useRef<boolean>(false);
+  const lastTickSecRef = useRef<number | null>(null);
   const onTimeoutRef = useRef(onTimeout);
   onTimeoutRef.current = onTimeout;
-  const [vpHeight, setVpHeight] = useState<number | null>(null);
+  const [vpStyle, setVpStyle] = useState<{ height?: number; top?: number }>({});
 
   // iOS klavyesi açıldığında modalın üstte kalmasını sağla
   useEffect(() => {
     if (!isOpen || typeof window === "undefined" || !window.visualViewport) return;
     const vv = window.visualViewport;
-    const sync = () => setVpHeight(vv.height);
+    const sync = () => setVpStyle({ height: vv.height, top: vv.offsetTop });
     sync();
     vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
     return () => {
       vv.removeEventListener("resize", sync);
-      setVpHeight(null);
+      vv.removeEventListener("scroll", sync);
+      setVpStyle({});
     };
   }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
     submittedRef.current = false;
+    lastTickSecRef.current = null;
     setSeconds(12);
     setQuery("");
     setErrorMessage(null);
     setIsPhotoFinish(false);
+    setIsSubmitting(false);
     audio.playPowerup();
 
     focusTimerRef.current = setTimeout(() => {
       inputRef.current?.focus();
     }, 100);
 
-    timerRef.current = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      setSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
+    if (secondsOverride === undefined) {
+      timerRef.current = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        setSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+      }, 1000);
+    }
 
     return () => {
       if (timerRef.current) {
@@ -88,14 +103,17 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
         focusTimerRef.current = null;
       }
     };
-  }, [isOpen]);
+  }, [isOpen, secondsOverride === undefined]);
+
+  const effectiveSeconds = secondsOverride !== undefined ? secondsOverride : seconds;
 
   useEffect(() => {
     if (!isOpen) return;
-    if (seconds > 0 && seconds <= 5) {
-      audio.playTick(500 + (6 - seconds) * 100);
+    if (effectiveSeconds > 0 && effectiveSeconds <= 5 && effectiveSeconds !== lastTickSecRef.current) {
+      lastTickSecRef.current = effectiveSeconds;
+      audio.playTick(500 + (6 - effectiveSeconds) * 100);
       haptic.light();
-    } else if (seconds === 0) {
+    } else if (effectiveSeconds === 0 && !isPhotoFinish) {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -103,11 +121,14 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
       setIsPhotoFinish(true);
       audio.playError();
       haptic.error();
-      photoFinishTimerRef.current = setTimeout(() => {
-        onTimeoutRef.current();
-      }, 1800);
+      photoFinishTimerRef.current = setTimeout(
+        () => {
+          onTimeoutRef.current();
+        },
+        secondsOverride !== undefined ? 400 : 1800
+      );
     }
-  }, [isOpen, seconds]);
+  }, [isOpen, effectiveSeconds, isPhotoFinish, secondsOverride]);
 
   const filteredMovies = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -116,16 +137,36 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
     return rankMoviesForQuery(MOVIES_DATABASE.filter((m) => m.mediaType !== "SERIES"), q).slice(0, 5);
   }, [query]);
 
-  const handleSelectMovie = (movie: Movie) => {
+  // Yalnızca aynı görünen adı taşıyan yapımlarda yılı göster (ör. King Kong 1933 / 2005)
+  const ambiguousTitles = useMemo(() => {
+    const counts = new Map<string, number>();
+    filteredMovies.forEach((movie) => {
+      const t = formatMovieDisplayTitle(movie, locale);
+      counts.set(t, (counts.get(t) ?? 0) + 1);
+    });
+    return new Set(Array.from(counts).filter(([, n]) => n > 1).map(([t]) => t));
+  }, [filteredMovies, locale]);
+
+  const handleSelectMovie = async (movie: Movie) => {
     if (submittedRef.current || isPhotoFinish) return;
     if (usedMovieIds.includes(movie.id)) return;
     submittedRef.current = true;
-    const res = onSubmitAnswer(movie, currentTurn);
-    if (!res.success) {
+    setIsSubmitting(true);
+    try {
+      const res = await onSubmitAnswer(movie, currentTurn);
+      if (!res.success) {
+        submittedRef.current = false;
+        setErrorMessage(res.message || (isEn ? "Wrong film!" : "Hatalı film!"));
+        audio.playError();
+        haptic.error();
+      }
+    } catch {
       submittedRef.current = false;
-      setErrorMessage(res.message || (isEn ? "Wrong film!" : "Hatalı film!"));
+      setErrorMessage(isEn ? "Connection error. Try again." : "Bağlantı hatası, tekrar dene.");
       audio.playError();
       haptic.error();
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -135,8 +176,11 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-x-0 top-0 z-50 flex items-center justify-center p-4 bg-night/95 select-none"
-      style={{ height: vpHeight ? `${vpHeight}px` : "100dvh" }}
+      className="fixed inset-x-0 z-50 flex items-center justify-center p-4 bg-night/95 select-none"
+      style={{
+        top: vpStyle.top !== undefined ? `${vpStyle.top}px` : 0,
+        height: vpStyle.height !== undefined ? `${vpStyle.height}px` : "100dvh",
+      }}
     >
       <div className="relative w-full max-w-md animate-card-in bg-panel border-2 border-gold rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center max-h-full overflow-y-auto overflow-x-hidden text-ink">
         {/* Dönen Altın Makara Simgesi */}
@@ -167,9 +211,9 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
 
         {/* 12 Saniye Geri Sayımı */}
         <div className="my-3 flex items-center gap-2 px-4 py-1.5 rounded-full bg-night border border-gold/40">
-          <Clock className={`w-4 h-4 ${seconds <= 4 ? "text-missed animate-ping" : "text-gold"}`} />
-          <span className={`text-xl font-bold font-mono ${seconds <= 4 ? "text-missed" : "text-gold"}`}>
-            00:{seconds < 10 ? `0${seconds}` : seconds}
+          <Clock className={`w-4 h-4 ${effectiveSeconds <= 4 ? "text-missed animate-ping" : "text-gold"}`} />
+          <span className={`text-xl font-bold font-mono ${effectiveSeconds <= 4 ? "text-missed" : "text-gold"}`}>
+            00:{effectiveSeconds < 10 ? `0${effectiveSeconds}` : effectiveSeconds}
           </span>
         </div>
 
@@ -201,24 +245,30 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
               <input
                 ref={inputRef}
                 type="text"
+                maxLength={80}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={isEn ? "Type a film title..." : "Hemen bir film adı yaz..."}
-                className="w-full bg-night border border-white/15 focus:border-gold rounded-xl px-4 py-3 text-sm text-ink placeholder-muted/50 font-semibold outline-none"
+                className="w-full bg-night border border-white/15 focus:border-gold rounded-xl pl-4 pr-11 py-3 text-sm text-ink placeholder-muted/50 font-semibold outline-none"
                 autoComplete="off"
               />
               {query && (
                 <button
                   type="button"
+                  aria-label={isEn ? "Close" : "Kapat"}
                   onClick={() => setQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-muted hover:text-ink"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {filteredMovies.length > 0 && (
+            {query.trim().length >= 2 && filteredMovies.length === 0 ? (
+              <div className="mt-2 py-4 px-3 rounded-xl bg-night border border-white/10 text-center text-xs text-muted">
+                {dict.game.noResults}
+              </div>
+            ) : filteredMovies.length > 0 && (
               <div className="mt-2 space-y-1 max-h-36 overflow-y-auto custom-scrollbar">
                 {filteredMovies.map((movie) => {
                   const displayTitle = formatMovieDisplayTitle(movie, locale);
@@ -227,23 +277,28 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
                     <button
                       key={movie.id}
                       type="button"
-                      disabled={isUsed}
+                      disabled={isUsed || isSubmitting}
                       onClick={() => handleSelectMovie(movie)}
                       className={`w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition ${
                         isUsed
                           ? "bg-night/60 border-white/5 opacity-45 cursor-not-allowed"
-                          : "bg-control hover:bg-control-hover border-white/10 hover:border-gold"
+                          : "bg-control hover:bg-control-hover border-white/10 hover:border-gold disabled:opacity-60"
                       }`}
                     >
-                      <div className="min-w-0 pr-2">
-                        <div className="font-bold text-xs text-ink truncate">{displayTitle}</div>
+                      <div className="min-w-0 pr-2 flex items-center gap-1.5">
+                        <span className="font-bold text-xs text-ink truncate">{displayTitle}</span>
+                        {movie.year > 0 && ambiguousTitles.has(displayTitle) && (
+                          <span className="text-[11px] font-mono text-muted shrink-0 tabular-nums">
+                            {movie.year}
+                          </span>
+                        )}
                       </div>
                       <span
                         className={`font-mono text-[11px] font-bold uppercase shrink-0 ${
                           isUsed ? "text-muted" : "text-gold"
                         }`}
                       >
-                        {isUsed ? (isEn ? "USED" : "KULLANILDI") : isEn ? "SUBMIT" : "GÖNDER"}
+                        {isUsed ? (isEn ? "USED" : "KULLANILDI") : isSubmitting ? "..." : isEn ? "SUBMIT" : "GÖNDER"}
                       </span>
                     </button>
                   );

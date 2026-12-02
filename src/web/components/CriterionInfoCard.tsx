@@ -37,7 +37,7 @@ export function CriterionInfoCard({ crit, onClose }: { crit: Criterion; onClose:
           type="button"
           onClick={onClose}
           aria-label={en ? "Close" : "Kapat"}
-          className="absolute top-2 right-2 w-10 h-10 rounded-lg flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+          className="absolute top-2 right-2 w-11 h-11 rounded-lg flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
         >
           <X className="w-4 h-4" />
         </button>

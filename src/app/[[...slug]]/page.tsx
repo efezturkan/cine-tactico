@@ -27,7 +27,16 @@ export function generateMetadata({ params }: Props): Metadata {
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical: route.name === "ROOM" ? "/room" : path },
+    alternates: route.name === "ROOM"
+      ? { canonical: "/room" }
+      : {
+          canonical: path,
+          languages: {
+            en: `${path}?lang=en`,
+            tr: `${path}?lang=tr`,
+            "x-default": path,
+          },
+        },
     ...(route.name === "ROOM" ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       type: "website",
@@ -35,6 +44,8 @@ export function generateMetadata({ params }: Props): Metadata {
       title: meta.title,
       description: meta.description,
       url,
+      locale: "en_US",
+      alternateLocale: ["tr_TR"],
       images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
     },
     twitter: { card: "summary_large_image", title: meta.title, description: meta.description, images: ["/og-image.png"] },
@@ -45,7 +56,7 @@ export default function Page({ params }: Props) {
   const route = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? parseRoute(pathOf(params)) : null;
   const meta = route ? getRouteMeta(route) : null;
   const crumbs =
-    route && meta && route.name !== "HOME"
+    route && meta && route.name !== "HOME" && route.name !== "ROOM"
       ? {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",

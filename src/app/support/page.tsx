@@ -12,6 +12,9 @@ export default function SupportPage() {
 
   useEffect(() => {
     try {
+      const qLang = process.env.NEXT_PUBLIC_APP_TARGET === "web" ? new URLSearchParams(window.location.search).get("lang") : null;
+      if (qLang === "en") { setLang("EN"); return; }
+      if (qLang === "tr") { setLang("TR"); return; }
       const saved = window.localStorage?.getItem("crosscut_locale");
       if (saved === "en") {
         setLang("EN");
@@ -33,13 +36,23 @@ export default function SupportPage() {
 
   const faqs = tr
     ? [
-        ["Uygulama internet gerektiriyor mu?", "Hayır. Tüm modlar internetsiz çalışır; hesap ya da giriş yoktur."],
+        [
+          "Uygulama internet gerektiriyor mu?",
+          process.env.NEXT_PUBLIC_APP_TARGET === "web"
+            ? "Tek oyunculu modlar, Günün Kadrajı ve bot düelloları internet olmadan çalışır. Web'deki isteğe bağlı misafir çevrimiçi odalar için bağlantı gerekir; hesap gerekmez."
+            : "Hayır. Tüm modlar internetsiz çalışır; hesap ya da giriş yoktur.",
+        ],
         ["İlerlemem nerede saklanıyor?", "Yalnızca cihazında. Sinefil Kartı > Yerel Sıfırla ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin."],
         ["Bir film ya da oyuncu bilgisi yanlış.", "Aşağıdaki adrese filmin adını ve düzeltmeyi yaz, kataloğu güncelleyelim."],
         ["Dili nasıl değiştiririm?", "Gişe > Ayarlar > Dil bölümünden Türkçe veya English seçebilirsin."],
       ]
     : [
-        ["Does the app need internet?", "No. Every mode works offline; there are no accounts or sign-in."],
+        [
+          "Does the app need internet?",
+          process.env.NEXT_PUBLIC_APP_TARGET === "web"
+            ? "Solo modes, Daily Reel, and bot duels work offline. Optional guest online rooms on the web require a connection; no account needed."
+            : "No. Every mode works offline; there are no accounts or sign-in.",
+        ],
         ["Where is my progress stored?", "Only on your device. Use Cinephile Card > Reset Local, or uninstall the app to remove everything."],
         ["A film or actor detail is wrong.", "Email the title and the correction below and we will update the catalog."],
         ["How do I change the language?", "Box Office > Settings > Language lets you pick Türkçe or English."],
@@ -47,8 +60,8 @@ export default function SupportPage() {
 
   return (
     <div className="min-h-app bg-[#0B0D12] text-[#E8E6E1] py-10 px-4 max-w-xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-[#D9A441]">
+      <nav aria-label={tr ? "Üst gezinme" : "Top navigation"} className="flex items-center justify-between mb-8">
+        <Link href="/" className="min-h-[44px] inline-flex items-center gap-2 text-xs font-bold text-[#D9A441]">
           <ArrowLeft className="w-4 h-4" /> {tr ? "Oyuna Dön" : "Back to Game"}
         </Link>
         <div className="inline-flex rounded-lg bg-[#14171D] border border-white/10 p-0.5">
@@ -57,14 +70,15 @@ export default function SupportPage() {
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`px-2.5 py-1 text-xs font-mono font-bold rounded-md ${lang === l ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"}`}
+              className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md ${lang === l ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"}`}
             >
               {l}
             </button>
           ))}
         </div>
-      </div>
+      </nav>
 
+      <main>
       <h1 className="font-serif text-3xl font-bold mb-2">{tr ? "Destek" : "Support"}</h1>
       <p className="text-sm text-[#8A8F9A] mb-6">Crosscut · {tr ? "Sinema Düellosu" : "Cinema Duel"}</p>
 
@@ -93,6 +107,7 @@ export default function SupportPage() {
           {tr ? "Gizlilik Politikası" : "Privacy Policy"}
         </Link>
       </p>
+      </main>
     </div>
   );
 }

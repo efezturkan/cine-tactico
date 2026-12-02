@@ -169,10 +169,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               />
               <button
                 type="button"
+                aria-label={dict.common.save ?? (isEn ? "Save" : "Kaydet")}
                 onClick={handleSaveName}
-                className="p-1.5 rounded-lg bg-[#D9A441] text-[#0B0D12] font-black disabled:opacity-50"
+                className="min-w-[44px] min-h-[44px] p-2 rounded-lg bg-[#D9A441] text-[#0B0D12] font-black disabled:opacity-50 inline-flex items-center justify-center"
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-4 h-4" />
               </button>
             </div>
           ) : (

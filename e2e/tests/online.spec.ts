@@ -1,7 +1,15 @@
 import { test, expect, Page, BrowserContext } from "@playwright/test";
 
+test.describe.configure({ mode: "serial" });
+
+let ipSeq = 0;
+const nextTestIp = () => `10.20.${Math.floor(Math.random() * 200) + 1}.${(++ipSeq % 240) + 10}`;
+
 async function newPlayer(browser: any, name: string, viewport = { width: 1280, height: 720 }) {
-  const ctx: BrowserContext = await browser.newContext({ viewport });
+  const ctx: BrowserContext = await browser.newContext({
+    viewport,
+    extraHTTPHeaders: { "x-forwarded-for": nextTestIp() },
+  });
   const page: Page = await ctx.newPage();
   await page.addInitScript((n: string) => {
     sessionStorage.setItem("crosscut_splash_seen", "1");
@@ -19,8 +27,7 @@ async function newPlayer(browser: any, name: string, viewport = { width: 1280, h
 }
 
 async function goOnline(page: Page) {
-  const btn = page.locator('[data-testid="desktop-online-btn"]:visible, [data-testid="mobile-online-btn"]:visible').first();
-  await btn.click();
+  await expect(page.getByTestId("online-choose")).toBeVisible({ timeout: 10_000 });
 }
 async function goQuick(page: Page) {
   await goOnline(page);
@@ -52,9 +59,9 @@ test("yalnız bekleyen oyuncu botla oynama seçeneğini görür", async ({ brows
   const a = await newPlayer(browser, "Yalniz");
   await goQuick(a.page);
   await expect(a.page.getByTestId("online-waited")).toBeVisible();
+  await expect(a.page.getByTestId("online-play-bot")).toBeVisible();
   await a.page.getByTestId("online-cancel").click();
   await expect(a.page.getByTestId("online-choose")).toBeVisible();
-  await a.page.getByTestId("online-cancel").click();
   await expect(a.page.getByTestId("desktop-home")).toBeVisible();
   await a.ctx.close();
 });
@@ -83,7 +90,7 @@ test("bir oyuncu hamle yapınca sıra rakibin ekranında değişir", async ({ br
   await a.ctx.close(); await b.ctx.close();
 });
 
-async function createRoom(page: Page, opts: { clock?: 30 | 60 | 0; pub?: boolean } = {}) {
+async function createRoom(page: Page, opts: { clock?: 12 | 30 | 0; pub?: boolean } = {}) {
   await goOnline(page);
   await page.getByTestId("online-create-room").click();
   if (opts.clock !== undefined) await page.getByTestId(`opt-clock-${opts.clock}`).click();
@@ -147,7 +154,10 @@ test("açık oda: listede ayarlarıyla görünür, tek tıkla katılınır; dolu
 });
 
 test("takma ad profil kartıyla tek kimliktir: lobide değiştir, yenilemeden sonra da durur", async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    extraHTTPHeaders: { "x-forwarded-for": nextTestIp() },
+  });
   const page = await ctx.newPage();
   await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
   await page.goto("/");
@@ -209,7 +219,7 @@ test("lobi telefon boyutunda taşmadan açılır ve kaydırılabilir", async ({ 
 test("odayı kurup sekmeyi kapatınca oda açık listeden kalkar (takılı kalmaz)", async ({ browser }) => {
   const a = await newPlayer(browser, "Hale");
   const b = await newPlayer(browser, "Gul");
-  await createRoom(a.page, { clock: 60, pub: true });
+  await createRoom(a.page, { clock: 30, pub: true });
   await goOnline(b.page);
   await expect(b.page.getByTestId("open-room").first()).toContainText("Hale", { timeout: 8000 });
   await a.ctx.close(); // tarayıcı bağlamı gider: beacon ulaşmasa da 30 sn'lik kalp atışı biter
@@ -228,7 +238,6 @@ test("maç sırasında sayfa yenilenince aynı maça dönülür", async ({ brows
   await a.page.reload();
   const got = a.page.getByRole("button", { name: /got it|anladım/i });
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
-  await goOnline(a.page);
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(a.page.locator(".game-root")).toContainText("Bora");
   await a.ctx.close(); await b.ctx.close();

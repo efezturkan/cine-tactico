@@ -82,6 +82,26 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
   onCriterionInfo,
 }) => {
   const { tCriterion, locale, dict } = useTranslation();
+  const boardRef = React.useRef<HTMLDivElement>(null);
+
+  const moveCellFocus = (fromIndex: number, key: string) => {
+    const r = Math.floor(fromIndex / 3);
+    const c = fromIndex % 3;
+    let nr = r;
+    let nc = c;
+    if (key === "ArrowUp") nr = (r + 2) % 3;
+    else if (key === "ArrowDown") nr = (r + 1) % 3;
+    else if (key === "ArrowLeft") nc = (c + 2) % 3;
+    else if (key === "ArrowRight") nc = (c + 1) % 3;
+    else return false;
+    const nextIdx = nr * 3 + nc;
+    const el = boardRef.current?.querySelector<HTMLButtonElement>(`button[data-board-cell="${nextIdx}"]`);
+    if (el) {
+      el.focus();
+      return true;
+    }
+    return false;
+  };
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");
@@ -167,7 +187,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
   };
 
   return (
-    <div className="w-full mx-auto px-0 py-0 min-w-0">
+    <div ref={boardRef} className="w-full mx-auto px-0 py-0 min-w-0">
       {/* 4x4 Matris Grid Kart Kapsayıcısı */}
       <div
         className="rounded-2xl relative w-full overflow-hidden p-1.5 sm:p-2.5 shadow-2xl transition"
@@ -261,13 +281,22 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                   return (
                     <button
                       key={cellIndex}
-                      disabled={isDisabled}
+                      data-board-cell={cellIndex}
+                      aria-disabled={isDisabled || undefined}
                       aria-label={cellAriaLabel}
+                      onKeyDown={(e) => {
+                        if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+                        if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+                        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+                          if (moveCellFocus(cellIndex, e.key)) e.preventDefault();
+                        }
+                      }}
                       onClick={() => {
+                        if (isDisabled) return;
                         audio.playSelect();
                         onCellClick(cellIndex);
                       }}
-                      className={`w-full aspect-square relative rounded-xl overflow-hidden min-w-0 transition transform active:scale-[0.98] group ${
+                      className={`w-full aspect-square relative rounded-xl overflow-hidden min-w-0 transition transform ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                         isWinning ? "scale-[1.02] z-10 winning-beam ring-1 ring-[#D9A441]" : ""
                       } ${isSelectedInReview ? "ring-2 ring-[#D9A441] shadow-[0_0_16px_rgba(217,164,65,0.35)]" : ""} ${isShaking ? "animate-shake-120" : ""}`}
                       style={{

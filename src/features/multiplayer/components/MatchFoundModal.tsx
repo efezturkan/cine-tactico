@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { audio } from "@/utils/audio";
 import { Swords, Film } from "lucide-react";
-import { UserProfile, AVATAR_OPTIONS } from "@/types/profile";
+import { UserProfile, AVATAR_OPTIONS, calculateRank } from "@/types/profile";
 import { useTranslation } from "@/i18n";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { BotOpponentProfile } from "@/data/boards";
@@ -65,7 +65,23 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
       finish();
     }, 1500);
 
-    return () => clearTimeout(timer);
+    const onKey = (e: KeyboardEvent) => {
+      if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+        e.preventDefault();
+        finish();
+      }
+    };
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+      window.addEventListener("keydown", onKey);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+        window.removeEventListener("keydown", onKey);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, onCountdownComplete]);
 
@@ -78,7 +94,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
       // Yalnızca web: dokununca rakip tanıtımı atlanır (iOS 1.0.0'da kapalı)
       onClick={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? finish : undefined}
       data-testid={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "match-found" : undefined}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-200 select-none"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-200 select-none${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " cursor-pointer" : ""}`}
     >
       <div
         className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center relative text-[#F1EEE7] overflow-hidden"
@@ -124,7 +140,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
               {userProfile.username}
             </span>
             <span className="text-[11px] font-medium text-[#A5A8B0] mt-0.5 font-mono">
-              {isEn ? `Level ${userProfile.rankLevel || 1}` : `Seviye ${userProfile.rankLevel || 1}`}
+              {isEn ? `Level ${calculateRank(userProfile.wins).level}` : `Seviye ${calculateRank(userProfile.wins).level}`}
             </span>
           </div>
 
@@ -181,6 +197,11 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
         <p className="text-[10px] font-medium text-[#A5A8B0] uppercase tracking-[0.2em] mt-1 font-mono">
           {isEn ? "35MM Curtain Opening..." : "35MM Perde Açılıyor..."}
         </p>
+        {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+          <p className="text-[10px] text-[#8A8F9A] mt-2 font-mono">
+            {isEn ? "Click or press Enter to skip" : "Atlamak için dokun ya da Enter"}
+          </p>
+        )}
       </div>
     </div>
   );

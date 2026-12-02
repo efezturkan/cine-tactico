@@ -9,7 +9,7 @@ import { useEffect } from "react";
  *  - Tab pencerenin içinde döner
  * Oyun ekranı penceresi değilse ESC yanlışlıkla maçı bitirmez.
  */
-const CLOSE_LABEL = /^(close|kapat|cancel|iptal|vazgeç|not now|şimdi değil|got it|anladım|tamam|done|bitti|✕|×)/i;
+const CLOSE_LABEL = /^(close|kapat|cancel|iptal|vazgeç|devam et|keep playing|not now|şimdi değil|got it|anladım|tamam|done|bitti|geri|back|✕|×)/i;
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
 
 function topDialog(): HTMLElement | null {
@@ -27,6 +27,8 @@ function topDialog(): HTMLElement | null {
 }
 
 export function findCloseButton(dialog: HTMLElement): HTMLElement | null {
+  const explicit = dialog.querySelector<HTMLElement>('[data-dialog-close="true"]');
+  if (explicit) return explicit;
   const label = (el: HTMLElement) => (el.getAttribute("aria-label") ?? el.textContent ?? "").trim();
   // Önce gerçek düğmeler (ad ya da metin), sonra simge düğmeleri, en son "✕" gibi düğme olmayan kapatıcılar
   const buttons = Array.from(dialog.querySelectorAll<HTMLElement>('button,[role="button"]'));

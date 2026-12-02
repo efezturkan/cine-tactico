@@ -54,9 +54,11 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
     const copy = cultCopy(locale === "en" ? "en" : "tr");
     if (cult.owned > 0) cultLine = `${copy.shareLine(cult.score, copy.band(cult.band))}\n`;
   }
-  const shareBody = `${fillN(card.shareHeader, dayStr)}\n\n${summary.emojiGrid}\n${summary.resultLine}\n${cultLine}${
-    publicOrigin()
-  }`;
+  const shareUrl =
+    process.env.NEXT_PUBLIC_APP_TARGET === "web" && edition
+      ? `${publicOrigin()}/daily/${edition}`
+      : publicOrigin();
+  const shareBody = `${fillN(card.shareHeader, dayStr)}\n\n${summary.emojiGrid}\n${summary.resultLine}\n${cultLine}${shareUrl}`;
 
   const flashCopied = () => {
     setCopiedText(true);

@@ -49,7 +49,9 @@ const dayNum = (key: string) => Math.floor(Date.parse(`${key}T00:00:00Z`) / DAY_
 
 /** Ardışık günlerde kazanılan en uzun seri (kayıtlı günlerden). */
 export function longestWinStreak(results: readonly StoredDailyResult[]): number {
-  const wins = results.filter((r) => r.winner === "X").map((r) => dayNum(r.dateKey)).sort((a, b) => a - b);
+  const wins = Array.from(
+    new Set(results.filter((r) => r.winner === "X").map((r) => dayNum(r.dateKey)))
+  ).sort((a, b) => a - b);
   let best = 0, run = 0, prev = -Infinity;
   for (const d of wins) {
     run = d === prev + 1 ? run + 1 : 1;

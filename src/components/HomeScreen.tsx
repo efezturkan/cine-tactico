@@ -194,7 +194,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
     )}
     <div
-      className={`${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "md:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
+      className={`${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "lg:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
       }}
@@ -308,16 +308,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* ── 2. EDITORIAL CINEMA BRAND HEADER ─── */}
         <div className="text-center my-1">
-          <h1 className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none">
-            {BRAND_WORDMARK[0]}
-            <span
-              style={{ color: effectiveCornerColor }}
-              className="italic font-serif"
-            >
-              ·
-            </span>
-            {BRAND_WORDMARK[1]}
-          </h1>
+          {process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
+            <p className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none">
+              {BRAND_WORDMARK[0]}
+              <span
+                style={{ color: effectiveCornerColor }}
+                className="italic font-serif"
+              >
+                ·
+              </span>
+              {BRAND_WORDMARK[1]}
+            </p>
+          ) : (
+            <h1 className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none">
+              {BRAND_WORDMARK[0]}
+              <span
+                style={{ color: effectiveCornerColor }}
+                className="italic font-serif"
+              >
+                ·
+              </span>
+              {BRAND_WORDMARK[1]}
+            </h1>
+          )}
           <p className="text-xs text-[#A5A8B0] font-medium mt-1">
             {dict.home.subTagline}
           </p>

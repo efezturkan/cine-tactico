@@ -11,9 +11,9 @@ export type RoomMode = "CLASSIC" | "REVERSE_CAST";
 /** Zorluk şeridi: Popüler Gişe = CAYLAK, Festival = SEYIRCI, Arşiv = SINEFIL. Ters Kadrajda şerit yoktur. */
 export type Lane = "CAYLAK" | "SEYIRCI" | "SINEFIL";
 /** Hamle süresi saniye; 0 = süresiz. */
-export type ClockSeconds = 30 | 60 | 0;
+export type ClockSeconds = 12 | 30 | 0;
 export interface RoomSettings { mode: RoomMode; lane: Lane; clock: ClockSeconds }
-export const DEFAULT_ROOM: RoomSettings = { mode: "CLASSIC", lane: "SEYIRCI", clock: 60 };
+export const DEFAULT_ROOM: RoomSettings = { mode: "CLASSIC", lane: "SEYIRCI", clock: 12 };
 export const ROOM_CODE_LEN = 6;
 /** Rakip bu kadar süre hiç görünmezse maç hükmen biter. */
 export const DISCONNECT_S = 45;
@@ -26,10 +26,11 @@ export const QUEUE_TTL_S = 30;
 export const MATCH_TTL_S = 1800;
 /**
  * Yoklama aralıkları (ücretsiz Redis kotası: ayda 500K komut). Maç içinde sırası olan oyuncu sık yoklamaz:
- * kendi sırasında 15 sn'de bir nabız, rakibin sırasında 3 sn, süre dolunca hemen.
+ * kendi sırasında 15 sn'de bir nabız, rakibin sırasında 3 sn, Altın Makara'da 1 sn, süre dolunca hemen.
  */
 export const POLL_WAIT_MS = 3000;
 export const POLL_OWN_TURN_MS = 15_000;
+export const POLL_GOLDEN_MS = 1000;
 export const POLL_HOST_MS = 4000;
 export const POLL_LOBBY_MS = 8000;
 /** Hızlı eşleşmede rakip bulunamazsa arama bu kadar sonra bırakılır (botla oyna önerilir). */
@@ -57,7 +58,14 @@ export interface WireCell {
   actor?: string;
   points?: number;
   rarityScore?: number;
+  answerSeconds?: number;
   locked?: boolean;
+}
+
+export interface PublicGoldenReel {
+  active: boolean;
+  startedAt: number;
+  deadline: number;
 }
 
 export interface PublicMatch {
@@ -70,6 +78,8 @@ export interface PublicMatch {
   attempts: Record<number, { X: boolean; O: boolean }>;
   usedMovieIds: string[];
   turn: Side;
+  consecutiveMisses: number;
+  goldenReel: PublicGoldenReel | null;
   /** Sunucu saatiyle (ms) bu turun bitişi; 0 = süresiz oda */
   deadline: number;
   /** Hamle süresi ms; 0 = süresiz */
@@ -78,7 +88,7 @@ export interface PublicMatch {
   winner: Side | "DRAW" | null;
   winningLine: [number, number, number] | null;
   decidedByFotoFinish: boolean;
-  /** Maç bitiş nedeni: "line" | "foto" | "forfeit" | "abandoned" */
+  /** Maç bitiş nedeni: "line" | "foto" | "golden_reel" | "stalemate" | "forfeit" | "abandoned" */
   endedBy: string | null;
   scoreX: number;
   scoreO: number;
@@ -91,7 +101,7 @@ export type JoinResponse =
 
 export interface MoveResponse {
   ok: boolean;
-  /** Kullanıcıya gösterilecek kısa kod: "wrong" | "used" | "taken" | "burned" | "turn" | "over" */
+  /** Kullanıcıya gösterilecek kısa kod: "wrong" | "used" | "taken" | "turn" | "over" | "bad" */
   code?: string;
   match: PublicMatch;
 }

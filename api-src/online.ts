@@ -3,7 +3,11 @@ import { handle } from "../src/web/online/server/handler";
 import { storeFromEnv } from "../src/web/online/server/store";
 
 const env = process.env as Record<string, string | undefined>;
-const store = storeFromEnv(env);
+let cachedStore: ReturnType<typeof storeFromEnv> | null = null;
+function getStore() {
+  if (!cachedStore) cachedStore = storeFromEnv(env);
+  return cachedStore;
+}
 // Güvenli sınırlar (ücretsiz katman): ortam değişkeniyle değiştirilebilir, geçersiz değer varsayılana düşer.
 const num = (v: string | undefined) => (v && /^\d{1,5}$/.test(v) ? Number(v) : undefined);
 const limits = {
@@ -13,9 +17,18 @@ const limits = {
 // Depo (Redis) kotası dolar ya da erişilemezse çökme değil temiz "yoğun" yanıtı: istemci uyarı gösterir, bot seçeneği kalır.
 const run = async (req: Request) => {
   try {
-    return await handle(req, store, Date.now(), limits);
+    return await handle(req, getStore(), Date.now(), limits);
   } catch {
-    return new Response(JSON.stringify({ error: "busy" }), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    return new Response(JSON.stringify({ error: "busy" }), {
+      status: 503,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-robots-tag": "noindex, noai, noimageai",
+      },
+    });
   }
 };
 export const GET = run;

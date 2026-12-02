@@ -21,10 +21,12 @@ export function ArchiveView({
   onBack,
   onGo,
   onPlay,
+  onDaily,
 }: {
   onBack: () => void;
   onGo: (to: "ARCHIVE" | "STATS") => void;
   onPlay: (edition: number) => void;
+  onDaily?: () => void;
 }) {
   const { locale } = useTranslation();
   const en = locale === "en";
@@ -40,20 +42,20 @@ export function ArchiveView({
     d.status === "completed" ? (d.won ? (en ? "Won" : "Kazandın") : en ? "Lost" : "Kaybettin") : d.status === "partial" ? (en ? "In progress" : "Yarım kaldı") : en ? "Not played" : "Oynanmadı";
 
   return (
-    <WebPage title={en ? "Daily Reel archive" : "Günün Kadrajı arşivi"} onBack={onBack} active="ARCHIVE" onGo={onGo}>
-      <p className="mt-2 text-sm text-[#8A8F9A] max-w-[60ch]">
+    <WebPage title={en ? "Daily Reel archive" : "Günün Kadrajı arşivi"} onBack={onBack} active="ARCHIVE" onGo={onGo} onDaily={onDaily}>
+      <p className="mt-1.5 text-sm text-[#8A8F9A] max-w-[60ch]">
         {en
           ? "Every day has its own board. Play the ones you missed; archive days never touch your streak."
-          : "Her günün kendi tahtası var. Kaçırdıklarını oyna; arşiv günleri serini etkilemez."}
+          : "Her günün kendi kadrajı var. Kaçırdıklarını oyna; arşiv günleri serini etkilemez."}
       </p>
-      <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="archive-list">
+      <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" data-testid="archive-list">
         {days.map((d, i) => (
           <li key={d.edition}>
             <button
               type="button"
               data-testid={`archive-day-${d.edition}`}
               onClick={() => onPlay(d.edition)}
-              className="w-full min-h-[56px] px-4 py-2.5 rounded-xl bg-[#12151B] border border-white/10 hover:border-[#D9A441]/40 transition flex items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl bg-[#14171D] border border-white/10 hover:border-[#D9A441]/45 transition flex items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
             >
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-[#F1EEE7] tabular-nums">

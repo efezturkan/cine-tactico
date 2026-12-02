@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Criterion, normalizeCinemaString } from "@/core";
+import { Criterion, normalizeActorName, normalizeCinemaString } from "@/core";
 import { X, User, ShieldAlert } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
@@ -15,6 +15,8 @@ interface ActorSearchModalProps {
   onClose: () => void;
   rowCrit: Criterion;
   colCrit: Criterion;
+  usedActors?: ReadonlySet<string>;
+  isSubmitting?: boolean;
   onSelectActor: (actorName: string) => void;
   errorMessage?: string | null;
   secondsRemaining?: number;
@@ -26,6 +28,8 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
   onClose,
   rowCrit,
   colCrit,
+  usedActors,
+  isSubmitting = false,
   onSelectActor,
   errorMessage,
   secondsRemaining,
@@ -72,10 +76,15 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const trimmed = query.trim();
     if (!trimmed) {
       // 1.3 & 6E.2: Boş girişte "Bir isim yaz." uyarısı
       setLocalError(isEn ? "Type a name." : "Bir isim yaz.");
+      return;
+    }
+    if (usedActors?.has(normalizeActorName(trimmed))) {
+      setLocalError(dict.game.msgActorUsed);
       return;
     }
     setLocalError(null);
@@ -119,7 +128,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
         style={{
           maxHeight:
             vpStyle.height !== undefined
-              ? `${Math.max(260, vpStyle.height - 20)}px`
+              ? `${Math.max(180, Math.min(vpStyle.height - 16, 520))}px`
               : "92dvh",
         }}
       >
@@ -157,8 +166,8 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
 
         {/* Hata Bildirimi */}
         {activeError && (
-          <div className="mt-3 p-2.5 rounded-xl bg-[#EB5258]/15 border border-[#EB5258]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
-            <ShieldAlert className="w-4 h-4 text-[#EB5258] shrink-0" />
+          <div className="mt-3 p-2.5 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
+            <ShieldAlert className="w-4 h-4 text-[#E5484D] shrink-0" />
             <span>{activeError}</span>
           </div>
         )}
@@ -173,23 +182,34 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
             <input
               ref={inputRef}
               type="text"
+              maxLength={80}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 if (localError) setLocalError(null);
               }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  const firstBtn = e.currentTarget.closest("form")?.querySelector("[data-actor-result]") as HTMLButtonElement | null;
+                  if (firstBtn) {
+                    e.preventDefault();
+                    firstBtn.focus();
+                  }
+                }
+              }}
               placeholder={isEn ? "Shared actor name" : "Ortak oyuncunun adı"}
               enterKeyHint="done"
-              className="w-full bg-[#0B0D12] border border-white/10 focus:border-[#5FB3A8] rounded-xl pl-10 pr-9 py-2.5 sm:py-3 text-base font-medium text-[#E8E6E1] placeholder:text-[#8A8F9A]/50 outline-none transition-colors"
+              className="w-full bg-[#0B0D12] border border-white/10 focus:border-[#5FB3A8] rounded-xl pl-10 pr-11 py-2.5 sm:py-3 text-base font-medium text-[#E8E6E1] placeholder:text-[#8A8F9A]/50 outline-none transition-colors"
               autoComplete="off"
               autoCorrect="off"
-              spellCheck="false"
+              spellCheck={false}
             />
             {query && (
               <button
                 type="button"
+                aria-label={dict.common.close}
                 onClick={() => setQuery("")}
-                className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -208,25 +228,52 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
             </div>
           ) : suggestedActors.length > 0 ? (
             <div className="flex-1 min-h-0 flex flex-col gap-1.5 p-2 rounded-xl bg-[#0B0D12] border border-white/10 overflow-y-auto overscroll-contain custom-scrollbar">
-              {suggestedActors.map((actor) => (
+              {suggestedActors.map((actor) => {
+                const isUsed = Boolean(usedActors?.has(normalizeActorName(actor.primaryName)));
+                return (
                 <button
                   key={actor.id}
                   type="button"
+                  disabled={isUsed || isSubmitting}
+                  data-actor-result={isUsed ? undefined : "true"}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      const prev = e.currentTarget.previousElementSibling as HTMLElement | null;
+                      if (prev) prev.focus();
+                      else inputRef.current?.focus();
+                    }
+                  }}
                   onClick={() => {
+                    if (isUsed || isSubmitting) return;
                     audio.playSelect();
                     haptic.light();
                     onSelectActor(actor.primaryName);
                   }}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#181B22] hover:bg-[#1E222B] border border-white/10 hover:border-[#5FB3A8]/50 transition text-left shrink-0"
+                  className={`flex items-center justify-between p-2.5 rounded-lg border transition text-left shrink-0 ${
+                    isUsed
+                      ? "opacity-40 bg-[#0B0D12] border-white/5 cursor-not-allowed"
+                      : "bg-[#181B22] hover:bg-[#1E222B] border-white/10 hover:border-[#5FB3A8]/50 disabled:opacity-50"
+                  }`}
                 >
                   <span className="text-xs font-bold text-[#E8E6E1]">
                     {actor.primaryName}
                   </span>
-                  <span className="text-[#5FB3A8] font-bold text-sm">
-                    &rarr;
-                  </span>
+                  {isUsed ? (
+                    <span className="text-[11px] text-[#8A8F9A]">
+                      {isEn ? "Used" : "Kullanıldı"}
+                    </span>
+                  ) : (
+                    <span className="text-[#5FB3A8] font-bold text-sm">
+                      &rarr;
+                    </span>
+                  )}
                 </button>
-              ))}
+                );
+              })}
             </div>
           ) : null}
 
@@ -235,9 +282,10 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
             type="submit"
             variant="primary"
             fullWidth
+            disabled={isSubmitting}
             className="mt-auto shrink-0"
           >
-            {isEn ? "CONFIRM" : "ONAYLA"}
+            {isSubmitting ? (isEn ? "Sending..." : "Gönderiliyor...") : isEn ? "CONFIRM" : "ONAYLA"}
           </Button>
         </form>
       </div>

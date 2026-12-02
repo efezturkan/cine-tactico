@@ -193,7 +193,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     setLocale("tr");
                   }
                 }}
-                className={`px-3 min-h-[40px] text-xs font-medium rounded-md transition ${
+                className={`px-3 min-h-[44px] text-xs font-medium rounded-md transition ${
                   locale === "tr" ? "bg-[#D9A441] text-[#0B0D12] font-semibold shadow-sm" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
                 }`}
               >
@@ -208,7 +208,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     setLocale("en");
                   }
                 }}
-                className={`px-3 min-h-[40px] text-xs font-medium rounded-md transition ${
+                className={`px-3 min-h-[44px] text-xs font-medium rounded-md transition ${
                   locale === "en" ? "bg-[#D9A441] text-[#0B0D12] font-semibold shadow-sm" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
                 }`}
               >
@@ -304,7 +304,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {showTerms && (
             <div className="p-3 rounded-xl bg-[#07080B] border border-white/5 text-[11px] text-[#8A8F9A] leading-relaxed">
-              {locale === "tr"
+              {process.env.NEXT_PUBLIC_APP_TARGET === "web"
+                ? locale === "tr"
+                  ? "Crosscut, sinemaseverler için geliştirilmiş taktik bir sinema oyunudur. Profilin ve günlük kayıtların kendi tarayıcında saklanır; isteğe bağlı çevrimiçi odalarda yalnızca geçici maç verisi işlenir. Bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
+                  : "Crosscut is a tactical cinema game. Your profile and daily records stay in your browser; optional online rooms temporarily process match data only. It is not affiliated with or endorsed by any studio, film, or person named in its puzzles."
+                : locale === "tr"
                 ? "Crosscut, sinemaseverler için geliştirilmiş çevrimdışı bir taktik oyunudur. Profilin ve oyun kayıtların yalnızca kendi cihazında saklanır; bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
                 : "Crosscut is an offline tactical cinema game. Your profile and game records stay solely on your device; it is not affiliated with or endorsed by any studio, film, or person named in its puzzles."}
             </div>
