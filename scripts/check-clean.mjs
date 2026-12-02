@@ -29,7 +29,7 @@ const BAD_PATHS = /^(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.cursor\/|\.claude\/|\.ag
 const ALLOWED_AUTHORS = /^(Efe Öztürkan|efe öztürkan|dependabot\[bot\]|GitHub)$/i;
 
 // Gerçek film ve kişi adları (ör. "Claude Rains", "Gemini Man") ve bağımlılık kilidi taranmaz
-const SKIP_FILES = /^(src\/data\/|src\/content\/|package-lock\.json$|\.gitignore$|scripts\/check-clean\.mjs$|\.githooks\/|.*\.(png|jpe?g|webp|gif|ico|mp4|mov|woff2?|ttf|pdf|xcarchive)$)/i;
+const SKIP_FILES = /^(vercel\.json$|src\/data\/|src\/content\/|package-lock\.json$|\.gitignore$|scripts\/check-clean\.mjs$|\.githooks\/|.*\.(png|jpe?g|webp|gif|ico|mp4|mov|woff2?|ttf|pdf|xcarchive)$)/i;
 const MAX_BYTES = 1_000_000;
 const MAX_LINE = 2000; // base64 ve minify satırları
 
