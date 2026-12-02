@@ -440,6 +440,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     mode,
     comboStreak,
     isArchiveDaily,
+    activeDailyKey,
+    dailyAnchorTodayKey,
     dict.home.modes.classicTitle,
     dict.home.modes.conceptTitle,
     dict.home.modes.reverseTitle,

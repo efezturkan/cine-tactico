@@ -543,7 +543,7 @@ export function useGameSession(
       }
       return { success: false, message: dict.game.goldenReelRejected };
     },
-    [handleVictoryEffects, isGoldenReelActive, dict, mode]
+    [handleVictoryEffects, isGoldenReelActive, dict]
   );
 
   // Altın Makara Süre Bitimi: Foto-finiş (Foto-finish) kararı!
