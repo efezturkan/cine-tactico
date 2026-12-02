@@ -28,6 +28,7 @@ export interface DesktopHomeProps {
   onOpenGameSelect?: () => void;
   onOpenArchive?: () => void;
   onOpenStats?: () => void;
+  onPlayOnline?: () => void;
   onOpenProfile: () => void;
   onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
@@ -41,7 +42,7 @@ const MODE_ICONS = { CLASSIC: Clapperboard, REVERSE_CAST: Users, CINE_CONCEPT: C
 function SampleBoard() {
   const cells: ("X" | "O" | "?" | "")[] = ["X", "", "O", "", "?", "X", "O", "", ""];
   return (
-    <div aria-hidden="true" className="[--sb:min(320px,20vh,60vw)] lg:[--sb:min(320px,38vh,60vw)] w-[var(--sb)] grid grid-cols-3 gap-[1.2vh] p-[1.4vh] rounded-2xl bg-[#0B0D12] border border-white/10 shrink-0">
+    <div aria-hidden="true" className="[--sb:min(20rem,20vh,60vw)] lg:[--sb:min(20rem,38vh,60vw)] w-[var(--sb)] grid grid-cols-3 gap-[1.2vh] p-[1.4vh] rounded-2xl bg-[#0B0D12] border border-white/10 shrink-0">
       {cells.map((c, i) => (
         <div
           key={i}
@@ -68,6 +69,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
   activeMode,
   onSelectMode,
   onLaunch,
+  onPlayOnline,
   onOpenDaily,
   onOpenGameSelect,
   onOpenArchive,
@@ -126,7 +128,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
       </h1>
       {/* ÜST ÇUBUK */}
       <header className="h-14 shrink-0 border-b border-white/10 bg-[#0B0D12]/80">
-        <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto h-full px-4 lg:px-8 flex items-center gap-3 lg:gap-8">
+        <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto h-full px-4 lg:px-8 flex items-center gap-3 lg:gap-8">
           <p translate="no" className="text-xl lg:text-2xl font-serif tracking-[0.12em] lg:tracking-[0.16em] shrink-0 text-[#F1EEE7] leading-none">
             {BRAND_WORDMARK[0]}
             <span style={{ color: active.color }} className="italic">·</span>
@@ -194,7 +196,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
       </header>
 
       {/* ANA IZGARA */}
-      <main className="flex-1 min-h-0 w-full max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-[2vh] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,auto)] lg:grid-rows-1 lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(240px,300px)] gap-[2vh] lg:gap-6 items-stretch">
+      <main className="flex-1 min-h-0 w-full max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 py-[2vh] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,auto)] lg:grid-rows-1 lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(240px,300px)] gap-[2vh] lg:gap-6 items-stretch">
         {/* SOL: modlar */}
         <aside aria-label={isEn ? "Game modes" : "Oyun modları"} className="min-h-0 overflow-y-auto">
           <div role="radiogroup" aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"} className="grid grid-cols-3 gap-2.5 lg:flex lg:flex-col">
@@ -256,8 +258,21 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
             <Play className="w-4 h-4 fill-current" />
             <span>{isEn ? "ENTER DUEL" : "DÜELLOYA GİR"}</span>
           </Button>
+          {onPlayOnline && (
+            <Button
+              variant="secondary"
+              data-testid="desktop-online-btn"
+              onClick={() => {
+                audio.playSelect();
+                onPlayOnline();
+              }}
+              className="w-full max-w-sm mt-3"
+            >
+              <span>{isEn ? "PLAY ONLINE" : "ONLINE OYNA"}</span>
+            </Button>
+          )}
           <p className="text-xs text-[#8A8F9A] mt-3">
-            {isEn ? "No sign-up. Works offline against the bot." : "Kayıt yok. Botla çevrimdışı da çalışır."}
+            {isEn ? "No sign-up. Online match with a stranger, or offline against the bot." : "Kayıt yok. Yabancıyla online maç ya da botla çevrimdışı."}
           </p>
           <p className="mt-[1.5vh] text-[11px] font-mono text-[#8A8F9A]/70 hidden xl:block [@media(pointer:coarse)]:hidden [@media(max-height:700px)]:hidden" aria-hidden="true">
             {isEn ? "1 2 3 modes · Enter start · D daily · ? help" : "1 2 3 mod · Enter başla · D günlük · ? rehber"}

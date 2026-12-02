@@ -374,3 +374,9 @@ button[aria-label$="(O)"]::after { content: "O"; color: #4FA3C7; }
 body:has([role="dialog"]) .salon-beam {
   display: none;
 }
+
+/* Büyük monitörler: kök yazı boyutu büyür, rem tabanlı kabuk (üst çubuk, sütunlar, footer) orantılı ölçeklenir.
+   Telefon ve tablet genişlikleri bu eşiklere ulaşmaz (iPad Pro 13" ≈ 1032 pt). */
+@media (min-width: 1920px) { html { font-size: 112.5%; } }
+@media (min-width: 2400px) { html { font-size: 137.5%; } }
+@media (min-width: 3200px) { html { font-size: 175%; } }

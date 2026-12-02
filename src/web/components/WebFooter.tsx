@@ -10,7 +10,7 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
   const link = "hover:text-[#E8E6E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] rounded";
   return (
     <footer className={`border-t border-white/10 shrink-0 ${compact ? "py-1.5" : "py-6"} ${className}`} data-testid="web-footer">
-      <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-[#8A8F9A]">
+      <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-[#8A8F9A]">
         <span translate="no">© Crosscut</span>
         <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {onOpenHowToPlay && (

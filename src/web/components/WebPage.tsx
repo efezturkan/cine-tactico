@@ -46,7 +46,7 @@ export function WebPage({
   );
 
   return (
-    <div className="w-full min-h-app bg-[#0B0D12] text-[#E8E6E1] flex flex-col" data-testid="web-page">
+    <div className="w-full h-app overflow-y-auto overscroll-contain bg-[#0B0D12] text-[#E8E6E1] flex flex-col" data-testid="web-page">
       <header className="h-14 sm:h-16 shrink-0 border-b border-white/10 bg-[#0B0D12]/80 backdrop-blur sticky top-0 z-30">
         <div className="max-w-[960px] mx-auto h-full px-4 flex items-center justify-between gap-3">
           <button

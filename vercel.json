@@ -38,5 +38,20 @@
         }
       ]
     }
-  ]
+  ],
+  "framework": null,
+  "outputDirectory": "out",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/daily/:edition(\\d+)",
+      "destination": "/daily"
+    }
+  ],
+  "functions": {
+    "api/online.mjs": {
+      "maxDuration": 10
+    }
+  }
 }

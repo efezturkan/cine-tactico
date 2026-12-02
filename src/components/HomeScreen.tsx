@@ -48,6 +48,7 @@ interface HomeScreenProps {
   /** Web: arşiv ve istatistik sayfaları. */
   onOpenArchive?: () => void;
   onOpenStats?: () => void;
+  onPlayOnline?: () => void;
   onOpenGameModesHub?: () => void;
   onOpenGameSelect?: () => void;
   onOpenHowToPlay?: () => void;
@@ -95,6 +96,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenDaily,
   onOpenArchive,
   onOpenStats,
+  onPlayOnline,
   onOpenGameModesHub,
   onOpenGameSelect,
   onOpenHowToPlay,
@@ -183,6 +185,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         onOpenGameSelect={onOpenGameSelect || onOpenGameModesHub}
         onOpenArchive={onOpenArchive}
         onOpenStats={onOpenStats}
+        onPlayOnline={onPlayOnline}
         onOpenProfile={onOpenProfileModal}
         onOpenHowToPlay={onOpenHowToPlay || (() => setShowHowToPlay(true))}
         onOpenSettings={() => setShowSettings(true)}
@@ -476,6 +479,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
           </div>
         </button>
+
+        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && onPlayOnline && (
+          <button
+            type="button"
+            data-testid="mobile-online-btn"
+            onClick={() => { audio.playSelect(); onPlayOnline(); }}
+            className="w-full min-h-[48px] rounded-xl text-sm font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/40 hover:bg-[#D9A441]/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+          >
+            {isEn ? "Play online, no sign-in" : "Online oyna, giriş yok"}
+          </button>
+        )}
 
         {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (onOpenArchive || onOpenStats) && (
           <div className="flex items-center justify-center gap-2">
