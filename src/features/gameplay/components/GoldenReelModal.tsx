@@ -67,6 +67,8 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
     };
   }, [isOpen]);
 
+  const hasExternalClock = secondsOverride !== undefined;
+
   useEffect(() => {
     if (!isOpen) return;
     submittedRef.current = false;
@@ -82,7 +84,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
       inputRef.current?.focus();
     }, 100);
 
-    if (secondsOverride === undefined) {
+    if (!hasExternalClock) {
       timerRef.current = setInterval(() => {
         if (typeof document !== "undefined" && document.hidden) return;
         setSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
@@ -103,7 +105,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
         focusTimerRef.current = null;
       }
     };
-  }, [isOpen, secondsOverride === undefined]);
+  }, [isOpen, hasExternalClock]);
 
   const effectiveSeconds = secondsOverride !== undefined ? secondsOverride : seconds;
 

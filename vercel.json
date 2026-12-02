@@ -92,11 +92,6 @@
       "destination": "/room"
     }
   ],
-  "functions": {
-    "api/online.mjs": {
-      "maxDuration": 10
-    }
-  },
   "redirects": [
     {
       "source": "/((?!api(?:/|$)|robots\\.txt$|ai\\.txt$|\\.well-known/tdmrep\\.json$).*)",
