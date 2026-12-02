@@ -194,9 +194,9 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
       </header>
 
       {/* ANA IZGARA */}
-      <main className="flex-1 min-h-0 w-full max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-[2vh] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-rows-1 lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(240px,300px)] gap-[2vh] lg:gap-6 items-stretch">
+      <main className="flex-1 min-h-0 w-full max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-[2vh] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,auto)] lg:grid-rows-1 lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(240px,300px)] gap-[2vh] lg:gap-6 items-stretch">
         {/* SOL: modlar */}
-        <aside aria-label={isEn ? "Game modes" : "Oyun modları"} className="min-h-0 lg:overflow-y-auto">
+        <aside aria-label={isEn ? "Game modes" : "Oyun modları"} className="min-h-0 overflow-y-auto">
           <div role="radiogroup" aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"} className="grid grid-cols-3 gap-2.5 lg:flex lg:flex-col">
             {modes.map((m) => {
               const Icon = MODE_ICONS[m.id];
@@ -265,7 +265,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         </section>
 
         {/* SAĞ: günlük + istatistik */}
-        <aside className="min-h-0 grid grid-cols-2 gap-3 lg:flex lg:flex-col lg:overflow-y-auto">
+        <aside className="min-h-0 grid grid-cols-2 gap-3 lg:flex lg:flex-col overflow-y-auto">
           <button
             type="button"
             data-testid="desktop-daily-card"
