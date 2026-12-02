@@ -51,6 +51,8 @@ Kronolojik, tek satır. 11-30'a kadar "yok" yazan işlerin hepsi `c335e7c`/`c8de
 
 **2026-12-02: Apple 5.6 reddi.** Hem TestFlight beta (1.0.0 (1)) hem 1.0.0 (4) "gizlenmiş özellik" gerekçesiyle reddedildi (ASC, 2026-12-01 17:33). Gönderilen pakette kapalı özellik kodu vardı (bayraklar, oda, liderlik, görev, mağaza, Supabase, makara/VIP alanları); eski `release-bundle` testi minify adlarına baktığı için kör kalmıştı. `release/v1.0.0-b5` dalında (b4'ten) hepsi sökülür, test ham paketi tarar, build numarası 5. Push, yükleme ve Apple'a yanıt yok; onay bekliyor. Detay: `docs/release/APP_REVIEW_NOTES.md` (Resolution Center metni dahil).
 
+**2026-12-02 03:45: 1.0.0 (5) yeniden gönderildi.** Arşiv `release/v1.0.0-b5` (`87b8e8e`, etiket `v1.0.0-b5`) yüklendi; sürüme bağlandı, Review Notes güncellendi, 5.6 için Resolution Center yanıtı gönderildi, durum **Waiting for Review**. App Privacy: Data Not Collected. Kalıcı koruma: `scripts/check-clean.mjs` (kancalar, gate, CI) ve gate'te zorunlu paket taraması. Onaydan sonra: manuel yayın, `v1.0.0` etiketini `v1.0.0-b5` commit'ine taşıma, `release/v1.0.0-b5` → `main`. `release/v1.0.1` (online) ayrı kalır; b5'teki sökümle çakışacağı için birleştirmeden önce uyarlanır.
+
 ## 4. `6df1c63` için Okuma notları (birleştirmeden önce)
 Okuduğum kadarıyla (tam denetim değil):
 - **Düşük riskli, mantıklı:** `validateActorIntersection` bulanık eşleşmede uzunluk ön filtresi (mesafe ≥ uzunluk farkı, doğru); Levenshtein iki satırlı bellek sürümü; `botRecord`/`dailyResult` girdi doğrulaması; `matches.ts` UUID/limit koruması.
