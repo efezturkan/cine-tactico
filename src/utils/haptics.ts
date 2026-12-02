@@ -51,6 +51,9 @@ async function play(steps: Step[], webPattern: number | number[]): Promise<void>
     return;
   }
   if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    // Tarayıcı, kullanıcı sayfaya dokunmadan titreşimi engeller ve konsola hata yazar: önce bir dokunuş beklenir.
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (ua && !ua.hasBeenActive) return;
     navigator.vibrate(webPattern);
   }
 }

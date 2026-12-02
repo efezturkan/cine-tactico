@@ -38,13 +38,15 @@ import { applyDailyResultToProfile } from "@/utils/dailyProfile";
 import { parseStoredProfile, serializeProfile, isNewerSchema } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME } from "@/config/brand";
+import { IS_WEB_TARGET } from "@/config/target";
+import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition } from "@/lib/webRoutes";
 import { LanguageProvider, useTranslation } from "@/i18n";
 import { resolveInitialLocale, LOCALE_STORAGE_KEY } from "@/i18n/LanguageContext";
 
 const getDailyBoardConfig = (): { board: GameBoard; index: number } =>
   getDailyBoardForDate(getGlobalDailyDateKey());
 
-function CineXoxApp() {
+function CineXoxApp({ initialPath }: { initialPath?: string }) {
   const { dict, locale } = useTranslation();
   const [currentView, setCurrentView] = useState<"HOME" | "GAME_SELECT" | "PROFILE" | "GAME">("HOME");
   const [showMatchHistory, setShowMatchHistory] = useState<boolean>(false);
@@ -822,6 +824,84 @@ function CineXoxApp() {
   };
 
   // Tur 10B: 8. Açılış logo tek seferlik 300 ms fade-in, sonra Gişe
+  // ── Web: URL ↔ ekran senkronu (derin bağlantı, geri/ileri, yenileme). iOS hedefinde ölü koddur, ayıklanır. ──
+  const routeAppliedRef = useRef(false);
+  const fromPopRef = useRef(false);
+  const lastPathRef = useRef<string>("/");
+  const latestRef = useRef({ currentView, exitGame: () => {} });
+  latestRef.current = { currentView, exitGame: handleRequestExitGame };
+
+  // 1) İlk yüklemede yolu uygula (profil okunduktan sonra)
+  useEffect(() => {
+    if (!IS_WEB_TARGET || routeAppliedRef.current) return;
+    if (!profileHydrated || !durableStoreReady) return;
+    routeAppliedRef.current = true;
+    lastPathRef.current = window.location.pathname;
+    const route = parseRoute(initialPath ?? window.location.pathname);
+    if (!route) {
+      window.history.replaceState(null, "", "/");
+      return;
+    }
+    const m = routeToMode(route);
+    if (m) setQueueMode(m);
+    else if (route.name === "BOARDS") setCurrentView("GAME_SELECT");
+    else if (route.name === "PROFILE") {
+      setProfileInitialTab("CAREER");
+      setCurrentView("PROFILE");
+    } else if (route.name === "DAILY") {
+      if (!route.edition || route.edition === currentEdition()) handleOpenDailyFromHome();
+      else window.history.replaceState(null, "", "/");
+    } else if (route.name !== "HOME") {
+      // Arşiv ve istatistik ekranları sonraki dilimde; o zamana dek ana sayfaya düşer
+      window.history.replaceState(null, "", "/");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileHydrated, durableStoreReady, initialPath]);
+
+  // 2) Ekran değişince adresi güncelle
+  useEffect(() => {
+    if (!IS_WEB_TARGET || !routeAppliedRef.current) return;
+    const cur = window.location.pathname;
+    const modePaths = ["/", "/classic", "/reverse", "/concept"];
+    let next: string;
+    if (currentView === "GAME_SELECT") next = "/boards";
+    else if (currentView === "PROFILE") next = "/profile";
+    else if (currentView === "GAME") {
+      next = mode === "DAILY_SOLO" ? "/daily" : modePaths.includes(cur) ? cur : routeToPath(modeToRoute(queueMode));
+    } else next = modePaths.includes(cur) ? cur : "/";
+    if (next !== cur) {
+      if (fromPopRef.current) window.history.replaceState(null, "", next);
+      else window.history.pushState(null, "", next);
+    }
+    fromPopRef.current = false;
+    lastPathRef.current = next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentView, mode]);
+
+  // 3) Geri/ileri tuşu
+  useEffect(() => {
+    if (!IS_WEB_TARGET) return;
+    const onPop = () => {
+      if (latestRef.current.currentView === "GAME") {
+        // Maç sürerken geri tuşu: adresi geri koy, çıkış onayını sor
+        window.history.pushState(null, "", lastPathRef.current);
+        latestRef.current.exitGame();
+        return;
+      }
+      const route = parseRoute(window.location.pathname) ?? { name: "HOME" as const };
+      fromPopRef.current = true;
+      const m = routeToMode(route);
+      if (m) {
+        setQueueMode(m);
+        setCurrentView("HOME");
+      } else if (route.name === "BOARDS") setCurrentView("GAME_SELECT");
+      else if (route.name === "PROFILE") setCurrentView("PROFILE");
+      else setCurrentView("HOME");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   if (showSplash) {
     return (
       <div className="fixed inset-0 z-50 bg-[#0B0D12] flex flex-col items-center justify-center select-none animate-in fade-in duration-300">
@@ -842,7 +922,14 @@ function CineXoxApp() {
         <HomeScreen
           profile={profile}
           selectedMode={queueMode === "SINEFIL" ? "CINE_CONCEPT" : queueMode}
-          onSelectMode={(m) => setQueueMode(m)}
+          onSelectMode={(m) => {
+            setQueueMode(m);
+            if (IS_WEB_TARGET && routeAppliedRef.current) {
+              const p = routeToPath(modeToRoute(m));
+              window.history.replaceState(null, "", p);
+              lastPathRef.current = p;
+            }
+          }}
           onStartGame={handleStartFromHome}
           onDirectStartMode={handleDirectStartMode}
           onOpenProfileModal={() => {
@@ -1033,11 +1120,11 @@ function CineXoxApp() {
   );
 }
 
-export default function CineXoxPage() {
+export default function CineXoxPage({ initialPath }: { initialPath?: string }) {
   return (
     <ErrorBoundary>
       <LanguageProvider>
-        <CineXoxApp />
+        <CineXoxApp initialPath={initialPath} />
       </LanguageProvider>
     </ErrorBoundary>
   );
