@@ -341,6 +341,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+      if (window.matchMedia && window.matchMedia("(min-width: 1024px)").matches) return;
       const p = window.location.pathname;
       const sp = new URLSearchParams(window.location.search);
       if (p !== "/" || sp.get("oda") || sp.get("room")) return;

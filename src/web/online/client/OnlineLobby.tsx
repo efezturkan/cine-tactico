@@ -77,6 +77,7 @@ export interface LobbyPanelProps {
   onlineAvailable: boolean;
   loadingRooms?: boolean;
   onExit?: () => void;
+  secondaryQuickOnDesktop?: boolean;
 }
 
 /**
@@ -94,6 +95,7 @@ export function LobbyPanel({
   onlineAvailable,
   loadingRooms = false,
   onExit,
+  secondaryQuickOnDesktop = false,
 }: LobbyPanelProps) {
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
   const [creating, setCreating] = useState(false);
@@ -107,7 +109,7 @@ export function LobbyPanel({
 
   return (
     <section
-      className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-4 text-left"
+      className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 lg:h-full flex flex-col gap-4 text-left"
       data-testid="online-choose"
       aria-label={t("Online Lobi", "Online Lobby")}
     >
@@ -176,9 +178,13 @@ export function LobbyPanel({
           onClick={onQuick}
           disabled={!onlineAvailable}
           data-testid="online-quick"
-          className="min-h-[44px] lg:h-10 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] disabled:opacity-45 disabled:pointer-events-none text-[#0B0D12] font-semibold text-sm inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+          className={`min-h-[44px] lg:h-10 px-4 rounded-lg disabled:opacity-45 disabled:pointer-events-none font-semibold text-sm inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+            secondaryQuickOnDesktop
+              ? "bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] lg:bg-[#181B22] lg:hover:bg-[#1f232c] lg:border lg:border-[#D9A441]/50 lg:text-[#F1EEE7]"
+              : "bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12]"
+          }`}
         >
-          <Zap className="w-4 h-4 fill-current" />
+          <Zap className={`w-4 h-4 fill-current ${secondaryQuickOnDesktop ? "lg:text-[#D9A441]" : ""}`} />
           <span>{t("Hızlı Eşleşme", "Quick Match")}</span>
         </button>
 
@@ -297,7 +303,7 @@ export function LobbyPanel({
       </form>
 
       {/* Açık Odalar Tablosu */}
-      <div className="pt-1" aria-label={t("Açık Odalar", "Open Rooms")} data-testid="open-rooms">
+      <div className="pt-1 lg:flex-1 lg:flex lg:flex-col" aria-label={t("Açık Odalar", "Open Rooms")} data-testid="open-rooms">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A] inline-flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" />
@@ -309,20 +315,34 @@ export function LobbyPanel({
         </div>
 
         {!onlineAvailable ? (
-          <p className="rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 text-xs sm:text-sm text-[#8A8F9A]">
-            {t(
-              "Online lobiye şu an ulaşılamıyor — Çevrimdışı (Bot) ile hemen oynayabilirsin.",
-              "Online lobby is currently unreachable — you can play vs Bot offline right away."
-            )}
-          </p>
+          <div className="lg:flex-1 rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center">
+            <p className="text-xs sm:text-sm text-[#8A8F9A]">
+              {t(
+                "Online lobiye şu an ulaşılamıyor — Çevrimdışı (Bot) ile hemen oynayabilirsin.",
+                "Online lobby is currently unreachable — you can play vs Bot offline right away."
+              )}
+            </p>
+          </div>
         ) : loadingRooms ? (
-          <p className="rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 text-xs sm:text-sm text-[#8A8F9A]" data-testid="rooms-loading">
+          <p className="lg:flex-1 rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
             {t("Açık odalar yükleniyor…", "Loading open rooms…")}
           </p>
         ) : rooms.length === 0 ? (
-          <p className="rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 text-xs sm:text-sm text-[#8A8F9A]">
-            {t("Şu an bekleyen açık oda yok — ilk odayı sen kur", "No open rooms right now — create the first one")}
-          </p>
+          <div className="lg:flex-1 rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-[#8A8F9A]">
+              {t("Şu an bekleyen açık oda yok", "No open rooms right now")}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setIsPublic(true);
+                setCreating(true);
+              }}
+              className="min-h-[44px] lg:min-h-[32px] px-2 rounded text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+            >
+              {t("İlk odayı sen kur →", "Create one →")}
+            </button>
+          </div>
         ) : (
           <div className="rounded-xl border border-white/10 bg-[#0B0D12]/50 overflow-hidden">
             <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_76px] gap-2 px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">
@@ -365,6 +385,13 @@ export function LobbyPanel({
           </div>
         )}
       </div>
+
+      {!onExit && (
+        <div className="hidden lg:flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06] text-[11px] text-[#8A8F9A]">
+          <span>{t("Özel oda süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
+          <span className="font-mono text-[#6F7480]">{t("Üyelik gerekmez", "No account")}</span>
+        </div>
+      )}
 
       {onExit && (
         <div className="pt-1 flex justify-end">
