@@ -12,7 +12,7 @@ import {
   translateBotName,
 } from "./criteria";
 
-export const LOCALE_STORAGE_KEY = "cinexox_locale";
+export const LOCALE_STORAGE_KEY = "crosscut_locale";
 
 export interface LanguageContextType {
   locale: Locale;

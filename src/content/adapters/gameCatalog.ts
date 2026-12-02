@@ -195,7 +195,7 @@ function buildActorsDatabase(): Actor[] {
         license: "CC0",
         verified: true,
         verifiedAt: person.provenance.lastVerifiedAt ?? "2026-11-01",
-        verifiedBy: "CineXOX Pipeline",
+        verifiedBy: "Crosscut Pipeline",
       },
     });
     seenIds.add(person.id);

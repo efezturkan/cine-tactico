@@ -1,12 +1,11 @@
 "use client";
 
 import React from "react";
-import { Ticket, Film, Swords, User } from "lucide-react";
+import { Ticket, Film, User } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { useTranslation } from "@/i18n";
-import { FLAGS } from "@/config/flags";
 
-export type NavTabId = "HOME" | "GAME_SELECT" | "CUSTOM_ROOM" | "PROFILE";
+export type NavTabId = "HOME" | "GAME_SELECT" | "PROFILE";
 
 interface BottomNavProps {
   activeTab: NavTabId;
@@ -31,16 +30,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       icon: Film,
     },
     {
-      id: "CUSTOM_ROOM" as NavTabId,
-      label: dict.nav.customRoom,
-      icon: Swords,
-    },
-    {
       id: "PROFILE" as NavTabId,
       label: dict.nav.profile,
       icon: User,
     },
-  ].filter((tab) => tab.id !== "CUSTOM_ROOM" || FLAGS.SHOW_ONLINE_ROOM);
+  ];
 
   return (
     <nav

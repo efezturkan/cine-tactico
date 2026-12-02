@@ -2,8 +2,7 @@ import type { CellAnswer } from "../types";
 
 /**
  * GÜNLÜK KADRAJ KADEMELERİ (kelime oyunu mantığı: kaç kareyi doldurdun?).
- * Wordle benzeri oyunlar cezalandırmaz, derecelendirir; en düşük kademe de küçük bir katılım ödülü verir.
- * Ödül yalnızca kozmetik para birimidir (Makara), rekabet avantajı vermez (anayasa madde 5).
+ * Wordle benzeri oyunlar cezalandırmaz, derecelendirir.
  */
 export type DailyTier = "PERFECT" | "LEAD" | "WIN" | "HALF" | "NONE";
 
@@ -13,14 +12,6 @@ export const DAILY_TIER_MIN: Record<Exclude<DailyTier, "NONE">, number> = {
   LEAD: 7,
   WIN: 5,
   HALF: 3,
-};
-
-export const DAILY_REWARD_REELS: Record<DailyTier, number> = {
-  PERFECT: 50,
-  LEAD: 30,
-  WIN: 20,
-  HALF: 10,
-  NONE: 5,
 };
 
 /** Oyuncunun (X) gerçekten kazandığı kare sayısı; kilitli (sahipsiz) kareler sayılmaz. */

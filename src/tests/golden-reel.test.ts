@@ -1,4 +1,4 @@
-import { evaluateReverseBoardState, createLockedNeutralCell, resolveFotoFinish, fotoFinishBreakdown, type CellAnswer, getBotGoldenReelPlan, GOLDEN_REEL_BOT, goldenReelAnswerer } from "../core";
+import { evaluateReverseBoardState, createLockedNeutralCell, resolveFotoFinish, fotoFinishBreakdown, type CellAnswer, getBotGoldenReelPlan, GOLDEN_REEL_BOT } from "../core";
 import { generateSolvableBoard } from "../data/generatedBoards";
 import { shuffled } from "../utils/shuffle";
 import { simulateMatch, makeRng, checkInvariants, Agent } from "./sim-helpers";
@@ -42,10 +42,6 @@ assert(bd.cellsX === 2 && bd.cellsO === 1 && bd.avgX === 13.5 && bd.avgO === 10,
 assert(evaluateReverseBoardState(tie44(1, 20), 40, 41).winner === "O", "Ters Kadraj: puan süreden önce gelir (40<41: O)");
 assert(evaluateReverseBoardState([mkCell("X"), mkCell("X"), mkCell("X"), mkCell("O"), mkCell("O"), lock(5), lock(6), lock(7), lock(8)], 0, 99).winner === "X", "Ters Kadraj: kare sayısı puandan önce gelir (3-2: X, puan 0-99 olsa da)");
 
-// Cevabı kim yazar
-assert(goldenReelAnswerer("VS_BOT", "O") === "X", "VS_BOT: sıra botta olsa bile cevabı yazan insan (X)");
-assert(goldenReelAnswerer("DAILY_SOLO", "O") === "X", "DAILY_SOLO: cevabı yazan X");
-assert(goldenReelAnswerer("ONLINE_ROOM", "O") === "O", "ONLINE_ROOM: gönderen taraf");
 
 // Bot planı
 const rng = makeRng(42);

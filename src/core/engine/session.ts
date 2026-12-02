@@ -68,14 +68,6 @@ export function hasPlayerTriedCell(attempts: AttemptsPerCell, cellIndex: number,
 }
 
 /**
- * Altın Makara cevabı kimin adına yazılır? Tek oyunculu modlarda cevabı yazan her zaman insandır (X);
- * `currentTurn` son hamleyi yapana bağlı olduğundan botun adına yazılmamalı. Çevrimiçide gönderen taraf.
- */
-export function goldenReelAnswerer(mode: string, submitted: PlayerSymbol): PlayerSymbol {
-  return mode === "ONLINE_ROOM" ? submitted : "X";
-}
-
-/**
  * GÜNLÜK KADRAJ (kelime oyunu mantığı): rakip yok, oyuncu yalnızca X'tir ve 9 kareyi de oynar.
  * Kare başına tek hak: yanlış cevap ya da süre aşımı kareyi hemen kilitler.
  */

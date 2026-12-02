@@ -8,9 +8,9 @@ import type { UserProfile } from "@/types/profile";
 export const PROFILE_SCHEMA_VERSION = 1;
 
 const NUMBER_KEYS = [
-  "rankLevel", "totalMatches", "wins", "losses", "draws", "highestCombo", "dailyStreak", "reelsBalance", "diamondsBalance",
+  "rankLevel", "totalMatches", "wins", "losses", "draws", "highestCombo", "dailyStreak",
 ] as const;
-const STRING_KEYS = ["avatarId", "rankTitle", "favoriteGenre", "favoriteDirector", "favoriteMode", "letterboxdUsername"] as const;
+const STRING_KEYS = ["avatarId", "rankTitle", "favoriteGenre", "favoriteDirector", "favoriteMode"] as const;
 const MAX_NUMBER = 1_000_000_000;
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -36,19 +36,12 @@ export function sanitizeStoredProfile(raw: unknown): Partial<UserProfile> {
   if (typeof raw.lastStreakDateUtc === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastStreakDateUtc)) {
     out.lastStreakDateUtc = raw.lastStreakDateUtc;
   }
-  for (const k of ["streakProtected", "isPro"] as const) {
-    if (typeof raw[k] === "boolean") out[k] = raw[k];
-  }
   if (Array.isArray(raw.lastFiveMatches)) {
     out.lastFiveMatches = raw.lastFiveMatches.filter(x => x === "W" || x === "L" || x === "D").slice(-5);
-  }
-  if (Array.isArray(raw.unlockedAvatars)) {
-    out.unlockedAvatars = raw.unlockedAvatars.filter((x): x is string => typeof x === "string" && x.length <= 60).slice(0, 100);
   }
   if (Array.isArray(raw.matchHistory)) {
     out.matchHistory = raw.matchHistory.filter(isPlainObject).slice(0, 20);
   }
-  if (isPlainObject(raw.powerups)) out.powerups = raw.powerups;
   if (isPlainObject(raw.tasteDna)) out.tasteDna = raw.tasteDna;
   return out as Partial<UserProfile>;
 }

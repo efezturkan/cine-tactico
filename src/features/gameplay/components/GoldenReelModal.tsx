@@ -7,14 +7,11 @@ import { rankMoviesForQuery, formatMovieDisplayTitle } from "@/content/search/mo
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { useTranslation } from "@/i18n";
-import { FLAGS } from "@/config/flags";
 import { Sparkles, Film, Clock, X, AlertTriangle } from "lucide-react";
 
 interface GoldenReelModalProps {
   isOpen: boolean;
   question: string;
-  scoreRarityX: number;
-  scoreRarityO: number;
   currentTurn: PlayerSymbol;
   usedMovieIds?: string[];
   onSubmitAnswer: (movie: Movie, playerSymbol: PlayerSymbol) => { success: boolean; message?: string };
@@ -26,8 +23,6 @@ const EMPTY_USED_IDS: string[] = [];
 export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
   isOpen,
   question,
-  scoreRarityX,
-  scoreRarityO,
   currentTurn,
   usedMovieIds = EMPTY_USED_IDS,
   onSubmitAnswer,
@@ -187,20 +182,6 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
             {tCriterion(question)}
           </div>
         </div>
-
-        {/* İstatistik Çubuğu */}
-        {FLAGS.SHOW_POINTS_SYSTEM && (
-        <div className="w-full grid grid-cols-2 gap-2 my-2 p-2.5 rounded-xl bg-night border border-white/10 text-xs">
-          <div className="flex flex-col items-center">
-            <span className="text-[11px] font-bold text-gold">{isEn ? "YOU (X)" : "SEN (X)"}</span>
-            <span className="text-base font-extrabold text-ink font-display">{scoreRarityX} {isEn ? "pts" : "Puan"}</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-[11px] font-bold text-team-blue">{isEn ? "OPPONENT (O)" : "RAKİP (O)"}</span>
-            <span className="text-base font-extrabold text-ink font-display">{scoreRarityO} {isEn ? "pts" : "Puan"}</span>
-          </div>
-        </div>
-        )}
 
         {errorMessage && (
           <div className="text-missed text-xs font-bold my-1 flex items-center justify-center gap-1.5">

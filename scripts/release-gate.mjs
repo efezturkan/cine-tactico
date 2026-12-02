@@ -47,7 +47,6 @@ const requiredFiles = [
   "public/_headers",
   "ios/App/App/PrivacyInfo.xcprivacy",
   "android/app/build.gradle",
-  "src/config/flags.ts",
   "src/config/brand.ts",
 ];
 
@@ -68,22 +67,22 @@ if (capConfig.includes('appId: "com.crosscutgame.app"') && gradleConfig.includes
   fail("capacitor.config.ts ve android/app/build.gradle uygulama kimliği (com.crosscutgame.app) uyuşmuyor!");
 }
 
-// Online bayrağı <-> Apple PrivacyInfo.xcprivacy kilit kontrolü
-const flagsText = fs.readFileSync(path.join(ROOT, "src/config/flags.ts"), "utf8");
+// 1.0.0 çevrimdışı paket: çevrimiçi katman, kapalı özellik bayrağı ve ağ bağımlılığı kaynakta bile bulunmaz
 const privacyXml = fs.readFileSync(path.join(ROOT, "ios/App/App/PrivacyInfo.xcprivacy"), "utf8");
-const onlineEnabled = /SHOW_ONLINE_ROOM:\s*true/.test(flagsText);
-const collectsNoData = /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/.test(privacyXml);
-
-if (onlineEnabled && collectsNoData) {
-  fail(
-    "SHOW_ONLINE_ROOM = true açılmış ama ios/App/App/PrivacyInfo.xcprivacy hâlâ 'veri toplanmıyor (<array/>)' diyor! App Store 5.1.1 ret riski."
-  );
-} else if (!onlineEnabled && !collectsNoData) {
-  warn("SHOW_ONLINE_ROOM = false iken PrivacyInfo.xcprivacy içinde veri toplama beyanı var; sürüm kapsamını kontrol et.");
+if (/<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/.test(privacyXml) && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(privacyXml)) {
+  pass("PrivacyInfo.xcprivacy: veri toplanmıyor, izleme yok");
 } else {
-  pass(
-    `Online bayrağı (SHOW_ONLINE_ROOM=${onlineEnabled}) ile iOS PrivacyInfo.xcprivacy birbiriyle tutarlı`
-  );
+  fail("PrivacyInfo.xcprivacy çevrimdışı sürümle uyuşmuyor (veri toplama ya da izleme beyanı var)");
+}
+for (const rel of ["src/backend", "src/config/flags.ts", "src/features/multiplayer/online.ts"]) {
+  if (fs.existsSync(path.join(ROOT, rel))) fail(`Çevrimdışı sürümde bulunmaması gereken yol var: ${rel}`);
+  else pass(`Yok (beklenen): ${rel}`);
+}
+const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+if (JSON.stringify({ ...pkgJson.dependencies, ...pkgJson.devDependencies }).includes("supabase")) {
+  fail("package.json içinde supabase bağımlılığı var");
+} else {
+  pass("package.json içinde supabase bağımlılığı yok");
 }
 
 // Dal bilgisi
@@ -124,6 +123,8 @@ runStep(
 
 if (!isFast) {
   runStep("[Kapı 4/4] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm test");
+  // Gerçek derlenmiş paket: atlanamaz. out/ yoksa derler, sonra ham paketi tarar (--strict: out/ yoksa HATA)
+  runStep("[Kapı 5/5] Derlenmiş Paket Taraması (gizli/kapalı özellik izi yok)", "npx next build && npx tsx src/tests/release-bundle.test.ts --strict");
 } else {
   console.log("\n▶ [Kapı 4/4] --fast bayrağı aktif: yalnızca property-fuzz ve v1-release duman testi çalıştırılıyor");
   runStep(

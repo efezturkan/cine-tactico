@@ -8,6 +8,7 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 > **Sürüm adlandırma (2026-11-30):** Eski "v1.0.1" çalışması (ikon, portreler, kural/hata paketi) **1.0.0**'a katlandı; yeni 1.0.0 = `1.0.0 (2)`. Online eşleşme (eski adı "v1.1.0") artık **1.0.1**. Klasör adları (`docs/updates/v1.0.1/`, `docs/updates/v1.1.0/`, `docs/release/V1_0_1_AUDIT.md`) geçmiş referanslar bozulmasın diye aynı kaldı.
 
 ## [Unreleased]
+- **Build 5 (`release/v1.0.0-b5`)**: Apple 5.6 (gizlenmiş özellik) retine yanıt. Kapalı özellik kodu fiziksel olarak sökülür: özellik bayrakları, çevrimiçi oda, liderlik, görev, mağaza, bildirim, Supabase istemcisi ve bağımlılığı, uykudaki makara/elmas/VIP/joker alanları, günlük makara ödülü. Depolama anahtarları `cinexox_*` → `crosscut_*`. `release-bundle.test.ts` derlenmiş paketin ham metnini tarar ve gate'te atlanamaz (`--strict`). Online eşleşme 1.0.1'de, açıkça ve eksiksiz gelir (kod git geçmişinde ve `release/v1.0.1` dalında durur).
 - Planlananlar yol haritası belgesindedir; burada yalnızca yazılmış ve `main`'e girmiş değişiklikler tutulur.
 
 ## [1.0.0] — Build 2 hazır, Apple onayı bekleniyor (Build 1 `d34312a` 2026-11-28'de gönderildi, "Waiting for Review")

@@ -1,5 +1,5 @@
 // Tur 10C: Rehber Gösterim ve Sürüm Yönetimi
-const GUIDE_STORAGE_KEY = "cinexox_rehber_v1";
+const GUIDE_STORAGE_KEY = "crosscut_rehber_v1";
 let inMemoryGuideSeen = false;
 
 export function hasSeenGuide(): boolean {

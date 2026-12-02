@@ -2,7 +2,6 @@ export * from "./HomeScreen";
 export * from "./GameSelectScreen";
 export * from "./HowToPlayModal";
 export * from "./DailyShareModal";
-export * from "./NotificationPanel";
 export * from "./ErrorBoundary";
 export * from "./GlobalModals";
 export * from "./SettingsModal";

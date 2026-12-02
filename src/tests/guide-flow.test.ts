@@ -37,9 +37,9 @@ const mockLocalStorage = {
 mockLocalStorage.clear();
 assert(hasSeenGuide() === false, "Depolama temizken hasSeenGuide() false döner");
 
-// Test 2: ANLADIM ile kapatılınca 'cinexox_rehber_v1 = görüldü' yazılır ve hasSeenGuide() true olur
+// Test 2: ANLADIM ile kapatılınca 'crosscut_rehber_v1 = görüldü' yazılır ve hasSeenGuide() true olur
 markGuideAsSeen();
-assert(mockStore["cinexox_rehber_v1"] === "görüldü", "markGuideAsSeen() 'cinexox_rehber_v1 = görüldü' yazar");
+assert(mockStore["crosscut_rehber_v1"] === "görüldü", "markGuideAsSeen() 'crosscut_rehber_v1 = görüldü' yazar");
 assert(hasSeenGuide() === true, "İşaretlendikten sonra hasSeenGuide() true döner");
 
 // Test 3: Uygulama kapatılıp açılsa da (yeni kontrol) tekrar çıkmaz
@@ -52,10 +52,10 @@ assert(inviteParams.has("room") === true, "Davet linkinde ?room parametresi tesp
 assert(normalParams.has("room") === false, "Normal açılışta ?room parametresi yoktur");
 
 // Test 5: Mod İpuçları Anahtarları
-mockLocalStorage.setItem("cinexox_ipucu_ters", "görüldü");
-mockLocalStorage.setItem("cinexox_ipucu_konsept", "görüldü");
-assert(mockLocalStorage.getItem("cinexox_ipucu_ters") === "görüldü", "Ters Kadraj anahtarı 'cinexox_ipucu_ters' doğru kayıtlı");
-assert(mockLocalStorage.getItem("cinexox_ipucu_konsept") === "görüldü", "Sinefil Konsept anahtarı 'cinexox_ipucu_konsept' doğru kayıtlı");
+mockLocalStorage.setItem("crosscut_ipucu_ters", "görüldü");
+mockLocalStorage.setItem("crosscut_ipucu_konsept", "görüldü");
+assert(mockLocalStorage.getItem("crosscut_ipucu_ters") === "görüldü", "Ters Kadraj anahtarı 'crosscut_ipucu_ters' doğru kayıtlı");
+assert(mockLocalStorage.getItem("crosscut_ipucu_konsept") === "görüldü", "Sinefil Konsept anahtarı 'crosscut_ipucu_konsept' doğru kayıtlı");
 
 console.log("=================================================");
 console.log("REHBER GÖSTERİM TESTLERİ TAMAMLANDI: TÜMÜ GEÇTİ!");

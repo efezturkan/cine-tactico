@@ -49,6 +49,8 @@ Kronolojik, tek satır. 11-30'a kadar "yok" yazan işlerin hepsi `c335e7c`/`c8de
 
 **Yanlış/eskimiş çıkan eski iddialar (kullanma):** "şeritler v1.0.2'dir"; "saat onay penceresinde durmuyor" (kodda duraklatılıyor, hissi ölçülmedi); "tüm P0–P3 kapatıldı" (Bölüm 8 açık kodu var); "1.000+ film"; sekme başlığı 16 px zıplaması (ölçüm: 32/32); ActorSearch "ONAYLA" gereksiz (yazarak gönderim o düğmeden geçer); Gemini'nin "43/43 test" ve "47/47 gate" sayıları (bu turda yalnızca `npm test` çıkış 0 doğrulandı).
 
+**2026-12-02 (Ajan): Apple 5.6 reddi.** Hem TestFlight beta (1.0.0 (1)) hem 1.0.0 (4) "gizlenmiş özellik" gerekçesiyle reddedildi (ASC, 2026-12-01 17:33). Gönderilen pakette kapalı özellik kodu vardı (bayraklar, oda, liderlik, görev, mağaza, Supabase, makara/VIP alanları); eski `release-bundle` testi minify adlarına baktığı için kör kalmıştı. `release/v1.0.0-b5` dalında (b4'ten) hepsi sökülür, test ham paketi tarar, build numarası 5. Push, yükleme ve Apple'a yanıt yok; onay bekliyor. Detay: `docs/release/APP_REVIEW_NOTES.md` (Resolution Center metni dahil).
+
 ## 4. `6df1c63` için Ajanın okuma notları (birleştirmeden önce)
 Okuduğum kadarıyla (tam denetim değil):
 - **Düşük riskli, mantıklı:** `validateActorIntersection` bulanık eşleşmede uzunluk ön filtresi (mesafe ≥ uzunluk farkı, doğru); Levenshtein iki satırlı bellek sürümü; `botRecord`/`dailyResult` girdi doğrulaması; `matches.ts` UUID/limit koruması.

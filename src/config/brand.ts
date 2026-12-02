@@ -1,6 +1,6 @@
 /**
  * MARKA: tek kaynak. Adı değiştirmek gerekirse yalnızca buradaki ve yerel dosya/Info.plist satırları değişir.
- * Depolama anahtarları (`cinexox_*`) ve dahili günlük etiketleri bilerek eski kalır: oyuncu verisi korunur.
+ * Depolama anahtarları `crosscut_` önekini taşır.
  */
 export const BRAND_NAME = "Crosscut";
 export const BRAND_WORDMARK: [string, string] = ["CROSS", "CUT"];

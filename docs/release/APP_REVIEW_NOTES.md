@@ -2,25 +2,24 @@
 
 **App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
-**Version:** 1.0.0 (Build 3)  
+**Version:** 1.0.0 (Build 5)  
 **Platform:** iPhone (iOS 15.0+), portrait  
 **Category:** Games → Trivia (Secondary: Games → Puzzle) · **Age Rating:** 4+
 
-### Dear Apple App Review Team,
+### Dear App Review Team,
 
-Thank you for reviewing **Crosscut**. This is an updated build (Build 3) of version 1.0, replacing Build 1.
+Thank you for reviewing **Crosscut**. This build (Build 5) replaces the earlier builds of version 1.0.0 and addresses the Guideline 5.6 feedback.
 
-**What changed since Build 1:**
-- New 1024×1024 app icon and 12 bundled original character illustrations for the player card and offline bots.
-- Faster 3-portrait Opponent Picker sheet (Easy / Medium / Hard).
-- Stable non-scrolling duel layout on all iPhone sizes and cleaner post-match summary card.
-- Gameplay fixes: each actor can be used once per Reverse Frame board, fairer Hard bot, wrong-answer reason toast, and persistent mute setting.
-- **Nothing else changed:** still 100% offline, no accounts, no sign-in, no network requests, no ads, no tracking, no in-app purchases, and no new permissions.
+**Build 5 is a 100% offline, standalone game:**
+- No login, no accounts, no network requests, no servers, no remote configuration.
+- No hidden or disabled features. The inactive development code that earlier builds carried in the bundled web assets (unused feature flags, placeholder online-room, leaderboard, quest and shop code, and a backend client) has been physically removed from the source and from the shipped package.
+- No in-app purchases, no ads, no tracking, no third-party SDKs, no new permissions.
+- All progress (nickname, avatar, stats, streak, Daily Reel, bot records, preferences) stays on the device.
 
 ---
 
 ### 1. Quick Core Loop (< 60 Seconds, No Sign-In)
-1. Launch **Crosscut** — play starts immediately with no account or login.
+1. Launch **Crosscut**: play starts immediately with no account or login.
 2. On **Box Office / Gişe**, tap **ENTER DUEL / DÜELLOYA GİR** (or switch to **Now Showing / Vizyondakiler**).
 3. In **Choose Your Opponent / Rakibini Seç**, pick Easy, Medium, or Hard (all on-device AI bots, not human users) and tap **FACE OFF / KARŞILAŞ**.
 4. Tap any open cell on the 3×3 board. Type 2+ characters (e.g., *Inception*) and pick the film matching both row and column clues before the **12-second shot clock** runs out.
@@ -47,3 +46,22 @@ Thank you for reviewing **Crosscut**. This is an updated build (Build 3) of vers
 - **Developer:** Efe Öztürkan
 - **Email:** `efezturkan@gmail.com`
 - **Phone:** *(Entered in App Store Connect Contact Information field)*
+
+
+---
+
+## Resolution Center reply (Guideline 5.6) — paste when resubmitting Build 5
+
+```
+Hello App Review Team,
+
+Thank you for your feedback regarding Guideline 5.6.
+
+We inspected the rejected binary and found inactive, disabled development code (unused feature flags, placeholder online UI components and backend references planned for a future release) that was inadvertently included in the bundled web assets. There was no intention to conceal anything or to enable features remotely after review. The app has no remote configuration and never contacted a server.
+
+In Build 5 we physically removed all disabled feature flags, the unused online/multiplayer, leaderboard, quest and shop modules, the dormant currency and VIP fields, and the backend client from the source and from the shipped package. Version 1.0.0 is now a 100% offline, standalone movie trivia game with no hidden functionality.
+
+We also added a release check that scans the compiled package for this kind of leftover code before every submission.
+
+Thank you for your time and re-review.
+```

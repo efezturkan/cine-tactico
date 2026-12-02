@@ -1,7 +1,7 @@
 import type { CellAnswer } from "@/core";
 import { tr } from "@/i18n/tr";
 import { BRAND_NAME } from "@/config/brand";
-import { countDailyFrames, dailyTierFor, DAILY_REWARD_REELS, type DailyTier } from "@/core/engine/dailyTier";
+import { countDailyFrames, dailyTierFor, type DailyTier } from "@/core/engine/dailyTier";
 
 export type DailyCardText = typeof tr.dailyCard;
 const fill = (s: string, n: number) => s.replace("{n}", String(n));
@@ -20,8 +20,6 @@ export interface DailyShareSummary {
   won: boolean;
   /** Kare sayısına göre kademe; kazanan bilinmiyorsa null */
   tier: DailyTier | null;
-  /** Kademenin Makara ödülü; kademe yoksa 0 */
-  rewardReels: number;
 }
 
 /**
@@ -59,8 +57,7 @@ export function summarizeDailyShare(
   const headline = tier ? TIER_TEXT[tier] : fill(text.headlineCount, mine);
   const subline = fill(text.sub, mine);
   const resultLine = fill(text.resultLine, mine) + (tier ? ` · ${headline}` : "");
-  const rewardReels = tier ? DAILY_REWARD_REELS[tier] : 0;
-  return { mine, theirs, locked, emojiGrid: grid, headline, subline, resultLine, won, tier, rewardReels };
+  return { mine, theirs, locked, emojiGrid: grid, headline, subline, resultLine, won, tier };
 }
 
 export interface DuelShareOptions {

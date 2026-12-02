@@ -487,7 +487,6 @@ runTest("9. MatchRecord 9 hücreyi, tahtayı ve Letterboxd verilerini eksiksiz s
     mode: "CLASSIC",
     modeLabel: "Klasik Düello",
     opponent: { name: "NolanZihni", avatarId: "avatar_director" },
-    trophyDelta: 25,
     scoreRarity: 35,
     totalArcadeScore: 1950,
     board,

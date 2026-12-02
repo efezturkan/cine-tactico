@@ -5,7 +5,6 @@ import React from "react";
 import { GameBoard, CellAnswer, PlayerSymbol, Criterion } from "@/core";
 import { audio } from "@/utils/audio";
 import { Clapperboard, Award, Calendar, Shield, Lock, Compass, Plus } from "lucide-react";
-import { FLAGS } from "@/config/flags";
 import { useTranslation } from "@/i18n";
 
 interface XoxBoardProps {
@@ -31,7 +30,7 @@ const CellMoviePoster: React.FC<{
   isWinning?: boolean;
 }> = ({ cellData }) => {
   const { dict, locale } = useTranslation();
-  const { movie, answeredBy, actorName, rarityScore, isLockedNeutral } = cellData;
+  const { movie, answeredBy, actorName, isLockedNeutral } = cellData;
   const isNeutral = answeredBy === "NEUTRAL" || isLockedNeutral;
 
   if (isNeutral) {
@@ -49,13 +48,7 @@ const CellMoviePoster: React.FC<{
     <div className="relative w-full h-full flex flex-col justify-between p-1.5 sm:p-2 overflow-hidden rounded-xl select-none min-w-0 bg-[#14171D] the-slam-stamp">
       {/* Üst Bilgi: Rarity Puanı (Varsa) */}
       <div className="flex items-center justify-between w-full min-w-0 z-10">
-        {FLAGS.SHOW_POINTS_SYSTEM && rarityScore ? (
-          <span className="text-[10px] font-mono font-bold text-[#D9A441]/75">
-            +{rarityScore}
-          </span>
-        ) : (
-          <span />
-        )}
+        <span />
       </div>
 
       {/* Film / Aktör adı serif (2 satıra kadar) - Temiz ve okunur */}

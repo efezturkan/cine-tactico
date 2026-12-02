@@ -2,21 +2,15 @@
 
 import React from "react";
 import { UserProfile } from "@/types/profile";
-import { GameBoard, CellAnswer, CustomRoomSettings, ContentPoolType, GameMode, PlayerSymbol } from "@/core";
+import { GameBoard, CellAnswer, ContentPoolType, GameMode, PlayerSymbol } from "@/core";
 import { BotOpponentProfile } from "@/data/boards";
 
 import {
-  CustomRoomModal,
   MatchFoundModal,
   MatchmakingQueueModal,
 } from "@/features/multiplayer";
 
-import {
-  ProfileModal,
-  LeaderboardModal,
-  QuestsModal,
-  ShopModal,
-} from "@/features/profile";
+import { ProfileModal } from "@/features/profile";
 
 import {
   DailyShareModal,
@@ -25,8 +19,6 @@ import {
 import { HowToPlayModal } from "./HowToPlayModal";
 import { BotRecordBook } from "@/utils/botRecord";
 
-import NotificationPanel, { NotifToast, useNotifications } from "@/components/NotificationPanel";
-import { FLAGS } from "@/config/flags";
 
 export interface GlobalModalsProps {
   showMatchmakingQueue: boolean;
@@ -34,14 +26,9 @@ export interface GlobalModalsProps {
   showDailyShare: boolean;
   dailyCells: (CellAnswer | null)[];
   dailyWinner: PlayerSymbol | "DRAW" | null;
-  showCustomLobby: boolean;
-  showQuests: boolean;
-  showShop: boolean;
   showProfile: boolean;
   profileInitialTab?: "CAREER" | "DNA";
   showHelp: boolean;
-  showLeaderboard: boolean;
-  showNotifications: boolean;
   showOpponentPicker: boolean;
 
   profile: UserProfile;
@@ -56,8 +43,6 @@ export interface GlobalModalsProps {
   mode: GameMode;
   winner: PlayerSymbol | "DRAW" | null;
   muted: boolean;
-  claimedDaily: boolean;
-  claimedQuestIds: string[];
 
   onPickOpponent: (bot: BotOpponentProfile) => void;
   onCloseOpponentPicker: () => void;
@@ -66,26 +51,13 @@ export interface GlobalModalsProps {
   onQueuePlayWithAiImmediately: () => void;
   onMatchFoundCountdownComplete: () => void;
   onCloseDailyShare: () => void;
-  onCloseCustomLobby: () => void;
-  onCreateCustomRoom: (settings: CustomRoomSettings, optionalBoard?: GameBoard) => void;
-  onJoinCustomRoom?: (roomCode: string, settings: CustomRoomSettings, board: GameBoard) => void;
-  onCloseQuests: () => void;
-  onClaimDailyReward: (reels: number) => void;
-  onClaimQuest: (qId: string, reels: number) => void;
-  onCloseShop: () => void;
-  onSelectAvatar: (avatarId: string) => void;
-  onBuyAvatar: (avatarId: string, price: number) => void;
   onCloseProfile: () => void;
   onUpdateProfile: (updates: Partial<UserProfile>) => void;
   onToggleMute: () => void;
   onCloseHelp: () => void;
-  onCloseLeaderboard: () => void;
-  onCloseNotifications: () => void;
 }
 
 export function GlobalModals(props: GlobalModalsProps) {
-  const { notifications, activeToast, dismissToast } = useNotifications();
-
   return (
     <>
       <MatchmakingQueueModal
@@ -125,35 +97,6 @@ export function GlobalModals(props: GlobalModalsProps) {
         winner={props.dailyWinner}
       />
 
-      <CustomRoomModal
-        isOpen={props.showCustomLobby}
-        onClose={props.onCloseCustomLobby}
-        onCreateRoom={props.onCreateCustomRoom}
-        onJoinRoom={props.onJoinCustomRoom}
-      />
-
-      {FLAGS.SHOW_DAILY_QUESTS && (
-        <QuestsModal
-          isOpen={props.showQuests}
-          onClose={props.onCloseQuests}
-          dailyStreak={props.profile.dailyStreak}
-          onClaimDaily={props.onClaimDailyReward}
-          claimedDaily={props.claimedDaily}
-          claimedQuestIds={props.claimedQuestIds}
-          onClaimQuest={props.onClaimQuest}
-        />
-      )}
-
-      {FLAGS.SHOW_COIN_ECONOMY && (
-        <ShopModal
-          isOpen={props.showShop}
-          onClose={props.onCloseShop}
-          profile={props.profile}
-          onSelectAvatar={props.onSelectAvatar}
-          onBuyAvatar={props.onBuyAvatar}
-        />
-      )}
-
       <ProfileModal
         isOpen={props.showProfile}
         onClose={props.onCloseProfile}
@@ -163,29 +106,6 @@ export function GlobalModals(props: GlobalModalsProps) {
         onToggleMute={props.onToggleMute}
         initialTab={props.profileInitialTab}
       />
-
-      {FLAGS.SHOW_LEAGUE_BAR && (
-        <LeaderboardModal
-          isOpen={props.showLeaderboard}
-          onClose={props.onCloseLeaderboard}
-          currentUser={props.profile}
-        />
-      )}
-
-      {FLAGS.SHOW_NOTIFICATIONS && (
-        <NotificationPanel
-          isOpen={props.showNotifications}
-          onClose={props.onCloseNotifications}
-          notifications={notifications}
-        />
-      )}
-
-      {FLAGS.SHOW_NOTIFICATIONS && activeToast && (
-        <NotifToast
-          notif={activeToast}
-          onDismiss={dismissToast}
-        />
-      )}
 
       {/* Tur 10C: 4. İsteğe bağlı erişim tekil Nasıl Oynanır Modalı */}
       <HowToPlayModal

@@ -2,7 +2,6 @@
 
 import React, { useEffect } from "react";
 import { applySalonConfigToDom, getSavedSalonConfig } from "@/utils/salonConfig";
-import { FLAGS } from "@/config/flags";
 
 const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
@@ -25,16 +24,14 @@ export const SalonAtmosphere: React.FC = () => {
       <div className="absolute inset-0" style={{ background: "var(--salon-tint, transparent)" }} />
 
       {/* 2. Projeksiyon huzması (üstten aşağı). Yalnızca ana sayfada görünür (globals.css): diğer ekranlarda içeriğin üstüne ışık lekesi düşürür. */}
-      {FLAGS.LIGHT_BEAM && (
-        <div
-          className="salon-beam absolute inset-0"
-          style={{
-            clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
-            background: "linear-gradient(to bottom, var(--salon-beam, #F2D9A0) 0%, transparent 75%)",
-            opacity: "var(--salon-beam-opacity, 0.09)",
-          }}
-        />
-      )}
+      <div
+        className="salon-beam absolute inset-0"
+        style={{
+          clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
+          background: "linear-gradient(to bottom, var(--salon-beam, #F2D9A0) 0%, transparent 75%)",
+          opacity: "var(--salon-beam-opacity, 0.09)",
+        }}
+      />
 
       {/* 3. Loşluk: düz kısma + kenar vinyeti */}
       <div className="absolute inset-0 bg-black" style={{ opacity: "calc(var(--salon-dim-flat, 0.0675) * var(--salon-ctx-dim, 1))" }} />

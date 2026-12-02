@@ -1,15 +1,35 @@
 import * as fs from "fs";
 import * as path from "path";
 
+/**
+ * RELEASE PAKETİ TARAMASI (Apple Guideline 5.6: gizlenmiş özellik izi yok)
+ *
+ * Derlenmiş çıktının (out/ ve varsa ios/App/App/public) HAM METNİNİ tarar. Minify edilmiş pakette bileşen adı
+ * aramak işe yaramaz; bu yüzden özellik bayrağı adları, işlev adları, sunucu adresleri ve eski marka
+ * kalıntıları büyük/küçük harf duyarsız aranır.
+ *
+ * Çalıştırma:  npx tsx src/tests/release-bundle.test.ts            -> out/ yoksa ATLAR (geliştirme)
+ *              npx tsx src/tests/release-bundle.test.ts --strict   -> out/ yoksa HATA (release gate)
+ */
 let passed = 0, failed = 0;
 function assert(cond: boolean, msg: string) {
   if (cond) { passed++; console.log(`  ✓ PASS: ${msg}`); } else { failed++; console.error(`  ✗ FAIL: ${msg}`); }
 }
 
-console.log("RELEASE PAKETİ: ağsız 1.0 derlemesinde çevrimiçi kod ve anahtar yok (önce `npm run build:ios` ya da `npm run build`)");
+const strict = process.argv.includes("--strict");
+console.log("RELEASE PAKETİ: derlenmiş çıktıda kapalı/gizli özellik, çevrimiçi kod ve eski marka izi yok");
 
-const out = path.join(__dirname, "..", "..", "out");
-if (!fs.existsSync(path.join(out, "index.html"))) {
+const root = path.join(__dirname, "..", "..");
+const targets = [path.join(root, "out"), path.join(root, "ios", "App", "App", "public")].filter((d) =>
+  fs.existsSync(path.join(d, "index.html"))
+);
+
+if (targets.length === 0) {
+  if (strict) {
+    console.error("  ✗ FAIL: out/ yok. Önce `npx next build` çalıştır (gate bunu kendisi yapar).");
+    console.log("\nRELEASE BUNDLE RESULT: 0/1 PASSED");
+    process.exit(1);
+  }
   console.log("  ⚠ ATLANDI: out/ yok. Bu test derlenmiş pakete bakar; sayıma dahil değildir.");
   console.log("\nRELEASE BUNDLE RESULT: SKIPPED (out/ yok)");
   process.exit(0);
@@ -19,22 +39,51 @@ function walk(dir: string, acc: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, acc);
-    else if (/\.(js|html|json|txt)$/.test(e.name)) acc.push(p);
+    else if (/\.(js|mjs|html|json|txt|css|map|xml|webmanifest)$/i.test(e.name) || e.name === "_headers") acc.push(p);
   }
   return acc;
 }
-const text = walk(out).map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
-const FORBIDDEN: [string, RegExp][] = [
-  ["Supabase istemcisi (createClient)", /createClient\(/],
-  ["Realtime kanalı", /realtime-js|RealtimeChannel/],
-  ["Supabase proje adresi", /[a-z0-9]{20}\.supabase\.co/],
-  ["JWT biçimli anahtar", /eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{10,}/],
-  ["sunucu hamle RPC adı", /submit_move/],
-  ["mağaza / görev / liderlik ekranları", /ShopModal|QuestsModal|LeaderboardModal/],
+/**
+ * Katalogdaki gerçek film başlıkları özellik izi değildir. Yalnızca bunlar taramadan önce ayıklanır;
+ * listeye ekleme yapılırsa gerekçesi (hangi film) yoruma yazılmalıdır.
+ */
+const ALLOWED_FILM_TITLES = [
+  "Justice League", // film (2017)
+  "A League of Their Own", // film (1992)
 ];
-for (const [name, re] of FORBIDDEN) assert(!re.test(text), `pakette yok: ${name}`);
-assert(/SHOW_ONLINE_ROOM:!1/.test(text), "çevrimiçi oda bayrağı kapalı derlenmiş");
+
+/** [ad, desen]: desenlerin hepsi büyük/küçük harf duyarsızdır */
+const FORBIDDEN: [string, RegExp][] = [
+  ["Supabase (istemci, adres ya da ad)", /supabase/i],
+  ["Cloudflare Turnstile / harici güvenlik uzantısı", /challenges\.cloudflare/i],
+  ["kapalı özellik bayrakları (SHOW_*)", /show_(online|coin|league|daily|notif|probab|new_f|points|header)/i],
+  ["özel oda / çevrimiçi oda", /custom_?room|online_room|live online|canlı çevrimiçi/i],
+  ["gerçek zamanlı kanal", /realtime/i],
+  ["hesap / bulut işlevleri", /ensureAnonymous|linkAnonymousAccount|deleteUserAccount|syncProfileTo|updateUsernameWith/i],
+  ["liderlik / lig", /leaderboard|\bleague\b|\blig\b/i],
+  ["coin / makara ekonomisi", /\bcoins?\b|reelsBalance|diamondsBalance|rewardReels|DAILY_REWARD/i],
+  ["VIP / jokerler", /\bisPro\b|powerups|streakProtected/i],
+  ["'yakında' ya da 'coming soon' ibaresi", /coming soon|yakında/i],
+  ["eski marka (CINE·XOX / cinexox / cinetactico)", /cine[·\-.\s]?xox|cinetactico|cine-tactico/i],
+];
+
+for (const dir of targets) {
+  const label = path.relative(root, dir);
+  const files = walk(dir);
+  let text = files.map((f) => fs.readFileSync(f, "utf8")).join("\n");
+  for (const title of ALLOWED_FILM_TITLES) text = text.split(title).join("");
+  console.log(`\n  [${label}] ${files.length} dosya, ${(text.length / 1024).toFixed(0)} KB taranıyor`);
+
+  // Test boşuna geçmesin: gerçek oyun içeriği paketin içinde olmalı
+  assert(text.length > 200_000, `${label}: tarama gerçek bir paket üzerinde (>200 KB metin)`);
+  assert(/Crosscut/.test(text) && /Reverse Frame|Ters Kadraj/.test(text), `${label}: oyunun kendi metinleri pakette (Crosscut, Reverse Frame)`);
+
+  for (const [name, re] of FORBIDDEN) {
+    const hit = text.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"));
+    assert(!hit, `${label}: pakette yok: ${name}${hit ? `  (ilk eşleşme: "${hit[0]}", ${hit.length} adet)` : ""}`);
+  }
+}
 
 console.log(`\nRELEASE BUNDLE RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);

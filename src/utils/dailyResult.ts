@@ -4,7 +4,7 @@ import type { CellAnswer, PlayerSymbol } from "@/core/types";
  * Günün Kadrajı tek şans: biten sonucun bugünkü kaydı.
  * Yeniden açılışta yeni maç başlatmak yerine bu kayıt gösterilir.
  */
-export const DAILY_RESULT_KEY = "cinexox_daily_result_v2";
+export const DAILY_RESULT_KEY = "crosscut_daily_result_v2";
 const MAX_DAYS = 14;
 
 export interface StoredDailyResult {
@@ -93,7 +93,7 @@ function isValidCell(c: unknown): boolean {
   return validOwner && validMovie;
 }
 
-export const DAILY_PROGRESS_KEY = "cinexox_daily_progress_v1";
+export const DAILY_PROGRESS_KEY = "crosscut_daily_progress_v1";
 
 export function saveDailyProgress(storage: StorageLike, dateKey: string, cells: readonly (CellAnswer | null)[]): void {
   try {

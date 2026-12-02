@@ -49,7 +49,7 @@ assert(!threw, "depolama hata verirse oyun yine çalışır");
 s.setItem(DAILY_PROGRESS_KEY, JSON.stringify({ dateKey: "2026-11-24", cells: [{}, null, null, null, null, null, null, null, null] }));
 assert(loadDailyProgress(s, "2026-11-24") === null, "sahibi/filmi olmayan kare içeren ilerleme reddedilir");
 const rs = new Mem();
-rs.setItem("cinexox_daily_result_v2", JSON.stringify({ days: { "2026-11-24": { winner: "X", cells: [{}, ...Array(8).fill(null)] } } }));
+rs.setItem("crosscut_daily_result_v2", JSON.stringify({ days: { "2026-11-24": { winner: "X", cells: [{}, ...Array(8).fill(null)] } } }));
 assert(loadDailyResult(rs, "2026-11-24") === null, "bozuk kareli sonuç kaydı reddedilir");
 
 console.log(`\nDAILY ABANDON RESULT: ${passed}/${passed + failed} PASSED`);

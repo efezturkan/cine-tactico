@@ -6,17 +6,16 @@ function assert(cond: boolean, msg: string) {
 }
 console.log("YEREL PROFİL KAYDI: BOZUK VERİYE DAYANIKLI");
 
-const good = { username: "Efe", wins: 3, losses: 2, reelsBalance: 355, dailyStreak: 4, lastStreakDateUtc: "2026-11-24", lastFiveMatches: ["W", "L", "W"], unlockedAvatars: ["a", "b"] };
+const good = { username: "Efe", wins: 3, losses: 2, dailyStreak: 4, lastStreakDateUtc: "2026-11-24", lastFiveMatches: ["W", "L", "W"] };
 const ok = sanitizeStoredProfile(good);
-assert(ok.wins === 3 && ok.reelsBalance === 355 && ok.dailyStreak === 4 && ok.username === "Efe", "sağlam kayıt aynen alınır");
+assert(ok.wins === 3 && ok.dailyStreak === 4 && ok.username === "Efe", "sağlam kayıt aynen alınır");
 
-const evil = sanitizeStoredProfile({ wins: "abc", losses: -5, draws: NaN, reelsBalance: 1e30, dailyStreak: 2.9, username: "   ", lastStreakDateUtc: "yarın", lastFiveMatches: ["W", "X", 7, "L"], unlockedAvatars: [1, "ok"], matchHistory: "x", powerups: [1], isPro: "yes" });
+const evil = sanitizeStoredProfile({ wins: "abc", losses: -5, draws: NaN, dailyStreak: 2.9, username: "   ", lastStreakDateUtc: "yarın", lastFiveMatches: ["W", "X", 7, "L"], matchHistory: "x", powerups: [1], isPro: "yes" });
 assert(evil.wins === undefined && evil.losses === undefined && evil.draws === undefined, "yanlış türde ya da negatif sayılar alınmaz (NaN ekrana gelmez)");
-assert(evil.reelsBalance === 1_000_000_000, "devasa sayı makul üst sınıra çekilir");
 assert(evil.dailyStreak === 2, "ondalık tamsayıya iner");
 assert(evil.username === undefined && evil.lastStreakDateUtc === undefined, "boş ad ve bozuk tarih alınmaz");
-assert(JSON.stringify(evil.lastFiveMatches) === JSON.stringify(["W", "L"]) && JSON.stringify(evil.unlockedAvatars) === JSON.stringify(["ok"]), "diziler yalnızca geçerli öğeleri tutar");
-assert(evil.matchHistory === undefined && evil.powerups === undefined && evil.isPro === undefined, "yanlış türdeki yapı alanları alınmaz");
+assert(JSON.stringify(evil.lastFiveMatches) === JSON.stringify(["W", "L"]), "diziler yalnızca geçerli öğeleri tutar");
+assert(evil.matchHistory === undefined, "yanlış türdeki yapı alanları alınmaz");
 
 const long = sanitizeStoredProfile({ username: "A".repeat(200) });
 assert(long.username?.length === 24, "kullanıcı adı 24 karakterle sınırlı");
@@ -32,9 +31,9 @@ const newer = JSON.stringify({ wins: 9, schemaVersion: PROFILE_SCHEMA_VERSION + 
 assert(Object.keys(parseStoredProfile(newer)).length === 0, "daha yeni sürümün kaydı yarım yüklenmez (reddedilir)");
 
 // Gidiş-dönüş
-const full = { username: "Efe", wins: 5, dailyStreak: 2, reelsBalance: 100, lastFiveMatches: ["W"], unlockedAvatars: [] } as never;
+const full = { username: "Efe", wins: 5, dailyStreak: 2, lastFiveMatches: ["W"] } as never;
 const rt = parseStoredProfile(serializeProfile(full));
-assert(rt.wins === 5 && rt.dailyStreak === 2 && rt.reelsBalance === 100 && rt.username === "Efe", "yaz-oku gidiş dönüşü alanları korur");
+assert(rt.wins === 5 && rt.dailyStreak === 2 && rt.username === "Efe", "yaz-oku gidiş dönüşü alanları korur");
 assert(JSON.parse(serializeProfile(full)).schemaVersion === PROFILE_SCHEMA_VERSION, "yazılan kayıt sürüm damgalıdır");
 
 assert(isNewerSchema(newer) && !isNewerSchema(serializeProfile(full)) && !isNewerSchema(null) && !isNewerSchema("{bozuk"), "daha yeni sürüm kaydı tanınır (üzerine yazılmaz)");

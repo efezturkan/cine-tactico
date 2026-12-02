@@ -37,14 +37,11 @@ export interface GameViewProps {
   botStatusMessage: string;
   scoreX: number;
   scoreO: number;
-  scoreRarityX: number;
-  scoreRarityO: number;
   comboStreak: number;
   lastEarnedPoints: number;
   totalArcadeScore: number;
   mode: GameMode;
   botDifficulty: BotDifficulty;
-  customRoomCode: string | null;
   profile: UserProfile;
   muted: boolean;
   hintMessage: string | null;
@@ -65,7 +62,6 @@ export interface GameViewProps {
   onToggleMute: () => void;
   onHeaderReset: () => void;
   onRequestExitGame: () => void;
-  onOpenQuests: () => void;
   onOpenProfile: () => void;
   onOpenHelp: () => void;
   onOpenDailyShare: () => void;
@@ -130,7 +126,7 @@ export function GameView(props: GameViewProps) {
     setSelectedReviewCellIndex(null);
   };
 
-  // Mod ipuçları (Ters Kadraj: cinexox_ipucu_ters, Sinefil Konsept: cinexox_ipucu_konsept).
+  // Mod ipuçları (Ters Kadraj: crosscut_ipucu_ters, Sinefil Konsept: crosscut_ipucu_konsept).
   // İpucu klaket kapanınca durum satırında görünür; "görüldü" yalnızca gerçekten gösterilince yazılır
   // (klaket ekranı kapattığı için eskiden okunmadan görüldü oluyordu).
   useEffect(() => {
@@ -143,7 +139,7 @@ export function GameView(props: GameViewProps) {
     let seen = modeHintSeenMemory[key];
     if (!seen && typeof window !== "undefined") {
       try {
-        seen = localStorage.getItem(`cinexox_ipucu_${key}`) === "görüldü";
+        seen = localStorage.getItem(`crosscut_ipucu_${key}`) === "görüldü";
       } catch {
         /* depolama kapalı: yalnızca oturum belleği geçerli */
       }
@@ -156,7 +152,7 @@ export function GameView(props: GameViewProps) {
     if (showClapper || !modeHint || !key) return;
     modeHintSeenMemory[key] = true;
     try {
-      localStorage.setItem(`cinexox_ipucu_${key}`, "görüldü");
+      localStorage.setItem(`crosscut_ipucu_${key}`, "görüldü");
     } catch {
       /* depolama kapalı */
     }
@@ -483,8 +479,6 @@ export function GameView(props: GameViewProps) {
       <GoldenReelModal
         isOpen={props.isGoldenReelActive}
         question={props.goldenReelQuestion}
-        scoreRarityX={props.scoreRarityX}
-        scoreRarityO={props.scoreRarityO}
         currentTurn={props.currentTurn}
         usedMovieIds={props.usedMovieIds}
         onSubmitAnswer={props.onResolveGoldenReelAnswer}

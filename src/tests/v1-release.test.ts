@@ -1,7 +1,7 @@
 import { PRESET_BOARDS, getDailyBoardForDate, FEATURED_BOARD_IDS } from "../data/boards";
 import { findMatchingMovies } from "../core";
-import { FLAGS } from "../config/flags";
-import { isSupabaseConfigured } from "../backend/supabase/client";
+import fs from "fs";
+import path from "path";
 
 let passed = 0;
 let failed = 0;
@@ -12,8 +12,11 @@ function assert(cond: boolean, msg: string) {
 
 console.log("V1.0 RELEASE GUARDS");
 
-assert(FLAGS.SHOW_ONLINE_ROOM === false, "Online Özel Gösterim v1.0'da kapalı");
-assert(isSupabaseConfigured === false, "Online kapalıyken Supabase asla yapılandırılmış sayılmaz (ağ yok)");
+const root = path.join(__dirname, "..", "..");
+assert(!fs.existsSync(path.join(root, "src", "backend")), "1.0.0 kaynağında çevrimiçi/Supabase katmanı yok");
+assert(!fs.existsSync(path.join(root, "src", "config", "flags.ts")), "1.0.0 kaynağında kapalı özellik bayrağı yok");
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+assert(!("@supabase/supabase-js" in { ...pkg.dependencies, ...pkg.devDependencies }), "Supabase bağımlılığı yok");
 
 const d1 = getDailyBoardForDate("2026-11-04");
 const d1b = getDailyBoardForDate("2026-11-04");

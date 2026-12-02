@@ -167,26 +167,9 @@ export interface GameBoard {
 
 export type CoreGameMode = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
 
-export type GameMode = "VS_BOT" | "ONLINE_ROOM" | "DAILY_SOLO";
+export type GameMode = "VS_BOT" | "DAILY_SOLO";
 
 export type BotDifficulty = "EASY" | "MEDIUM" | "HARD";
 
-export type PowerupType = "FREEZE_TIME" | "DIRECTOR_HINT" | "BOMB_RETAKE" | "DOUBLE_POINTS";
-
-// Özel Turnuva ve Düello Odası Ayarları (Clash Royale & Chess.com formatı)
-export interface CustomRoomSettings {
-  roomCode: string;
-  roomName: string;
-  roomType?: "1V1_ROOM" | "TOURNAMENT";
-  isPublic?: boolean;
-  matchFormat: "BO1" | "BO3" | "TOURNAMENT";
-  shotClockSeconds: 10 | 12 | 20 | 30;
-  themeId: string;
-  category: string;
-  allowPowerups?: boolean;
-  bannedDirectors?: string[];
-  entryFee?: { type: "FREE" | "REELS"; amount: number };
-  prizePool?: string;
-}
 
 export * from "./assets";

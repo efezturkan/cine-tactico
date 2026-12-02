@@ -7,7 +7,7 @@ type Step = () => Promise<void>;
 function hapticAllowed(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return localStorage.getItem("cinexox_haptic") !== "0";
+    return localStorage.getItem("crosscut_haptic") !== "0";
   } catch {
     // Depolama kapalıysa (özel gezinme) varsayılan: açık.
     return true;
@@ -16,7 +16,7 @@ function hapticAllowed(): boolean {
 
 export function setHapticEnabled(enabled: boolean): void {
   try {
-    localStorage.setItem("cinexox_haptic", enabled ? "1" : "0");
+    localStorage.setItem("crosscut_haptic", enabled ? "1" : "0");
   } catch {
     // Depolama kapalıysa tercih bu oturumla sınırlı kalır; oyun etkilenmez.
   }

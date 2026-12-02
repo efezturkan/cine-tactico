@@ -68,7 +68,7 @@ export class ErrorBoundary extends Component<Props, State> {
         const keysToRemove: string[] = [];
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
-          if (key && (key.startsWith("cinexox_") || key.startsWith("cinetactico_") || key.startsWith("sb-"))) {
+          if (key && (key.startsWith("crosscut_"))) {
             keysToRemove.push(key);
           }
         }
@@ -99,7 +99,7 @@ export class ErrorBoundary extends Component<Props, State> {
       try {
         // Safari gizli mod / engelli depolamada erişim SecurityError fırlatabilir
         if (typeof window !== "undefined") {
-          const saved = window.localStorage?.getItem("cinexox_locale");
+          const saved = window.localStorage?.getItem("crosscut_locale");
           if (saved === "en" || saved === "tr") {
             isEn = saved === "en";
           } else {

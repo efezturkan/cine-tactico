@@ -77,7 +77,7 @@ export const GRAIN_OPACITY: Record<SalonGrainOption, number> = {
   film: 0.075,
 };
 
-const STORAGE_KEY = "cinexox_salon_config";
+const STORAGE_KEY = "crosscut_salon_config";
 
 export function sanitizeSalonConfig(parsed: unknown): SalonConfig {
   const p = (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown>;

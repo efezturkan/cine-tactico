@@ -1,4 +1,4 @@
-import { dailyTierFor, isDailyWin, countDailyFrames, DAILY_REWARD_REELS, DAILY_TIER_MIN, DAILY_FEEDBACK, nextDailyStreak } from "../core";
+import { dailyTierFor, isDailyWin, countDailyFrames, DAILY_TIER_MIN, DAILY_FEEDBACK, nextDailyStreak } from "../core";
 import { evaluateSoloOutcome } from "../core/engine/session";
 import { createLockedNeutralCell } from "../core";
 import type { CellAnswer } from "../core";
@@ -17,8 +17,6 @@ for (let n = 0; n <= 9; n++) assert(dailyTierFor(n) === expected[n], `${n}/9 →
 
 assert(isDailyWin(5) && !isDailyWin(4), "çoğunluk (5/9) kazandırır, 4/9 kazandırmaz");
 assert(DAILY_TIER_MIN.WIN === 5, "çoğunluk eşiği 5");
-const r = DAILY_REWARD_REELS;
-assert(r.PERFECT > r.LEAD && r.LEAD > r.WIN && r.WIN > r.HALF && r.HALF > r.NONE && r.NONE > 0, "ödül kademeyle artar, en düşük kademe de küçük ödül alır");
 assert(countDailyFrames(board(6)) === 6, "yalnızca oyuncunun kareleri sayılır (kilitli kareler sayılmaz)");
 
 // Sonuç kararı kademeyle tutarlı

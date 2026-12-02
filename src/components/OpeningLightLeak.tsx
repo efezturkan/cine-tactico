@@ -1,20 +1,19 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { FLAGS } from "@/config/flags";
 
 export const OpeningLightLeak: React.FC = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!FLAGS.OPENING_LEAK || typeof window === "undefined") return;
+    if (typeof window === "undefined") return;
     try {
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (prefersReduced) return;
 
-      const hasShown = sessionStorage.getItem("cinexox_opening_leak_shown");
+      const hasShown = sessionStorage.getItem("crosscut_opening_leak_shown");
       if (hasShown) return;
-      sessionStorage.setItem("cinexox_opening_leak_shown", "1");
+      sessionStorage.setItem("crosscut_opening_leak_shown", "1");
 
       setVisible(true);
       const timer = setTimeout(() => setVisible(false), 700);

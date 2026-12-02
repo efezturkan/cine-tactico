@@ -4,7 +4,6 @@ export interface TranslationDictionary {
   nav: {
     home: string;
     gameSelect: string;
-    customRoom: string;
     profile: string;
   };
   common: {
@@ -166,31 +165,12 @@ export interface TranslationDictionary {
     losses: string;
     draws: string;
     winRate: string;
-    reelsBalance: string;
     dailyStreak: string;
     highestCombo: string;
     dataPrivacy: string;
     readPolicy: string;
     resetLocal: string;
     resetLocalSub: string;
-    deleteAccount: string;
-    deleteAccountSub: string;
-    accountCreated: string;
-    linkAccount: string;
-    closeLink: string;
-  };
-  multiplayer: {
-    matchmakingTitle: string;
-    searchingOpponent: string;
-    botFallbackNote: string;
-    matchFound: string;
-    matchFoundDesc: string;
-    startGame: string;
-    customRoomTitle: string;
-    roomCode: string;
-    joinRoom: string;
-    createRoom: string;
-    waitingGuest: string;
   };
   dailyCard: {
     caption: string;
@@ -202,7 +182,6 @@ export interface TranslationDictionary {
     close: string;
     headlineCount: string;
     resultLine: string;
-    reward: string;
     sub: string;
     tierPerfect: string;
     tierLead: string;

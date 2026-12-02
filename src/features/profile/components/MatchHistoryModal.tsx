@@ -2,13 +2,11 @@
 
 import React, { useState } from "react";
 import { MatchRecord, UserProfile } from "@/types/profile";
-import { GameBoard, findMatchingMovies, getSharedActors } from "@/core";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { X, Share2, Eye, Film } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MiniKadrajPreview } from "@/components/ui/MiniKadrajPreview";
-import { FLAGS } from "@/config/flags";
 import { useTranslation } from "@/i18n";
 import { buildDuelSharePayload } from "@/utils/dailyShare";
 import { shareText } from "@/utils/share";
@@ -181,12 +179,6 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                         {formatDateShort(m.timestamp)}
                       </span>
                     </div>
-
-                    {FLAGS.SHOW_POINTS_SYSTEM && m.scoreRarity > 0 && (
-                      <span className="text-xs font-mono font-bold text-[#D9A441]">
-                        +{m.scoreRarity}
-                      </span>
-                    )}
                   </div>
 
                   <div className="flex items-center justify-between gap-3">

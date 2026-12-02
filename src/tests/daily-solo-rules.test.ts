@@ -12,7 +12,7 @@ const empty = (): (CellAnswer | null)[] => Array(9).fill(null);
 
 console.log("GÜNLÜK: YALNIZCA X (O TURU YOK)");
 
-assert(isSoloMode("DAILY_SOLO") && !isSoloMode("VS_BOT") && !isSoloMode("ONLINE_ROOM"), "yalnızca DAILY_SOLO tek-X modudur");
+assert(isSoloMode("DAILY_SOLO") && !isSoloMode("VS_BOT"), "yalnızca DAILY_SOLO tek-X modudur");
 assert(nextTurnAfter("DAILY_SOLO", "X") === "X", "Günlük'te sıra hiçbir zaman O'ya geçmez");
 assert(nextTurnAfter("VS_BOT", "X") === "O" && nextTurnAfter("VS_BOT", "O") === "X" && nextTurnAfter("ONLINE_ROOM", "X") === "O", "diğer modlar sırayla oynar (değişmedi)");
 

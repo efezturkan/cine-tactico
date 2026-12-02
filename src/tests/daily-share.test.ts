@@ -25,13 +25,12 @@ const six = summarizeDailyShare(finished(6), "X");
 assert(six.won && six.resultLine === "Sonuç: 6/9 Kare · Sahne senin!", "paylaşım satırı gerçek kare sayısını ve kademeyi söyler");
 assert((six.emojiGrid.match(/🟨/g) ?? []).length === 6 && (six.emojiGrid.match(/⬛/g) ?? []).length === 3, "ızgarada kazanılan kareler 🟨, kilitliler ⬛");
 assert(six.emojiGrid.trim().split("\n").length === 3, "ızgara 3 satır");
-assert(six.rewardReels === 20 && summarizeDailyShare(finished(9), "X").rewardReels === 50 && summarizeDailyShare(finished(0), "O").rewardReels === 5, "ödül kademeyle artar (9/9: 50, 6/9: 20, 0/9: 5 Makara)");
 assert(summarizeDailyShare(finished(9), "X").tier === "PERFECT", "9/9 kademesi PERFECT");
 
 // Kazanan bilinmiyorsa iddia yok
 const u = summarizeDailyShare(finished(3), undefined);
-assert(u.headline === "3/9 Kare" && !u.won && u.tier === null && u.rewardReels === 0, "kazanan bilinmiyorsa yalnızca kare sayısı, ödül yok");
-assert(summarizeDailyShare(finished(3), "DRAW").tier === null, "DRAW kademe ya da ödül iddia etmez");
+assert(u.headline === "3/9 Kare" && !u.won && u.tier === null, "kazanan bilinmiyorsa yalnızca kare sayısı");
+assert(summarizeDailyShare(finished(3), "DRAW").tier === null, "DRAW kademe iddia etmez");
 assert(summarizeDailyShare(Array(9).fill(null), null).emojiGrid.replace(/[⬛ \n]/g, "") === "", "boş tahta: tamamı ⬛");
 
 // Eski hata: başkasının kareleri oyuncunun sayılıyordu. Rakip (O) kareleri hiçbir kademeye katkı yapmaz.

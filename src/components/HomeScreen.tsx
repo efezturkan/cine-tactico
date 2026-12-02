@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import {
   Play,
   Clapperboard,
-  HelpCircle,
   Users,
   Compass,
   Volume2,
@@ -15,7 +14,6 @@ import {
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { ContentPoolType } from "@/core";
-import { FLAGS } from "@/config/flags";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { AvatarIcon } from "./ui/AvatarIcon";
@@ -44,18 +42,10 @@ interface HomeScreenProps {
     mode: "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT" | "SINEFIL"
   ) => void;
   onOpenProfileModal: () => void;
-  onOpenCustomLobby: () => void;
   onOpenDaily: () => void;
-  onOpenQuests: () => void;
   onOpenDna: () => void;
-  onOpenShop?: () => void;
-  onOpenPro?: () => void;
   onOpenGameModesHub?: () => void;
   onOpenGameSelect?: () => void;
-  onOpenLeaderboard?: () => void;
-  onOpenNotifications?: () => void;
-  notifUnreadCount?: number;
-  onOpenHelp?: () => void;
   onOpenHowToPlay?: () => void;
   muted?: boolean;
   onToggleMute?: () => void;
@@ -98,11 +88,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onStartGame,
   onDirectStartMode,
   onOpenProfileModal,
-  onOpenCustomLobby,
   onOpenDaily,
   onOpenGameModesHub,
   onOpenGameSelect,
-  onOpenHelp,
   onOpenHowToPlay,
   muted = false,
   onToggleMute,
@@ -287,17 +275,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             >
               <Settings className="w-4 h-4 text-[#8A8F9A]" />
             </Button>
-
-            {/* FLAGS arkasındaki Yardım (UI'da gizli) */}
-            {FLAGS.SHOW_HEADER_HELP_BUTTON && onOpenHelp && (
-              <button
-                type="button"
-                onClick={onOpenHelp}
-                className="w-9 h-9 rounded-xl flex items-center justify-center tactile-btn-surface"
-              >
-                <HelpCircle className="w-4 h-4 text-[#D9A441]" />
-              </button>
-            )}
           </div>
         </header>
 
@@ -491,8 +468,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           if (tabId === "GAME_SELECT") {
             if (onOpenGameSelect) onOpenGameSelect();
             else if (onOpenGameModesHub) onOpenGameModesHub();
-          } else if (tabId === "CUSTOM_ROOM") {
-            onOpenCustomLobby();
           } else if (tabId === "PROFILE") {
             onOpenProfileModal();
           }

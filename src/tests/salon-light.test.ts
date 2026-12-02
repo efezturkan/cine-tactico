@@ -78,7 +78,7 @@ assert(contrast(hex("#E5484D"), surface) >= 4.0, "Kırmızı üzerinde hata/REC 
 const css = fs.readFileSync(path.join(__dirname, "..", "app", "globals.css"), "utf8");
 const atmos = fs.readFileSync(path.join(__dirname, "..", "components", "SalonAtmosphere.tsx"), "utf8");
 assert(/className="salon-beam /.test(atmos), "Huzma katmanı salon-beam sınıfını taşır");
-assert(["GAME_SELECT", "CUSTOM_ROOM", "PROFILE"].every(v => css.includes(`html[data-view="${v}"] .salon-beam`)), "Huzma mod seçimi, oda ve profil ekranlarında gizli");
+assert(["GAME_SELECT", "PROFILE"].every(v => css.includes(`html[data-view="${v}"] .salon-beam`)), "Huzma mod seçimi ve profil ekranlarında gizli");
 assert(!css.includes('html[data-view="HOME"] .salon-beam'), "Ana sayfada huzma gizlenmez");
 
 console.log(`\nSALON RESULT: ${passed}/${passed + failed} PASSED`);

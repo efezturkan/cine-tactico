@@ -8,22 +8,13 @@ import {
   calculateRank,
 } from "@/types/profile";
 import {
-  ensureAnonymousSession,
-  linkAnonymousAccountToEmail,
-  updateUsernameWithUniqueness,
-  deleteUserAccount,
-  isSupabaseConfigured,
-} from "@/backend";
-import {
   Edit3,
   Check,
   X,
   Camera,
   ChevronRight,
   ShieldCheck,
-  Trash2,
   RotateCcw,
-  AlertTriangle,
 } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
@@ -71,20 +62,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [showDirectorPicker, setShowDirectorPicker] = useState(false);
 
-  const [isAnonymousUser, setIsAnonymousUser] = useState<boolean>(true);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [showLinkAccount, setShowLinkAccount] = useState<boolean>(false);
-  const [linkEmail, setLinkEmail] = useState<string>("");
-  const [linkPassword, setLinkPassword] = useState<string>("");
-  const [linkLoading, setLinkLoading] = useState<boolean>(false);
-  const [linkMessage, setLinkMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [nameLoading, setNameLoading] = useState<boolean>(false);
-
   const [showResetLocalModal, setShowResetLocalModal] = useState<boolean>(false);
-  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState<boolean>(false);
-  const [isDeletingAccount, setIsDeletingAccount] = useState<boolean>(false);
-  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
   const [isResettingLocal, setIsResettingLocal] = useState<boolean>(false);
 
   const { dict, locale, tBot } = useTranslation();
@@ -94,12 +72,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     if (isOpen || isPage) {
       setTempName(profile.username);
       setSelectedAvatar(profile.avatarId);
-    }
-    if ((isOpen || isPage) && isSupabaseConfigured) {
-      ensureAnonymousSession().then((auth) => {
-        setIsAnonymousUser(auth.isAnonymous);
-        setUserEmail(auth.user?.email || null);
-      });
     }
   }, [isOpen, isPage, profile.username, profile.avatarId]);
 
@@ -122,44 +94,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       return;
     }
 
-    if (isSupabaseConfigured) {
-      setNameLoading(true);
-      setNameError(null);
-      const res = await updateUsernameWithUniqueness(cleaned);
-      setNameLoading(false);
-      if (!res.success) {
-        setNameError(res.error || "Bu kullanıcı adı alınamadı.");
-        audio.playError();
-        return;
-      }
-    }
-
     audio.playSelect();
     onUpdateProfile({ username: cleaned });
     setIsEditingName(false);
-    setNameError(null);
-  };
-
-  const handleLinkAccount = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!linkEmail.trim() || !linkPassword.trim()) {
-      setLinkMessage({ type: "error", text: "E-posta ve şifre yaz." });
-      return;
-    }
-    setLinkLoading(true);
-    setLinkMessage(null);
-    const res = await linkAnonymousAccountToEmail(linkEmail.trim(), linkPassword);
-    setLinkLoading(false);
-    if (res.success) {
-      audio.playVictory();
-      setIsAnonymousUser(false);
-      setUserEmail(linkEmail.trim());
-      setLinkMessage({ type: "success", text: "Hesabın bağlandı." });
-      setTimeout(() => setShowLinkAccount(false), 2500);
-    } else {
-      audio.playError();
-      setLinkMessage({ type: "error", text: res.error || "Hesap bağlanamadı." });
-    }
   };
 
   const handleSelectAvatar = (id: string) => {
@@ -178,41 +115,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     } catch {
       setIsResettingLocal(false);
     }
-  };
-
-  const handleConfirmDeleteAccount = async () => {
-    setIsDeletingAccount(true);
-    setDeleteAccountError(null);
-    haptic.error();
-
-    const res = await deleteUserAccount();
-    if (!res.success) {
-      setDeleteAccountError(res.error || "Hesap silinemedi.");
-      setIsDeletingAccount(false);
-      audio.playError();
-      return;
-    }
-
-    try {
-      const keysToRemove: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (
-          key &&
-          (key.startsWith("cinexox_") ||
-            key.startsWith("cinetactico_") ||
-            key.startsWith("sb-"))
-        ) {
-          keysToRemove.push(key);
-        }
-      }
-      keysToRemove.forEach((k) => localStorage.removeItem(k));
-      sessionStorage.clear();
-    } catch {
-      // ignore
-    }
-
-    window.location.href = "/";
   };
 
   const handleSelectDirector = (dir: string) => {
@@ -268,7 +170,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 type="button"
                 onClick={handleSaveName}
-                disabled={nameLoading}
                 className="p-1.5 rounded-lg bg-[#D9A441] text-[#0B0D12] font-black disabled:opacity-50"
               >
                 <Check className="w-3.5 h-3.5" />
@@ -310,12 +211,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </div>
       </div>
-
-      {nameError && (
-        <div className="text-xs text-[#E5484D] mb-3 p-2 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-center">
-          {nameError}
-        </div>
-      )}
 
       {/* 7D.4 Sinefil Sicili: Galibiyet / Mağlubiyet / Oran */}
       <div className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 text-center mb-3">
@@ -396,78 +291,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       </button>
 
-      {/* 7D.7 Hesap Satırı: "Misafir hesabı. Cihazında kayıtlı." + [HESAP OLUŞTUR] */}
-      {isSupabaseConfigured && (
-      <div className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 mb-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className={`w-4 h-4 ${isAnonymousUser ? "text-[#8A8F9A]" : "text-[#D9A441]"}`} />
-            <div>
-              <div className="text-xs font-bold text-[#E8E6E1]">
-                {isAnonymousUser ? (isEn ? "Guest session" : "Misafir hesabı") : (isEn ? "Registered account" : "Kayıtlı hesap")}
-              </div>
-              <div className="text-[11px] text-[#8A8F9A]">
-                {isAnonymousUser ? (isEn ? "Saved on device." : "Cihazında kayıtlı.") : userEmail || (isEn ? "Cloud linked" : "Buluta bağlı")}
-              </div>
-            </div>
-          </div>
-
-          {isAnonymousUser && (
-            <Button
-              variant="inline"
-              onClick={() => setShowLinkAccount(!showLinkAccount)}
-            >
-              {showLinkAccount ? dict.common.close : dict.profile.linkAccount}
-            </Button>
-          )}
-        </div>
-
-        {isAnonymousUser && showLinkAccount && (
-          <form
-            onSubmit={handleLinkAccount}
-            className="mt-3 pt-3 border-t border-white/5 space-y-2 animate-in fade-in"
-          >
-            <input
-              type="email"
-              placeholder={isEn ? "user@cinephile.com" : "ornek@sinefil.com"}
-              value={linkEmail}
-              onChange={(e) => setLinkEmail(e.target.value)}
-              required
-              className="w-full px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-xs text-[#E8E6E1] placeholder:text-[#8A8F9A]/40 focus:outline-none focus:border-[#D9A441]"
-            />
-            <input
-              type="password"
-              placeholder={isEn ? "Password (min 6 characters)" : "Şifre (en az 6 karakter)"}
-              value={linkPassword}
-              onChange={(e) => setLinkPassword(e.target.value)}
-              required
-              minLength={6}
-              className="w-full px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-xs text-[#E8E6E1] placeholder:text-[#8A8F9A]/40 focus:outline-none focus:border-[#D9A441]"
-            />
-            {linkMessage && (
-              <div
-                className={`text-xs p-1.5 rounded text-center ${
-                  linkMessage.type === "success"
-                    ? "bg-[#D9A441]/10 text-[#D9A441] border border-[#D9A441]/30"
-                    : "bg-[#E5484D]/10 text-[#E5484D] border border-[#E5484D]/30"
-                }`}
-              >
-                {linkMessage.text}
-              </div>
-            )}
-            <Button
-              type="submit"
-              variant="primary"
-              fullWidth
-              disabled={linkLoading}
-            >
-              {linkLoading ? dict.common.loading : dict.common.confirm}
-            </Button>
-          </form>
-        )}
-      </div>
-      )}
-
       {/* Veri ve Gizlilik Yönetimi (Apple 5.1.1(v) Uyumlu) */}
       <div className="p-3.5 rounded-xl bg-[#14171D] border border-white/5 space-y-2.5">
         <div className="flex items-center justify-between">
@@ -486,7 +309,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </Link>
         </div>
 
-        <div className={`grid gap-2 pt-1 ${isSupabaseConfigured ? "grid-cols-2" : "grid-cols-1"}`}>
+        <div className="grid gap-2 pt-1 grid-cols-1">
           <button
             type="button"
             onClick={() => {
@@ -504,25 +327,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </p>
           </button>
 
-          {isSupabaseConfigured && (
-          <button
-            type="button"
-            onClick={() => {
-              audio.playSelect();
-              setDeleteAccountError(null);
-              setShowDeleteAccountModal(true);
-            }}
-            className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/30 text-left hover:bg-[#E5484D]/20 transition-colors"
-          >
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#E5484D]">
-              <Trash2 className="w-3.5 h-3.5 text-[#E5484D]" />
-              <span>{dict.profile.deleteAccount}</span>
-            </div>
-            <p className="text-[11px] text-[#E5484D]/70 mt-1 line-clamp-1">
-              {dict.profile.deleteAccountSub}
-            </p>
-          </button>
-          )}
         </div>
       </div>
 
@@ -665,14 +469,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 ? "This permanently clears your local profile (username, avatar, stats, daily streak), Daily Reel results, bot match records, and auditorium preferences stored on this device."
                 : "Bu işlem cihazında kayıtlı profilini (kullanıcı adı, avatar, istatistikler, günlük seri), Günün Kadrajı sonuçlarını, bot maç kayıtlarını ve salon tercihlerini kalıcı olarak siler."}
             </p>
-            {isSupabaseConfigured && (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400">
-              {isEn
-                ? "Your online rating, titles, and server profile are KEPT SAFE on the server."
-                : "Çevrimiçi lig derecen, unvanın ve profilin sunucuda KORUNUR."}
-            </div>
-            )}
-
             <div className="flex items-center gap-2 pt-2">
               <Button
                 variant="secondary"
@@ -695,87 +491,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       )}
 
-      {/* Hesabı ve Tüm Verileri Silme Onay Modalı (Apple 5.1.1(v)) */}
-      {showDeleteAccountModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isDeletingAccount) setShowDeleteAccountModal(false);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 select-none"
-        >
-          <div className="w-full max-w-sm bg-[#14171D] border border-[#E5484D]/40 rounded-2xl p-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/30 flex items-center justify-center text-[#E5484D]">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-serif text-base font-bold text-white">
-                  {isEn ? "Delete Account & All Data" : "Hesabı ve Tüm Verileri Sil"}
-                </h3>
-              </div>
-            </div>
-
-            <p className="text-xs text-[#E8E6E1]/90 leading-relaxed">
-              {!isSupabaseConfigured ? (
-                isEn ? (
-                  <>
-                    This action is <strong className="text-[#E5484D]">IRREVERSIBLE</strong>. Your profile, rank title, reels balance, and stats on this device will be <strong>permanently deleted</strong>.
-                  </>
-                ) : (
-                  <>
-                    Bu işlem <strong className="text-[#E5484D]">GERİ ALINAMAZ</strong>. Bu cihazdaki profilin, unvanın, makara bakiyen ve istatistiklerin <strong>kalıcı olarak silinecek</strong>.
-                  </>
-                )
-              ) : (
-                isEn ? (
-                <>
-                  This action is <strong className="text-[#E5484D]">IRREVERSIBLE</strong>. Your anonymous account, rank title, rating, reels balance, and stats on Supabase will be <strong>PERMANENTLY DESTROYED</strong>.
-                </>
-              ) : (
-                <>
-                  Bu işlem <strong className="text-[#E5484D]">GERİ ALINAMAZ</strong>. Supabase üzerindeki anonim oyuncu hesabın, unvanın, lig derecen, makara bakiyen ve tüm istatistiklerin <strong>KALICI OLARAK YOK EDİLECEKTİR</strong>.
-                </>
-              )
-              )}
-            </p>
-
-            {isSupabaseConfigured && (
-            <div className="p-2.5 rounded-lg bg-[#E5484D]/10 border border-[#E5484D]/25 text-[11px] text-[#E5484D] leading-tight">
-              {isEn
-                ? "Your user references in multiplayer match records will be unlinked (set to null), while your personal profile is completely deleted."
-                : "Çok oyunculu maç kayıtlarındaki kullanıcı bağlantın kaldırılacak (oyuncu kimliği sıfırlanacak), kişisel profilin tamamen silinecek."}
-            </div>
-            )}
-
-            {deleteAccountError && (
-              <div className="p-2 rounded bg-[#E5484D]/20 border border-[#E5484D]/40 text-xs text-[#E5484D] text-center">
-                {deleteAccountError}
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 pt-2">
-              <Button
-                variant="secondary"
-                fullWidth
-                disabled={isDeletingAccount}
-                onClick={() => setShowDeleteAccountModal(false)}
-              >
-                {dict.common.cancel}
-              </Button>
-              <button
-                type="button"
-                disabled={isDeletingAccount}
-                onClick={handleConfirmDeleteAccount}
-                className="w-full py-2.5 px-3 rounded-lg bg-[#E5484D] hover:bg-[#E5484D]/90 text-white font-bold text-xs tracking-wider uppercase transition-colors disabled:opacity-50"
-              >
-                {isDeletingAccount ? (isEn ? "Deleting..." : "Siliniyor...") : (isEn ? "Permanently Delete Account" : "Hesabı Kalıcı Olarak Sil")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 

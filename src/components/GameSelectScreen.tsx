@@ -23,7 +23,6 @@ interface GameSelectScreenProps {
   onStartMode: (mode: VizyonModeKey) => void;
   onOpenDaily: () => void;
   onSelectBoard: (boardIndex: number, mode: "VS_BOT") => void;
-  onOpenCustomLobby: () => void;
   onOpenProfileModal?: () => void;
   onOpenHowToPlay?: () => void;
 }
@@ -33,7 +32,6 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   onStartMode,
   onOpenDaily,
   onSelectBoard,
-  onOpenCustomLobby,
   onOpenProfileModal,
   onOpenHowToPlay,
 }) => {
@@ -211,8 +209,6 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
         onSelectTab={(tabId) => {
           if (tabId === "HOME") {
             onBack();
-          } else if (tabId === "CUSTOM_ROOM") {
-            onOpenCustomLobby();
           } else if (tabId === "PROFILE") {
             if (onOpenProfileModal) onOpenProfileModal();
             else onBack();

@@ -12,7 +12,7 @@ export default function SupportPage() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage?.getItem("cinexox_locale");
+      const saved = window.localStorage?.getItem("crosscut_locale");
       if (saved === "en") {
         setLang("EN");
         return;

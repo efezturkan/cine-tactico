@@ -8,7 +8,7 @@ import { Preferences } from "@capacitor/preferences";
  * Ağ yoktur; veri cihazdan çıkmaz. Uygulama silinirse ikisi de silinir (beklenen davranış).
  */
 export const SNAPSHOT_KEY = "crosscut_snapshot_v1";
-const PREFIX = "cinexox_";
+const PREFIX = "crosscut_";
 
 export interface StorageLike {
   readonly length: number;
@@ -24,7 +24,7 @@ export interface SnapshotBackend {
 }
 
 /**
- * "Yerel Verileri Sıfırla": cinexox_ önekli TÜM anahtarlar (profil, geçmiş, bot kayıtları, günlük kadraj,
+ * "Yerel Verileri Sıfırla": crosscut_ önekli TÜM anahtarlar (profil, geçmiş, bot kayıtları, günlük kadraj,
  * tercihler) ve yerel yedek silinir. Yedek kalırsa WebView temizlendiğinde silinen veri geri dirilirdi.
  */
 export async function wipeLocalData(

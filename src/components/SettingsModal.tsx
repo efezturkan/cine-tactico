@@ -39,7 +39,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [hapticsEnabled, setHapticsEnabledState] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     try {
-      return localStorage.getItem("cinexox_haptic") !== "0";
+      return localStorage.getItem("crosscut_haptic") !== "0";
     } catch {
       return true;
     }

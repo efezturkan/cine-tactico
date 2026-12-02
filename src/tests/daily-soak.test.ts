@@ -1,6 +1,6 @@
 import { createLockedNeutralCell } from "../core";
 import { evaluateSoloOutcome, registerSoloFailedAttempt, nextTurnAfter, hasPlayerTriedCell } from "../core/engine/session";
-import { dailyTierFor, countDailyFrames, DAILY_REWARD_REELS } from "../core/engine/dailyTier";
+import { dailyTierFor, countDailyFrames } from "../core/engine/dailyTier";
 import { makeRng } from "./sim-helpers";
 import type { CellAnswer } from "../core";
 
@@ -16,7 +16,7 @@ console.log("GÜNLÜK: BOŞLUĞA DÜŞME YOK (10.000 rastgele oturum)");
 // Oyuncu her turda rastgele bir boş kareyi seçer; doğru ya da yanlış cevap verir ya da süre aşımına uğrar.
 // Beklenen: oturum her zaman tam 9 kare sonuçlanınca biter, daha erken ya da daha geç değil.
 const rng = makeRng(2026);
-let neverEnded = 0, endedEarly = 0, badTurn = 0, gr = 0, tierMismatch = 0, rewardMissing = 0;
+let neverEnded = 0, endedEarly = 0, badTurn = 0, gr = 0, tierMismatch = 0;
 const tierCount: Record<string, number> = {};
 const SKILL = [0.1, 0.4, 0.6, 0.8, 0.95, 1];
 for (let s = 0; s < 10000; s++) {
@@ -46,7 +46,6 @@ for (let s = 0; s < 10000; s++) {
     tierCount[tier] = (tierCount[tier] ?? 0) + 1;
     const o = evaluateSoloOutcome(cells) as { winner: string };
     if ((frames >= 5) !== (o.winner === "X")) tierMismatch++;
-    if (!(DAILY_REWARD_REELS[tier] > 0)) rewardMissing++;
   }
 }
 console.log("  kademe dağılımı:", JSON.stringify(tierCount));
@@ -55,7 +54,6 @@ assert(endedEarly === 0, "hiçbir oturum 9 kare dolmadan bitmez");
 assert(badTurn === 0, "sıra hiçbir zaman O'ya geçmez");
 assert(gr === 0, "Altın Makara hiç tetiklenmez");
 assert(tierMismatch === 0, "kazanan her zaman kademeyle tutarlı (5/9+ = Sahne senin)");
-assert(rewardMissing === 0, "her sonuç bir ödül kademesine düşer");
 assert(Object.keys(tierCount).length === 5, "beş kademenin hepsi erişilebilir");
 
 // Süre aşımı yalnızca boş kareyi yakar: kilitli kareye tekrar süre aşımı kareyi bozmaz

@@ -23,10 +23,10 @@ function makeBackend(): SnapshotBackend & { raw: string | null } {
 }
 
 (async () => {
-  const ls = makeStorage({ cinexox_player_profile: "{\"wins\":3}", cinexox_daily_result_v2: "{\"days\":{}}", other_app_key: "x" });
+  const ls = makeStorage({ crosscut_player_profile: "{\"wins\":3}", crosscut_daily_result_v2: "{\"days\":{}}", other_app_key: "x" });
   const backend = makeBackend();
 
-  assert(Object.keys(collectSnapshot(ls)).length === 2, "yalnızca cinexox_ anahtarları yedeklenir");
+  assert(Object.keys(collectSnapshot(ls)).length === 2, "yalnızca crosscut_ anahtarları yedeklenir");
   await saveSnapshot(ls, backend);
   assert(backend.raw !== null && !backend.raw.includes("other_app_key"), "yabancı anahtar yedeğe girmez");
 
@@ -34,28 +34,28 @@ function makeBackend(): SnapshotBackend & { raw: string | null } {
 
   ls.wipe();
   await saveSnapshot(ls, backend);
-  assert(backend.raw !== null && backend.raw.includes("cinexox_player_profile"), "boş localStorage sağlam yedeğin üstüne yazılmaz");
+  assert(backend.raw !== null && backend.raw.includes("crosscut_player_profile"), "boş localStorage sağlam yedeğin üstüne yazılmaz");
 
   assert((await restoreIfEmpty(ls, backend)) === true, "WebView verisi silinince yedekten geri yüklenir");
-  assert(ls.getItem("cinexox_player_profile") === "{\"wins\":3}", "profil aynen döner");
-  assert(ls.getItem("cinexox_daily_result_v2") !== null, "Günlük Kadraj sonucu geri döner (ikinci hak açılmaz)");
+  assert(ls.getItem("crosscut_player_profile") === "{\"wins\":3}", "profil aynen döner");
+  assert(ls.getItem("crosscut_daily_result_v2") !== null, "Günlük Kadraj sonucu geri döner (ikinci hak açılmaz)");
 
   const bad = makeBackend(); bad.raw = "{bozuk";
   assert((await restoreIfEmpty(makeStorage(), bad)) === false, "bozuk yedek oyunu çökertmez");
-  const foreign = makeBackend(); foreign.raw = JSON.stringify({ evil_key: "1", cinexox_ok: "2" });
+  const foreign = makeBackend(); foreign.raw = JSON.stringify({ evil_key: "1", crosscut_ok: "2" });
   const target = makeStorage();
   await restoreIfEmpty(target, foreign);
-  assert(target.getItem("evil_key") === null && target.getItem("cinexox_ok") === "2", "yalnızca cinexox_ önekli anahtarlar geri yazılır");
+  assert(target.getItem("evil_key") === null && target.getItem("crosscut_ok") === "2", "yalnızca crosscut_ önekli anahtarlar geri yazılır");
 
-  // Yerel Verileri Sıfırla: bütün cinexox_ anahtarları VE yedek silinir; silinen veri geri dirilmez
+  // Yerel Verileri Sıfırla: bütün crosscut_ anahtarları VE yedek silinir; silinen veri geri dirilmez
   const full = makeStorage({
-    cinexox_player_profile: "{\"wins\":9}", cinexox_bot_records: "[1]", cinexox_daily_progress_v1: "{}",
-    cinexox_daily_result_v2: "{}", cinexox_muted: "1", other_app_key: "keep",
+    crosscut_player_profile: "{\"wins\":9}", crosscut_bot_records: "[1]", crosscut_daily_progress_v1: "{}",
+    crosscut_daily_result_v2: "{}", crosscut_muted: "1", other_app_key: "keep",
   });
   const fb = makeBackend();
   await saveSnapshot(full, fb);
   await wipeLocalData(full, fb);
-  assert(collectSnapshot(full) && Object.keys(collectSnapshot(full)).length === 0, "sıfırlama bütün cinexox_ anahtarlarını siler (bot kayıtları, günlük, tercihler dahil)");
+  assert(collectSnapshot(full) && Object.keys(collectSnapshot(full)).length === 0, "sıfırlama bütün crosscut_ anahtarlarını siler (bot kayıtları, günlük, tercihler dahil)");
   assert(full.getItem("other_app_key") === "keep", "sıfırlama yabancı anahtara dokunmaz");
   assert(fb.raw === null, "sıfırlama yerel yedeği de siler");
   assert((await restoreIfEmpty(full, fb)) === false, "sıfırlanan veri WebView temizlense bile geri dirilmez");

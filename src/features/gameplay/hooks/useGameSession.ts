@@ -32,7 +32,6 @@ import {
   calculateBotMove,
   getBotThinkingDelay,
   getBotGoldenReelPlan,
-  goldenReelAnswerer,
   BotSkill,
 } from "@/core";
 import { audio } from "@/utils/audio";
@@ -264,9 +263,9 @@ export function useGameSession(
     setSecondsRemaining(shotClockLimit);
 
     timerRef.current = setInterval(() => {
-      // Duraklatma (çıkış onayı) veya arka planda (tek oyunculu) tur yanmaz; ONLINE_ROOM'da sekme hilesi kapalı
-      if (mode !== "ONLINE_ROOM" && isPausedRef.current) return;
-      if (mode !== "ONLINE_ROOM" && typeof document !== "undefined" && document.hidden) return;
+      // Duraklatma (çıkış onayı) veya arka planda tur yanmaz
+      if (isPausedRef.current) return;
+      if (typeof document !== "undefined" && document.hidden) return;
       const now = performance.now();
       const elapsedSec = Math.floor((now - turnStartTimeRef.current) / 1000);
       const remaining = Math.min(shotClockLimit, Math.max(0, shotClockLimit - elapsedSec));
@@ -313,13 +312,10 @@ export function useGameSession(
       setSecondsRemaining(remaining);
     }, 250);
 
-    // Arka planda geçen süre tek oyunculu modlarda turdan düşülmez; ONLINE_ROOM'da sekme değiştirme hilesini önlemek için duraklatılmaz
-    const stopTracking =
-      mode === "ONLINE_ROOM"
-        ? () => {}
-        : trackHiddenTime(ms => {
-            turnStartTimeRef.current = shiftTurnStart(turnStartTimeRef.current, ms, performance.now());
-          });
+    // Arka planda geçen süre turdan düşülmez
+    const stopTracking = trackHiddenTime(ms => {
+      turnStartTimeRef.current = shiftTurnStart(turnStartTimeRef.current, ms, performance.now());
+    });
 
     return () => {
       stopTracking();
@@ -502,7 +498,7 @@ export function useGameSession(
       if (movie.hasOscar || movie.boxOfficeCategory === "BLOCKBUSTER") {
         // Tek oyunculu modlarda cevabı yazan her zaman insandır (X). `currentTurn` son hamleyi
         // yapana bağlı olduğundan botun adına yazılmasın.
-        const answerer = goldenReelAnswerer(mode, playerSymbol);
+        const answerer: PlayerSymbol = "X";
         winnerRef.current = answerer;
         setWinner(answerer);
         setIsGoldenReelActive(false);

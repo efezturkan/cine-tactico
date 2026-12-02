@@ -1,5 +1,5 @@
-const VOLUME_KEY = "cinexox_volume";
-const MUTE_KEY = "cinexox_muted";
+const VOLUME_KEY = "crosscut_volume";
+const MUTE_KEY = "crosscut_muted";
 
 /** Kaydırıcı 0..1 -> doğrusal kazanç. Kare alma, hareketi tüm kaydırma boyuna yayar (audio-design). */
 export function volumeToGain(slider01: number): number {

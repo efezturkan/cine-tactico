@@ -65,10 +65,10 @@ assert(lim.threshold.value === -6 && lim.ratio.value === 20 && lim.knee.value ==
 // Ses düzeyi ve kalıcılık
 a.setVolume(0.5);
 assert(Math.abs((masters[0] as any).gain.value - 0.25) < 1e-9, "setVolume ana kazancı günceller");
-assert(store["cinexox_volume"] === "0.5", "ses düzeyi kaydedilir");
+assert(store["crosscut_volume"] === "0.5", "ses düzeyi kaydedilir");
 const b = new AudioService();
 assert(b.getVolume() === 0.5, "yeni oturum kayıtlı düzeyi okur");
-store["cinexox_volume"] = "garip";
+store["crosscut_volume"] = "garip";
 assert(new AudioService().getVolume() === 1, "bozuk kayıt varsayılana düşer");
 
 // Sessize alma çalışmaya devam eder

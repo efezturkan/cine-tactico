@@ -20,7 +20,7 @@ function makeStorage(seed: Record<string, string>) {
   };
 }
 
-const local = makeStorage({ cinexox_profile: "{}", cinexox_daily_result_v1: "{\"days\":{}}" });
+const local = makeStorage({ crosscut_profile: "{}", crosscut_daily_result_v1: "{\"days\":{}}" });
 const session = makeStorage({});
 const win = { location: { href: "/x" } };
 Object.assign(globalThis, { window: win, localStorage: local, sessionStorage: session });
@@ -28,14 +28,14 @@ Object.assign(globalThis, { window: win, localStorage: local, sessionStorage: se
 const boundary = new ErrorBoundary({ children: null }) as unknown as { handleReset: () => void };
 
 boundary.handleReset();
-assert(local.has("cinexox_profile") && local.has("cinexox_daily_result_v1"), "1. dokunuş: profil ve Günlük Kadraj sonucu korunur");
+assert(local.has("crosscut_profile") && local.has("crosscut_daily_result_v1"), "1. dokunuş: profil ve Günlük Kadraj sonucu korunur");
 assert(win.location.href === "/", "1. dokunuş: uygulama yeniden yüklenir");
 
 boundary.handleReset();
-assert(local.has("cinexox_profile"), "2. dokunuş: veri hâlâ korunur");
+assert(local.has("crosscut_profile"), "2. dokunuş: veri hâlâ korunur");
 
 boundary.handleReset();
-assert(!local.has("cinexox_profile") && !local.has("cinexox_daily_result_v1"), "3. ardışık hata: bozuk kayıt şüphesiyle yerel veri silinir");
+assert(!local.has("crosscut_profile") && !local.has("crosscut_daily_result_v1"), "3. ardışık hata: bozuk kayıt şüphesiyle yerel veri silinir");
 
 console.log(`\nERROR RECOVERY RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);

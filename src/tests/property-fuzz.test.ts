@@ -169,8 +169,8 @@ check("profileStore / botRecord / dailyResult resist arbitrary JSON and prototyp
     parseStoredProfile(payload);
     parseBotRecords(payload);
     const mem: Record<string, string> = {
-      cinexox_daily_result_v2: payload,
-      cinexox_daily_progress_v1: payload,
+      crosscut_daily_result_v2: payload,
+      crosscut_daily_progress_v1: payload,
     };
     const fakeStorage = {
       getItem: (k: string) => mem[k] ?? null,

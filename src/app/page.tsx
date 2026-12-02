@@ -5,17 +5,7 @@ import { HomeScreen, GameSelectScreen, ErrorBoundary, GlobalModals } from "@/com
 import { startDurableStore } from "@/utils/durableStore";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { GameView, useGameSession } from "@/features/gameplay";
-import { useRealtimeMatch, CustomRoomModal } from "@/features/multiplayer";
 import { ProfileModal, MatchHistoryModal } from "@/features/profile";
-import {
-  createRealtimeRoom,
-  joinRealtimeRoom,
-  syncProfileToSupabase,
-  finishRealtimeGame,
-  archiveMatchSession,
-  isSupabaseConfigured,
-  ensureAnonymousSession,
-} from "@/backend";
 import {
   PRESET_BOARDS,
   createRandomizedBoard,
@@ -30,10 +20,8 @@ import {
   GameMode,
   Movie,
   BotDifficulty,
-  CustomRoomSettings,
   GameBoard,
   ContentPoolType,
-  PlayerSymbol,
   CellAnswer,
   finishDailyEarly,
 } from "@/core";
@@ -58,13 +46,11 @@ const getDailyBoardConfig = (): { board: GameBoard; index: number } =>
 
 function CineXoxApp() {
   const { dict, locale } = useTranslation();
-  const [currentView, setCurrentView] = useState<"HOME" | "GAME_SELECT" | "CUSTOM_ROOM" | "PROFILE" | "GAME">("HOME");
+  const [currentView, setCurrentView] = useState<"HOME" | "GAME_SELECT" | "PROFILE" | "GAME">("HOME");
   const [showMatchHistory, setShowMatchHistory] = useState<boolean>(false);
   const [boardIndex, setBoardIndex] = useState<number>(0);
   const [mode, setMode] = useState<GameMode>("VS_BOT");
   const [contentPool, setContentPool] = useState<ContentPoolType>("FILM");
-  const [customRoomCode, setCustomRoomCode] = useState<string | null>(null);
-  const [isHost, setIsHost] = useState<boolean>(false);
   const [customShotClock, setCustomShotClock] = useState<number>(12);
   const [movieSearchError, setMovieSearchError] = useState<string | null>(null);
   const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>("MEDIUM");
@@ -82,9 +68,9 @@ function CineXoxApp() {
   useEffect(() => {
     try {
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReduced && !sessionStorage.getItem("cinexox_splash_seen")) {
+      if (!prefersReduced && !sessionStorage.getItem("crosscut_splash_seen")) {
         // Bayrak, perde gösterilmeye karar verildiği anda yazılır: tek korumalı bölge.
-        sessionStorage.setItem("cinexox_splash_seen", "1");
+        sessionStorage.setItem("crosscut_splash_seen", "1");
         setShowSplash(true);
       }
     } catch {
@@ -140,18 +126,13 @@ function CineXoxApp() {
   const [showDailyShare, setShowDailyShare] = useState<boolean>(false);
   // Bugünkü kadraj zaten oynandıysa: yeni maç yerine kayıtlı sonuç gösterilir (tek şans)
   const [savedDaily, setSavedDaily] = useState<StoredDailyResult | null>(null);
-  const [showCustomLobby, setShowCustomLobby] = useState<boolean>(false);
-  const [showQuests, setShowQuests] = useState<boolean>(false);
   const [showProfile, setShowProfile] = useState<boolean>(false);
   const [profileInitialTab, setProfileInitialTab] = useState<"CAREER" | "DNA">("CAREER");
   const [showHelp, setShowHelp] = useState<boolean>(false);
-  const [showShop, setShowShop] = useState<boolean>(false);
   const [showMatchFound, setShowMatchFound] = useState<boolean>(false);
   const [showMatchmakingQueue, setShowMatchmakingQueue] = useState<boolean>(false);
   const [queueMode, setQueueMode] = useState<"CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT" | "SINEFIL">("CLASSIC");
   const [queueDifficulty, setQueueDifficulty] = useState<"EASY" | "NORMAL" | "HARD">("NORMAL");
-  const [showLeaderboard, setShowLeaderboard] = useState<boolean>(false);
-  const [showNotifications, setShowNotifications] = useState<boolean>(false);
   const [showSurrenderConfirm, setShowSurrenderConfirm] = useState<boolean>(false);
   const [pendingSwitchMode, setPendingSwitchMode] = useState<GameMode | null>(null);
   const [pendingBoardIndex, setPendingBoardIndex] = useState<number>(0);
@@ -182,21 +163,10 @@ function CineXoxApp() {
     draws: 0,
     highestCombo: 0,
     dailyStreak: 0,
-    streakProtected: false,
     favoriteGenre: "Sci-Fi",
     favoriteDirector: "",
     favoriteMode: "Klasik 3x3",
     lastFiveMatches: [],
-    reelsBalance: 350,
-    diamondsBalance: 45,
-    powerups: {
-      freezeTime: 2,
-      directorHint: 2,
-      bombRetake: 1,
-      doublePoints: 1,
-    },
-    unlockedAvatars: ["avatar_director", "avatar_actor"],
-    isPro: false,
     tasteDna: {
       topDirector: "Christopher Nolan",
       topGenre: "Bilim Kurgu (Sci-Fi)",
@@ -210,26 +180,13 @@ function CineXoxApp() {
     },
   });
 
-  const [claimedDaily, setClaimedDaily] = useState<boolean>(false);
-  useEffect(() => {
-    try {
-      const todayDate = getGlobalDailyDateKey();
-      setClaimedDaily(
-        localStorage.getItem("cinexox_last_streak_date") === todayDate ||
-          localStorage.getItem("cinexox_last_streak_utc") === todayDate
-      );
-    } catch {
-      // Depolama yoksa bugünün serisi alınmamış sayılır
-    }
-  }, []);
-  const [claimedQuestIds, setClaimedQuestIds] = useState<string[]>([]);
   // Kayıtlı profil okunmadan varsayılan profil diske yazılmaz (ilk render'da kayıtlı veriyi ezmesin)
   const [profileHydrated, setProfileHydrated] = useState<boolean>(false);
 
   // LocalStorage senkronizasyonu (Çevrimdışı ve Misafir Oyuncu Koruması)
   useEffect(() => {
     try {
-      const savedProfile = localStorage.getItem("cinexox_player_profile");
+      const savedProfile = localStorage.getItem("crosscut_player_profile");
       if (savedProfile) {
         // Bozuk ya da elle değiştirilmiş kayıt oyunu çökertmez; yalnızca doğrulanmış alanlar alınır
         const parsedProfile = parseStoredProfile(savedProfile);
@@ -253,7 +210,7 @@ function CineXoxApp() {
       }
 
 
-      const savedHistory = localStorage.getItem("cinexox_match_history");
+      const savedHistory = localStorage.getItem("crosscut_match_history");
       if (savedHistory) {
         const parsedHistory = JSON.parse(savedHistory);
         if (Array.isArray(parsedHistory) && parsedHistory.length > 0) {
@@ -284,32 +241,14 @@ function CineXoxApp() {
     if (!profileHydrated || !durableStoreReady) return;
     try {
       // Daha yeni sürümün kaydı varsa (eski sürüme dönülmüş) üzerine yazılmaz
-      if (!isNewerSchema(localStorage.getItem("cinexox_player_profile"))) {
-        localStorage.setItem("cinexox_player_profile", serializeProfile(profile));
+      if (!isNewerSchema(localStorage.getItem("crosscut_player_profile"))) {
+        localStorage.setItem("crosscut_player_profile", serializeProfile(profile));
       }
     } catch {
       // ignore
     }
   }, [profile, profileHydrated, durableStoreReady]);
 
-  // Otomatik anonim oyuncu kimliği başlatma / mevcut oturumu yükleme
-  useEffect(() => {
-    if (isSupabaseConfigured) {
-      ensureAnonymousSession().then(state => {
-        if (state.profile) {
-          setProfile(prev => ({
-            ...prev,
-            username: state.profile?.username || prev.username,
-            avatarId: state.profile?.avatar_id || prev.avatarId,
-            wins: state.profile?.wins ?? prev.wins,
-            losses: state.profile?.losses ?? prev.losses,
-            draws: state.profile?.draws ?? prev.draws,
-            reelsBalance: state.profile?.reels_balance ?? prev.reelsBalance,
-          }));
-        }
-      });
-    }
-  }, []);
 
   const [isGameIntroActive, setIsGameIntroActive] = useState<boolean>(true);
 
@@ -326,7 +265,6 @@ function CineXoxApp() {
     scoreX,
     scoreO,
     scoreRarityX,
-    scoreRarityO,
     isGoldenReelActive,
     goldenReelQuestion,
     submitMove,
@@ -363,51 +301,18 @@ function CineXoxApp() {
   const isDailyLive = mode === "DAILY_SOLO" && currentView === "GAME" && !isGameIntroActive;
   const isMatchInProgress = winner === null && (cells.some(c => c !== null) || isDailyLive);
 
-  // URL Davet Linki ile Odaya Katılım (?room=TRNY-XXXX) & İlk Gişe Açılış Rehberi
+  // Açılış parametreleri (?view=game) ve İlk Gişe Açılış Rehberi
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("view") === "game" || params.get("play") === "1") {
       setCurrentView("GAME");
     }
-    const roomParam = params.get("room");
-    if (roomParam && isSupabaseConfigured) {
-      const clean = roomParam.trim().toUpperCase();
-      joinRealtimeRoom(clean, profile).then(res => {
-        if (res.success && res.room) {
-          setIsHost(false);
-          setCustomRoomCode(clean);
-          setMode("ONLINE_ROOM");
-          setBoard(res.room.board_data);
-          resetGame(res.room.board_data);
-          setCurrentView("GAME");
-        }
-      });
-    } else {
-      // Tur 10C: 1 & 3. Davet linkiyle gelmeyenlerde, ilk Gişe açılışında tek seferlik rehber kartı
-      if (!hasSeenGuide()) {
-        setShowHelp(true);
-      }
+    // İlk Gişe açılışında tek seferlik rehber kartı
+    if (!hasSeenGuide()) {
+      setShowHelp(true);
     }
-    // Bilinçli olarak yalnızca mount'ta çalışır: URL ?room daveti tek sefer işlenmeli.
-    // profile/resetGame/setBoard eklenirse profil her değiştiğinde odaya yeniden katılım tetiklenir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Supabase Gerçek Zamanlı Çok Oyunculu Senkronizasyonu
-  const handleRemoteMove = useCallback(
-    (cellIndex: number, movie: Movie, playerSymbol: PlayerSymbol) => {
-      submitMove(cellIndex, movie, playerSymbol);
-    },
-    [submitMove]
-  );
-
-  const { broadcastMove } = useRealtimeMatch({
-    roomCode: mode === "ONLINE_ROOM" ? customRoomCode : null,
-    userProfile: profile,
-    isHost,
-    onRemoteMoveReceived: handleRemoteMove,
-  });
 
   // Lobiye dönüldüğünde sesleri durdur
   useEffect(() => {
@@ -443,14 +348,12 @@ function CineXoxApp() {
       const currentLast5 = prev.lastFiveMatches ?? [];
       const updatedLast5 = [...currentLast5, outcome].slice(-5) as ("W" | "L" | "D")[];
 
-      const matchMode: MatchRecord["mode"] = board.boardMode || (mode === "ONLINE_ROOM" ? "ONLINE_ROOM" : "CLASSIC");
+      const matchMode: MatchRecord["mode"] = board.boardMode || "CLASSIC";
       // Etiket kayıt anındaki arayüz dilinden gelir (sabit Türkçe değil); mod adları ana ekranla aynı sözlükten
       const modeLabel = board.boardMode === "REVERSE_CAST"
         ? dict.home.modes.reverseTitle
         : board.boardMode === "CINE_CONCEPT"
         ? dict.home.modes.conceptTitle
-        : mode === "ONLINE_ROOM"
-        ? (locale === "en" ? "Live Online Duel" : "Canlı Çevrimiçi Düello")
         : dict.home.modes.classicTitle;
 
       const newRecord: MatchRecord = {
@@ -464,7 +367,6 @@ function CineXoxApp() {
           avatarId: pendingOpponent.avatarId || "avatar_director",
           rankTitle: pendingOpponent.rankTitle,
         },
-        trophyDelta: isWin ? 25 : winner === "DRAW" ? 10 : 8,
         scoreRarity: scoreRarityX,
         totalArcadeScore: totalArcadeScore || (isWin ? 1850 : 920),
         board: { ...board },
@@ -473,7 +375,7 @@ function CineXoxApp() {
 
       const updatedHistory = [newRecord, ...(prev.matchHistory || [])].slice(0, 20);
       try {
-        localStorage.setItem("cinexox_match_history", JSON.stringify(updatedHistory));
+        localStorage.setItem("crosscut_match_history", JSON.stringify(updatedHistory));
       } catch {
         // ignore
       }
@@ -489,25 +391,6 @@ function CineXoxApp() {
         matchHistory: updatedHistory,
       };
 
-      if (isSupabaseConfigured) {
-        syncProfileToSupabase(updated);
-        archiveMatchSession({
-          room_code: customRoomCode || undefined,
-          outcome: winner === "X" ? "VICTORY_X" : winner === "O" ? "VICTORY_O" : "DRAW",
-          game_mode: mode,
-          board_id: board.id,
-          board_title: board.title,
-          moves_count: cells.filter((c) => c !== null).length,
-          score_rarity_x: scoreRarityX,
-          score_rarity_o: 0,
-          total_arcade_score: totalArcadeScore,
-          final_cells: cells,
-        });
-        if (mode === "ONLINE_ROOM" && customRoomCode) {
-          finishRealtimeGame(customRoomCode, winner);
-        }
-      }
-
       return updated;
     });
   }, [
@@ -518,24 +401,16 @@ function CineXoxApp() {
     scoreRarityX,
     totalArcadeScore,
     mode,
-    customRoomCode,
     comboStreak,
     dict.home.modes.classicTitle,
     dict.home.modes.conceptTitle,
     dict.home.modes.reverseTitle,
-    locale,
   ]);
 
   // Eylemler & Etkileşimler
   const handleCellSelect = (index: number) => {
     // 1. Single Player (VS_BOT): Oyuncu X'tir, Bot O düşünürken hücre seçilemez
     if (mode === "VS_BOT" && currentTurn === "O") return;
-
-    // 2. Multiplayer (ONLINE_ROOM): Host X'tir, Guest O'dur. Sıra oyuncuda değilse seçilemez
-    if (mode === "ONLINE_ROOM") {
-      const mySymbol: PlayerSymbol = isHost ? "X" : "O";
-      if (currentTurn !== mySymbol) return;
-    }
 
     setMovieSearchError(null);
     setActiveCellIndex(index);
@@ -551,10 +426,6 @@ function CineXoxApp() {
     if (activeCellIndex === null) return;
     if (submittingCellRef.current === activeCellIndex) return;
     if (mode === "VS_BOT" && currentTurn === "O") return;
-    if (mode === "ONLINE_ROOM") {
-      const mySymbol: PlayerSymbol = isHost ? "X" : "O";
-      if (currentTurn !== mySymbol) return;
-    }
     const targetIdx = activeCellIndex;
     submittingCellRef.current = targetIdx;
     setActiveCellIndex(null);
@@ -563,9 +434,6 @@ function CineXoxApp() {
     if (result.success) {
       setMovieSearchError(null);
       showTransientHint(null, 0);
-      if (mode === "ONLINE_ROOM" && customRoomCode) {
-        broadcastMove(targetIdx, movie, currentTurn);
-      }
     } else {
       audio.playError();
       haptic.wrong();
@@ -579,10 +447,6 @@ function CineXoxApp() {
     if (activeCellIndex === null) return;
     if (submittingCellRef.current === activeCellIndex) return;
     if (mode === "VS_BOT" && currentTurn === "O") return;
-    if (mode === "ONLINE_ROOM") {
-      const mySymbol: PlayerSymbol = isHost ? "X" : "O";
-      if (currentTurn !== mySymbol) return;
-    }
     const targetIdx = activeCellIndex;
     submittingCellRef.current = targetIdx;
     setActiveCellIndex(null);
@@ -622,8 +486,6 @@ function CineXoxApp() {
     } else {
       audio.stopAll();
       audio.playSelect();
-      setIsHost(false);
-      setCustomRoomCode(null);
       setCurrentView("HOME");
     }
   };
@@ -674,8 +536,6 @@ function CineXoxApp() {
       const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig();
       setBoardIndex(dailyIdx);
       resetGame(dailyBoard);
-    } else if (targetMode === "ONLINE_ROOM") {
-      setShowCustomLobby(true);
     } else {
       resetGame();
     }
@@ -730,75 +590,10 @@ function CineXoxApp() {
         const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig();
         setBoardIndex(dailyIdx);
         resetGame(dailyBoard);
-      } else if (targetMode === "ONLINE_ROOM") {
-        setShowCustomLobby(true);
       }
     } else {
-      setIsHost(false);
-      setCustomRoomCode(null);
       setCurrentView("HOME");
     }
-  };
-
-  const handleCreateCustomRoom = (settings: CustomRoomSettings, optionalBoard?: GameBoard) => {
-    setIsHost(true);
-    setCustomRoomCode(settings.roomCode);
-    setCustomShotClock(settings.shotClockSeconds);
-    setMode("ONLINE_ROOM");
-    const activeBoard = optionalBoard || PRESET_BOARDS[boardIndex];
-    setBoard(activeBoard);
-    resetGame(activeBoard);
-
-    if (isSupabaseConfigured) {
-      createRealtimeRoom(settings.roomCode, profile, activeBoard, settings);
-    }
-    setShowCustomLobby(false);
-    setCurrentView("GAME");
-  };
-
-  const handleJoinCustomRoom = (roomCode: string, settings: CustomRoomSettings, boardData: GameBoard) => {
-    setIsHost(false);
-    setCustomRoomCode(roomCode);
-    setCustomShotClock(settings.shotClockSeconds);
-    setMode("ONLINE_ROOM");
-    setBoard(boardData);
-    resetGame(boardData);
-    setShowCustomLobby(false);
-    setCurrentView("GAME");
-  };
-
-  const handleClaimDailyReward = (amount: number) => {
-    const todayDate = getGlobalDailyDateKey();
-    try {
-      localStorage.setItem("cinexox_last_streak_date", todayDate);
-      localStorage.setItem("cinexox_last_streak_utc", todayDate);
-    } catch {
-      // ignore
-    }
-    setProfile(p => ({
-      ...p,
-      reelsBalance: p.reelsBalance + amount,
-      lastStreakDateUtc: todayDate,
-    }));
-    setClaimedDaily(true);
-  };
-
-  const handleClaimQuest = (qId: string, reels: number) => {
-    audio.playPowerup();
-    setClaimedQuestIds(p => [...p, qId]);
-    setProfile(p => ({
-      ...p,
-      reelsBalance: p.reelsBalance + reels,
-    }));
-  };
-
-  const handleBuyAvatar = (avatarId: string, costReels: number) => {
-    setProfile(p => ({
-      ...p,
-      reelsBalance: Math.max(0, p.reelsBalance - costReels),
-      avatarId,
-      unlockedAvatars: [...(p.unlockedAvatars || ["avatar_director", "avatar_actor"]), avatarId],
-    }));
   };
 
   const handleUpdateProfile = (updated: Partial<UserProfile>) => {
@@ -1000,14 +795,9 @@ function CineXoxApp() {
     showMatchmakingQueue,
     showMatchFound,
     showDailyShare,
-    showCustomLobby,
-    showQuests,
-    showShop,
     showProfile,
     profileInitialTab,
     showHelp,
-    showLeaderboard,
-    showNotifications,
     profile,
     queueMode,
     queueDifficulty,
@@ -1023,8 +813,6 @@ function CineXoxApp() {
     mode,
     winner,
     muted,
-    claimedDaily,
-    claimedQuestIds,
     onCloseMatchmakingQueue: () => setShowMatchmakingQueue(false),
     onQueueMatchFound: handleQueueMatchFound,
     onQueuePlayWithAiImmediately: handleQueuePlayWithAiImmediately,
@@ -1032,21 +820,10 @@ function CineXoxApp() {
     dailyCells: savedDaily ? savedDaily.cells : cells,
     dailyWinner: savedDaily ? savedDaily.winner : winner,
     onCloseDailyShare: handleCloseDailyShare,
-    onCloseCustomLobby: () => setShowCustomLobby(false),
-    onCreateCustomRoom: handleCreateCustomRoom,
-    onJoinCustomRoom: handleJoinCustomRoom,
-    onCloseQuests: () => setShowQuests(false),
-    onClaimDailyReward: handleClaimDailyReward,
-    onClaimQuest: handleClaimQuest,
-    onCloseShop: () => setShowShop(false),
-    onSelectAvatar: (avatarId: string) => handleUpdateProfile({ avatarId }),
-    onBuyAvatar: handleBuyAvatar,
     onCloseProfile: () => setShowProfile(false),
     onUpdateProfile: handleUpdateProfile,
     onToggleMute: handleToggleMute,
     onCloseHelp: () => setShowHelp(false),
-    onCloseLeaderboard: () => setShowLeaderboard(false),
-    onCloseNotifications: () => setShowNotifications(false),
   };
 
   // Tur 10B: 8. Açılış logo tek seferlik 300 ms fade-in, sonra Gişe
@@ -1078,23 +855,7 @@ function CineXoxApp() {
             setProfileInitialTab("CAREER");
             setCurrentView("PROFILE");
           }}
-          onOpenCustomLobby={() => {
-            audio.playSelect();
-            setCurrentView("CUSTOM_ROOM");
-          }}
           onOpenDaily={handleOpenDailyFromHome}
-          onOpenLeaderboard={() => {
-            audio.playSelect();
-            setShowLeaderboard(true);
-          }}
-          onOpenShop={() => {
-            audio.playSelect();
-            setShowShop(true);
-          }}
-          onOpenQuests={() => {
-            audio.playSelect();
-            setShowQuests(true);
-          }}
           onOpenGameModesHub={() => {
             audio.playSelect();
             setCurrentView("GAME_SELECT");
@@ -1103,14 +864,6 @@ function CineXoxApp() {
             audio.playSelect();
             setProfileInitialTab("DNA");
             setCurrentView("PROFILE");
-          }}
-          onOpenNotifications={() => {
-            audio.playSelect();
-            setShowNotifications(true);
-          }}
-          onOpenHelp={() => {
-            audio.playSelect();
-            setShowHelp(true);
           }}
           onOpenHowToPlay={() => {
             audio.playSelect();
@@ -1140,10 +893,6 @@ function CineXoxApp() {
             audio.playSelect();
             setPickerTarget({ kind: "BOARD", boardIndex: boardIdx });
           }}
-          onOpenCustomLobby={() => {
-            audio.playSelect();
-            setCurrentView("CUSTOM_ROOM");
-          }}
           onOpenProfileModal={() => {
             audio.playSelect();
             setProfileInitialTab("CAREER");
@@ -1155,31 +904,6 @@ function CineXoxApp() {
           }}
         />
         <GlobalModals {...globalModalsProps} />
-      </main>
-    );
-  }
-
-  // 3. CUSTOM ROOM (ÖZEL GÖSTERİM) SCREEN VIEW
-  if (currentView === "CUSTOM_ROOM") {
-    return (
-      <main className="min-h-app bg-[#0B0D12] flex flex-col items-center tab-fade-in">
-        <CustomRoomModal
-          isPage={true}
-          onCreateRoom={handleCreateCustomRoom}
-          onJoinRoom={handleJoinCustomRoom}
-        />
-        <BottomNav
-          activeTab="CUSTOM_ROOM"
-          onSelectTab={(tab) => {
-            if (tab === "HOME") setCurrentView("HOME");
-            else if (tab === "GAME_SELECT") setCurrentView("GAME_SELECT");
-            else if (tab === "PROFILE") {
-              setProfileInitialTab("CAREER");
-              setCurrentView("PROFILE");
-            }
-          }}
-        />
-        <GlobalModals {...globalModalsProps} showCustomLobby={false} />
       </main>
     );
   }
@@ -1202,7 +926,6 @@ function CineXoxApp() {
           onSelectTab={(tab) => {
             if (tab === "HOME") setCurrentView("HOME");
             else if (tab === "GAME_SELECT") setCurrentView("GAME_SELECT");
-            else if (tab === "CUSTOM_ROOM") setCurrentView("CUSTOM_ROOM");
           }}
         />
         <MatchHistoryModal
@@ -1232,14 +955,11 @@ function CineXoxApp() {
         botStatusMessage={botStatusMessage}
         scoreX={scoreX}
         scoreO={scoreO}
-        scoreRarityX={scoreRarityX}
-        scoreRarityO={scoreRarityO}
         comboStreak={comboStreak}
         lastEarnedPoints={lastEarnedPoints}
         totalArcadeScore={totalArcadeScore}
         mode={mode}
         botDifficulty={botDifficulty}
-        customRoomCode={customRoomCode}
         profile={profile}
         muted={muted}
         hintMessage={hintMessage}
@@ -1259,10 +979,6 @@ function CineXoxApp() {
         onToggleMute={handleToggleMute}
         onHeaderReset={handleHeaderReset}
         onRequestExitGame={handleRequestExitGame}
-        onOpenQuests={() => {
-          audio.playSelect();
-          setShowQuests(true);
-        }}
         onOpenProfile={() => {
           audio.playSelect();
           setShowProfile(true);

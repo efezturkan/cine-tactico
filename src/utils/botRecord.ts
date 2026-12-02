@@ -7,7 +7,7 @@ export interface BotRecord {
   d: number;
 }
 
-const STORAGE_KEY = "cinexox_bot_records";
+const STORAGE_KEY = "crosscut_bot_records";
 
 export type BotRecordBook = Record<string, BotRecord>;
 
