@@ -41,3 +41,8 @@ Kanıt: `src/tests/release-bundle.test.ts` iOS çıktısında çevrimiçi kod, o
 | Cult Skoru | yayında | yüksek (çevrimdışı) |
 | Hızlı eşleşme / özel oda / açık oda | yerelde doğrulandı, Redis bekliyor | orta (App Review: çevrimiçi, kullanıcı adı) |
 | Davet bağlantısı | yerelde doğrulandı | düşük (Universal Links gerekir) |
+
+## Lansman ayarları (build-time)
+- App Store bağlantısı: iOS onayı gelince Vercel ortam değişkeni `NEXT_PUBLIC_APP_STORE_URL=https://apps.apple.com/...` verilip yeniden derlenir; alt bilgide "iOS uygulamasını indir" bağlantısı çıkar. Boşsa hiçbir şey çıkmaz. `next.config.js` yalnızca `https://apps.apple.com/` ile başlayan değeri kabul eder. Özellik bayrağı yok; iOS paketine girmez (rozet bileşeni web hedefinde).
+- Bot politikası tek yerde: `src/data/crawlerPolicy.json` (`trainingBots`, `scraperClients`, `allowedBots`). `robots.txt`, API'nin 403 listesi ve `vercel.json` içindeki kullanıcı ajanı yönlendirmesi buradan beslenir; `vercel.json` regex'i elle eşlenir, `e2e/tests/protection.spec.ts` ikisinin uyumunu denetler.
+- Sayfa düzeyinde hız sınırı statik CDN'de yoktur: Vercel Firewall'da (panel) "rate limit" kuralı önerilir; API'de bellek içi sınır vardır.
