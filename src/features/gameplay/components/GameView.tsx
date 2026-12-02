@@ -33,6 +33,7 @@ export interface GameViewProps {
   winner: PlayerSymbol | "DRAW" | null;
   winningLine: [number, number, number] | null;
   decidedByFotoFinish?: boolean;
+  /** Negatif değer = süresiz oda (sayaç ve çubuk gizlenir). */
   secondsRemaining: number;
   customShotClock: number;
   isBotThinking: boolean;
@@ -295,12 +296,12 @@ export function GameView(props: GameViewProps) {
             ) : props.winner === null ? (
               <div
                 className={`font-mono text-xs sm:text-sm font-bold tracking-[0.2em] pl-[0.2em] px-3 py-0.5 rounded-md border transition duration-300 ${
-                  props.secondsRemaining <= 3
+                  props.secondsRemaining >= 0 && props.secondsRemaining <= 3
                     ? "text-[#EB5258] border-[#EB5258]/40 bg-[#EB5258]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
                     : "text-[#D9A441] border-[#D9A441]/25 bg-[#14171D] shadow-[0_0_8px_rgba(217,164,65,0.08)]"
                 }`}
               >
-                00:{Math.max(0, Math.ceil(props.secondsRemaining)).toString().padStart(2, "0")}
+                {props.secondsRemaining < 0 ? "\u221E" : `00:${Math.max(0, Math.ceil(props.secondsRemaining)).toString().padStart(2, "0")}`}
               </div>
             ) : null}
           </div>
@@ -365,7 +366,7 @@ export function GameView(props: GameViewProps) {
           ) : (
             <>
               {/* İnce Süre Çubuğu (Son 3 saniyede kırmızıya döner) */}
-              {props.winner === null && (
+              {props.winner === null && props.secondsRemaining >= 0 && (
                 <div className="w-full max-w-sm h-1 bg-[#181B22] rounded-full overflow-hidden border border-white/5">
                   <div
                     className={`h-full transition-all duration-1000 ease-linear rounded-full ${
@@ -451,7 +452,7 @@ export function GameView(props: GameViewProps) {
           rowCrit={props.board.rows[Math.floor(props.activeCellIndex / 3)]}
           colCrit={props.board.cols[props.activeCellIndex % 3]}
           onSelectActor={props.onActorChosen}
-          secondsRemaining={props.secondsRemaining}
+          secondsRemaining={props.secondsRemaining < 0 ? undefined : props.secondsRemaining}
           shotClock={props.customShotClock || 12}
           errorMessage={props.movieSearchError}
         />
@@ -466,7 +467,7 @@ export function GameView(props: GameViewProps) {
           contentPool={props.contentPool}
           errorMessage={props.movieSearchError}
           targetOccupant={props.cells[props.activeCellIndex]}
-          secondsRemaining={props.secondsRemaining}
+          secondsRemaining={props.secondsRemaining < 0 ? undefined : props.secondsRemaining}
           shotClock={props.customShotClock || 12}
         />
       ) : null}

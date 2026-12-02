@@ -1,5 +1,5 @@
 "use client";
-import type { JoinResponse, MoveResponse, OnlineMode, PublicMatch } from "./protocol";
+import type { JoinResponse, MoveResponse, OnlineMode, PublicMatch, PublicRoom, RoomSettings } from "../shared/protocol";
 
 const PID_KEY = "crosscut_guest_pid";
 
@@ -27,7 +27,12 @@ async function call<T>(op: string, init?: { body?: Record<string, unknown>; quer
     body: init?.body ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(String(res.status));
+  if (!res.ok) {
+    // Sunucunun kısa hata kodu ("room-gone", "room-full", "room-self"...) ya da HTTP durumu
+    let code = String(res.status);
+    try { const j = (await res.json()) as { error?: string }; if (j.error) code = j.error; } catch { /* gövde yok */ }
+    throw new Error(code);
+  }
   return (await res.json()) as T;
 }
 
@@ -35,10 +40,12 @@ export const online = {
   join: (name: string, mode: OnlineMode) => call<JoinResponse>("join", { body: { pid: guestPid(), name, mode } }),
   status: (name: string, mode?: OnlineMode) =>
     call<JoinResponse>("status", { query: { pid: guestPid(), name, ...(mode ? { mode } : {}) } }),
-  roomCreate: (name: string, mode: OnlineMode) => call<{ status: "waiting"; code: string }>("room-create", { body: { pid: guestPid(), name, mode } }),
+  roomCreate: (name: string, cfg: RoomSettings, isPublic: boolean) =>
+    call<{ status: "waiting"; code: string }>("room-create", { body: { pid: guestPid(), name, ...cfg, public: isPublic } }),
+  roomsList: () => call<{ rooms: PublicRoom[] }>("rooms-list", { query: { pid: guestPid() } }),
   roomJoin: (name: string, code: string) => call<JoinResponse>("room-join", { body: { pid: guestPid(), name, code } }),
   leave: () => call<{ ok: boolean }>("leave", { body: { pid: guestPid() } }),
   match: (id: string) => call<PublicMatch>("match", { query: { pid: guestPid(), id } }),
-  move: (id: string, cell: number, movieId: string) => call<MoveResponse>("move", { body: { pid: guestPid(), id, cell, movieId } }),
+  move: (id: string, cell: number, answer: string) => call<MoveResponse>("move", { body: { pid: guestPid(), id, cell, answer } }),
   forfeit: (id: string) => call<unknown>("forfeit", { body: { pid: guestPid(), id } }),
 };

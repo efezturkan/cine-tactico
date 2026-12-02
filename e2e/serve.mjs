@@ -20,6 +20,7 @@ http.createServer(async (req, res) => {
     } catch (e) { res.writeHead(500); return res.end(String(e)); }
   }
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (/^\/room\/[A-Za-z0-9]{6}$/.test(p)) p = "/room"; // vercel.json: /room/:code -> /room
   const cands = [p, p + ".html", path.join(p, "index.html")];
   for (const c of cands) {
     const f = path.join(ROOT, c);

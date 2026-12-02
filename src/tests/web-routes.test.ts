@@ -46,5 +46,9 @@ for (const n of ["CLASSIC", "REVERSE", "CONCEPT", "BOARDS", "PROFILE", "ARCHIVE"
 const titles = new Set(["CLASSIC", "REVERSE", "CONCEPT", "BOARDS", "PROFILE", "ARCHIVE", "STATS", "DAILY"].map(n => getRouteMeta({ name: n as never }).title));
 assert(titles.size === 8, "başlıklar benzersiz");
 
+assert(parseRoute("/room")?.name === "ROOM" && !parseRoute("/room")?.code, "/room kodsuz oda sayfası");
+assert(parseRoute("/room/k7m2pq")?.code === "K7M2PQ", "/room/KOD kodu büyük harfe çevirir");
+assert(parseRoute("/room/AB") === null && parseRoute("/room/ABC123/x") === null, "geçersiz oda yolu tanınmaz");
+assert(routeToPath({ name: "ROOM", code: "K7M2PQ" }) === "/room/K7M2PQ", "oda yolu geri çevrilir");
 console.log(`\nWEB ROUTES RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);

@@ -47,6 +47,10 @@
     {
       "source": "/daily/:edition(\\d+)",
       "destination": "/daily"
+    },
+    {
+      "source": "/room/:code",
+      "destination": "/room"
     }
   ],
   "functions": {

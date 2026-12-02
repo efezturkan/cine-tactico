@@ -125,6 +125,16 @@ export default function PrivacyPage() {
                 Film ve oyuncu kesişim verileri kamusal olgusal kayıtlardan (Wikidata, CC0 1.0) derlenir. Gömülü yazı tipleri (Inter, Newsreader, Barlow Condensed) SIL Open Font License 1.1 kapsamındadır.
               </p>
             </section>
+            {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+              <section data-testid="privacy-online">
+                <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Çevrimiçi oyun (yalnızca web sürümü)
+                </h2>
+                <p>
+                  Web&apos;de hızlı eşleşme ya da özel/açık oda kullanırsan, yazdığın takma ad, tarayıcında rastgele üretilen anonim bir kimliğin özeti, oda ayarların ve maç hamlelerin maç boyunca sunucuda (Vercel ve Upstash Redis) tutulur. Hesap, e-posta, konum veya reklam kimliği yoktur. Oda en çok 15 dakika, maç kaydı en çok 30 dakika sonra kendiliğinden silinir. Kötüye kullanımı sınırlamak için IP adresin yalnızca 10 saniyelik bir istek sayacı anahtarı olarak tutulur. Çevrimiçi oynamazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulaması çevrimdışıdır ve bunların hiçbirini içermez.
+                </p>
+              </section>
+            )}
           </>
         ) : (
           <>
@@ -175,6 +185,16 @@ export default function PrivacyPage() {
                 Factual film and cast metadata is compiled from public records (Wikidata, CC0 1.0). Bundled fonts (Inter, Newsreader, Barlow Condensed) are licensed under the SIL Open Font License 1.1.
               </p>
             </section>
+            {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+              <section data-testid="privacy-online">
+                <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Online play (web version only)
+                </h2>
+                <p>
+                  If you use quick match or a private or public room on the web, your nickname, a hash of an anonymous random ID generated in your browser, the room settings and the match moves are kept on a server (Vercel and Upstash Redis) while the match runs. There is no account, email, location or advertising ID. Rooms delete themselves after 15 minutes at most and match records after 30 minutes. To limit abuse your IP address is kept only as a 10-second request-counter key. If you do not play online, none of this is sent. The iOS app is offline and contains none of it.
+                </p>
+              </section>
+            )}
           </>
         )}
 

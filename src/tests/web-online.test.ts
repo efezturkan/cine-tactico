@@ -1,8 +1,8 @@
-import { handle } from "../web/online/handler";
-import { memoryStore } from "../web/online/store";
-import { findMatchingMovies } from "../core";
-import { SHOT_CLOCK_MS } from "../web/online/protocol";
-import type { PublicMatch } from "../web/online/protocol";
+import { handle } from "../web/online/server/handler";
+import { memoryStore } from "../web/online/server/store";
+import { findMatchingMovies, getSharedActors } from "../core";
+import { SHOT_CLOCK_MS } from "../web/online/shared/protocol";
+import type { PublicMatch } from "../web/online/shared/protocol";
 
 let passed = 0, failed = 0;
 function assert(c: boolean, m: string) { if (c) { passed++; console.log(`  ✓ PASS: ${m}`); } else { failed++; console.error(`  ✗ FAIL: ${m}`); } }
@@ -102,7 +102,7 @@ async function main() {
   assert(m2.turn === "X" && Object.values(m2.attempts).some((a: any) => a.O), "süre aşımı rakibe bir hak yakar");
 
   // Kopuş: rakip hiç görünmezse maç düşer
-  T += 40_000;
+  T += 50_000;
   const g = (await call("match", "GET", { id: id2, pid: pidA })).body as PublicMatch;
   assert(g.winner !== null, "rakip kopunca maç sonuçlanır");
 
@@ -110,10 +110,10 @@ async function main() {
   const pidH = "d".repeat(32), pidG = "e".repeat(32), pidZ = "f".repeat(32);
   const rc = await call("room-create", "POST", { pid: pidH, name: "Hale", mode: "CLASSIC" });
   const code = rc.body.code as string;
-  assert(rc.body.status === "waiting" && /^[A-Z2-9]{5}$/.test(code), "oda kodu 5 karakter, karışan harf yok");
+  assert(rc.body.status === "waiting" && /^[A-Z2-9]{6}$/.test(code), "oda kodu 6 karakter, karışan harf yok");
   const selfJoin = await call("room-join", "POST", { pid: pidH, name: "Hale", code });
   assert(selfJoin.status === 409, "kurucu kendi odasına katılamaz");
-  const badRoom = await call("room-join", "POST", { pid: pidG, name: "Gül", code: "ZZZZZ" });
+  const badRoom = await call("room-join", "POST", { pid: pidG, name: "Gül", code: "ZZZZZZ" });
   assert(badRoom.status === 404, "olmayan oda 404");
   const rj = await call("room-join", "POST", { pid: pidG, name: "Gül", code: code.toLowerCase() });
   assert(rj.body.status === "matched", "kodla katılan eşleşir (küçük harf de olur)");
@@ -122,11 +122,66 @@ async function main() {
   const rm = (await call("match", "GET", { id: rj.body.matchId, pid: pidH })).body as PublicMatch;
   assert(rm.me === "X" && rm.names.X === "Hale" && rm.names.O === "Gül", "kurucu X, katılan O");
   const again = await call("room-join", "POST", { pid: pidZ, name: "Zeki", code });
-  assert(again.status === 404, "dolu oda ikinci kişiye kapalı");
+  assert(again.status === 410 && again.body.error === "room-full", "dolu oda ikinci kişiye 410 room-full");
   const rc2 = await call("room-create", "POST", { pid: pidZ, name: "Zeki", mode: "CLASSIC" });
   await call("leave", "POST", { pid: pidZ });
   const gone = await call("room-join", "POST", { pid: pidG, name: "Gül", code: rc2.body.code });
-  assert(gone.status === 404, "kurucu vazgeçince oda kapanır");
+  assert(gone.status === 404 && gone.body.error === "room-gone", "kurucu vazgeçince oda kapanır");
+
+  // Oda ayarları: 3 seçenek, beyaz liste, açık oda listesi, süresiz oda, Ters Kadraj
+  const pidP = "1".repeat(32), pidQ = "2".repeat(32), pidR = "3".repeat(32), pidS = "4".repeat(32);
+  const pub = await call("room-create", "POST", { pid: pidP, name: "Pınar", mode: "CLASSIC", lane: "CAYLAK", clock: 30, public: true });
+  const priv = await call("room-create", "POST", { pid: pidR, name: "Rıza", mode: "REVERSE_CAST", lane: "SINEFIL", clock: 0, public: false });
+  const list = await call("rooms-list", "GET", { pid: pidQ });
+  const rooms = list.body.rooms as { code: string; clock: number; lane: string; mode: string }[];
+  assert(rooms.some((r) => r.code === pub.body.code && r.clock === 30 && r.lane === "CAYLAK"), "açık oda listede ayarlarıyla görünür");
+  assert(!rooms.some((r) => r.code === priv.body.code), "özel oda listede görünmez");
+  const own = await call("rooms-list", "GET", { pid: pidP });
+  assert(!(own.body.rooms as { code: string }[]).some((r) => r.code === pub.body.code), "kurucu kendi odasını listede görmez");
+  const jp = await call("room-join", "POST", { pid: pidQ, name: "Kaan", code: pub.body.code });
+  const mp = (await call("match", "GET", { id: jp.body.matchId, pid: pidQ })).body as PublicMatch;
+  assert(mp.clockMs === 30_000 && mp.board.boardMode !== "REVERSE_CAST", "30 sn'lik klasik oda");
+  const listAfter = await call("rooms-list", "GET", { pid: pidS });
+  assert(!(listAfter.body.rooms as { code: string }[]).some((r) => r.code === pub.body.code), "dolan oda listeden düşer");
+  const junk = await call("room-create", "POST", { pid: pidS, name: "Sel", mode: "HACK", lane: "X", clock: 5, public: "yes" });
+  const jj = await call("room-join", "POST", { pid: pidP, name: "Pınar", code: junk.body.code });
+  const mj = (await call("match", "GET", { id: jj.body.matchId, pid: pidP })).body as PublicMatch;
+  assert(mj.clockMs === 60_000 && mj.board.boardMode !== "REVERSE_CAST", "geçersiz ayar varsayılana düşer (60 sn, klasik)");
+  const jr = await call("room-join", "POST", { pid: pidQ, name: "Kaan", code: priv.body.code });
+  const mr = (await call("match", "GET", { id: jr.body.matchId, pid: pidR })).body as PublicMatch;
+  assert(mr.clockMs === 0 && mr.deadline === 0 && mr.board.boardMode === "REVERSE_CAST", "süresiz Ters Kadraj odası");
+  T += 600_000;
+  const still = (await call("match", "GET", { id: jr.body.matchId, pid: pidR })).body as PublicMatch;
+  assert(still.winner === null || still.endedBy === "abandoned", "süresiz odada süre aşımı hak yakmaz (yalnızca kopuşla biter)");
+  // Ters Kadraj: oyuncu adı sunucuda doğrulanır
+  const r0 = mr.board.rows[0], c0 = mr.board.cols[0];
+  const shared = getSharedActors(r0.value, c0.value);
+  const fresh = await call("room-create", "POST", { pid: pidS, name: "Sel", mode: "REVERSE_CAST", lane: "SEYIRCI", clock: 60, public: false });
+  const fj = await call("room-join", "POST", { pid: pidR, name: "Rıza", code: fresh.body.code });
+  const fm = (await call("match", "GET", { id: fj.body.matchId, pid: pidS })).body as PublicMatch;
+  const sh = getSharedActors(fm.board.rows[0].value, fm.board.cols[0].value);
+  const badActor = await call("move", "POST", { id: fj.body.matchId, pid: pidS, cell: 0, answer: "Olmayan Oyuncu Adi" });
+  assert(badActor.body.ok === false && badActor.body.code === "wrong", "Ters Kadraj: yanlış oyuncu reddedilir");
+  if (sh.length > 0) {
+    const okTurn = (await call("match", "GET", { id: fj.body.matchId, pid: pidS })).body as PublicMatch;
+    const mover = okTurn.turn === "X" ? pidS : pidR;
+    const good = await call("move", "POST", { id: fj.body.matchId, pid: mover, cell: 0, answer: sh[0] });
+    assert(good.body.ok === true && good.body.match.cells[0]?.actor === sh[0], "Ters Kadraj: ortak oyuncu kabul edilir");
+  }
+  void shared;
+
+  // Platformdan bağımsızlık: shared/ ve server/ tarayıcı API'si kullanmaz (yalnız client/ kullanır)
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = path.resolve(__dirname, "../web/online");
+  const leaks: string[] = [];
+  for (const dir of ["shared", "server"]) {
+    for (const f of fs.readdirSync(path.join(root, dir))) {
+      const code = fs.readFileSync(path.join(root, dir, f), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+      if (/\b(window|document|localStorage|sessionStorage|navigator)\b/.test(code)) leaks.push(`${dir}/${f}`);
+    }
+  }
+  assert(leaks.length === 0, `shared/ ve server/ tarayıcıya bağlı değil${leaks.length ? " (" + leaks.join(", ") + ")" : ""}`);
 
   // Hız sınırı
   const rl = memoryStore();

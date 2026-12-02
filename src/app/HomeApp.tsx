@@ -43,7 +43,7 @@ import { ArchiveView } from "@/web/components/ArchiveView";
 import { StatsView } from "@/web/components/StatsView";
 import { useWebDialogs } from "@/web/useWebDialogs";
 import { useTabPresence } from "@/web/useTabPresence";
-import { OnlineGame } from "@/web/online/OnlineGame";
+import { OnlineGame } from "@/web/online/client/OnlineGame";
 import { LanguageProvider, useTranslation } from "@/i18n";
 import { resolveInitialLocale, LOCALE_STORAGE_KEY } from "@/i18n/LanguageContext";
 
@@ -146,7 +146,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     try {
       const sp = new URLSearchParams(window.location.search);
       const code = (sp.get("oda") || sp.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (code.length === 5) {
+      if (code.length === 6) {
         setInviteRoom(code);
         setCurrentView("ONLINE");
         window.history.replaceState(null, "", window.location.pathname);
@@ -890,6 +890,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         window.history.replaceState(null, "", "/archive");
         setCurrentView("ARCHIVE");
       }
+    } else if (route.name === "ROOM") {
+      // /room/[KOD]: davet bağlantısı, doğrudan odaya katıl; kodsuz /room online lobiyi açar
+      // Statik sayfa kodsuz /room'dur (Vercel /room/:code adresini buraya yeniden yazar): kodu adres çubuğundan oku
+      const code = route.code ?? parseRoute(window.location.pathname)?.code;
+      if (code) setInviteRoom(code);
+      setCurrentView("ONLINE");
     } else if (route.name === "ARCHIVE") setCurrentView("ARCHIVE");
     else if (route.name === "STATS") setCurrentView("STATS");
     // eslint-disable-next-line react-hooks/exhaustive-deps

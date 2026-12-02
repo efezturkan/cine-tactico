@@ -5,12 +5,13 @@ import { GameView } from "@/features/gameplay/components/GameView";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
-import { calculateCellRarity, findMatchingMovies } from "@/core";
+import { calculateCellRarity, calculateActorRarity, findMatchingMovies } from "@/core";
 import type { CellAnswer, Movie, PlayerSymbol } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
-import { CLOCK_GRACE_MS, POLL_MS, SHOT_CLOCK_MS, OnlineMode, PublicMatch, Side, WireCell } from "./protocol";
+import { OnlineLobby, loadNick, saveNick, MODE_LABEL, LANE_LABEL, clockLabel } from "./OnlineLobby";
+import { CLOCK_GRACE_MS, POLL_MS, DEFAULT_ROOM, DISCONNECT_S, OnlineMode, PublicMatch, RoomSettings, Side, WireCell } from "../shared/protocol";
 
 const flip = (s: Side): PlayerSymbol => s as PlayerSymbol;
 
@@ -27,7 +28,7 @@ interface Props {
   initialRoom?: string;
 }
 
-type Intent = { kind: "choose" } | { kind: "quick" } | { kind: "create" } | { kind: "join"; code: string };
+type Intent = { kind: "choose" } | { kind: "quick" } | { kind: "create"; cfg: RoomSettings; pub: boolean } | { kind: "join"; code: string };
 
 /**
  * Misafir online maç: eşleşme + sunucu hakemli oyun.
@@ -37,9 +38,8 @@ export function OnlineGame(props: Props) {
   const { dict, locale } = useTranslation();
   const isEn = locale === "en";
   const [intent, setIntent] = useState<Intent>(() => (props.initialRoom ? { kind: "join", code: props.initialRoom } : { kind: "choose" }));
-  const [codeInput, setCodeInput] = useState("");
   const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [errKind, setErrKind] = useState<"net" | "room-gone" | "room-self">("net");
+  const [errKind, setErrKind] = useState<"net" | "room-gone" | "room-full" | "room-self">("net");
   const [copied, setCopied] = useState(false);
   const [phase, setPhase] = useState<"searching" | "playing" | "error">("searching");
   const [waited, setWaited] = useState(0);
@@ -54,7 +54,10 @@ export function OnlineGame(props: Props) {
   const [searchEpoch, setSearchEpoch] = useState(0);
   const matchIdRef = useRef<string | null>(null);
   const busyRef = useRef(false);
-  const name = props.profile.username || "Guest";
+  const [name, setNameState] = useState<string>(() => loadNick());
+  const setName = (n: string) => { setNameState(n); saveNick(n); };
+  // Boş bırakılırsa rastgele sinema takma adı kalır (loadNick zaten bir ad üretir)
+  const playName = name.trim() || "Guest";
 
   // ── 1. Eşleşme: hızlı sıra ya da özel oda; 1 sn'de bir durum sor ──────────────────
   useEffect(() => {
@@ -83,30 +86,30 @@ export function OnlineGame(props: Props) {
     const poll = (withMode: boolean) => {
       timer = setInterval(() => {
         setWaited(Math.floor((Date.now() - started) / 1000));
-        online.status(name, withMode ? props.mode : undefined).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
+        online.status(playName, withMode ? props.mode : undefined).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
       }, POLL_MS);
     };
     const fail = (e: unknown) => {
       if (dead) return;
       const msg = String((e as Error)?.message ?? "");
-      setErrKind(msg === "404" ? "room-gone" : msg === "409" ? "room-self" : "net");
+      setErrKind(msg === "room-gone" || msg === "404" ? "room-gone" : msg === "room-full" ? "room-full" : msg === "room-self" ? "room-self" : "net");
       setPhase("error");
     };
 
     if (intent.kind === "quick") {
-      online.join(name, props.mode).then((r) => {
+      online.join(playName, props.mode).then((r) => {
         if (dead) return;
         if (r.status === "matched") return matched(r.matchId);
         poll(true);
       }).catch(fail);
     } else if (intent.kind === "create") {
-      online.roomCreate(name, props.mode).then((r) => {
+      online.roomCreate(playName, intent.cfg, intent.pub).then((r) => {
         if (dead) return;
         setRoomCode(r.code);
         poll(false);
       }).catch(fail);
     } else {
-      online.roomJoin(name, intent.code).then((r) => {
+      online.roomJoin(playName, intent.code).then((r) => {
         if (dead) return;
         if (r.status === "matched") matched(r.matchId);
       }).catch(fail);
@@ -117,7 +120,7 @@ export function OnlineGame(props: Props) {
       if (timer) clearInterval(timer);
       if (!matchIdRef.current) void online.leave().catch(() => {});
     };
-  }, [name, props.mode, searchEpoch, intent]);
+  }, [playName, props.mode, searchEpoch, intent]);
 
   // ── 2. Maç: 1 sn'de bir sunucu durumu; bitince durur ─────────────────────────────
   useEffect(() => {
@@ -148,17 +151,24 @@ export function OnlineGame(props: Props) {
     return match.cells.map((c: WireCell | null, i: number) => {
       if (!c) return null;
       if (c.by === "NEUTRAL") return { movie: MOVIES_DATABASE[0], answeredBy: "NEUTRAL", timestamp: 0, isLockedNeutral: true } as CellAnswer;
-      const movie = MOVIES_DATABASE.find((m) => m.id === c.movieId) ?? MOVIES_DATABASE[0];
       const row = match.board.rows[Math.floor(i / 3)], col = match.board.cols[i % 3];
+      if (c.actor) {
+        const ar = calculateActorRarity(c.actor, row.value, col.value);
+        const fake = { id: `actor_${i}`, title: c.actor, year: 0, director: "Ortak Aktör", cast: [c.actor], genres: [], hasOscar: false } as Movie;
+        return { movie: fake, actorName: c.actor, answeredBy: view(c.by) as PlayerSymbol, timestamp: i, rarityTier: ar.tier, rarityScore: c.rarityScore, pointsEarned: c.points } as CellAnswer;
+      }
+      const movie = MOVIES_DATABASE.find((m) => m.id === c.movieId) ?? MOVIES_DATABASE[0];
       const rar = calculateCellRarity(movie, findMatchingMovies(row, col, undefined, "FILM"));
       return { movie, answeredBy: view(c.by) as PlayerSymbol, timestamp: i, rarityTier: rar.tier, rarityScore: c.rarityScore, pointsEarned: c.points } as CellAnswer;
     });
   }, [match, view]);
 
   const seconds = useMemo(() => {
-    if (!match || match.winner !== null || intro) return SHOT_CLOCK_MS / 1000;
+    if (match && match.clockMs === 0) return -1; // süresiz oda
+    const full = (match?.clockMs ?? 12_000) / 1000;
+    if (!match || match.winner !== null || intro) return full;
     const left = match.deadline - CLOCK_GRACE_MS - (Date.now() + skew);
-    return Math.max(0, Math.min(SHOT_CLOCK_MS / 1000, Math.ceil(left / 1000)));
+    return Math.max(0, Math.min(full, Math.ceil(left / 1000)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [match, skew, tick, intro]);
 
@@ -189,11 +199,11 @@ export function OnlineGame(props: Props) {
     setActiveCell(i);
   };
 
-  const onMovieChosen = (movie: Movie) => {
+  const submitAnswer = (answer: string) => {
     if (!match || activeCell === null || busyRef.current) return;
     const cell = activeCell;
     busyRef.current = true;
-    online.move(match.id, cell, movie.id).then((r) => {
+    online.move(match.id, cell, answer).then((r) => {
       setSkew(r.match.serverNow - Date.now());
       setMatch(r.match);
       setActiveCell(null);
@@ -205,12 +215,14 @@ export function OnlineGame(props: Props) {
     }).catch(() => transientHint(isEn ? "Connection lost. Retrying." : "Bağlantı koptu, yeniden deneniyor.")).finally(() => { busyRef.current = false; });
   };
 
+  const onMovieChosen = (movie: Movie) => submitAnswer(movie.id);
+
   const leave = () => {
     if (matchIdRef.current && match && match.winner === null) void online.forfeit(matchIdRef.current).catch(() => {});
     props.onExit();
   };
 
-  const inviteUrl = roomCode && typeof window !== "undefined" ? `${window.location.origin}/?oda=${roomCode}` : "";
+  const inviteUrl = roomCode && typeof window !== "undefined" ? `${window.location.origin}/room/${roomCode}` : "";
   const shareInvite = async () => {
     const text = isEn ? `Play Crosscut with me: ${inviteUrl}` : `Crosscut'ta bana karşı oyna: ${inviteUrl}`;
     try {
@@ -220,35 +232,19 @@ export function OnlineGame(props: Props) {
       window.setTimeout(() => setCopied(false), 2000);
     } catch { /* kullanıcı paylaşımı kapattı */ }
   };
-  const goJoin = () => {
-    const c = codeInput.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (c.length === 5) setIntent({ kind: "join", code: c });
-  };
 
-  // ── Seçim ekranı ────────────────────────────────────────────────────────────
+  // ── Lobi: takma ad, hızlı eşleşme, oda kur, açık odalar, kodla katıl ─────────────
   if (intent.kind === "choose") {
     return (
-      <main className="h-app w-full flex flex-col items-center justify-center px-6 text-center bg-[#0B0D12] text-[#E8E6E1] overflow-y-auto" data-testid="online-choose">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">{isEn ? "Play online" : "Online oyna"}</h1>
-        <p className="mt-3 text-sm text-[#A5A8B0] max-w-sm text-pretty">{isEn ? `Playing as ${name}. No account needed.` : `${name} olarak oynuyorsun. Hesap gerekmez.`}</p>
-        <div className="mt-8 w-full max-w-xs flex flex-col gap-3">
-          <Button variant="primary" onClick={() => setIntent({ kind: "quick" })} data-testid="online-quick">{isEn ? "Quick match" : "Hızlı eşleş"}</Button>
-          <Button variant="secondary" onClick={() => setIntent({ kind: "create" })} data-testid="online-create-room">{isEn ? "Create a private room" : "Özel oda kur"}</Button>
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); goJoin(); }}>
-            <input
-              value={codeInput}
-              onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5))}
-              placeholder={isEn ? "Room code" : "Oda kodu"}
-              aria-label={isEn ? "Room code" : "Oda kodu"}
-              autoComplete="off" autoCapitalize="characters" spellCheck={false} inputMode="text"
-              className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-center font-mono tracking-[0.3em] uppercase text-[#E8E6E1] placeholder:tracking-normal placeholder:text-[#A5A8B0]"
-              data-testid="online-code-input"
-            />
-            <Button variant="secondary" type="submit" disabled={codeInput.length !== 5} data-testid="online-join-room">{isEn ? "Join" : "Katıl"}</Button>
-          </form>
-          <Button variant="inline" onClick={props.onExit} data-testid="online-cancel">{isEn ? "Back" : "Geri"}</Button>
-        </div>
-      </main>
+      <OnlineLobby
+        isEn={isEn}
+        name={name}
+        onName={setName}
+        onQuick={() => setIntent({ kind: "quick" })}
+        onCreate={(cfg, pub) => setIntent({ kind: "create", cfg, pub })}
+        onJoin={(code) => setIntent({ kind: "join", code })}
+        onExit={props.onExit}
+      />
     );
   }
 
@@ -258,7 +254,8 @@ export function OnlineGame(props: Props) {
       <main className="h-app w-full flex flex-col items-center justify-center px-6 text-center bg-[#0B0D12] text-[#E8E6E1]" data-testid="online-lobby">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">
           {phase === "error"
-            ? errKind === "room-gone" ? (isEn ? "Room not found" : "Oda bulunamadı")
+            ? errKind === "room-gone" ? (isEn ? "Room expired" : "Oda süresi doldu")
+            : errKind === "room-full" ? (isEn ? "Room is full (2/2)" : "Oda dolu (2/2)")
             : errKind === "room-self" ? (isEn ? "That's your own room" : "Bu senin odan")
             : (isEn ? "Can't reach the arena" : "Arenaya ulaşılamıyor")
             : intent.kind === "create" ? (isEn ? "Send this to your friend" : "Arkadaşına gönder")
@@ -267,18 +264,25 @@ export function OnlineGame(props: Props) {
         </h1>
         <p className="mt-3 text-sm text-[#A5A8B0] max-w-sm text-pretty">
           {phase === "error" && errKind === "room-gone"
-            ? isEn ? "The code is wrong, the room is full, or the invite expired (15 min)." : "Kod yanlış, oda dolu ya da davetin süresi doldu (15 dk)."
+            ? isEn ? "The code is wrong, the host left, or the invite expired (15 min)." : "Kod yanlış, kurucu ayrıldı ya da davetin süresi doldu (15 dk)."
+            : phase === "error" && errKind === "room-full"
+            ? isEn ? "Someone already joined this room." : "Bu odaya başka biri çoktan katıldı."
             : phase === "error" && errKind === "room-self"
             ? isEn ? "Open the link on your friend's device." : "Bağlantıyı arkadaşının cihazında aç."
             : phase === "error"
             ? isEn ? "The connection failed. Check your network and try again, or play the bot." : "Bağlantı kurulamadı. Ağını kontrol edip yeniden dene ya da botla oyna."
-            : isEn ? `Playing as ${name}. No account needed.` : `${name} olarak oynuyorsun. Hesap gerekmez.`}
+            : isEn ? `Playing as ${playName}. No account needed.` : `${playName} olarak oynuyorsun. Hesap gerekmez.`}
         </p>
         {phase === "searching" && intent.kind === "create" && roomCode && (
           <div className="mt-6 flex flex-col items-center gap-3" data-testid="online-room">
             <p className="font-mono text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">{roomCode}</p>
             <p className="text-xs text-[#A5A8B0] break-all max-w-xs" data-testid="online-room-link">{inviteUrl}</p>
             <Button variant="primary" onClick={shareInvite} data-testid="online-share">{copied ? (isEn ? "Link copied" : "Bağlantı kopyalandı") : isEn ? "Share invite link" : "Davet bağlantısını paylaş"}</Button>
+            <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
+              {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
+              {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
+              {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
+            </p>
             <p className="text-sm text-[#A5A8B0]">{isEn ? "Waiting for your friend…" : "Arkadaşın bekleniyor…"}</p>
           </div>
         )}
@@ -288,9 +292,11 @@ export function OnlineGame(props: Props) {
           </p>
         )}
         <div className="mt-8 w-full max-w-xs flex flex-col gap-3">
-          {phase === "error" && (
+          {phase === "error" && (errKind === "room-gone" || errKind === "room-full" || errKind === "room-self") ? (
+            <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create a new room" : "Yeni oda kur"}</Button>
+          ) : phase === "error" ? (
             <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
-          )}
+          ) : null}
           {intent.kind === "quick" && (phase === "error" || waited >= 20) && (
             <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">{isEn ? "Play the bot now" : "Şimdi botla oyna"}</Button>
           )}
@@ -325,7 +331,7 @@ export function OnlineGame(props: Props) {
       winningLine={match.winningLine}
       decidedByFotoFinish={match.decidedByFotoFinish}
       secondsRemaining={seconds}
-      customShotClock={SHOT_CLOCK_MS / 1000}
+      customShotClock={(match.clockMs || 60_000) / 1000}
       isBotThinking={false}
       botStatusMessage=""
       scoreX={me === "X" ? match.scoreX : match.scoreO}
@@ -363,7 +369,7 @@ export function OnlineGame(props: Props) {
       onCellSelect={onCellSelect}
       onCloseSearchModal={() => setActiveCell(null)}
       onMovieChosen={onMovieChosen}
-      onActorChosen={() => {}}
+      onActorChosen={(actor: string) => submitAnswer(actor)}
       onResolveGoldenReelAnswer={() => ({ success: false })}
       onResolveGoldenReelTimeout={() => {}}
       onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : setIntent({ kind: "choose" }))}

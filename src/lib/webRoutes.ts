@@ -14,12 +14,15 @@ export type WebRouteName =
   | "PROFILE"
   | "DAILY"
   | "ARCHIVE"
-  | "STATS";
+  | "STATS"
+  | "ROOM";
 
 export interface WebRoute {
   name: WebRouteName;
   /** Yalnızca DAILY: /daily/[n] sayısı (yoksa bugün). */
   edition?: number;
+  /** Yalnızca ROOM: /room/[kod] davet kodu (yoksa boş oda sayfası). */
+  code?: string;
 }
 
 /** Lansman günü UTC 2026-11-05 = NO.1 (dateUtils.getDailyEditionNumber ile aynı). */
@@ -48,6 +51,7 @@ const SIMPLE: Record<string, WebRouteName> = {
   daily: "DAILY",
   archive: "ARCHIVE",
   stats: "STATS",
+  room: "ROOM",
 };
 
 /** Yol adını rotaya çevirir; tanınmayan yol null (çağıran ana sayfaya düşer). */
@@ -58,6 +62,9 @@ export function parseRoute(pathname: string): WebRoute | null {
   if (parts.length === 1 && SIMPLE[parts[0]]) return { name: SIMPLE[parts[0]] };
   if (parts.length === 2 && parts[0] === "daily" && /^[1-9]\d{0,3}$/.test(parts[1])) {
     return { name: "DAILY", edition: Number(parts[1]) };
+  }
+  if (parts.length === 2 && parts[0] === "room" && /^[A-Za-z0-9]{6}$/.test(parts[1])) {
+    return { name: "ROOM", code: parts[1].toUpperCase() };
   }
   return null;
 }
@@ -72,6 +79,7 @@ export function routeToPath(route: WebRoute): string {
     case "PROFILE": return "/profile";
     case "ARCHIVE": return "/archive";
     case "STATS": return "/stats";
+    case "ROOM": return route.code ? `/room/${route.code}` : "/room";
     case "DAILY": return route.edition ? `/daily/${route.edition}` : "/daily";
   }
 }
@@ -152,6 +160,12 @@ export function getRouteMeta(route: WebRoute): RouteMeta {
         crumb: "Stats",
         title: `Your stats: streaks, win rate and Cult Score | ${base}`,
         description: "Your Crosscut stats on this device: matches, win rate, current and longest daily streak, average Cult Score.",
+      };
+    case "ROOM":
+      return {
+        crumb: "Private room",
+        title: `Join a private room | ${base}`,
+        description: "Open invite link for a Crosscut private room. Play a friend head to head in the browser, no account needed.",
       };
     case "DAILY":
       return route.edition

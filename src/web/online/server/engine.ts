@@ -9,6 +9,9 @@ import {
   validateMove,
   findMatchingMovies,
   calculateCellRarity,
+  calculateActorRarity,
+  validateActorIntersection,
+  normalizeActorName,
   evaluateOutcome,
   registerFailedAttempt,
   hasPlayerTriedCell,
@@ -17,7 +20,7 @@ import {
 } from "@/core";
 import type { Movie } from "@/core";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
-import { CLOCK_GRACE_MS, SHOT_CLOCK_MS, Side, WireCell, PublicMatch, OnlineMode } from "./protocol";
+import { CLOCK_GRACE_MS, SHOT_CLOCK_MS, Side, WireCell, PublicMatch, OnlineMode, Lane } from "../shared/protocol";
 
 export interface MatchState {
   id: string;
@@ -31,7 +34,11 @@ export interface MatchState {
   usedMovieIds: string[];
   rarity: { X: number; O: number };
   turn: Side;
+  /** Bu turun bitişi (ms); 0 = süresiz */
   deadline: number;
+  /** Hamle süresi ms; 0 = süresiz oda */
+  clockMs: number;
+  lane: Lane | null;
   winner: Side | "DRAW" | null;
   winningLine: [number, number, number] | null;
   decidedByFotoFinish: boolean;
@@ -43,6 +50,7 @@ export interface MatchState {
 }
 
 const other = (s: Side): Side => (s === "X" ? "O" : "X");
+const nextDeadline = (clockMs: number, now: number) => (clockMs === 0 ? 0 : now + clockMs + CLOCK_GRACE_MS);
 
 function movieById(id: string): Movie | undefined {
   return MOVIES_DATABASE.find((m) => m.id === id);
@@ -53,6 +61,9 @@ function toCellAnswers(cells: (WireCell | null)[]): (CellAnswer | null)[] {
     if (!c) return null;
     if (c.by === "NEUTRAL") {
       return { movie: MOVIES_DATABASE[0], answeredBy: "NEUTRAL", timestamp: 0, isLockedNeutral: true } as CellAnswer;
+    }
+    if (c.actor) {
+      return { movie: { id: `actor_${i}`, title: c.actor, year: 0, director: "", cast: [c.actor], genres: [], hasOscar: false }, actorName: c.actor, answeredBy: c.by, timestamp: i, rarityScore: c.rarityScore, pointsEarned: c.points } as CellAnswer;
     }
     const movie = (c.movieId && movieById(c.movieId)) || MOVIES_DATABASE[0];
     return { movie, answeredBy: c.by, timestamp: i, rarityScore: c.rarityScore, pointsEarned: c.points } as CellAnswer;
@@ -66,7 +77,11 @@ export function createMatch(args: {
   x: { name: string; authHash: string };
   o: { name: string; authHash: string };
   now: number;
+  /** Hamle süresi ms (0 = süresiz); verilmezse hızlı eşleşmenin 12 sn'si */
+  clockMs?: number;
+  lane?: Lane | null;
 }): MatchState {
+  const clockMs = args.clockMs ?? SHOT_CLOCK_MS;
   return {
     id: args.id,
     mode: args.mode,
@@ -78,7 +93,9 @@ export function createMatch(args: {
     usedMovieIds: [],
     rarity: { X: 0, O: 0 },
     turn: "X",
-    deadline: args.now + SHOT_CLOCK_MS + CLOCK_GRACE_MS + 3000, // ilk tura giriş sayacı payı
+    deadline: clockMs === 0 ? 0 : args.now + clockMs + CLOCK_GRACE_MS + 3000, // ilk tura giriş sayacı payı
+    clockMs,
+    lane: args.lane ?? null,
     winner: null,
     winningLine: null,
     decidedByFotoFinish: false,
@@ -114,7 +131,7 @@ function burn(s: MatchState, cell: number, side: Side, now: number): MatchState 
   if (r.locked) cells[cell] = { by: "NEUTRAL", locked: true };
   let next: MatchState = { ...s, attempts: r.attempts, cells, version: s.version + 1 };
   if (r.locked) next = settle(next);
-  if (next.winner === null) next = { ...next, turn: other(side), deadline: now + SHOT_CLOCK_MS + CLOCK_GRACE_MS };
+  if (next.winner === null) next = { ...next, turn: other(side), deadline: nextDeadline(s.clockMs, now) };
   return next;
 }
 
@@ -129,7 +146,7 @@ export interface MoveResult {
 export function applyTimeouts(state: MatchState, now: number, rnd: () => number = Math.random): MatchState {
   let s = state;
   let guard = 0;
-  while (s.winner === null && now > s.deadline && guard++ < 20) {
+  while (s.winner === null && s.deadline > 0 && now > s.deadline && guard++ < 20) {
     const side = s.turn;
     const candidates = s.cells
       .map((c, i) => (c === null && !hasPlayerTriedCell(s.attempts, i, side as PlayerSymbol) ? i : -1))
@@ -147,18 +164,35 @@ export function applyTimeouts(state: MatchState, now: number, rnd: () => number 
   return s;
 }
 
-export function applyMove(state: MatchState, side: Side, cell: number, movieId: string, now: number): MoveResult {
+/** `answer`: klasik/konsept modda film kimliği, Ters Kadrajda yazılan oyuncu adı. */
+export function applyMove(state: MatchState, side: Side, cell: number, answer: string, now: number): MoveResult {
   let s = applyTimeouts(state, now);
   if (s.winner !== null) return { state: s, ok: false, code: "over" };
   if (s.turn !== side) return { state: s, ok: false, code: "turn" };
   if (!Number.isInteger(cell) || cell < 0 || cell > 8) return { state: s, ok: false, code: "bad" };
   if (s.cells[cell] !== null) return { state: s, ok: false, code: "taken" };
   if (hasPlayerTriedCell(s.attempts, cell, side as PlayerSymbol)) return { state: s, ok: false, code: "burned" };
-  const movie = movieById(movieId);
-  if (!movie) return { state: s, ok: false, code: "bad" };
-
   const row = s.board.rows[Math.floor(cell / 3)];
   const col = s.board.cols[cell % 3];
+
+  if (s.board.boardMode === "REVERSE_CAST") {
+    const input = String(answer ?? "").slice(0, 80);
+    const v = validateActorIntersection(input, row.value, col.value);
+    if (!v.isValid || !v.matchedActor) return { state: burn(s, cell, side, now), ok: false, code: "wrong" };
+    const key = "a:" + normalizeActorName(v.matchedActor);
+    if (s.usedMovieIds.includes(key)) return { state: burn(s, cell, side, now), ok: false, code: "used" };
+    const ar = calculateActorRarity(v.matchedActor, row.value, col.value);
+    const acells = [...s.cells];
+    acells[cell] = { by: side, actor: v.matchedActor, points: ar.totalPoints, rarityScore: ar.totalPoints };
+    s = { ...s, cells: acells, usedMovieIds: [...s.usedMovieIds, key], rarity: { ...s.rarity, [side]: s.rarity[side] + ar.totalPoints }, version: s.version + 1 };
+    s = settle(s);
+    if (s.winner === null) s = { ...s, turn: other(side), deadline: nextDeadline(s.clockMs, now) };
+    return { state: s, ok: true };
+  }
+
+  const movie = movieById(answer);
+  if (!movie) return { state: s, ok: false, code: "bad" };
+
   if (s.usedMovieIds.includes(movie.id) || !validateMove(movie, row, col)) {
     return { state: burn(s, cell, side, now), ok: false, code: s.usedMovieIds.includes(movie.id) ? "used" : "wrong" };
   }
@@ -174,7 +208,7 @@ export function applyMove(state: MatchState, side: Side, cell: number, movieId: 
     version: s.version + 1,
   };
   s = settle(s);
-  if (s.winner === null) s = { ...s, turn: other(side), deadline: now + SHOT_CLOCK_MS + CLOCK_GRACE_MS };
+  if (s.winner === null) s = { ...s, turn: other(side), deadline: nextDeadline(s.clockMs, now) };
   return { state: s, ok: true };
 }
 
@@ -196,6 +230,7 @@ export function toPublic(state: MatchState, me: Side, now: number): PublicMatch 
     usedMovieIds: state.usedMovieIds,
     turn: state.turn,
     deadline: state.deadline,
+    clockMs: state.clockMs,
     serverNow: now,
     winner: state.winner,
     winningLine: state.winningLine,

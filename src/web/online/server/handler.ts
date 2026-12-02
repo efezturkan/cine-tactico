@@ -5,7 +5,7 @@
 import { getBoardForMode } from "@/data/boards";
 import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyTimeouts, forfeit, toPublic } from "./engine";
-import { MATCH_TTL_S, QUEUE_TTL_S, OnlineMode, Side, JoinResponse, MoveResponse } from "./protocol";
+import { MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, OnlineMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, Side, JoinResponse, MoveResponse } from "../shared/protocol";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -21,7 +21,15 @@ function cleanName(raw: unknown): string {
 }
 
 const validPid = (p: unknown): p is string => typeof p === "string" && /^[a-f0-9]{32,64}$/.test(p);
-const validMode = (m: unknown): m is OnlineMode => m === "CLASSIC" || m === "CINE_CONCEPT";
+const validMode = (m: unknown): m is OnlineMode => m === "CLASSIC" || m === "CINE_CONCEPT" || m === "REVERSE_CAST";
+const LANE_DIFFICULTY: Record<Lane, "EASY" | "MEDIUM" | "HARD"> = { CAYLAK: "EASY", SEYIRCI: "MEDIUM", SINEFIL: "HARD" };
+/** Oda ayarı beyaz liste: bilinmeyen değer varsayılana düşer, istemciye güvenilmez. */
+function cleanSettings(b: Record<string, unknown>): RoomSettings {
+  const mode: RoomMode = b.mode === "REVERSE_CAST" ? "REVERSE_CAST" : "CLASSIC";
+  const lane: Lane = b.lane === "CAYLAK" || b.lane === "SINEFIL" || b.lane === "SEYIRCI" ? b.lane : DEFAULT_ROOM.lane;
+  const clock: ClockSeconds = b.clock === 30 || b.clock === 0 || b.clock === 60 ? b.clock : DEFAULT_ROOM.clock;
+  return { mode, lane, clock };
+}
 
 async function withLock<T>(store: Store, key: string, fn: () => Promise<T>): Promise<T> {
   for (let i = 0; i < 25; i++) {
@@ -43,12 +51,13 @@ const saveMatch = (store: Store, m: MatchState) => store.set(`m:${m.id}`, JSON.s
 
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_TTL_S = 900;
-const normCode = (c: unknown) => String(c ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+const PUB_MAX = 30;
+const normCode = (c: unknown) => String(c ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, ROOM_CODE_LEN);
 function newRoomCode(): string {
-  const b = crypto.getRandomValues(new Uint8Array(5));
+  const b = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LEN));
   return Array.from(b).map((x) => ROOM_ALPHABET[x % ROOM_ALPHABET.length]).join("");
 }
-interface Room { mode: OnlineMode; host: Ticket }
+interface Room extends RoomSettings { host: Ticket; pub: boolean }
 
 /** Sırada bekleyen biri varsa eşleştirir; yoksa `null`. Kilit altında çağrılır. */
 async function tryPair(store: Store, mode: OnlineMode, me: Ticket, now: number): Promise<string | null> {
@@ -103,42 +112,70 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
     }
 
     if (op === "room-create") {
-      const mode = body.mode;
-      if (!validMode(mode)) return json({ error: "mode" }, 400);
+      const cfg = cleanSettings(body);
+      const isPublic = body.public === true;
       const old = await store.get(`roomOf:${h}`);
       if (old) await store.del(`room:${old}`);
       await store.del(`ticket:${h}`);
       await store.set(`hb:${h}`, "1", ROOM_TTL_S);
       let code = "";
+      const room: Room = { ...cfg, host: { h, name: cleanName(body.name), ts: now }, pub: isPublic };
       for (let i = 0; i < 6; i++) {
         const c = newRoomCode();
-        if (await store.setNx(`room:${c}`, JSON.stringify({ mode, host: { h, name: cleanName(body.name), ts: now } } as Room), ROOM_TTL_S * 1000)) { code = c; break; }
+        if (await store.setNx(`room:${c}`, JSON.stringify(room), ROOM_TTL_S * 1000)) { code = c; break; }
       }
       if (!code) return json({ error: "busy" }, 503);
       await store.set(`roomOf:${h}`, code, ROOM_TTL_S);
+      if (isPublic) {
+        await withLock(store, "lock:pub", async () => {
+          const idx = JSON.parse((await store.get("pub:index")) || "[]") as { code: string; ts: number }[];
+          idx.push({ code, ts: now });
+          await store.set("pub:index", JSON.stringify(idx.slice(-PUB_MAX)), ROOM_TTL_S);
+        });
+      }
       return json({ status: "waiting", code });
+    }
+
+    if (op === "rooms-list") {
+      const idx = JSON.parse((await store.get("pub:index")) || "[]") as { code: string; ts: number }[];
+      const out: PublicRoom[] = [];
+      for (const e of idx.slice().reverse()) {
+        if (out.length >= 10) break;
+        const raw = await store.get(`room:${e.code}`);
+        if (!raw) continue;
+        const r = JSON.parse(raw) as Room;
+        if (!r.pub || r.host.h === h || !(await store.get(`hb:${r.host.h}`))) continue; // kurucu gitmiş ya da kendi odan
+        out.push({ code: e.code, name: r.host.name, mode: r.mode, lane: r.lane, clock: r.clock, ageS: Math.max(0, Math.round((now - e.ts) / 1000)) });
+      }
+      return json({ rooms: out });
     }
 
     if (op === "room-join") {
       const code = normCode(body.code);
-      if (code.length !== 5) return json({ error: "code" }, 400);
+      if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
       const guest: Ticket = { h, name: cleanName(body.name), ts: now };
       const out = await withLock(store, `lock:room:${code}`, async () => {
         const raw = await store.get(`room:${code}`);
-        if (!raw) return { error: "room-gone" as const };
+        if (!raw) return { error: ((await store.get(`roomfull:${code}`)) ? "room-full" : "room-gone") as "room-full" | "room-gone" };
         const room = JSON.parse(raw) as Room;
         if (room.host.h === h) return { error: "room-self" as const };
+        if (!(await store.get(`hb:${room.host.h}`))) { await store.del(`room:${code}`); return { error: "room-gone" as const }; }
         await store.del(`room:${code}`);
         await store.del(`roomOf:${room.host.h}`);
-        const { board } = getBoardForMode(room.mode);
+        await store.set(`roomfull:${code}`, "1", ROOM_TTL_S);
+        const { board } = getBoardForMode(room.mode, undefined, LANE_DIFFICULTY[room.lane]);
         const id = Array.from(crypto.getRandomValues(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
-        const match = createMatch({ id, mode: room.mode, board, x: { name: room.host.name, authHash: room.host.h }, o: { name: guest.name, authHash: guest.h }, now });
+        const match = createMatch({
+          id, mode: room.mode, board,
+          x: { name: room.host.name, authHash: room.host.h }, o: { name: guest.name, authHash: guest.h },
+          now, clockMs: room.clock * 1000, lane: room.mode === "CLASSIC" ? room.lane : null,
+        });
         await saveMatch(store, match);
         await store.set(`ticket:${room.host.h}`, id, 120);
         await store.set(`ticket:${guest.h}`, id, 120);
         return { id };
       });
-      if ("error" in out) return json({ error: out.error }, out.error === "room-gone" ? 404 : 409);
+      if ("error" in out) return json({ error: out.error }, out.error === "room-self" ? 409 : out.error === "room-full" ? 410 : 404);
       return json({ status: "matched", matchId: out.id } as JoinResponse);
     }
 
@@ -171,12 +208,12 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
         if (!m0) return json({ error: "gone" }, 404);
         const side: Side | null = m0.auth.X === h ? "X" : m0.auth.O === h ? "O" : null;
         if (!side) return json({ error: "forbidden" }, 403);
-        await store.set(`seen:${id}:${side}`, String(now), 15);
+        await store.set(`seen:${id}:${side}`, String(now), DISCONNECT_S);
 
         let m = m0;
         let result: MoveResponse | null = null;
         if (op === "move") {
-          const r = applyMove(m, side, Number(body.cell), String(body.movieId ?? ""), now);
+          const r = applyMove(m, side, Number(body.cell), String(body.answer ?? body.movieId ?? ""), now);
           m = r.state;
           result = { ok: r.ok, code: r.code, match: toPublic(m, side, now) };
         } else if (op === "forfeit") {
@@ -184,8 +221,8 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
         } else {
           m = applyTimeouts(m, now);
         }
-        // Rakip 15 sn'dir hiç görünmediyse (sekme kapandı) maç onun aleyhine biter
-        if (m.winner === null && now - m.createdAt > 25_000) {
+        // Rakip 45 sn'dir hiç görünmediyse (sekme kapandı, bağlantı koptu) maç onun aleyhine biter
+        if (m.winner === null && now - m.createdAt > DISCONNECT_S * 1000) {
           const opp: Side = side === "X" ? "O" : "X";
           if (!(await store.get(`seen:${id}:${opp}`))) m = { ...forfeit(m, opp), endedBy: "abandoned" };
         }

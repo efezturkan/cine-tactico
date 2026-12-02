@@ -6,6 +6,7 @@ async function newPlayer(browser: any, name: string, viewport = { width: 1280, h
   await page.addInitScript((n: string) => {
     sessionStorage.setItem("crosscut_splash_seen", "1");
     try {
+      localStorage.setItem("crosscut_guest_nick", n); // hesapsız takma ad
       const raw = localStorage.getItem("crosscut_player_profile");
       const p = raw ? JSON.parse(raw) : {};
       localStorage.setItem("crosscut_player_profile", JSON.stringify({ ...p, username: n }));
@@ -13,12 +14,13 @@ async function newPlayer(browser: any, name: string, viewport = { width: 1280, h
   }, name);
   await page.goto("/");
   const got = page.getByRole("button", { name: /got it|anladım/i });
+  await got.first().waitFor({ timeout: 3000 }).catch(() => {});
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
   return { ctx, page };
 }
 
 async function goOnline(page: Page) {
-  const btn = page.locator('[data-testid="desktop-online-btn"], [data-testid="mobile-online-btn"]').first();
+  const btn = page.locator('[data-testid="desktop-online-btn"]:visible, [data-testid="mobile-online-btn"]:visible').first();
   await btn.click();
 }
 async function goQuick(page: Page) {
@@ -82,17 +84,24 @@ test("bir oyuncu hamle yapınca sıra rakibin ekranında değişir", async ({ br
   await a.ctx.close(); await b.ctx.close();
 });
 
-test("özel oda: davet bağlantısıyla iki misafir eşleşir", async ({ browser }) => {
+async function createRoom(page: Page, opts: { clock?: 30 | 60 | 0; pub?: boolean } = {}) {
+  await goOnline(page);
+  await page.getByTestId("online-create-room").click();
+  if (opts.clock !== undefined) await page.getByTestId(`opt-clock-${opts.clock}`).click();
+  if (opts.pub) await page.getByTestId("opt-public").check();
+  await page.getByTestId("online-room-create-go").click();
+  const code = (await page.getByTestId("online-room-code").innerText()).trim();
+  expect(code).toMatch(/^[A-Z2-9]{6}$/);
+  return code;
+}
+
+test("özel oda: /room/KOD bağlantısıyla iki misafir eşleşir", async ({ browser }) => {
   const a = await newPlayer(browser, "Hale");
   const b = await newPlayer(browser, "Gul", { width: 390, height: 760 });
-  await goOnline(a.page);
-  await a.page.getByTestId("online-create-room").click();
-  const code = (await a.page.getByTestId("online-room-code").innerText()).trim();
-  expect(code).toMatch(/^[A-Z2-9]{5}$/);
-  const link = (await a.page.getByTestId("online-room-link").innerText()).trim();
-  expect(link).toContain(`?oda=${code}`);
+  const code = await createRoom(a.page);
+  expect((await a.page.getByTestId("online-room-link").innerText()).trim()).toContain(`/room/${code}`);
   // Arkadaş bağlantıyı telefonunda açar: giriş yok, doğrudan odaya düşer
-  await b.page.goto(`/?oda=${code}`);
+  await b.page.goto(`/room/${code}`);
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(a.page.locator(".game-root")).toContainText("Gul");
@@ -100,20 +109,94 @@ test("özel oda: davet bağlantısıyla iki misafir eşleşir", async ({ browser
   await a.ctx.close(); await b.ctx.close();
 });
 
-test("özel oda: kodu elle girince katılınır, yanlış kod anlaşılır hata verir", async ({ browser }) => {
+test("özel oda: yanlış kod net hata verir, kodla elle katılınır", async ({ browser }) => {
   const a = await newPlayer(browser, "Hale");
   const b = await newPlayer(browser, "Gul");
   await goOnline(b.page);
-  await b.page.getByTestId("online-code-input").fill("ZZZZZ");
+  await b.page.getByTestId("online-code-input").fill("ZZZZZZ");
   await b.page.getByTestId("online-join-room").click();
-  await expect(b.page.getByTestId("online-lobby")).toContainText(/Oda bulunamadı|Room not found/);
+  await expect(b.page.getByTestId("online-lobby")).toContainText(/Oda süresi doldu|Room expired/);
+  await expect(b.page.getByTestId("online-new-room")).toBeVisible();
   await b.page.getByTestId("online-cancel").click();
-  await goOnline(a.page);
-  await a.page.getByTestId("online-create-room").click();
-  const code = (await a.page.getByTestId("online-room-code").innerText()).trim();
+  const code = await createRoom(a.page);
   await b.page.getByTestId("online-code-input").fill(code.toLowerCase());
   await b.page.getByTestId("online-join-room").click();
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await a.ctx.close(); await b.ctx.close();
+});
+
+test("açık oda: listede ayarlarıyla görünür, tek tıkla katılınır; dolu odada temiz uyarı", async ({ browser }) => {
+  const a = await newPlayer(browser, "Hale");
+  const b = await newPlayer(browser, "Gul");
+  const c = await newPlayer(browser, "Cem");
+  const code = await createRoom(a.page, { clock: 30, pub: true });
+  await expect(a.page.getByTestId("online-room-summary")).toContainText(/30 sn|30 s/);
+  await goOnline(b.page);
+  const row = b.page.getByTestId("open-room").first();
+  await expect(row).toContainText("Hale", { timeout: 8000 });
+  await expect(row).toContainText(/30 sn|30 s/);
+  await row.click();
+  await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  // Üçüncü kişi aynı bağlantıyı açar: oda dolu
+  await c.page.goto(`/room/${code}`);
+  await expect(c.page.getByTestId("online-lobby")).toContainText(/Oda dolu|Room is full/);
+  await c.page.getByTestId("online-new-room").click();
+  await expect(c.page.getByTestId("online-room-code")).toBeVisible();
+  await a.ctx.close(); await b.ctx.close(); await c.ctx.close();
+});
+
+test("takma ad: boş bırakılırsa rastgele sinema adı atanır ve kalıcıdır", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  await page.goto("/");
+  const got = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  await goOnline(page);
+  const nick = await page.getByTestId("online-nick").inputValue();
+  expect(nick).toMatch(/^[A-Za-z]+\d{2}$/);
+  await page.reload();
+  const got2 = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got2.first().isVisible().catch(() => false)) await got2.first().click();
+  await goOnline(page);
+  expect(await page.getByTestId("online-nick").inputValue()).toBe(nick);
+  await ctx.close();
+});
+
+test("Ters Kadraj odası: oyuncu adıyla cevap verilir, sıra rakibe geçer", async ({ browser }) => {
+  const a = await newPlayer(browser, "Hale");
+  const b = await newPlayer(browser, "Gul");
+  await goOnline(a.page);
+  await a.page.getByTestId("online-create-room").click();
+  await a.page.getByTestId("opt-mode-REVERSE_CAST").click();
+  await expect(a.page.getByTestId("opt-lane-SEYIRCI")).toHaveCount(0); // şerit yalnız klasikte
+  await a.page.getByTestId("opt-clock-0").click();
+  await a.page.getByTestId("online-room-create-go").click();
+  const code = (await a.page.getByTestId("online-room-code").innerText()).trim();
+  await b.page.goto(`/room/${code}`);
+  await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
+  await a.page.waitForTimeout(5500);
+  await expect(a.page.locator(".game-root")).toContainText("∞"); // süresiz oda
+  const yourTurn = /your turn|sıra sende/i;
+  await expect(a.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
+  await a.page.locator(".game-root button.aspect-square").first().click();
+  await a.page.getByRole("textbox").first().fill("zzzz yok");
+  await a.page.keyboard.press("Enter");
+  // Yanlış ya da boş cevap sunucuda hak yakar; sıra Gul'a geçer
+  await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
+  await a.ctx.close(); await b.ctx.close();
+});
+
+test("lobi telefon boyutunda taşmadan açılır ve kaydırılabilir", async ({ browser }) => {
+  const a = await newPlayer(browser, "Hale", { width: 360, height: 640 });
+  await goOnline(a.page);
+  await a.page.getByTestId("online-create-room").click();
+  const noHScroll = await a.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  expect(noHScroll).toBe(true);
+  await a.page.getByTestId("online-room-create-go").scrollIntoViewIfNeeded();
+  await expect(a.page.getByTestId("online-room-create-go")).toBeVisible();
+  await a.ctx.close();
 });

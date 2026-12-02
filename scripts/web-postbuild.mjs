@@ -28,6 +28,7 @@ const urls = [];
 })(OUT, "");
 
 const keep = [...new Set(urls)].filter((u) => {
+  if (u === "/room") return false; // özel oda sayfası dizine girmez
   const m = u.match(/^\/daily\/(\d+)$/);
   return !m || Number(m[1]) <= edition;
 }).sort();
@@ -55,7 +56,7 @@ if (maps.length) {
 
 // Eğitim amaçlı tarayıcılar kapalı; Googlebot, Bingbot ve cevap/arama botları açık kalır (SEO bozulmaz).
 const TRAINING_BOTS = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/data/crawlerPolicy.json"), "utf8")).trainingBots;
-const robots = `User-agent: *\nAllow: /\n\n` + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
+const robots = `User-agent: *\nAllow: /\nDisallow: /room\n\n` + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
 fs.writeFileSync(path.join(OUT, "robots.txt"), robots);
 
 const CANARY = "crosscut-xover-9f3c";

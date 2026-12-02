@@ -126,3 +126,8 @@ REC statik. Nabız yalnızca saatte, son 3 saniye. Saat `00:SS`. Kayıp alt yaz�
 
 ### Bu notun bakmadığı yer
 Logo, ikon, splash, 12 portre, mağaza görsellerinin pikseli, Gişe, Vizyon, profil, ayarlar, günlük, ters kadraj ve konseptin elle oynanması, sonuç kartının 320/568'e sığması, altın makara klavyesi. Bunlar kapandı sayılmaz. Ajan ekran turunu bu listenin üstüne, aynı maddeleri baştan keşfederek değil, eksik kalan yüzey olarak yapsın.
+
+## Web sürümü (feat/web-desktop-shell, 2026-12-02)
+- Web her zaman bir adım önde; iOS 1.0.0 (5) App Review'da, pakete web kodu girmez (derleme zamanı hedefi). Düzen: `docs/web/WEB_FIRST_LANE.md`.
+- Canlı önizleme: crosscutgame.vercel.app (online hariç). Online için Upstash Redis terms kabulü Efe'de bekliyor; sonra önizleme dağıtımı ve iki istemcili doğrulama, ardından üretim (Efe onayıyla).
+- Gizlilik sayfasına web'e özel "Çevrimiçi oyun" bölümü eklendi (iOS çıktısında yok).

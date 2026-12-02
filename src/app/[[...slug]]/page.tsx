@@ -27,7 +27,8 @@ export function generateMetadata({ params }: Props): Metadata {
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical: path },
+    alternates: { canonical: route.name === "ROOM" ? "/room" : path },
+    ...(route.name === "ROOM" ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       type: "website",
       siteName: BRAND_NAME,

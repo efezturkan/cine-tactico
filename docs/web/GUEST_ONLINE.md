@@ -24,15 +24,21 @@ Klasik Düello ve Sinefil Konsept. Ters Kadraj (oyuncu adı yazılan mod) ve Gü
 - `src/tests/web-online.test.ts`: eşleşme, kimlik, sıra, doğru/yanlış hamle, süre aşımı, kopma, hız sınırı (26 kontrol).
 - `e2e/tests/online.spec.ts`: iki tarayıcı, gerçek arayüz, eşleşme ve sıra değişimi.
 
-## Özel oda (davet bağlantısı)
+## Odalar (özel ve açık)
 
-Hesap yok, lobi yok: bir misafir oda kurar, arkadaşı bağlantıyı açar, maç başlar.
+Hesap yok, lobi yok: bir misafir oda kurar, arkadaşı bağlantıyı açar, maç başlar. Kod yerleşimi: `src/web/online/{shared,server,client}` (bkz. `WEB_FIRST_LANE.md`).
 
-- Kurma: `op=room-create` (mod + ad) → 5 karakterlik kod (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, 0/O/1/I yok). Oda 15 dk yaşar.
-- Katılma: bağlantı `/?oda=KOD` (ya da `?room=KOD`) veya ana ekrandan kodu elle girmek. `op=room-join` kodu büyük harfe çevirir.
+- Takma ad: misafir kısa bir ad yazar; boş bırakırsa rastgele sinema adı ("Klaket42") atanır ve bu cihazda saklanır (`crosscut_guest_nick`). Sunucu adı süzer (harf, rakam, boşluk, `_ . - #`, en çok 18).
+- Kurma: `op=room-create`. Yalnızca üç ayar (beyaz liste; geçersiz değer varsayılana düşer): **mod** (Klasik Düello / Ters Kadraj), **zorluk şeridi** (Popüler Gişe = CAYLAK, Festival = SEYIRCI, Arşiv = SINEFIL; yalnız klasik modda), **hamle süresi** (30 sn / 60 sn / süresiz). İsteğe bağlı "Herkese açık".
+- Kod: 6 karakter (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, 0/O/1/I yok). Oda 15 dk yaşar.
+- Davet bağlantısı: `/room/KOD`. Vercel `/room/:code` adresini tek `/room` sayfasına yeniden yazar; istemci kodu adres çubuğundan okur ve doğrudan odaya katılır. `?oda=KOD` de çalışır. Sayfa `noindex`, sitemap ve robots dışında.
+- Açık odalar: `op=rooms-list` en çok 10 bekleyen açık odayı (en yeni önce, kurucu hâlâ bağlıysa) döndürür; tek tıkla katılınır. Kendi odan listede görünmez. Dolan oda listeden düşer.
 - Kurucu X, katılan O. Kurucu `status` ile sorar; eşleşme aynı bilet (`ticket:`) mekanizmasıyla gelir.
-- Hatalar: olmayan/dolu/süresi dolmuş oda 404 ("Oda bulunamadı"), kendi odasına katılma 409.
-- Kurucu vazgeçerse (`leave`) oda kapanır. Bir kişinin aynı anda tek açık odası olur.
-- Paylaşım: telefonda sistem paylaşım menüsü, masaüstünde bağlantıyı panoya kopyalar.
-- Adres, tarayıcı geçmişinde kalmasın diye katılımdan sonra `history.replaceState` ile temizlenir.
-- Testler: `src/tests/web-online.test.ts` (oda bölümü), `e2e/tests/online.spec.ts` (iki oyuncu, biri telefon boyutunda).
+- Kenar durumları: olmayan/süresi dolmuş/kurucusu ayrılmış oda 404 `room-gone` ("Oda süresi doldu"); dolu oda 410 `room-full` ("Oda dolu 2/2"); kendi odana katılma 409 `room-self`. Üçünde de "Yeni oda kur" düğmesi çıkar.
+- Kopma: rakip 45 sn hiç görünmezse maç hükmen biter (`abandoned`); istemci 1 sn'de bir sorduğu için ekran donmaz. Süresiz odada da aynı kural geçerlidir.
+- Sıra kilidi: her hamle `lock:m:ID` altında sunucuda doğrulanır (sıra, kare doluluğu, kullanılmış film/oyuncu, süre). İki istek aynı kareye gelirse ikincisi `taken`/`turn` alır.
+- Ters Kadraj: istemci oyuncu adını yazar, sunucu `src/core` doğrulayıcısıyla eşleştirir; kullanılan oyuncular `usedMovieIds` içinde `a:` önekiyle tutulur.
+- Süresiz oda: `deadline = 0`, süre aşımı hak yakmaz; arayüzde sayaç yerine "∞".
+- Güvenlik: Supabase/RLS kullanılmaz. Redis (Upstash) belirteci yalnızca sunucu işlevindedir, tarayıcıya hiç gitmez; tüm yazma yolu `/api/online` içindedir. Kimlik tarayıcıda üretilen gizli `pid`, depoda yalnızca SHA-256 özeti. IP başına hız sınırı 120 istek/10 sn.
+- Paylaşım: telefonda sistem paylaşım menüsü, masaüstünde bağlantı panoya kopyalanır.
+- Testler: `src/tests/web-online.test.ts` (44 kontrol), `e2e/tests/online.spec.ts` (iki oyuncu, biri telefon boyutunda; chromium, webkit, firefox).
