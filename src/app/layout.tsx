@@ -3,6 +3,7 @@ import { BRAND_NAME, SITE_URL, ENTITY_SENTENCE } from "@/config/brand";
 import { Inter, Newsreader, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { SalonAtmosphere } from "@/components/SalonAtmosphere";
+import { IS_WEB_TARGET } from "@/config/target";
 
 // Yazı tipleri derleme sırasında indirilip uygulamaya gömülür (çevrimdışı çalışır, çalışma anında ağ isteği yok).
 // latin-ext: Türkçe karakterler (ğ, ş, İ, ı) için gerekli.
@@ -22,25 +23,35 @@ const fontDisplay = Barlow_Condensed({
   display: "swap",
 });
 
+// Web hedefi: aynı oyun, tarayıcı için metin. iOS hedefinde bu dal derlemeden ayıklanır.
+const WEB_ENTITY_SENTENCE =
+  "Crosscut is a free movie trivia game you can play in any browser, on phone or computer, where each square of a 3x3 grid is the crossing of two film clues.";
+const TITLE = IS_WEB_TARGET
+  ? `${BRAND_NAME}: Free movie trivia duel in your browser | Tarayıcıda film düellosu`
+  : `${BRAND_NAME}: A 12-second movie duel for iPhone | 12 saniyelik sinema düellosu`;
+const DESCRIPTION = IS_WEB_TARGET
+  ? "Play Crosscut free in your browser on phone or computer: name a film that fits two clues, beat the bot in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, tarayıcıda ücretsiz film bilgi oyunu: iki ipucunun kesiştiği filmi bul."
+  : "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.";
+const OG_TITLE = IS_WEB_TARGET ? `${BRAND_NAME}: Free movie trivia duel` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${BRAND_NAME}: A 12-second movie duel for iPhone | 12 saniyelik sinema düellosu`,
-  description:
-    "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.",
+  title: TITLE,
+  description: DESCRIPTION,
   applicationName: BRAND_NAME,
   manifest: "/manifest.json",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
-    title: `${BRAND_NAME}: A 12-second movie duel for iPhone`,
-    description: ENTITY_SENTENCE,
+    title: OG_TITLE,
+    description: IS_WEB_TARGET ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
     url: SITE_URL,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
     locale: "en_US",
     alternateLocale: ["tr_TR"],
   },
-  twitter: { card: "summary_large_image", title: `${BRAND_NAME}: A 12-second movie duel`, description: ENTITY_SENTENCE, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title: `${BRAND_NAME}: A 12-second movie duel`, description: IS_WEB_TARGET ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png"] },
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
@@ -58,10 +69,10 @@ const JSON_LD = {
   "@type": ["SoftwareApplication", "VideoGame"],
   name: BRAND_NAME,
   url: SITE_URL,
-  description: ENTITY_SENTENCE,
+  description: IS_WEB_TARGET ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
   applicationCategory: "GameApplication",
-  operatingSystem: "iOS",
-  gamePlatform: "iOS",
+  operatingSystem: IS_WEB_TARGET ? "Any (web browser)" : "iOS",
+  gamePlatform: IS_WEB_TARGET ? "Web browser" : "iOS",
   genre: ["Trivia", "Puzzle", "Strategy"],
   inLanguage: ["en", "tr"],
   isAccessibleForFree: true,
@@ -71,8 +82,9 @@ const JSON_LD = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Web: yakınlaştırma erişilebilirlik için açık. iOS paketinde sabit kalır.
+  maximumScale: IS_WEB_TARGET ? 5 : 1,
+  userScalable: IS_WEB_TARGET,
   viewportFit: "cover",
   themeColor: "#0B0D12",
 };

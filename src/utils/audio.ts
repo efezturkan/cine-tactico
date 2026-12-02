@@ -1,4 +1,6 @@
 const VOLUME_KEY = "crosscut_volume";
+import { IS_WEB_TARGET } from "@/config/target";
+
 const MUTE_KEY = "crosscut_muted";
 
 /** Kaydırıcı 0..1 -> doğrusal kazanç. Kare alma, hareketi tüm kaydırma boyuna yayar (audio-design). */
@@ -23,7 +25,9 @@ export class AudioService {
   constructor() {
     try {
       if (typeof window !== "undefined" && window.localStorage) {
-        this.muted = window.localStorage.getItem(MUTE_KEY) === "1";
+        // Web: ilk ziyarette sessiz başlar (reklamdan gelen kişiyi sesle şaşırtmamak için); seçimi kalıcıdır. iOS: açık başlar.
+        const storedMute = window.localStorage.getItem(MUTE_KEY);
+        this.muted = storedMute === null ? IS_WEB_TARGET : storedMute === "1";
         const saved = window.localStorage.getItem(VOLUME_KEY);
         if (saved !== null) {
           const n = Number(saved);

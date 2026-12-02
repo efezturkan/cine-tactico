@@ -84,7 +84,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[430px] min-h-app flex flex-col font-sans bg-[#0B0D12] select-none">
+    <div className="w-full max-w-[430px] lg:max-w-[1040px] min-h-app flex flex-col font-sans bg-[#0B0D12] select-none">
       {/* Başlık: Sinefil Kartı ile aynı serif başlık dili */}
       <header className="relative flex items-center justify-center px-4 pt-8 pb-3">
         <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center">
@@ -102,7 +102,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
         )}
       </header>
 
-      <main className="flex-1 px-4 pb-28 space-y-6">
+      <main className="flex-1 px-4 lg:px-8 pb-28 space-y-6">
         <div className="h-px bg-white/10 mx-6" />
 
         {/* 1. MODLAR */}
@@ -110,7 +110,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
           <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8A8F9A]">
             {isEn ? "Modes" : "Modlar"}
           </span>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {modes.map((m) => {
               const Icon = m.icon;
               return (
@@ -171,7 +171,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
             <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8A8F9A]">
               {isEn ? "Playing this week" : "Bu hafta vizyonda"}
             </span>
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
               {featured.map(({ index, board }) => {
                 const full = tBoardTitle(board.title);
                 const [head, tail] = full.includes(":")

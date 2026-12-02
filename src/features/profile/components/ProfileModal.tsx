@@ -130,7 +130,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   };
 
   const content = (
-    <div className="w-full max-w-[430px] mx-auto flex flex-col select-none text-[#E8E6E1] p-4 sm:p-5">
+    <div className="w-full max-w-[430px] lg:max-w-[760px] mx-auto flex flex-col select-none text-[#E8E6E1] p-4 sm:p-5">
       {/* 7D.1 Başlık: Serif 'Sinefil Kartı', mikro etiket yok, X yok */}
       <div className="text-center pb-4 mb-4 border-b border-white/5">
         <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide">
@@ -496,7 +496,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (isPage) {
     return (
-      <div className="w-full max-w-[430px] min-h-app bg-[#0B0D12] flex flex-col pt-4 pb-28">
+      <div className="w-full max-w-[430px] lg:max-w-[760px] min-h-app bg-[#0B0D12] flex flex-col pt-4 pb-28">
         {content}
       </div>
     );

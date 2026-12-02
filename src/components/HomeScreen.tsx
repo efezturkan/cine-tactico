@@ -26,6 +26,8 @@ import { HowToPlayModal } from "./HowToPlayModal";
 import { OpeningLightLeak } from "./OpeningLightLeak";
 import { useTranslation } from "@/i18n";
 import { BRAND_WORDMARK } from "@/config/brand";
+import { IS_WEB_TARGET } from "@/config/target";
+import { DesktopHome } from "./DesktopHome";
 
 export type ArenaModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
 
@@ -165,8 +167,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const effectiveCornerColor = activeModeMeta.color;
 
   return (
+    <>
+    {IS_WEB_TARGET && (
+      <DesktopHome
+        profile={profile}
+        modes={dynamicModes}
+        activeMode={activeMode}
+        onSelectMode={handleSelectModeCard}
+        onLaunch={handleLaunchDuel}
+        onOpenDaily={onOpenDaily}
+        onOpenGameSelect={onOpenGameSelect || onOpenGameModesHub}
+        onOpenProfile={onOpenProfileModal}
+        onOpenHowToPlay={onOpenHowToPlay || (() => setShowHowToPlay(true))}
+        onOpenSettings={() => setShowSettings(true)}
+        muted={muted}
+        onToggleMute={onToggleMute}
+      />
+    )}
     <div
-      className="w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl"
+      className={`${IS_WEB_TARGET ? "md:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
       }}
@@ -476,6 +495,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* ── 8D. Açılış Işık Sızıntısı ─── */}
       <OpeningLightLeak />
+    </div>
 
       {/* ── 9B. Ayarlar Alt Sheet ─── */}
       <SettingsModal
@@ -506,6 +526,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         isOpen={showHowToPlay}
         onClose={() => setShowHowToPlay(false)}
       />
-    </div>
+    </>
   );
 };

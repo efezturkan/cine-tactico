@@ -74,6 +74,14 @@ html[data-view="GAME"] body {
   height: 100%;
 }
 
+/* Kısa yatay ekran (telefon yan, alçak pencere): kadraj en az 300 px kalır, kap dikey kayar; dikey telefonda etkisiz. */
+@media (max-height: 520px) and (orientation: landscape) {
+  html .game-root {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 body {
   color: var(--foreground);
   background: #0B0D12;

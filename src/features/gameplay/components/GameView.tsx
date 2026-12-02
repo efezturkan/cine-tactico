@@ -191,11 +191,11 @@ export function GameView(props: GameViewProps) {
 
   return (
     <div
-      className="h-app text-[#E8E6E1] flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden"
+      className="game-root h-app text-[#E8E6E1] flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden"
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
         // Kadraj genişliği: ekrana yaslı, yükseklikten de taşmaz (üst bar + şerit + sayaç + durum ≈ 230 px ayrılır)
-        ["--game-arena-size" as string]: "min(96vw, calc(var(--app-h) - 230px), 640px)",
+        ["--game-arena-size" as string]: "min(96vw, max(300px, calc(var(--app-h) - 230px)), 640px)",
       }}
     >
       {/* Klaket & Geri Sayım Overlay (Doğal akış) */}
