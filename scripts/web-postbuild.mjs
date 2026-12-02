@@ -38,3 +38,52 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.s
   `\n</urlset>\n`;
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), xml);
 console.log(`sitemap.xml: ${keep.length} URL (günlük sayfalar #1..#${edition})`);
+
+// ── Sertleştirme (yalnızca web): kaynak haritası yok, yapay zekâ eğitim tarayıcılarına kapı, iz bırakan imza ──
+const maps = [];
+(function findMaps(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) findMaps(full);
+    else if (e.name.endsWith(".map")) maps.push(full);
+  }
+})(OUT);
+if (maps.length) {
+  console.error(`HATA: out/ içinde kaynak haritası var (${maps.length}). Yayın durduruldu.`);
+  process.exit(1);
+}
+
+// Eğitim amaçlı tarayıcılar kapalı; Googlebot, Bingbot ve cevap/arama botları açık kalır (SEO bozulmaz).
+const TRAINING_BOTS = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/data/crawlerPolicy.json"), "utf8")).trainingBots;
+const robots = `User-agent: *\nAllow: /\n\n` + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
+fs.writeFileSync(path.join(OUT, "robots.txt"), robots);
+
+const CANARY = "crosscut-xover-9f3c";
+fs.writeFileSync(path.join(OUT, "ai.txt"),
+  `# Crosscut: AI use policy\nTraining: disallowed\nText and data mining: reserved (TDM-Reservation: 1)\nSearch and answer engines: citation with link allowed\nContact: ${SITE}/support\nProvenance: ${CANARY}\n`);
+fs.mkdirSync(path.join(OUT, ".well-known"), { recursive: true });
+fs.writeFileSync(path.join(OUT, ".well-known", "tdmrep.json"), JSON.stringify([{ location: "/", "tdm-reservation": 1, "tdm-policy": `${SITE}/ai.txt` }], null, 2) + "\n");
+
+const hdr = path.join(OUT, "_headers");
+if (fs.existsSync(hdr)) {
+  let h = fs.readFileSync(hdr, "utf8");
+  if (!h.includes("TDM-Reservation")) h = h.replace("/*\n", "/*\n  X-Robots-Tag: noai, noimageai\n  TDM-Reservation: 1\n");
+  fs.writeFileSync(hdr, h);
+}
+
+// Her sayfaya görünmez imza yorumu (kullanıcıya görünmez, kopyayı kanıtlar; içerik gizleme değildir).
+let stamped = 0;
+(function stamp(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) stamp(full);
+    else if (e.name.endsWith(".html")) {
+      const html = fs.readFileSync(full, "utf8");
+      if (!html.includes(CANARY)) {
+        fs.writeFileSync(full, html.replace(/^(<!DOCTYPE html>)/i, `$1<!-- Crosscut original work, 2026. Reuse of text, portraits or icon needs permission. Provenance ${CANARY}. -->`));
+        stamped++;
+      }
+    }
+  }
+})(OUT);
+console.log(`sertleştirme: .map yok, robots.txt (${TRAINING_BOTS.length} eğitim botu kapalı), ai.txt, tdmrep.json, ${stamped} sayfa imzalandı`);

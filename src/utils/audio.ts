@@ -1,5 +1,4 @@
 const VOLUME_KEY = "crosscut_volume";
-import { IS_WEB_TARGET } from "@/config/target";
 
 const MUTE_KEY = "crosscut_muted";
 
@@ -27,7 +26,7 @@ export class AudioService {
       if (typeof window !== "undefined" && window.localStorage) {
         // Web: ilk ziyarette sessiz başlar (reklamdan gelen kişiyi sesle şaşırtmamak için); seçimi kalıcıdır. iOS: açık başlar.
         const storedMute = window.localStorage.getItem(MUTE_KEY);
-        this.muted = storedMute === null ? IS_WEB_TARGET : storedMute === "1";
+        this.muted = storedMute === null ? (process.env.NEXT_PUBLIC_APP_TARGET === "web") : storedMute === "1";
         const saved = window.localStorage.getItem(VOLUME_KEY);
         if (saved !== null) {
           const n = Number(saved);

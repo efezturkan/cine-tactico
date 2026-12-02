@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import HomeApp from "../HomeApp";
-import { IS_WEB_TARGET } from "@/config/target";
 import { SITE_URL, BRAND_NAME } from "@/config/brand";
 import { listStaticSlugs, parseRoute, routeToPath, getRouteMeta } from "@/lib/webRoutes";
 
@@ -11,7 +10,7 @@ type Props = { params: { slug?: string[] } };
 
 export function generateStaticParams() {
   // iOS paketi: yalnızca kök. Web: modlar, günlük, arşiv, istatistik ve numaralı günlük sayfalar.
-  return IS_WEB_TARGET ? listStaticSlugs() : [{ slug: [] }];
+  return (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? listStaticSlugs() : [{ slug: [] }];
 }
 
 function pathOf(params: Props["params"]): string {
@@ -19,7 +18,7 @@ function pathOf(params: Props["params"]): string {
 }
 
 export function generateMetadata({ params }: Props): Metadata {
-  if (!IS_WEB_TARGET) return {};
+  if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return {};
   const route = parseRoute(pathOf(params));
   if (!route || route.name === "HOME") return {};
   const meta = getRouteMeta(route);
@@ -42,7 +41,7 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 export default function Page({ params }: Props) {
-  const route = IS_WEB_TARGET ? parseRoute(pathOf(params)) : null;
+  const route = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? parseRoute(pathOf(params)) : null;
   const meta = route ? getRouteMeta(route) : null;
   const crumbs =
     route && meta && route.name !== "HOME"

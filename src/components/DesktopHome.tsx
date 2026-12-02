@@ -41,7 +41,7 @@ const MODE_ICONS = { CLASSIC: Clapperboard, REVERSE_CAST: Users, CINE_CONCEPT: C
 function SampleBoard() {
   const cells: ("X" | "O" | "?" | "")[] = ["X", "", "O", "", "?", "X", "O", "", ""];
   return (
-    <div aria-hidden="true" className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#0B0D12] border border-white/10 w-[264px]">
+    <div aria-hidden="true" className="[--sb:min(320px,20vh,60vw)] lg:[--sb:min(320px,38vh,60vw)] w-[var(--sb)] grid grid-cols-3 gap-[1.2vh] p-[1.4vh] rounded-2xl bg-[#0B0D12] border border-white/10 shrink-0">
       {cells.map((c, i) => (
         <div
           key={i}
@@ -119,29 +119,27 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
   return (
     <div
       data-testid="desktop-home"
-      className="hidden md:flex w-full min-h-screen flex-col text-[#E8E6E1] font-sans"
-      style={{ backgroundColor: "var(--salon-bg, #0B0D12)" }}
-    >
+      className="hidden md:flex w-full h-app overflow-hidden flex-col text-[#E8E6E1] font-sans"
+      >
       <h1 className="sr-only">
         {isEn ? "Crosscut: free movie trivia duel in your browser" : "Crosscut: tarayıcıda ücretsiz film düellosu"}
       </h1>
       {/* ÜST ÇUBUK */}
-      <header className="h-16 shrink-0 border-b border-white/10 bg-[#0B0D12]/80 backdrop-blur">
-        <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto h-full px-4 lg:px-8 flex items-center justify-between gap-3 lg:gap-6">
+      <header className="h-14 shrink-0 border-b border-white/10 bg-[#0B0D12]/80">
+        <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto h-full px-4 lg:px-8 flex items-center gap-3 lg:gap-8">
           <p translate="no" className="text-xl lg:text-2xl font-serif tracking-[0.12em] lg:tracking-[0.16em] shrink-0 text-[#F1EEE7] leading-none">
             {BRAND_WORDMARK[0]}
             <span style={{ color: active.color }} className="italic">·</span>
             {BRAND_WORDMARK[1]}
           </p>
 
-          <nav aria-label={isEn ? "Main" : "Ana gezinme"} className="flex items-center gap-0 lg:gap-1">
+          <nav aria-label={isEn ? "Main" : "Ana gezinme"} className="flex items-center gap-0 lg:gap-1 min-w-0 mr-auto">
             {[
               [isEn ? "Play" : "Oyna", onLaunch, "desktop-nav-play"],
               ...(onOpenGameSelect ? [[isEn ? "Boards" : "Tahtalar", onOpenGameSelect, "desktop-nav-boards"]] : []),
               [isEn ? "Daily Reel" : "Günün Kadrajı", onOpenDaily, "desktop-nav-daily"],
               ...(onOpenArchive ? [[isEn ? "Archive" : "Arşiv", onOpenArchive, "desktop-nav-archive"]] : []),
               ...(onOpenStats ? [[isEn ? "Stats" : "İstatistik", onOpenStats, "desktop-nav-stats"]] : []),
-              [isEn ? "How to play" : "Nasıl oynanır", onOpenHowToPlay, "desktop-nav-howto"],
             ].map(([label, fn, id]) => (
               <button
                 key={id as string}
@@ -151,7 +149,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
                   audio.playSelect();
                   (fn as () => void)();
                 }}
-                className="h-10 px-2.5 lg:px-4 rounded-lg text-sm font-medium whitespace-nowrap text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                className="h-9 px-2 lg:px-3.5 rounded-lg text-sm font-medium whitespace-nowrap text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
               >
                 {label as string}
               </button>
@@ -160,12 +158,15 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
 
           <div className="flex items-center gap-2">
             <div
-              className="flex items-center gap-1.5 h-10 px-3 rounded-xl bg-[#181B22] border border-white/10 text-sm font-mono font-bold text-[#D9A441]"
+              className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#181B22] border border-white/10 text-sm font-mono font-bold text-[#D9A441]"
               title={`${isEn ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
             >
               <Flame className="w-4 h-4 fill-[#D9A441]" />
               {profile.dailyStreak || 0}
             </div>
+            <Button variant="icon" data-testid="desktop-nav-howto" onClick={onOpenHowToPlay} aria-label={isEn ? "How to play" : "Nasıl oynanır"}>
+              <HelpCircle className="w-4 h-4" />
+            </Button>
             {onToggleMute && (
               <Button variant="icon" onClick={onToggleMute} aria-label={isEn ? "Sound on / off" : "Sesi Aç / Kapat"}>
                 {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#D9A441]" />}
@@ -180,22 +181,22 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
                 audio.playSelect();
                 onOpenProfile();
               }}
-              className="flex items-center gap-2.5 h-11 pl-1 pr-3 rounded-xl hover:bg-white/[0.05] transition"
+              className="flex items-center gap-2.5 h-10 pl-1 pr-2 lg:pr-3 rounded-xl hover:bg-white/[0.05] transition"
               title={dict.nav.profile}
             >
-              <span className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-[#14171D]">
+              <span className="w-8 h-8 rounded-xl overflow-hidden border border-white/15 bg-[#14171D]">
                 <AvatarIcon id={profile.avatarId} className="w-full h-full rounded-xl" />
               </span>
-              <span className="hidden lg:inline text-sm font-semibold max-w-[140px] truncate">{profile.username}</span>
+              <span className="hidden xl:inline text-sm font-semibold max-w-[140px] truncate">{profile.username}</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* ANA IZGARA */}
-      <main className="flex-1 w-full max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_300px] gap-5 lg:gap-8 items-start">
+      <main className="flex-1 min-h-0 w-full max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-[2vh] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-rows-1 lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(240px,300px)] gap-[2vh] lg:gap-6 items-stretch">
         {/* SOL: modlar */}
-        <aside aria-label={isEn ? "Game modes" : "Oyun modları"}>
+        <aside aria-label={isEn ? "Game modes" : "Oyun modları"} className="min-h-0 lg:overflow-y-auto">
           <div role="radiogroup" aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"} className="grid grid-cols-3 gap-2.5 lg:flex lg:flex-col">
             {modes.map((m) => {
               const Icon = MODE_ICONS[m.id];
@@ -211,7 +212,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
                     audio.playSelect();
                     onSelectMode(m.id);
                   }}
-                  className={`text-left p-4 rounded-2xl flex items-start gap-3 transition bg-[#14171D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                  className={`text-left p-3 lg:p-4 rounded-2xl flex items-start gap-3 transition bg-[#14171D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                     selected ? "border-[1.5px] border-[#D9A441]" : "border border-white/10 hover:border-white/25"
                   }`}
                 >
@@ -232,14 +233,14 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         </aside>
 
         {/* MERKEZ: sahne */}
-        <section className="rounded-3xl border border-white/10 bg-[#14171D] relative overflow-hidden px-6 lg:px-10 py-8 lg:py-12 flex flex-col items-center text-center">
+        <section className="min-h-0 rounded-3xl border border-white/10 bg-[#14171D] relative overflow-hidden px-6 lg:px-10 py-[2vh] flex flex-col items-center justify-center text-center">
           <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-[#D9A441] rounded-tl-sm" />
           <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-[#D9A441] rounded-tr-sm" />
           <div className="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-[#D9A441] rounded-bl-sm" />
           <div className="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-[#D9A441] rounded-br-sm" />
-          <h2 className="text-3xl font-serif font-bold tracking-wide text-[#F1EEE7] text-balance">{active.title}</h2>
+          <h2 className="text-2xl lg:text-3xl font-serif font-bold tracking-wide text-[#F1EEE7] text-balance">{active.title}</h2>
           <p className="text-sm text-[#A5A8B0] mt-2 max-w-md leading-relaxed">{active.heroSummary}</p>
-          <div className="my-8">
+          <div className="my-[2.5vh]">
             <SampleBoard />
           </div>
           <Button
@@ -258,13 +259,13 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
           <p className="text-xs text-[#8A8F9A] mt-3">
             {isEn ? "No sign-up. Works offline against the bot." : "Kayıt yok. Botla çevrimdışı da çalışır."}
           </p>
-          <p className="mt-4 text-[11px] font-mono text-[#8A8F9A]/70 [@media(pointer:coarse)]:hidden" aria-hidden="true">
+          <p className="mt-[1.5vh] text-[11px] font-mono text-[#8A8F9A]/70 hidden xl:block [@media(pointer:coarse)]:hidden [@media(max-height:700px)]:hidden" aria-hidden="true">
             {isEn ? "1 2 3 modes · Enter start · D daily · ? help" : "1 2 3 mod · Enter başla · D günlük · ? rehber"}
           </p>
         </section>
 
         {/* SAĞ: günlük + istatistik */}
-        <aside className="grid grid-cols-2 gap-4 lg:flex lg:flex-col">
+        <aside className="min-h-0 grid grid-cols-2 gap-3 lg:flex lg:flex-col lg:overflow-y-auto">
           <button
             type="button"
             data-testid="desktop-daily-card"
@@ -304,43 +305,31 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
             </dl>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              audio.playSelect();
-              onOpenHowToPlay();
-            }}
-            className="col-span-2 lg:col-span-1 flex items-center gap-2 text-xs text-[#8A8F9A] hover:text-[#E8E6E1] transition self-start"
-          >
-            <HelpCircle className="w-4 h-4" />
-            {isEn ? "How does the duel work?" : "Düello nasıl işliyor?"}
-          </button>
+          <details className="col-span-2 lg:col-span-1 group rounded-2xl bg-[#14171D] border border-white/10 text-sm" data-testid="desktop-how-details">
+            <summary className="cursor-pointer list-none flex items-center gap-2 p-3 text-xs font-semibold text-[#A5A8B0] hover:text-[#E8E6E1] [&::-webkit-details-marker]:hidden">
+              <HelpCircle className="w-4 h-4 shrink-0" />
+              {isEn ? "How does the duel work?" : "Düello nasıl işliyor?"}
+            </summary>
+            <div className="px-3 pb-3 space-y-2.5">
+              <p className="text-xs text-[#A5A8B0] leading-relaxed">
+                {isEn
+                  ? "Crosscut is a free movie trivia game on a 3x3 grid. Every square is the crossing of two film clues, and you take it by naming a film that fits both."
+                  : "Crosscut, 3x3 bir ızgarada oynanan ücretsiz film bilgi oyunudur. Her kare iki film ipucunun kesişimidir; ikisine de uyan bir filmi yazarak kareyi alırsın."}
+              </p>
+              <ol className="space-y-2">
+                {steps.map(([h, p]) => (
+                  <li key={h}>
+                    <h3 className="text-xs font-serif font-bold text-[#F1EEE7]">{h}</h3>
+                    <p className="text-[11px] text-[#8A8F9A] leading-relaxed">{p}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </details>
         </aside>
       </main>
 
-      {/* SEO / ANLATIM: statik metin, taranabilir */}
-      <section className="border-t border-white/10 bg-[#0E1117]">
-        <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-10 lg:py-14">
-          <h2 className="text-2xl font-serif font-bold text-[#F1EEE7] text-balance">
-            {isEn ? "A 12-second movie duel" : "12 saniyelik film düellosu"}
-          </h2>
-          <p className="text-sm text-[#A5A8B0] mt-2 max-w-2xl leading-relaxed">
-            {isEn
-              ? "Crosscut is a free movie trivia game on a 3x3 grid. Every square is the crossing of two film clues, and you take it by naming a film that fits both."
-              : "Crosscut, 3x3 bir ızgarada oynanan ücretsiz film bilgi oyunudur. Her kare iki film ipucunun kesişimidir; ikisine de uyan bir filmi yazarak kareyi alırsın."}
-          </p>
-          <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 mt-8">
-            {steps.map(([h, p]) => (
-              <li key={h} className="rounded-2xl bg-[#14171D] border border-white/10 p-5">
-                <h3 className="text-base font-serif font-bold text-[#F1EEE7]">{h}</h3>
-                <p className="text-sm text-[#8A8F9A] mt-1.5 leading-relaxed">{p}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <WebFooter onOpenHowToPlay={onOpenHowToPlay} />
+      <WebFooter compact />
     </div>
   );
 };

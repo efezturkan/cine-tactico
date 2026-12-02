@@ -38,11 +38,11 @@ import { applyDailyResultToProfile } from "@/utils/dailyProfile";
 import { parseStoredProfile, serializeProfile, isNewerSchema } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME } from "@/config/brand";
-import { IS_WEB_TARGET } from "@/config/target";
 import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
 import { ArchiveView } from "@/web/components/ArchiveView";
 import { StatsView } from "@/web/components/StatsView";
 import { useWebDialogs } from "@/web/useWebDialogs";
+import { useTabPresence } from "@/web/useTabPresence";
 import { LanguageProvider, useTranslation } from "@/i18n";
 import { resolveInitialLocale, LOCALE_STORAGE_KEY } from "@/i18n/LanguageContext";
 
@@ -672,7 +672,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     audio.playSelect();
     // Web: /daily/N ya da arşivden geçmiş bir gün; bugün ya da geçersiz numara bugüne düşer
     const todayKey = getGlobalDailyDateKey();
-    const key = IS_WEB_TARGET && typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
+    const key = (process.env.NEXT_PUBLIC_APP_TARGET === "web") && typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
     setActiveDailyKey(key === todayKey ? null : key);
     let played: StoredDailyResult | null = null;
     try {
@@ -797,7 +797,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     if (mode === "DAILY_SOLO" && winner !== null) {
       audio.stopAll();
       resetGame();
-      setCurrentView(IS_WEB_TARGET && wasArchive ? "ARCHIVE" : "HOME");
+      setCurrentView((process.env.NEXT_PUBLIC_APP_TARGET === "web") && wasArchive ? "ARCHIVE" : "HOME");
     }
     setActiveDailyKey(null);
   };
@@ -840,7 +840,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   };
 
   // Tur 10B: 8. Açılış logo tek seferlik 300 ms fade-in, sonra Gişe
-  useWebDialogs(IS_WEB_TARGET);
+  useWebDialogs((process.env.NEXT_PUBLIC_APP_TARGET === "web"));
+  useTabPresence((process.env.NEXT_PUBLIC_APP_TARGET === "web"), locale === "en");
 
   // ── Web: URL ↔ ekran senkronu (derin bağlantı, geri/ileri, yenileme). iOS hedefinde ölü koddur, ayıklanır. ──
   const routeAppliedRef = useRef(false);
@@ -851,7 +852,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 1) İlk yüklemede yolu uygula (profil okunduktan sonra)
   useEffect(() => {
-    if (!IS_WEB_TARGET || routeAppliedRef.current) return;
+    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web") || routeAppliedRef.current) return;
     if (!profileHydrated || !durableStoreReady) return;
     routeAppliedRef.current = true;
     lastPathRef.current = window.location.pathname;
@@ -880,7 +881,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 2) Ekran değişince adresi güncelle
   useEffect(() => {
-    if (!IS_WEB_TARGET || !routeAppliedRef.current) return;
+    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web") || !routeAppliedRef.current) return;
     const cur = window.location.pathname;
     const modePaths = ["/", "/classic", "/reverse", "/concept"];
     let next: string;
@@ -906,7 +907,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 3) Geri/ileri tuşu
   useEffect(() => {
-    if (!IS_WEB_TARGET) return;
+    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
     const onPop = () => {
       if (latestRef.current.currentView === "GAME") {
         // Maç sürerken geri tuşu: adresi geri koy, çıkış onayını sor
@@ -952,7 +953,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           selectedMode={queueMode === "SINEFIL" ? "CINE_CONCEPT" : queueMode}
           onSelectMode={(m) => {
             setQueueMode(m);
-            if (IS_WEB_TARGET && routeAppliedRef.current) {
+            if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && routeAppliedRef.current) {
               const p = routeToPath(modeToRoute(m));
               window.history.replaceState(null, "", p);
               lastPathRef.current = p;
@@ -1021,7 +1022,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   }
 
   // 5. WEB: ARŞİV ve İSTATİSTİK (iOS paketinde ölü koddur)
-  if (IS_WEB_TARGET && currentView === "ARCHIVE") {
+  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && currentView === "ARCHIVE") {
     return (
       <>
         <ArchiveView
@@ -1033,7 +1034,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       </>
     );
   }
-  if (IS_WEB_TARGET && currentView === "STATS") {
+  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && currentView === "STATS") {
     return (
       <>
         <StatsView profile={profile} onBack={() => setCurrentView("HOME")} onGo={(to) => setCurrentView(to)} />

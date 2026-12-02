@@ -12,7 +12,6 @@ import { useTranslation } from "@/i18n";
 import { buildDuelSharePayload } from "@/utils/dailyShare";
 import { shareText } from "@/utils/share";
 import { SITE_URL } from "@/config/brand";
-import { IS_WEB_TARGET } from "@/config/target";
 import { CultPanel } from "@/web/components/CultPanel";
 import { computeCultScore } from "@/web/cultScore";
 import { cultCopy } from "@/web/webCopy";
@@ -112,7 +111,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
       opponentName: opponentName ? tBotName(opponentName) : undefined,
       locale,
       siteUrl: publicSiteUrl,
-      extraLine: IS_WEB_TARGET
+      extraLine: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
         ? (() => {
             const cult = computeCultScore(cells);
             const copy = cultCopy(locale === "en" ? "en" : "tr");
@@ -192,7 +191,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           <MiniKadrajPreview cells={cells} size="md" />
         </div>
 
-        {IS_WEB_TARGET && <CultPanel cells={cells} />}
+        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && <CultPanel cells={cells} />}
 
         {/* Clean Match Summary Card (2 sütun: SEN | RAKİP) */}
         <div className="w-full my-3 py-3 px-2 rounded-xl bg-[#0F1115] border border-white/5 grid grid-cols-2 divide-x divide-white/5 text-center">

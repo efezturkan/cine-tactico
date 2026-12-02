@@ -80,6 +80,13 @@ html[data-view="GAME"] body {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  /* Web: kaydırma yok, kadraj yüksekliğe sığar (iOS kuralı yukarıda aynen kalır) */
+  html .game-root.game-fit {
+    overflow-y: hidden;
+    --game-arena-size: min(96vw, max(150px, calc(var(--app-h) - 150px)), 640px) !important;
+  }
+  html .game-root.game-fit .game-strip { display: none; }
+  html .game-root.game-fit h1 { -webkit-line-clamp: 1; }
 }
 
 body {

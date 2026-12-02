@@ -1,0 +1,18 @@
+{
+  "trainingBots": [
+    "GPTBot",
+    "ClaudeBot",
+    "anthropic-ai",
+    "CCBot",
+    "Google-Extended",
+    "Applebot-Extended",
+    "Bytespider",
+    "meta-externalagent",
+    "cohere-ai",
+    "Diffbot",
+    "ImagesiftBot",
+    "omgili",
+    "PetalBot",
+    "Amazonbot"
+  ]
+}

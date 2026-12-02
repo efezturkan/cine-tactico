@@ -1,5 +1,4 @@
 import type { CellAnswer, PlayerSymbol } from "@/core/types";
-import { IS_WEB_TARGET } from "@/config/target";
 
 /**
  * Günün Kadrajı tek şans: biten sonucun bugünkü kaydı.
@@ -7,7 +6,7 @@ import { IS_WEB_TARGET } from "@/config/target";
  */
 export const DAILY_RESULT_KEY = "crosscut_daily_result_v2";
 // iOS: son 14 gün. Web: arşiv ve istatistik için daha uzun geçmiş (yalnızca tarayıcı depolaması).
-const MAX_DAYS = IS_WEB_TARGET ? 120 : 14;
+const MAX_DAYS = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? 120 : 14;
 
 export interface StoredDailyResult {
   dateKey: string;

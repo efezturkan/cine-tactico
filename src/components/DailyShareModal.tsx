@@ -11,7 +11,6 @@ import { summarizeDailyShare } from "@/utils/dailyShare";
 import { shareText, copyText } from "@/utils/share";
 import { useTranslation } from "@/i18n";
 import { SITE_URL } from "@/config/brand";
-import { IS_WEB_TARGET } from "@/config/target";
 import { CultPanel } from "@/web/components/CultPanel";
 import { computeCultScore } from "@/web/cultScore";
 import { cultCopy } from "@/web/webCopy";
@@ -50,7 +49,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
   const dayStr = edition ? String(edition).padStart(2, "0") : getDailyEditionNumber();
   // Web: Cult Skoru satırı eklenir (film adı yok, spoiler yok). iOS hedefinde dal ayıklanır.
   let cultLine = "";
-  if (IS_WEB_TARGET) {
+  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
     const cult = computeCultScore(cells);
     const copy = cultCopy(locale === "en" ? "en" : "tr");
     if (cult.owned > 0) cultLine = `${copy.shareLine(cult.score, copy.band(cult.band))}\n`;
@@ -111,7 +110,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
           <MiniKadrajPreview cells={cells} size="md" />
         </div>
 
-        {IS_WEB_TARGET && <CultPanel cells={cells} />}
+        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && <CultPanel cells={cells} />}
 
         {/* Aksiyonlar */}
         <div className="flex flex-col gap-2 mt-1">

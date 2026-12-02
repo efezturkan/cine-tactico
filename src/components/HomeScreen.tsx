@@ -26,7 +26,6 @@ import { HowToPlayModal } from "./HowToPlayModal";
 import { OpeningLightLeak } from "./OpeningLightLeak";
 import { useTranslation } from "@/i18n";
 import { BRAND_WORDMARK } from "@/config/brand";
-import { IS_WEB_TARGET } from "@/config/target";
 import { DesktopHome } from "./DesktopHome";
 
 export type ArenaModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
@@ -173,7 +172,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <>
-    {IS_WEB_TARGET && (
+    {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (
       <DesktopHome
         profile={profile}
         modes={dynamicModes}
@@ -192,7 +191,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
     )}
     <div
-      className={`${IS_WEB_TARGET ? "md:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
+      className={`${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "md:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
       }}
@@ -478,7 +477,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </button>
 
-        {IS_WEB_TARGET && (onOpenArchive || onOpenStats) && (
+        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (onOpenArchive || onOpenStats) && (
           <div className="flex items-center justify-center gap-2">
             {onOpenArchive && (
               <button
@@ -504,7 +503,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         )}
 
         {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
-        <div className="pt-2 pb-1 text-center select-none pointer-events-none">
+        <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
           <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#E8E6E1]/30">
             35MM · 24 FPS
           </p>

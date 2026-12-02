@@ -22,7 +22,6 @@ import { ClapperCountdown, IntroPhase } from "./ClapperCountdown";
 import { X, Film, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
-import { IS_WEB_TARGET } from "@/config/target";
 import { CriterionInfoCard } from "@/web/components/CriterionInfoCard";
 import type { Criterion } from "@/core";
 
@@ -195,7 +194,7 @@ export function GameView(props: GameViewProps) {
 
   return (
     <div
-      className="game-root h-app text-[#E8E6E1] flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden"
+      className={`game-root${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " game-fit" : ""} h-app text-[#E8E6E1] flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden`}
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
         // Kadraj genişliği: ekrana yaslı, yükseklikten de taşmaz (üst bar + şerit + sayaç + durum ≈ 230 px ayrılır)
@@ -249,7 +248,7 @@ export function GameView(props: GameViewProps) {
         </header>
 
         {/* ── 2. OYUNCU ŞERİDİ: SOLD SEN | SAĞDA RAKİP (Hafifletilmiş görsel ağırlık, isim taşması önlendi) ─── */}
-        <div className="w-full flex items-center justify-between px-2 py-0.5 select-none shrink-0 text-xs gap-3">
+        <div className="game-strip w-full flex items-center justify-between px-2 py-0.5 select-none shrink-0 text-xs gap-3">
           {/* SEN (X) */}
           <div
             className={`flex items-center gap-1.5 min-w-0 flex-1 justify-start transition-opacity ${
@@ -324,14 +323,14 @@ export function GameView(props: GameViewProps) {
                   }
                 : props.onCellSelect
             }
-            onCriterionInfo={IS_WEB_TARGET && !isIntro ? setInfoCrit : undefined}
+            onCriterionInfo={(process.env.NEXT_PUBLIC_APP_TARGET === "web") && !isIntro ? setInfoCrit : undefined}
             isIntro={isIntro}
             introPhase={isIntro ? introPhase : null}
             shakingCellIndex={props.shakingCellIndex}
             isReviewMode={isReviewMode}
             selectedReviewCellIndex={selectedReviewCellIndex}
           />
-          {IS_WEB_TARGET && infoCrit && <CriterionInfoCard crit={infoCrit} onClose={() => setInfoCrit(null)} />}
+          {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && infoCrit && <CriterionInfoCard crit={infoCrit} onClose={() => setInfoCrit(null)} />}
         </main>
 
         {/* ── 4. ALTA: 12 SANİYE SÜRE ÇUBUĞU + HAMLE SENDE VEYA İNCELEME MODU AKSİYONLARI ─── */}

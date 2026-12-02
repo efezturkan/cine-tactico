@@ -3,7 +3,6 @@ import { BRAND_NAME, SITE_URL, ENTITY_SENTENCE } from "@/config/brand";
 import { Inter, Newsreader, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { SalonAtmosphere } from "@/components/SalonAtmosphere";
-import { IS_WEB_TARGET } from "@/config/target";
 
 // Yazı tipleri derleme sırasında indirilip uygulamaya gömülür (çevrimdışı çalışır, çalışma anında ağ isteği yok).
 // latin-ext: Türkçe karakterler (ğ, ş, İ, ı) için gerekli.
@@ -26,32 +25,33 @@ const fontDisplay = Barlow_Condensed({
 // Web hedefi: aynı oyun, tarayıcı için metin. iOS hedefinde bu dal derlemeden ayıklanır.
 const WEB_ENTITY_SENTENCE =
   "Crosscut is a free movie trivia game you can play in any browser, on phone or computer, where each square of a 3x3 grid is the crossing of two film clues.";
-const TITLE = IS_WEB_TARGET
+const TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
   ? `${BRAND_NAME}: Free movie trivia duel in your browser | Tarayıcıda film düellosu`
   : `${BRAND_NAME}: A 12-second movie duel for iPhone | 12 saniyelik sinema düellosu`;
-const DESCRIPTION = IS_WEB_TARGET
+const DESCRIPTION = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
   ? "Play Crosscut free in your browser on phone or computer: name a film that fits two clues, beat the bot in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, tarayıcıda ücretsiz film bilgi oyunu: iki ipucunun kesiştiği filmi bul."
   : "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.";
-const OG_TITLE = IS_WEB_TARGET ? `${BRAND_NAME}: Free movie trivia duel` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
+const OG_TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? `${BRAND_NAME}: Free movie trivia duel` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   applicationName: BRAND_NAME,
+  other: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? { "tdm-reservation": "1" } : undefined,
   manifest: "/manifest.json",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
     title: OG_TITLE,
-    description: IS_WEB_TARGET ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
+    description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
     url: SITE_URL,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
     locale: "en_US",
     alternateLocale: ["tr_TR"],
   },
-  twitter: { card: "summary_large_image", title: `${BRAND_NAME}: A 12-second movie duel`, description: IS_WEB_TARGET ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title: `${BRAND_NAME}: A 12-second movie duel`, description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png"] },
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
@@ -69,10 +69,10 @@ const JSON_LD = {
   "@type": ["SoftwareApplication", "VideoGame"],
   name: BRAND_NAME,
   url: SITE_URL,
-  description: IS_WEB_TARGET ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
+  description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
   applicationCategory: "GameApplication",
-  operatingSystem: IS_WEB_TARGET ? "Any (web browser)" : "iOS",
-  gamePlatform: IS_WEB_TARGET ? "Web browser" : "iOS",
+  operatingSystem: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "Any (web browser)" : "iOS",
+  gamePlatform: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "Web browser" : "iOS",
   genre: ["Trivia", "Puzzle", "Strategy"],
   inLanguage: ["en", "tr"],
   isAccessibleForFree: true,
@@ -83,8 +83,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // Web: yakınlaştırma erişilebilirlik için açık. iOS paketinde sabit kalır.
-  maximumScale: IS_WEB_TARGET ? 5 : 1,
-  userScalable: IS_WEB_TARGET,
+  maximumScale: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? 5 : 1,
+  userScalable: (process.env.NEXT_PUBLIC_APP_TARGET === "web"),
   viewportFit: "cover",
   themeColor: "#0B0D12",
 };
@@ -97,7 +97,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${fontSans.variable} ${fontSerif.variable} ${fontDisplay.variable}`} style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}>
       <body
-        className="bg-[#0B0D12] text-[#E8E6E1] antialiased min-h-screen"
+        className={`bg-[#0B0D12] text-[#E8E6E1] antialiased min-h-screen${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " relative isolate" : ""}`}
         style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}
       >
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />

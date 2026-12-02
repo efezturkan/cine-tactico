@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "export",
+  // Statik dışa aktarım yalnızca üretim derlemesinde; geliştirme sunucusu bu kısıtı istemez.
+  output: process.env.NODE_ENV === "production" ? "export" : undefined,
   reactStrictMode: true,
   // Çevrimiçi katman varsayılan olarak pakete girmez; yalnızca açıkça "1" verilirse derlenir.
   env: {
