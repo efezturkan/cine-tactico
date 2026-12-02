@@ -25,6 +25,8 @@ export interface DesktopHomeProps {
   onLaunch: () => void;
   onOpenDaily: () => void;
   onOpenGameSelect?: () => void;
+  onOpenArchive?: () => void;
+  onOpenStats?: () => void;
   onOpenProfile: () => void;
   onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
@@ -67,6 +69,8 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
   onLaunch,
   onOpenDaily,
   onOpenGameSelect,
+  onOpenArchive,
+  onOpenStats,
   onOpenProfile,
   onOpenHowToPlay,
   onOpenSettings,
@@ -134,6 +138,8 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
               [isEn ? "Play" : "Oyna", onLaunch, "desktop-nav-play"],
               ...(onOpenGameSelect ? [[isEn ? "Boards" : "Tahtalar", onOpenGameSelect, "desktop-nav-boards"]] : []),
               [isEn ? "Daily Reel" : "Günün Kadrajı", onOpenDaily, "desktop-nav-daily"],
+              ...(onOpenArchive ? [[isEn ? "Archive" : "Arşiv", onOpenArchive, "desktop-nav-archive"]] : []),
+              ...(onOpenStats ? [[isEn ? "Stats" : "İstatistik", onOpenStats, "desktop-nav-stats"]] : []),
               [isEn ? "How to play" : "Nasıl oynanır", onOpenHowToPlay, "desktop-nav-howto"],
             ].map(([label, fn, id]) => (
               <button

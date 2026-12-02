@@ -32,6 +32,9 @@ export function CultPanel({ cells }: { cells: readonly (CellAnswer | null)[] }) 
     return () => cancelAnimationFrame(raf);
   }, [summary.score]);
 
+  // Hiç kare alınmadıysa skor anlamsız: panel gösterilmez
+  if (summary.owned === 0) return null;
+
   return (
     <div
       data-testid="cult-panel"
@@ -42,12 +45,10 @@ export function CultPanel({ cells }: { cells: readonly (CellAnswer | null)[] }) 
       <div className="min-w-0">
         <span className="block text-[11px] font-semibold text-[#8A8F9A]">{copy.title}</span>
         <span className="block text-sm font-serif font-bold text-[#F1EEE7] mt-0.5">
-          {summary.owned === 0 ? copy.noCells : copy.band(cultBand(shown))}
+          {copy.band(cultBand(shown))}
         </span>
         <span className="block text-[11px] text-[#8A8F9A] mt-0.5">
-          {summary.owned === 0
-            ? copy.hint
-            : `${copy.fromCells(summary.owned)}${summary.rarest ? ` · ${copy.rarest}: ${copy.tier(summary.rarest)}` : ""}`}
+          {`${copy.fromCells(summary.owned)}${summary.rarest ? ` · ${copy.rarest}: ${copy.tier(summary.rarest)}` : ""}`}
         </span>
       </div>
       <span className="text-3xl font-mono font-bold tabular-nums text-[#D9A441] shrink-0" aria-live="polite">

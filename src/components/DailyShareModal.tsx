@@ -28,6 +28,8 @@ interface DailyShareModalProps {
   onClose: () => void;
   cells: (CellAnswer | null)[];
   winner?: "X" | "O" | "DRAW" | null;
+  /** Web arşivi: gösterilen günün numarası; yoksa bugünün numarası. */
+  edition?: number;
 }
 
 export const DailyShareModal: React.FC<DailyShareModalProps> = ({
@@ -35,6 +37,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
   onClose,
   cells,
   winner,
+  edition,
 }) => {
   const [copiedText, setCopiedText] = useState(false);
   const { dict, locale } = useTranslation();
@@ -44,7 +47,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
   if (!isOpen) return null;
 
   const summary = summarizeDailyShare(cells, winner, card);
-  const dayStr = getDailyEditionNumber();
+  const dayStr = edition ? String(edition).padStart(2, "0") : getDailyEditionNumber();
   // Web: Cult Skoru satırı eklenir (film adı yok, spoiler yok). iOS hedefinde dal ayıklanır.
   let cultLine = "";
   if (IS_WEB_TARGET) {

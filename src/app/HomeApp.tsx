@@ -39,16 +39,21 @@ import { parseStoredProfile, serializeProfile, isNewerSchema } from "@/utils/pro
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME } from "@/config/brand";
 import { IS_WEB_TARGET } from "@/config/target";
-import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition } from "@/lib/webRoutes";
+import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
+import { ArchiveView } from "@/web/components/ArchiveView";
+import { StatsView } from "@/web/components/StatsView";
 import { LanguageProvider, useTranslation } from "@/i18n";
 import { resolveInitialLocale, LOCALE_STORAGE_KEY } from "@/i18n/LanguageContext";
 
-const getDailyBoardConfig = (): { board: GameBoard; index: number } =>
-  getDailyBoardForDate(getGlobalDailyDateKey());
+const getDailyBoardConfig = (dateKey: string = getGlobalDailyDateKey()): { board: GameBoard; index: number } =>
+  getDailyBoardForDate(dateKey);
 
 function CineXoxApp({ initialPath }: { initialPath?: string }) {
   const { dict, locale } = useTranslation();
-  const [currentView, setCurrentView] = useState<"HOME" | "GAME_SELECT" | "PROFILE" | "GAME">("HOME");
+  const [currentView, setCurrentView] = useState<"HOME" | "GAME_SELECT" | "PROFILE" | "GAME" | "ARCHIVE" | "STATS">("HOME");
+  // Web arşivi: oynanan günün anahtarı (null = bugün). Arşiv günleri seriyi etkilemez.
+  const [activeDailyKey, setActiveDailyKey] = useState<string | null>(null);
+  const isArchiveDaily = activeDailyKey !== null && activeDailyKey !== getGlobalDailyDateKey();
   const [showMatchHistory, setShowMatchHistory] = useState<boolean>(false);
   const [boardIndex, setBoardIndex] = useState<number>(0);
   const [mode, setMode] = useState<GameMode>("VS_BOT");
@@ -334,6 +339,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
     // Günlük Kadraj: rakip yok, maç geçmişine "bot düellosu" yazılmaz; ödül ve seri tek yardımcıda
     if (mode === "DAILY_SOLO") {
+      if (isArchiveDaily) return; // arşiv günü: seri ve ödül dokunulmaz
       const key = getGlobalDailyDateKey();
       setProfile(prev => applyDailyResultToProfile(prev, winner === "X" ? "X" : "O", cells, key));
       return;
@@ -530,7 +536,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       setBoard(nextBoard);
       resetGame(nextBoard);
     } else if (targetMode === "DAILY_SOLO") {
-      const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig();
+      const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig(activeDailyKey ?? undefined);
       setBoardIndex(dailyIdx);
       resetGame(dailyBoard);
     } else {
@@ -584,7 +590,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         setBoard(nextBoard);
         resetGame(nextBoard);
       } else if (targetMode === "DAILY_SOLO") {
-        const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig();
+        const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig(activeDailyKey ?? undefined);
         setBoardIndex(dailyIdx);
         resetGame(dailyBoard);
       }
@@ -661,11 +667,15 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     setShowMatchFound(true);
   };
 
-  const handleOpenDailyFromHome = () => {
+  const handleOpenDailyFromHome = (edition?: number) => {
     audio.playSelect();
+    // Web: /daily/N ya da arşivden geçmiş bir gün; bugün ya da geçersiz numara bugüne düşer
+    const todayKey = getGlobalDailyDateKey();
+    const key = IS_WEB_TARGET && typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
+    setActiveDailyKey(key === todayKey ? null : key);
     let played: StoredDailyResult | null = null;
     try {
-      played = loadDailyResult(localStorage, getGlobalDailyDateKey());
+      played = loadDailyResult(localStorage, key);
     } catch {
       // Depolama yoksa bugünün kadrajı oynanmamış sayılır
     }
@@ -676,16 +686,16 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     }
     let unfinished: (CellAnswer | null)[] | null = null;
     try {
-      unfinished = loadDailyProgress(localStorage, getGlobalDailyDateKey());
+      unfinished = loadDailyProgress(localStorage, key);
     } catch {
       // ignore
     }
     if (unfinished) {
-      concludeDailyEarly(unfinished);
+      concludeDailyEarly(unfinished, key);
       return;
     }
     setMode("DAILY_SOLO");
-    const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig();
+    const { board: dailyBoard, index: dailyIdx } = getDailyBoardConfig(key);
     setBoardIndex(dailyIdx);
     setBoard(dailyBoard);
     resetGame(dailyBoard);
@@ -742,17 +752,18 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   useEffect(() => {
     if (mode === "DAILY_SOLO" && winner !== null && winner !== "DRAW") {
       try {
-        saveDailyResult(localStorage, getGlobalDailyDateKey(), winner, cells);
+        saveDailyResult(localStorage, activeDailyKey ?? getGlobalDailyDateKey(), winner, cells);
         clearDailyProgress(localStorage);
       } catch {
         // ignore
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, winner, cells]);
 
   // Günlük yarıda bitirilir (terk ya da uygulama kapanıp açılınca): kayıtlı kareler sonuç sayılır, tahta yeniden oynanamaz
-  const concludeDailyEarly = (finalCells: (CellAnswer | null)[]) => {
-    const key = getGlobalDailyDateKey();
+  const concludeDailyEarly = (finalCells: (CellAnswer | null)[], forKey?: string) => {
+    const key = forKey ?? activeDailyKey ?? getGlobalDailyDateKey();
     const r = finishDailyEarly(finalCells);
     try {
       saveDailyResult(localStorage, key, r.winner, finalCells);
@@ -760,7 +771,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     } catch {
       // ignore
     }
-    setProfile(prev => applyDailyResultToProfile(prev, r.winner, finalCells, key));
+    if (key === getGlobalDailyDateKey()) setProfile(prev => applyDailyResultToProfile(prev, r.winner, finalCells, key));
     setSavedDaily({ dateKey: key, winner: r.winner, cells: [...finalCells] });
     setShowDailyShare(true);
   };
@@ -770,21 +781,24 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     // Giriş animasyonu sırasında hak tüketilmez; oyun canlı olunca başlar
     if (mode !== "DAILY_SOLO" || currentView !== "GAME" || winner !== null || isGameIntroActive) return;
     try {
-      saveDailyProgress(localStorage, getGlobalDailyDateKey(), cells);
+      saveDailyProgress(localStorage, activeDailyKey ?? getGlobalDailyDateKey(), cells);
     } catch {
       // ignore
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, currentView, winner, cells, isGameIntroActive]);
 
   // Sonuç penceresi kapanınca: biten günlük maçtan Gişe'ye dön (aksi halde pencere açık kalırdı)
   const handleCloseDailyShare = () => {
     setShowDailyShare(false);
     setSavedDaily(null);
+    const wasArchive = activeDailyKey !== null;
     if (mode === "DAILY_SOLO" && winner !== null) {
       audio.stopAll();
       resetGame();
-      setCurrentView("HOME");
+      setCurrentView(IS_WEB_TARGET && wasArchive ? "ARCHIVE" : "HOME");
     }
+    setActiveDailyKey(null);
   };
 
   // Ortak Modallar Props
@@ -816,6 +830,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     onMatchFoundCountdownComplete: handleMatchFoundCountdownComplete,
     dailyCells: savedDaily ? savedDaily.cells : cells,
     dailyWinner: savedDaily ? savedDaily.winner : winner,
+    dailyEdition: activeDailyKey ? Math.max(1, currentEdition() - Math.round((Date.parse(`${getGlobalDailyDateKey()}T00:00:00Z`) - Date.parse(`${activeDailyKey}T00:00:00Z`)) / 86_400_000)) : undefined,
     onCloseDailyShare: handleCloseDailyShare,
     onCloseProfile: () => setShowProfile(false),
     onUpdateProfile: handleUpdateProfile,
@@ -849,12 +864,14 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       setProfileInitialTab("CAREER");
       setCurrentView("PROFILE");
     } else if (route.name === "DAILY") {
-      if (!route.edition || route.edition === currentEdition()) handleOpenDailyFromHome();
-      else window.history.replaceState(null, "", "/");
-    } else if (route.name !== "HOME") {
-      // Arşiv ve istatistik ekranları sonraki dilimde; o zamana dek ana sayfaya düşer
-      window.history.replaceState(null, "", "/");
-    }
+      // /daily/N: geçmiş ya da bugünün numarası oynanır; gelecek numara arşive düşer
+      if (!route.edition || route.edition <= currentEdition()) handleOpenDailyFromHome(route.edition);
+      else {
+        window.history.replaceState(null, "", "/archive");
+        setCurrentView("ARCHIVE");
+      }
+    } else if (route.name === "ARCHIVE") setCurrentView("ARCHIVE");
+    else if (route.name === "STATS") setCurrentView("STATS");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileHydrated, durableStoreReady, initialPath]);
 
@@ -866,8 +883,14 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     let next: string;
     if (currentView === "GAME_SELECT") next = "/boards";
     else if (currentView === "PROFILE") next = "/profile";
+    else if (currentView === "ARCHIVE") next = "/archive";
+    else if (currentView === "STATS") next = "/stats";
     else if (currentView === "GAME") {
-      next = mode === "DAILY_SOLO" ? "/daily" : modePaths.includes(cur) ? cur : routeToPath(modeToRoute(queueMode));
+      next = mode === "DAILY_SOLO"
+        ? activeDailyKey
+          ? `/daily/${currentEdition() - Math.round((Date.parse(`${getGlobalDailyDateKey()}T00:00:00Z`) - Date.parse(`${activeDailyKey}T00:00:00Z`)) / 86_400_000)}`
+          : "/daily"
+        : modePaths.includes(cur) ? cur : routeToPath(modeToRoute(queueMode));
     } else next = modePaths.includes(cur) ? cur : "/";
     if (next !== cur) {
       if (fromPopRef.current) window.history.replaceState(null, "", next);
@@ -896,6 +919,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         setCurrentView("HOME");
       } else if (route.name === "BOARDS") setCurrentView("GAME_SELECT");
       else if (route.name === "PROFILE") setCurrentView("PROFILE");
+      else if (route.name === "ARCHIVE") setCurrentView("ARCHIVE");
+      else if (route.name === "STATS") setCurrentView("STATS");
       else setCurrentView("HOME");
     };
     window.addEventListener("popstate", onPop);
@@ -938,6 +963,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             setCurrentView("PROFILE");
           }}
           onOpenDaily={handleOpenDailyFromHome}
+          onOpenArchive={() => setCurrentView("ARCHIVE")}
+          onOpenStats={() => setCurrentView("STATS")}
           onOpenGameModesHub={() => {
             audio.playSelect();
             setCurrentView("GAME_SELECT");
@@ -987,6 +1014,28 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         />
         <GlobalModals {...globalModalsProps} />
       </main>
+    );
+  }
+
+  // 5. WEB: ARŞİV ve İSTATİSTİK (iOS paketinde ölü koddur)
+  if (IS_WEB_TARGET && currentView === "ARCHIVE") {
+    return (
+      <>
+        <ArchiveView
+          onBack={() => setCurrentView("HOME")}
+          onGo={(to) => setCurrentView(to)}
+          onPlay={handleOpenDailyFromHome}
+        />
+        <GlobalModals {...globalModalsProps} />
+      </>
+    );
+  }
+  if (IS_WEB_TARGET && currentView === "STATS") {
+    return (
+      <>
+        <StatsView profile={profile} onBack={() => setCurrentView("HOME")} onGo={(to) => setCurrentView(to)} />
+        <GlobalModals {...globalModalsProps} />
+      </>
     );
   }
 

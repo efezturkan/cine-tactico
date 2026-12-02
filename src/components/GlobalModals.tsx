@@ -26,6 +26,8 @@ export interface GlobalModalsProps {
   showDailyShare: boolean;
   dailyCells: (CellAnswer | null)[];
   dailyWinner: PlayerSymbol | "DRAW" | null;
+  /** Web arşivi: oynanan günün numarası (yoksa bugün). */
+  dailyEdition?: number;
   showProfile: boolean;
   profileInitialTab?: "CAREER" | "DNA";
   showHelp: boolean;
@@ -95,6 +97,7 @@ export function GlobalModals(props: GlobalModalsProps) {
         onClose={props.onCloseDailyShare}
         cells={props.dailyCells}
         winner={props.dailyWinner}
+        edition={props.dailyEdition}
       />
 
       <ProfileModal

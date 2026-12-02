@@ -46,6 +46,9 @@ interface HomeScreenProps {
   onOpenProfileModal: () => void;
   onOpenDaily: () => void;
   onOpenDna: () => void;
+  /** Web: arşiv ve istatistik sayfaları. */
+  onOpenArchive?: () => void;
+  onOpenStats?: () => void;
   onOpenGameModesHub?: () => void;
   onOpenGameSelect?: () => void;
   onOpenHowToPlay?: () => void;
@@ -91,6 +94,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onDirectStartMode,
   onOpenProfileModal,
   onOpenDaily,
+  onOpenArchive,
+  onOpenStats,
   onOpenGameModesHub,
   onOpenGameSelect,
   onOpenHowToPlay,
@@ -177,6 +182,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         onLaunch={handleLaunchDuel}
         onOpenDaily={onOpenDaily}
         onOpenGameSelect={onOpenGameSelect || onOpenGameModesHub}
+        onOpenArchive={onOpenArchive}
+        onOpenStats={onOpenStats}
         onOpenProfile={onOpenProfileModal}
         onOpenHowToPlay={onOpenHowToPlay || (() => setShowHowToPlay(true))}
         onOpenSettings={() => setShowSettings(true)}
@@ -470,6 +477,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
           </div>
         </button>
+
+        {IS_WEB_TARGET && (onOpenArchive || onOpenStats) && (
+          <div className="flex items-center justify-center gap-2">
+            {onOpenArchive && (
+              <button
+                type="button"
+                data-testid="mobile-archive-link"
+                onClick={() => { audio.playSelect(); onOpenArchive(); }}
+                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#A5A8B0] hover:text-[#F1EEE7] bg-[#14171D] border border-white/10 transition"
+              >
+                {isEn ? "Archive" : "Arşiv"}
+              </button>
+            )}
+            {onOpenStats && (
+              <button
+                type="button"
+                data-testid="mobile-stats-link"
+                onClick={() => { audio.playSelect(); onOpenStats(); }}
+                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#A5A8B0] hover:text-[#F1EEE7] bg-[#14171D] border border-white/10 transition"
+              >
+                {isEn ? "Stats" : "İstatistik"}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
         <div className="pt-2 pb-1 text-center select-none pointer-events-none">
