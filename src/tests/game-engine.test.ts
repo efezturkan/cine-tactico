@@ -142,7 +142,7 @@ runTest("Bot seizes winning move when available (HARD)", () => {
   cells[0] = { movie, answeredBy: "O", timestamp: 1 };
   cells[1] = { movie, answeredBy: "O", timestamp: 2 };
   // Cell 2 completes winning row [0, 1, 2]
-  const decision = calculateBotMove(board, cells, [], "HARD", "O");
+  const decision = calculateBotMove(board, cells, [], "HARD", "O", {}, { recall: 1, attack: 1, defend: 1, informed: 1 });
   return decision !== null && decision.cellIndex === 2 && decision.movie !== null;
 });
 
@@ -153,7 +153,7 @@ runTest("Bot blocks opponent's winning line (HARD)", () => {
   cells[3] = { movie, answeredBy: "X", timestamp: 1 };
   cells[4] = { movie, answeredBy: "X", timestamp: 2 };
   // Cell 5 blocks winning row [3, 4, 5]
-  const decision = calculateBotMove(board, cells, [], "HARD", "O");
+  const decision = calculateBotMove(board, cells, [], "HARD", "O", {}, { recall: 1, attack: 1, defend: 1, informed: 1 });
   return decision !== null && decision.cellIndex === 5 && decision.movie !== null;
 });
 
@@ -294,7 +294,7 @@ runTest("Bot sahipsiz/kilitli (LOCKED_NEUTRAL) hücreleri hedeflemez", () => {
     }
   }
 
-  const decision = calculateBotMove(board, cells, [], "HARD", "O");
+  const decision = calculateBotMove(board, cells, [], "HARD", "O", {}, { recall: 1, attack: 1, defend: 1, informed: 1 });
   return decision !== null && decision.cellIndex === 4;
 });
 

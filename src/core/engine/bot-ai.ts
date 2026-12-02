@@ -1,7 +1,7 @@
 import { CellAnswer, GameBoard, Movie, PlayerSymbol, BotDifficulty } from "../types";
 import { findMatchingMovies, getSharedActorsRanked, actorFame } from "./validator";
 import { WINNING_LINES } from "./rules";
-import type { AttemptsPerCell } from "./session";
+import { getUsedActors, normalizeActorName, type AttemptsPerCell } from "./session";
 
 export type { BotDifficulty };
 
@@ -31,7 +31,7 @@ export interface BotSkill {
 export const BOT_SKILLS: Record<BotDifficulty, BotSkill> = {
   EASY: { recall: 0.5, cult: 0.05, attack: 0.4, defend: 0.3, informed: 0.2 },
   MEDIUM: { recall: 0.75, cult: 0.2, attack: 0.85, defend: 0.75, informed: 0.55 },
-  HARD: { recall: 0.98, cult: 0.85, attack: 1, defend: 1, informed: 1 },
+  HARD: { recall: 0.96, cult: 0.7, attack: 0.97, defend: 0.95, informed: 0.92 },
 };
 
 export function getBotSkill(difficulty: BotDifficulty, override?: Partial<BotSkill>): BotSkill {
@@ -103,7 +103,8 @@ export function getAvailableMoviesForCell(
 ): Movie[] {
   const rowIndex = Math.floor(cellIndex / 3);
   const colIndex = cellIndex % 3;
-  return findMatchingMovies(board.rows[rowIndex], board.cols[colIndex]).filter(
+  // Oyuncu arama havuzu FİLM: bot da diziyle cevap vermez (insanın yazamayacağı cevap adaletsizdir).
+  return findMatchingMovies(board.rows[rowIndex], board.cols[colIndex], undefined, "FILM").filter(
     m => !usedMovieIds.includes(m.id)
   );
 }
@@ -143,17 +144,17 @@ export function calculateBotMove(
 
   // ── TERS KADRAJ ───────────────────────────────────────────────
   if (board.boardMode === "REVERSE_CAST") {
-    const options = openCells
-      .map(idx => {
-        const ranked = getSharedActorsRanked(
-          board.rows[Math.floor(idx / 3)].value,
-          board.cols[idx % 3].value
-        );
-        const recalled = ranked.filter(r => knows(actorFame(r.avgIndex), skill, rand));
-        return { idx, ranked, recalled };
-      })
-      .filter(o => o.ranked.length > 0);
-    if (options.length === 0) return null;
+    const usedActors = getUsedActors(cells);
+    // Tükenen hücreler (ranked.length === 0) seçeneklerden atılmaz: bot yine de o hücrede
+    // ıskalar (miss: true) ve hakkını yakar; böylece son boş hücrede sonsuz tur döngüsü oluşmaz.
+    const options = openCells.map(idx => {
+      const ranked = getSharedActorsRanked(
+        board.rows[Math.floor(idx / 3)].value,
+        board.cols[idx % 3].value
+      ).filter(r => !usedActors.has(normalizeActorName(r.actor)));
+      const recalled = ranked.filter(r => knows(actorFame(r.avgIndex), skill, rand));
+      return { idx, ranked, recalled };
+    });
 
     const informedOptions = options.filter(o => o.recalled.length > 0);
     const useInformed = informedOptions.length > 0 && rand() < skill.informed;

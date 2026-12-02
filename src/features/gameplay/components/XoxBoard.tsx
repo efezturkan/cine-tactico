@@ -59,7 +59,7 @@ const CellMoviePoster: React.FC<{
       </div>
 
       {/* Film / Aktör adı serif (2 satıra kadar) - Temiz ve okunur */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center my-auto min-w-0 z-10 px-0.5">
+      <div className="flex-1 flex flex-col items-center justify-center text-center my-auto min-w-0 z-10 px-0.5 pt-2.5">
         <span className="font-serif text-[11px] sm:text-xs md:text-sm font-semibold text-[#F1EEE7] line-clamp-2 leading-tight">
           {actorName || formatMovieDisplayTitle(movie, locale)}
         </span>
@@ -142,17 +142,17 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
     }
 
     return (
-      <div className="flex flex-col items-center justify-center text-center w-full h-full p-0.5 sm:p-1 md:p-1.5 select-none min-w-0 overflow-hidden">
+      <div className="flex flex-col items-center justify-center text-center w-full h-full px-0 py-0.5 sm:p-1 md:p-1.5 select-none min-w-0 overflow-hidden">
         {/* İnce Çerçeveli KARE (Yüzey-2 Zemin, Altın %70 Harf / Çizgi İkon) */}
         <div className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-md bg-[#181B22] border border-white/10 flex items-center justify-center shrink-0 mb-0.5 sm:mb-1">
           {iconElement}
         </div>
         {areRowColDifferent && (
-          <span className="text-[10px] uppercase tracking-wide text-[#8A8F9A] font-sans font-medium mb-0.5 truncate max-w-full leading-[1.35]">
+          <span className="text-[9px] min-[360px]:text-[10px] uppercase tracking-normal min-[360px]:tracking-wide text-[#8A8F9A] font-sans font-medium mb-0.5 truncate max-w-full leading-[1.35]">
             {badgeLabel}
           </span>
         )}
-        <span className="text-[11px] md:text-xs font-bold text-[#E8E6E1] line-clamp-2 leading-tight px-0.5 max-w-full break-words">
+        <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-[#E8E6E1] line-clamp-2 leading-tight max-w-full break-words">
           {tCriterion(crit.label)}
         </span>
       </div>
@@ -180,10 +180,10 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
           >
             {/* Sol Üst Köşe Logo Rozeti */}
             <div
-              className="w-full aspect-square flex flex-col items-center justify-center rounded-xl min-w-0 overflow-hidden"
+              className="w-full aspect-square flex flex-col items-center justify-center rounded-lg sm:rounded-xl min-w-0 overflow-hidden"
               style={{
                 background: "#181B22",
-                border: "1px solid rgba(217, 164, 65, 0.25)",
+                border: "1px solid rgba(217, 164, 65, 0.14)",
               }}
             >
               <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-[#D9A441]" />
@@ -196,7 +196,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
             {board.cols.map((col, idx) => (
               <div
                 key={col.id || idx}
-                className="w-full aspect-square rounded-xl flex items-center justify-center p-0.5 sm:p-1 min-w-0 overflow-hidden"
+                className="w-full aspect-square rounded-lg sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
                 style={{
                   background: "#181B22",
                   border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -211,7 +211,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
               <React.Fragment key={row.id || rIdx}>
                 {/* Satır Kriter Başlığı */}
                 <div
-                  className="w-full aspect-square rounded-xl flex items-center justify-center p-0.5 sm:p-1 min-w-0 overflow-hidden"
+                  className="w-full aspect-square rounded-lg sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
                   style={{
                     background: "#181B22",
                     border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -248,8 +248,8 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                   const isDisabled = isReviewMode ? isOccupied : (winner !== null || isOccupied);
                   const col = board.cols[cIdx];
                   const cellAriaLabel = isOccupied
-                    ? `${row.label} × ${col.label}: ${cellData.actorName || cellData.movie?.title || ""} (${cellData.answeredBy})`
-                    : `${row.label} × ${col.label}: ${locale === "tr" ? "Boş kare" : "Empty cell"}`;
+                    ? `${tCriterion(row.label)} × ${tCriterion(col.label)}: ${cellData.actorName || cellData.movie?.title || ""} (${cellData.answeredBy})`
+                    : `${tCriterion(row.label)} × ${tCriterion(col.label)}: ${locale === "tr" ? "Boş kare" : "Empty cell"}`;
 
                   return (
                     <button
@@ -317,10 +317,10 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                           />
                           <div
                             className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-200 ${
-                              isIntro ? "opacity-[0.12]" : "opacity-40 group-hover:opacity-100"
+                              isIntro ? "opacity-[0.12]" : "opacity-40 [@media(hover:hover)]:group-hover:opacity-100"
                             }`}
                           >
-                            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#D9A441]/40 group-hover:text-[#D9A441] transition-colors" />
+                            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#D9A441]/40 [@media(hover:hover)]:group-hover:text-[#D9A441] transition-colors" />
                           </div>
                         </>
                       )}

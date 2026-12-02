@@ -1,0 +1,50 @@
+# Changelog
+
+Her yayınlanan sürüm burada tek satırlık bir özetle kayıt altına alınır. Biçim: [Keep a Changelog](https://keepachangelog.com), sürümleme: `MAJOR.MINOR.PATCH` (bkz. `docs/release/ASC_RUNBOOK.md`, "Sürüm ve build numarası").
+Mağazadaki "What's New" metinleri (EN/TR) her sürümün altında **Mağaza notu** olarak durur; App Store Connect'e oradan yapıştırılır.
+
+Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirken** yazılır; "Yayınlandı" tarihi ise Apple onaylayıp yayına alındığında eklenir. Gelecek sürüm için tek yer `docs/roadmap/VERSION_ROADMAP_AND_GATES.md`.
+
+> **Sürüm adlandırma (2026-11-30):** Eski "v1.0.1" çalışması (ikon, portreler, kural/hata paketi) **1.0.0**'a katlandı; yeni 1.0.0 = `1.0.0 (2)`. Online eşleşme (eski adı "v1.1.0") artık **1.0.1**. Klasör adları (`docs/updates/v1.0.1/`, `docs/updates/v1.1.0/`, `docs/release/V1_0_1_AUDIT.md`) geçmiş referanslar bozulmasın diye aynı kaldı.
+
+## [Unreleased]
+- Planlananlar yol haritası belgesindedir; burada yalnızca yazılmış ve `main`'e girmiş değişiklikler tutulur.
+
+## [1.0.0] — Build 2 hazır, Apple onayı bekleniyor (Build 1 `d34312a` 2026-11-28'de gönderildi, "Waiting for Review")
+İlk sürüm. Tamamen çevrimdışı; hesap, reklam, satın alma ve veri toplama yok. Güncel build `1.0.0 (4)` (Build 2 ve 3 atlandı: ikon ve kanon ağırlığı), Build 1'in yerine gönderilir; Build 1 geri çekilir ve `v1.0.0` etiketi onaydan sonra Build 2'nin commit'ine taşınır.
+
+### Eklendi
+- Klasik Düello: 3×3 tahta, 12 saniyelik sayaç, Kolay/Orta/Zor botlar.
+- Ters Kadraj (iki filmin ortak oyuncusu) ve Sinefil Konsept (tema × tür).
+- Günün Kadrajı: herkese aynı 9 kare, UTC gününe göre tek hak, spoilersız paylaşım kartı.
+- 1.040 film ve dizi, EN + TR hızlı başlık araması, çevrimdışı çalışma.
+- Salon Işığı (ambiyans ayarları), TR/EN arayüz.
+
+### Mağaza
+- Ad: `Crosscut: Cinema Duel` (EN) / `Crosscut: Sinema Düellosu` (TR). Alt başlık: `Two clues. One film.` / `İki ipucu. Tek film.`
+- Kategori: Games → Trivia + Puzzle. Yaş: 4+. Fiyat: ücretsiz, 174 ülke (Çin anakarası hariç). Yayın modu: manuel.
+- Mağaza notu (What's New):
+  - EN: `First release. Duels against Easy, Medium and Hard bots, Reverse Frame, Daily Reel, Auditorium Ambience.`
+  - TR: `İlk sürüm. Kolay, Orta ve Zor botlarla düello, Ters Kadraj, Günün Kadrası, Salon Işığı.`
+
+### Build 4 (`1.0.0 (4)`) · Build 1'e göre değişenler (dal: `release/v1.0.0`, push edilmedi, main'e girmedi)
+- Durum (2026-11-30): TestFlight'taki yüklenen paket `1.0.1 (2)` etiketli ve bu içerikten önce alınmıştı; sürüm numarası 1.0.0'a çekildiği için **yeniden arşivlenmeli** (`1.0.0 (2)`). `tsc` ve `npm test` yeşil; `npm run gate` ve gerçek cihaz turu bekliyor. Açık işler: `docs/roadmap/AGENT_HANDOFF.md`.
+- Son eksikler kapatıldı (2026-11-30): Ters Kadraj/Konsept ipucu klaket kapanınca durum satırında görünür ve yalnızca gösterilince "görüldü" yazılır; Nasıl oynanır'a mod başına tek cümle (Ters Kadraj, Günün Kadrajı, Altın Makara); VoiceOver tahta hücrelerini çevrilmiş etiketle okur ("Suç (Crime)" değil "Suç"); Ayarlar → Lisanslar "ağırlıklı olarak Wikidata" ve Capacitor (MIT); ölü "Kör kadraj" metni "Berabere"ye çevrildi.
+- Son cila (2026-11-30, tasarım/erişilebilirlik turu): dokunmatik cihazda alt menüde takılı kalan gri hover kapatıldı (`hoverOnlyWhenSupported`); "Yerel Sıfırla" alt yazısı gerçek davranışı söylüyor (profil ve kayıtları siler, "önbellek" değil); Profil avatar düğmesi ve Ayarlar ses/titreşim anahtarları VoiceOver için adlandırıldı (`role=switch`); tahta başlıklarında parantezli ek kalmadı ("Neo-Noir", "Dark Future", "Artificial Intelligence"); Ters Kadraj açıklaması tek cümle; Günün Kadrajı satırında "UTC 00:00" bölünmez.
+- Kanon ağırlığı: NYT (1000 ve 21. yüzyıl 100) ve BBC (21. yüzyıl 100, yabancı dilli 100, kadın yönetmenler 100) listelerindeki filmler ve NYFCC ödüllü yönetmenler tahtalarda daha sık çıkar (kanon yönetmeni satırı Seyirci'de %15,6→23,8; kanon cevaplı hücre %59,5→66,6). Liste ekranda gösterilmez; bot hafızası değişmedi. Günün Kadrajı altın değerleri bilerek güncellendi.
+- Uygulama ikonu: klaket tuvali %12 büyütüldü (tam taşma): eski sürümde klaketin etrafında kalın siyah çerçeve kalıyordu (açık duvar kağıdında belirgin). Hiçbir detay kesilmedi; `apply-icon.mjs 3A` ile iOS + web ikonları + favicon yenilendi.
+- Yapıldı: yeni splash (eski "CINE·XOX" ekranı kaldırıldı), OG görseli ve Crosscut web meta verisi; yeni klaket ikonu; tier bazlı ayrık avatar setleri; canlı süre çubuğu (SearchClock).
+- Hata paketi: Ters Kadraj'ta aynı oyuncu bir tahtada iki kez kullanılamaz (insan + bot, test: `reverse-no-repeat`) ve tükenen son açık hücrede bot sonsuz döngüye girmez (`miss: true`); varsayılan havuz FİLM (dizi artık film modlarında kendiliğinden çıkmaz); yanlış cevapta nedeni söyleyen ipucu (`hintMessage`); ses kapatma kalıcı; MatchFoundModal render sırasında state güncellemesi düzeltildi; Altın Makara'da puan satırı `SHOW_POINTS_SYSTEM` bayrağının arkasında + timeout/`visualViewport`/kullanılmış film koruması; Dune: Part Two `hasOscar`; `ErrorBoundary` 3. hatada native iOS `Preferences` yedeğini temizler; `botRecord` v1.0→v1.0.1 rekor göçü; çıkış onayı (`showSurrenderConfirm`) saati duraklatır; iOS `WKWebView` `/privacy` yönlendirmesi Next `<Link>` ile düzeltildi.
+- Oynanış (v1.0.1'e alındı): "Star Power" satır kuralı (oyuncu satırı = ilk 3 kadroda >= 5 film; Kenny Baker gibi figüranlar satır olmaz, Günün Kadrajı altın değerleri bilerek güncellendi), zorluk şeritleri (`LANE_RULES` + `difficulty-lanes`), Zor bot gevşetildi (16/16 yerine yenilebilir), 5 klasik film eklendi (Toy Story, Top Gun: Maverick, Finding Nemo, Shrek, Frozen; Wikidata doğrulamalı) ve katalogdaki 5 Türkçe başlık + `(film)` eki düzeltildi.
+- Bilerek yapılmadı: Günün Kadrajı yeniden açılışta bitirme davranışı (tasarım gereği, ikinci şans yok); ünlülük kademeleri, "bilinmeyen kare" sayacı, Up/Coco/Star Wars kayıtları ve online (sonraki adımlar, kullanıcı kararı bekliyor); CinemaIcons/BottomNav/avatars-35mm (tasarım dondu).
+- Yerleşim ve cihaz (ikinci tur): iPhone'da sayfanın yukarı aşağı kayması giderildi (güvenli alan dolgusu + `100dvh` taşması; ekranlar artık `h-app`/`min-h-app`), oyunda sayfa kilitli; tahta üste yaslı, saat/başlık/kart tek eksende, REC statik; 320 px düzeltmeleri; sonuç kartı sadeleşti (sahte NADİRLİK % kaldırıldı, kayıp alt yazısı düzeltildi, Paylaş+İncele yan yana, Foto-Finiş ortalama gerekçesi eklendi); düellodan çekil onayında "Devam et" ana buton; rakip tanıtımı 1,5 sn ve tek geri sayım; Ayarlar tek kapatma ve 44 px dokunma alanları; arama ipucu "Film adı yaz..." (havuz yalnızca film); "Günün Kadrası" yazım hatası "Günün Kadrajı"; EN "Cinephile Pass" → "Cinephile Card"; Altın Makara araması dizisiz; sürüm yazısı v1.0.1; 6 EN + 6 TR mağaza görseli (`1320×2868` & `1206×2622`) üretildi.
+- Katalog: 1.045 kayıt = 868 film + 177 dizi. Film modlarında yalnızca film çıktığı için mağaza metni "850+ film" der ("1.000+" yanlış olurdu). Ek olarak Ters Kadraj üreticisi yalnızca sinema filmlerinden ve 9 farklı aktör Hall koşuluyla üretim yapacak şekilde sertleştirildi; 10 kayıp Oscar kazananı (*Dune: Part Two*, *Forrest Gump*, *The Big Short*, *Top Gun: Maverick*, *Finding Nemo*, *Shrek*, *Frozen*, *Barbie*, *Ford v Ferrari*, *Little Women*), *The Avengers* (2012) yılı, *Inception* yanlış `AI` teması ve 17 Türkçe sızmış başlık temizlendi.
+- Mağaza notu: ilk sürümde "What's New" alanı gösterilmez; yukarıdaki ilk sürüm notu geçerli. Güncelleme olarak gönderilirse taslak:
+  - EN: `New app icon and 12 character portraits. Faster opponent picker. Steadier board: no more page scrolling during a duel, and a cleaner layout on small iPhones. Smarter puzzles: real stars as row clues, and each actor can be named once in Reverse Frame. Hard bot is a little easier. Mute stays muted. Small fixes.`
+  - TR: `Yeni uygulama ikonu ve 12 karakter portresi. Daha hızlı rakip seçimi. Daha sabit tahta: düello sırasında sayfa kaymıyor, küçük iPhone'larda düzen daha temiz. Daha akıllı bulmacalar: satır ipucu olarak gerçek yıldızlar, Ters Kadraj'da her oyuncu bir kez yazılır. Zor bot biraz daha yenilebilir. Sessiz kip hatırlanır. Küçük düzeltmeler.`
+- Mağaza metni değişikliği (ASC > 1.0 sürümü > her iki dil): Açıklamadaki katalog satırı "850+ films." / "850'den fazla film." (`APP_STORE_SUBMISSION.md` bölüm C, işlendi). Ekran görüntüleri 6 EN + 6 TR (`1320×2868` + `1206×2622`) olarak `docs/release/store` altında yenilendi.
+- Gönderim: `MARKETING_VERSION 1.0.0`, `CURRENT_PROJECT_VERSION 4` (`package.json` ve `project.pbxproj` yükseltildi). App Review Notes (`3.437/4.000` kr.), canlı `/privacy` (`CA92.1`, 12 portre) ve `/support` Build 2'ye göre güncellendi.
+
+## [1.0.1] — planlandı: online eşleşme (eski adı 1.1.0)
+- Mağaza notu taslağı: EN `Play friends online with a room code.` / TR `Oda koduyla arkadaşlarınla çevrimiçi oyna.`
+- Yayın öncesi zorunlu: App Privacy, yaş derecelendirmesi, inceleme notları (oda kodu/test yolu), `/privacy` metni ve mağaza metnindeki "hesap yok, tamamen çevrimdışı" ifadeleri güncellenir.

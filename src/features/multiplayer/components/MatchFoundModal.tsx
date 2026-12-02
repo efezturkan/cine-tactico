@@ -24,7 +24,7 @@ interface MatchFoundModalProps {
 export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
   isOpen,
   userProfile,
-  opponentName = "TarantinoKult",
+  opponentName = "KasetKültü",
   opponentAvatarId = "avatar_noir",
   opponentLevel = 7,
   boardTitle = "Auteur Savaşları",
@@ -32,10 +32,10 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
   record,
   onCountdownComplete,
 }) => {
-  const { dict, locale, tBoardTitle } = useTranslation();
+  const { dict, locale, tBoardTitle, tBotName } = useTranslation();
   const isEn = locale === "en";
 
-  const [countdown, setCountdown] = useState<number>(3);
+  const [, setCountdown] = useState<number>(3);
 
   const userAvatar =
     AVATAR_OPTIONS.find((a) => a.id === userProfile.avatarId) || AVATAR_OPTIONS[0];
@@ -50,20 +50,15 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
 
     audio.playPowerup();
 
-    const interval = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          audio.playCombo(3);
-          onCountdownComplete();
-          return 0;
-        }
-        audio.playSelect();
-        return prev - 1;
-      });
-    }, 900);
+    // Rakip tanıtımı kısa tutulur; 3-2-1 sayımını ardından gelen Klaket yapar (iki ayrı geri sayım yok).
+    // Yan etkiler (ses, onCountdownComplete) state güncelleyicisinin dışında kalır.
+    const timer = setTimeout(() => {
+      setCountdown(0);
+      audio.playCombo(3);
+      onCountdownComplete();
+    }, 1500);
 
-    return () => clearInterval(interval);
+    return () => clearTimeout(timer);
   }, [isOpen, onCountdownComplete]);
 
   if (!isOpen) return null;
@@ -96,17 +91,17 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
         </p>
 
         {/* 2. OYUNCULAR KARŞILAŞMASI (User X vs Opponent O) */}
-        <div className="flex items-center justify-between w-full px-2 mb-6">
+        <div className="flex items-start justify-between w-full px-2 mb-6">
           {/* Sol: Sen (Player X) */}
           <div className="flex flex-col items-center flex-1">
             <div className="relative">
               <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl border border-[#D9A441]"
-              style={{ backgroundColor: userAvatar.iconBg }}
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center border border-[#D9A441]"
+                style={{ backgroundColor: userAvatar.iconBg }}
               >
-                <AvatarIcon id={userAvatar.id} className="w-8 h-8 text-[#D9A441]" />
+                <AvatarIcon id={userAvatar.id} className="w-full h-full rounded-2xl" />
               </div>
-              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-[#D9A441] text-[#0F1115] font-mono font-bold text-xs flex items-center justify-center border border-[#0F1115]">
+              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-[#D9A441] text-[#0F1115] font-sans font-bold text-xs flex items-center justify-center border border-[#0F1115]">
                 X
               </span>
             </div>
@@ -119,7 +114,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
           </div>
 
           {/* Orta: VS */}
-          <div className="flex flex-col items-center px-2">
+          <div className="flex flex-col items-center px-2 pt-[26px]">
             <div className="w-9 h-9 rounded-lg bg-[#181B22] border border-white/10 flex items-center justify-center">
               <span className="text-xs font-bold text-[#A5A8B0] font-mono tracking-widest">
                 VS
@@ -131,19 +126,19 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
           <div className="flex flex-col items-center flex-1">
             <div className="relative">
               <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl border border-white/20"
-              style={{ backgroundColor: opponentAvatar.iconBg }}
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center border border-white/20"
+                style={{ backgroundColor: opponentAvatar.iconBg }}
               >
-                <AvatarIcon id={opponentAvatarId} className="w-8 h-8 text-[#D9A441]" />
+                <AvatarIcon id={opponentAvatarId} className="w-full h-full rounded-2xl" />
               </div>
-              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-white/20 text-[#F1EEE7] font-mono font-bold text-xs flex items-center justify-center border border-[#0F1115]">
+              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-[#4FA3C7] text-[#0F1115] font-sans font-bold text-xs flex items-center justify-center border border-[#0F1115]">
                 O
               </span>
             </div>
             <span className="text-xs font-bold text-[#F1EEE7] mt-2.5 truncate max-w-[100px]">
-              {opponentName}
+              {tBotName(opponentName)}
             </span>
-            <span className="text-[11px] font-bold text-[#D9A441] mt-0.5 font-mono">
+            <span className="text-[11px] font-bold text-[#4FA3C7] mt-0.5 font-mono">
               {isEn ? "Cinephile Bot" : "Sinefil Botu"}
             </span>
             <span className="text-[11px] font-medium text-[#A5A8B0] font-mono">
@@ -165,9 +160,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
         {/* 3. GERİ SAYIM ÇEMBERİ (3... 2... 1...) */}
         <div className="relative w-16 h-16 rounded-full border-2 border-[#D9A441]/30 bg-[#181B22] flex items-center justify-center mb-2">
           <div className="absolute inset-0 rounded-full border-2 border-t-[#D9A441] border-r-[#D9A441] border-b-transparent border-l-transparent animate-spin" />
-          <span className="text-2xl font-bold text-[#F1EEE7] font-mono">
-            {countdown}
-          </span>
+          <Film className="w-5 h-5 text-[#D9A441]" aria-hidden="true" />
         </div>
 
         <p className="text-[10px] font-medium text-[#A5A8B0] uppercase tracking-[0.2em] mt-1 font-mono">

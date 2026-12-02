@@ -47,7 +47,7 @@ export const CRITERIA_LABELS_EN: Record<string, string> = {
   "Dram (Drama)": "Drama",
   "Dram": "Drama",
   "Hayatta Kalma (Survival)": "Survival",
-  "Karanlık Gelecek (Distopya)": "Dark Future (Dystopia)",
+  "Karanlık Gelecek (Distopya)": "Dark Future",
   "Katil Kim? (Whodunnit)": "Whodunnit",
   "Kült Gişe Fiyaskosu": "Cult Box Office Flop",
   "Literally Me": "Literally Me",
@@ -62,7 +62,7 @@ export const CRITERIA_LABELS_EN: Record<string, string> = {
   "Suç (Crime)": "Crime",
   "Tek Mekan (Single Location)": "Single Location",
   "Ters Köşe (Plot Twist)": "Plot Twist",
-  "Yapay Zekâ (AI)": "Artificial Intelligence (AI)",
+  "Yapay Zekâ (AI)": "Artificial Intelligence",
   "Zaman Yolculuğu": "Time Travel",
   "İntikam (Revenge)": "Revenge",
 };
@@ -114,7 +114,8 @@ export const BOT_TITLES_EN: Record<string, string> = {
   "Gişe Çırağı": "Box Office Apprentice",
   "Zaman Büken Sinefil": "Mind-Bending Cinephile",
   "Akademi Tahmincisi": "Academy Predictor",
-  "Arrakis Bilgesi": "Sage of Arrakis",
+  "Bilimkurgu Bilgesi": "Sci-Fi Sage",
+  "Arrakis Bilgesi": "Sci-Fi Sage",
   "Karanlık Zihinler Dedektifi": "Dark Mind Detective",
   "Altın Palmiye Gurusu": "Palme d'Or Guru",
   "5 Yıldız Koleksiyoneri": "Five-Star Collector",
@@ -128,17 +129,29 @@ export const BOT_TITLES_EN: Record<string, string> = {
 };
 
 export const BOT_NAMES_EN: Record<string, string> = {
-  PatlamisMisirci: "PopcornClerk",
+  // Güncel v1.0.1 özgün sinefil bot adları (gerçek kişi / tescilli marka adı içermez)
+  PatlamışMısırcı: "PopcornClerk",
   SeansGezgini: "MatineeDrifter",
+  MısırCanavarı: "PopcornFiend",
+  ZamanBükücü: "TimeBender",
+  AltınMakaraAvcısı: "GoldenReelHunter",
+  ÇölSeyyahı: "SandWanderer",
+  NoirDedektif: "NoirSleuth",
+  KasetKültü: "TapeCultist",
+  BeşYıldızEfsanesi: "FiveStarLegend",
+  KlaketUstası: "StudioMaestro",
+  KadrajBakışlı: "FrameGazer",
+  // Eski v1.0 maç geçmişi kayıtları için geriye dönük çeviri desteği
+  PatlamisMisirci: "PopcornClerk",
   PopcornCanavari: "PopcornFiend",
-  NolanZihni: "NolanMind",
+  NolanZihni: "TimeBender",
   AltinMakaraAvcisi: "GoldenReelHunter",
-  DuneSeyyahi: "DuneWanderer",
-  FincherDedektif: "FincherSleuth",
-  TarantinoKult: "TarantinoCult",
+  DuneSeyyahi: "SandWanderer",
+  FincherDedektif: "NoirSleuth",
+  TarantinoKult: "TapeCultist",
   BesYildizEfsanesi: "FiveStarLegend",
-  ScorseseAilesi: "ScorseseClan",
-  KubrickBakisli: "KubrickGaze",
+  ScorseseAilesi: "StudioMaestro",
+  KubrickBakisli: "FrameGazer",
 };
 
 export function translateBoardTitle(title: string, locale: Locale): string {
@@ -149,7 +162,7 @@ export function translateBoardTitle(title: string, locale: Locale): string {
 export function translateCriterionLabel(label: string, locale: Locale): string {
   // TR: parantezli İngilizce eklemeler yasak (tasarım anayasası 1.2): "Suç (Crime)" -> "Suç".
   // Yalnızca ASCII parantez eki silinir; Türkçe karakterli ekler ("Batman Begins (Batman Başlıyor)") korunur.
-  if (locale === "tr") return label.replace(/\s*\([A-Za-z0-9 .'&-]+\)\s*$/, "");
+  if (locale === "tr") return label.replace(/\s*\([A-Za-z0-9 .'&-]+\)\s*$/, "").replace(/^(Neo-Noir) \(Karanlık Şehir\)$/, "$1");
   // EN: eski küratörlü kayıtlardaki Türkçe parantez eki ("The Godfather (Baba)") İngilizce arayüzde görünmez.
   return CRITERIA_LABELS_EN[label] || label.replace(/\s*\([^)]*[çğıöşüÇĞİÖŞÜ][^)]*\)\s*$/, "");
 }

@@ -73,6 +73,7 @@ export interface TranslationDictionary {
     reviewTapBlankCellHint: string;
     msgGameOver: string;
     msgCellTaken: string;
+    msgActorUsed: string;
     msgMovieUsed: string;
     msgWrongMovie: string;
     msgWrongActor: string;

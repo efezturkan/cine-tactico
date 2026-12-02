@@ -2,7 +2,7 @@ import { GameBoard, BotDifficulty, BotSkill, BOT_SKILLS } from "@/core";
 import { shuffled } from "@/utils/shuffle";
 import { findMatchingMovies } from "@/core";
 import { calculateBoardValidCounts, ensureBoardValidCounts } from "@/core/engine/board-generator";
-import { generateSolvableBoard, generateReverseBoard } from "./generatedBoards";
+import { generateSolvableBoard, generateReverseBoard, laneForDifficulty } from "./generatedBoards";
 
 export { ensureBoardValidCounts };
 
@@ -45,31 +45,31 @@ export function getBotSkillForProfile(bot: BotOpponentProfile): BotSkill {
 
 export const BOT_OPPONENTS: BotOpponentProfile[] = [
   // KOLAY: gişede biletçi seviyesi, popüler filmleri bilir, hata yapar
-  { name: "PatlamisMisirci", rankTitle: "Bilet Kontrolörü", level: 2, avatarId: "avatar_popcorn", difficulty: "EASY", rating: 850, style: "BALANCED",
+  { name: "PatlamışMısırcı", rankTitle: "Bilet Kontrolörü", level: 2, avatarId: "avatar_popcorn", difficulty: "EASY", rating: 850, style: "BALANCED",
     quote: { tr: "Mısırım hazır, filmi sen söyle.", en: "Popcorn's ready. You name the film." } },
-  { name: "SeansGezgini", rankTitle: "Hafta Sonu Seyircisi", level: 3, avatarId: "avatar_camera", difficulty: "EASY", rating: 920, style: "CAUTIOUS",
+  { name: "SeansGezgini", rankTitle: "Hafta Sonu Seyircisi", level: 3, avatarId: "avatar_ticket", difficulty: "EASY", rating: 920, style: "CAUTIOUS",
     quote: { tr: "Her seansa giderim ama hepsini hatırlamam.", en: "I catch every screening, remember few." } },
-  { name: "PopcornCanavari", rankTitle: "Gişe Çırağı", level: 1, avatarId: "avatar_popcorn", difficulty: "EASY", rating: 760, style: "AGGRESSIVE",
+  { name: "MısırCanavarı", rankTitle: "Gişe Çırağı", level: 1, avatarId: "avatar_3dglasses", difficulty: "EASY", rating: 760, style: "AGGRESSIVE",
     quote: { tr: "Önce hamle, sonra düşünürüm!", en: "Move first, think later!" } },
 
   // ORTA: meraklı sinefil, hattı kurar ve kapatır
-  { name: "NolanZihni", rankTitle: "Zaman Büken Sinefil", level: 6, avatarId: "avatar_scifi", difficulty: "MEDIUM", rating: 1110, style: "BALANCED",
+  { name: "ZamanBükücü", rankTitle: "Zaman Büken Sinefil", level: 6, avatarId: "avatar_totem", difficulty: "MEDIUM", rating: 1110, style: "BALANCED",
     quote: { tr: "Zaman bende, sıra sende.", en: "I have the time. Your move." } },
-  { name: "AltinMakaraAvcisi", rankTitle: "Akademi Tahmincisi", level: 5, avatarId: "avatar_oscar", difficulty: "MEDIUM", rating: 1080, style: "AGGRESSIVE",
+  { name: "AltınMakaraAvcısı", rankTitle: "Akademi Tahmincisi", level: 5, avatarId: "avatar_oscar", difficulty: "MEDIUM", rating: 1080, style: "AGGRESSIVE",
     quote: { tr: "Heykelcikler peşimde, ben hattın.", en: "Statuettes chase me. I chase lines." } },
-  { name: "DuneSeyyahi", rankTitle: "Arrakis Bilgesi", level: 7, avatarId: "avatar_scifi", difficulty: "MEDIUM", rating: 1150, style: "CULT",
+  { name: "ÇölSeyyahı", rankTitle: "Bilimkurgu Bilgesi", level: 7, avatarId: "avatar_scifi", difficulty: "MEDIUM", rating: 1150, style: "CULT",
     quote: { tr: "Bilmediğin filmleri bilirim.", en: "I know the films you don't." } },
-  { name: "FincherDedektif", rankTitle: "Karanlık Zihinler Dedektifi", level: 6, avatarId: "avatar_noir", difficulty: "MEDIUM", rating: 1090, style: "CAUTIOUS",
+  { name: "NoirDedektif", rankTitle: "Karanlık Zihinler Dedektifi", level: 6, avatarId: "avatar_noir", difficulty: "MEDIUM", rating: 1090, style: "CAUTIOUS",
     quote: { tr: "Her kareyi iki kez kontrol ederim.", en: "I check every frame twice." } },
 
   // ZOR: sinema tarihçisi, kült cevaplara hâkim, hata affetmez
-  { name: "TarantinoKult", rankTitle: "Altın Palmiye Gurusu", level: 9, avatarId: "avatar_director", difficulty: "HARD", rating: 1340, style: "CULT",
+  { name: "KasetKültü", rankTitle: "Altın Palmiye Gurusu", level: 9, avatarId: "avatar_vhs", difficulty: "HARD", rating: 1340, style: "CULT",
     quote: { tr: "Video kasetçide çalıştım, hepsini izledim.", en: "I worked a video store. I've seen them all." } },
-  { name: "BesYildizEfsanesi", rankTitle: "5 Yıldız Koleksiyoneri", level: 10, avatarId: "avatar_actor", difficulty: "HARD", rating: 1390, style: "BALANCED",
+  { name: "BeşYıldızEfsanesi", rankTitle: "5 Yıldız Koleksiyoneri", level: 10, avatarId: "avatar_actor", difficulty: "HARD", rating: 1390, style: "BALANCED",
     quote: { tr: "Günlüğümde senin cevabın zaten var.", en: "Your answer is already in my diary." } },
-  { name: "ScorseseAilesi", rankTitle: "Sinema Tarihçisi", level: 8, avatarId: "avatar_director", difficulty: "HARD", rating: 1290, style: "AGGRESSIVE",
+  { name: "KlaketUstası", rankTitle: "Sinema Tarihçisi", level: 8, avatarId: "avatar_director", difficulty: "HARD", rating: 1290, style: "AGGRESSIVE",
     quote: { tr: "Hattı kurduğunda iş işten geçmiş olur.", en: "By the time you line up, it's over." } },
-  { name: "KubrickBakisli", rankTitle: "Auteur Başyapıt Uykusuzu", level: 10, avatarId: "avatar_lens", difficulty: "HARD", rating: 1360, style: "CAUTIOUS",
+  { name: "KadrajBakışlı", rankTitle: "Auteur Başyapıt Uykusuzu", level: 10, avatarId: "avatar_lens", difficulty: "HARD", rating: 1360, style: "CAUTIOUS",
     quote: { tr: "Mükemmel kadraj için kırk çekim yaparım.", en: "Forty takes for the perfect frame." } },
 ];
 
@@ -982,7 +982,7 @@ export function createRandomizedBoard(baseBoard: GameBoard): GameBoard {
  * Mod türüne göre ("CLASSIC", "REVERSE_CAST", "CINE_CONCEPT" veya "SINEFIL") uygun tahtayı getirir.
  */
 /** Taze tahta için en fazla bu kadar farklı tohum denenir (ölçüm: 1000 Klasik tohumda 0, 1000 Reverse tohumda 5 denemede 0 başarısızlık). */
-const FRESH_BOARD_ATTEMPTS = 5;
+const FRESH_BOARD_ATTEMPTS = 12; // Ters Kadraj üretimi ~%27 başarısız olur: 5 denemede ~%13 maçta elle seçilmiş tahtaya düşerdi; 12 denemede ~1e-7
 
 /** Taze tahta üretir; hepsi başarısızsa null döner ve çağıran elle seçilmiş tahtaya son çare olarak düşer. */
 function freshBoard(make: (seed: number) => GameBoard | null): GameBoard | null {
@@ -995,7 +995,9 @@ function freshBoard(make: (seed: number) => GameBoard | null): GameBoard | null 
 
 export function getBoardForMode(
   mode: "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT" | "SINEFIL",
-  excludeIndex?: number
+  excludeIndex?: number,
+  /** Seçilen rakibin zorluğu: Klasik tahtanın şeridini (Çaylak/Seyirci/Sinefil) belirler */
+  difficulty?: BotDifficulty
 ): { board: GameBoard; index: number } {
   let matchingIndices: number[] = [];
 
@@ -1020,7 +1022,7 @@ export function getBoardForMode(
       .map(item => item.idx);
   } else {
     // CLASSIC: her hücresi ≥3 cevaplı katalog tahtası. Elle seçilmiş tahta yalnızca üretici tüm denemelerde boş kalırsa kullanılır.
-    const generated = freshBoard(seed => generateSolvableBoard(seed));
+    const generated = freshBoard(seed => generateSolvableBoard(seed, { lane: laneForDifficulty(difficulty ?? "MEDIUM") }));
     if (generated) {
       const anchor = PRESET_BOARDS.findIndex(b => b.id === "board_daily_today");
       return { board: generated, index: anchor === -1 ? 0 : anchor };
@@ -1056,7 +1058,7 @@ export function getRandomBoard(excludeIndex?: number): { board: GameBoard; index
 }
 
 /**
- * GÜNÜN KADRASI (UTC günü başına tek tahta):
+ * GÜNÜN KADRAJI (UTC günü başına tek tahta):
  * Havuz yalnızca her hücresinde en az 3 geçerli cevabı olan Klasik/Konsept tahtalardır
  * (project.yaml min_valid_answers_per_cell). Sıra deterministiktir: aynı UTC gününde
  * dünyanın her yerinde aynı tahta gelir.
@@ -1101,7 +1103,7 @@ export function getDailyBoardForDate(dateKey: string): { board: GameBoard; index
   const anchor = PRESET_BOARDS.findIndex(b => b.id === "board_daily_today");
 
   // Her UTC günü için dünya genelinde aynı, katalogdan üretilmiş ve doğrulanmış tahta
-  const generated = generateSolvableBoard(dayNumber, { minAnswers: DAILY_MIN_ANSWERS, difficulty: "MEDIUM" });
+  const generated = generateSolvableBoard(dayNumber, { minAnswers: DAILY_MIN_ANSWERS, difficulty: "MEDIUM", lane: "SEYIRCI" });
   if (generated) return { board: { ...generated, id: `daily_${dateKey}` }, index: anchor === -1 ? 0 : anchor };
 
   // Üretim başarısız olursa (beklenmez): elle seçilmiş güvenli havuzdan döndür

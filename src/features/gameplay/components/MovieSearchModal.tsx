@@ -32,7 +32,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
   colCrit,
   usedMovieIds,
   onSelectMovie,
-  contentPool = "HYBRID",
+  contentPool = "FILM",
   errorMessage,
   initialQuery = "",
   secondsRemaining,
@@ -135,10 +135,10 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
               : "92dvh",
         }}
       >
-        <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
-
         {/* Tutamaç Çizgisi (Handle Line) */}
         <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+
+        <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
 
         {/* 6D.1 Kriter Çipleri & Kapat Simge Butonu (Başlık Etiketi Yok) */}
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10 shrink-0">
@@ -182,7 +182,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
               >
                 <X className="w-4 h-4" />
               </button>

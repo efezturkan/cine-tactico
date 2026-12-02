@@ -1,0 +1,125 @@
+# Ajan devir kaydı (Agent Handoff)
+
+Her ajan (Ajan, Gemini/Antigravity, Cursor) **işe başlamadan önce bunu okur**, işi bitirince **buraya kayıt düşer**. Amaç: aynı işi iki kez yapmamak, yanlış dala/dosyaya dokunmamak. Sürüm kapsamı için `VERSION_ROADMAP_AND_GATES.md`, mağaza adımları için `docs/release/ASC_RUNBOOK.md`.
+
+Son güncelleme: 2026-11-30 (Ajan: sürüm yeniden adlandırma + son eksikler; Bölüm 8 Cursor notu). Tek durum kaydı bu dosyadır; sürüm notu `CHANGELOG.md`, kural gerekçesi `docs/product/RULE_DECISIONS.md`, ölçüm raporu `docs/release/V1_0_1_AUDIT.md`.
+
+> **Sürüm adlandırma (karar 2026-11-30, Efe):** Eski "v1.0.1" çalışması **1.0.0**'a katlandı (yeni 1.0.0 = `1.0.0 (4)`, dal `release/v1.0.0`). **Online eşleşme artık 1.0.1** (eski adı v1.1.0). Klasörler eski adıyla kaldı: `docs/updates/v1.0.1/` = 1.0.0 çalışma arşivi, `docs/updates/v1.1.0/` = online arşivi, `docs/release/V1_0_1_AUDIT.md` = 1.0.0 denetimi. Bu dosyada "eski v1.0.1" geçen yer 1.0.0'dır.
+
+## 1. Şu anki durum
+- **v1.0.0 (Build 1)** App Review'da ("Waiting for Review"). Yayın modu manuel. `main` = `d34312a`, `origin/main` ile aynı, **kilitli**.
+- **1.0.0 (Build 2)** = bu dalın içeriği (eski "v1.0.1"). Sürüm numarası 2026-11-30'da `1.0.1`den `1.0.0`a çekildi (`package.json`, `project.pbxproj`, Ayarlar yazısı); build numarası 2. TestFlight'a 2026-11-29 21:57'de yüklenen paket `1.0.1 (2)` etiketli ve bugünkü eksik kapatmalarından önceydi: **`1.0.0 (2)` olarak yeniden arşivlenip yüklenmeli**. Kilit commit'leri (2026-11-30, push yok): `c335e7c` kod+veri+testler, `c8de55e` mağaza görselleri/web, `29102f8` belgeler, ardından cila commit'i (hover, VoiceOver adları, etiket parantezleri, Yerel Sıfırla metni); etiket `v1.0.0-b2` cila commit'ine taşındı (yerel, push yok). Commit'e girmeyenler (bilerek, yerel kalır): `promo/` (118 MB), `docs/release/launch-pack/videos/*.mp4`, `docs/updates/v1.0.1/` altındaki ağır görseller (full-flow-audit, gemini-archive, asset-pack varlıkları, app-icon paftaları).
+- **GÜNCEL BUILD: `1.0.0 (4)`** (kanon ağırlığı eklendi; bkz. FAME_AND_DIFFICULTY_PLAN §12; **yüklendi 2026-11-30 15:41**, `Upload succeeded`, `CFBundleVersion 4`, etiket `v1.0.0-b4`; ASC'de işlenmesi bekleniyor). **GÖNDERİLDİ (2026-11-30, Efe'nin onayıyla):** Build 1 geri çekildi, sürüm 1.0'a Build 4 bağlandı, EN+TR açıklama "850+ films/850'den fazla film", 6+6 yeni ekran görüntüsü (1206×2622), inceleme notuna BUILD NOTE eklendi, Submit for Review → "1 Item Submitted", durum "1.0 Waiting for Review". Sıra sıfırlandı; Apple 48 saate kadar sürebilir. Onay gelince: yayına alma (manuel), `v1.0.0` etiketi `v1.0.0-b4` commit'ine taşınır, `CHANGELOG.md` yayın tarihi. *Önceki yükleme (15:09):* **`1.0.0 (3)`** ikon düzeltmesiyle (klaket %112 büyütüldü, kalın siyah çerçeve gitti; `Upload succeeded`, `EXPORT SUCCEEDED`, ikon 120 px alfa yok, `CFBundleVersion 3`). `1.0.0 (2)` 15:02'de yüklenmişti ama eski çerçeveli ikonu taşıyor: **ASC'de Build 3 seçilir, Build 2 kullanılmaz.**
+- *Önceki yükleme (15:02, Ajan):* `1.0.0 (2)` HEAD `83becb9`'dan arşivlendi (`ios/App/build/release/App-1.0.0-b2.xcarchive`, Apple Development ile imzalı arşiv, dışa aktarımda dağıtım imzası otomatik), `xcodebuild -exportArchive` (method app-store-connect, destination upload) çıktısı: `Upload succeeded`, `EXPORT SUCCEEDED`. Arşiv içi: `CFBundleShortVersionString 1.0.0`, `CFBundleVersion 2`, `ITSAppUsesNonExemptEncryption false`, bundle `com.crosscutgame.app`, ikon yeni klaket (120 px, alfa yok), pakette Supabase yok. **ASC'de işlenme ve sürüm kaydına bağlama henüz doğrulanmadı** (oturum gerekir).
+- **Uçtan uca denetim (2026-11-30 gece, Ajan, Build 4 gönderildikten sonra):** sistem: katalog 1.045 kayıt, 4 mod × 3 zorluk × 120 tahta hatasız (boş hücre 0), 400 günlük tahta hatasız, Ters Kadraj 2.700 hücrenin hepsinde yazılabilir ortak oyuncu var, i18n 187/187 anahtar eşit, pakette ağ isteği yok. Oyun: Günün Kadrajı gerçek arayüzde 9/9 Perfect Reel, Klasik düello bot galibiyetiyle sonuç kartına kadar oynandı, 390 ve 320 px taşma taraması temiz. Güvenlik: tek `dangerouslySetInnerHTML` sabit JSON-LD, istemcide `fetch` yok, CSP/HSTS sağlam. **Bulgu:** sonuç kartında "REVIEW F…" kesiliyordu; düzeltme `post-b4-polish` dalında (Build 4'te YOK, sonraki build'e). **Açık:** canlı `crosscutgame.vercel.app/og-image.png` 404 (main Build 1'de; dal main'e girince düzelir), `<html lang="tr">` ile İngilizce açıklama uyumsuz (düşük), 22 oyuncu adı oyuncu veritabanında yok (Ters Kadraj aramasında listelenmez, yazıp ONAYLA ile geçer). GitHub: dal `release/v1.0.0` + etiketler `v1.0.0-b2/b3/b4` push edildi, taslak PR #33; `main` ve `v1.0.0` etiketi onaya kadar dokunulmadı.
+- **Doğrulama (2026-11-30, Ajan, bu turda çalıştırıldı):** `npx tsc --noEmit` çıkış 0; `npm test` çıkış 0 (`PROPERTY-FUZZ 8/8`); `npm run lint` yalnız bilinen `AvatarIcon <img>` uyarısı. 320 px'te Nasıl oynanır (ANLADIM düğmesi görünür, içerik kayar) ve Ters Kadraj ipucu (klaketten sonra, durum satırında, "görüldü" o anda yazılıyor) tarayıcıda görüldü. **`npm run gate` tam yeşil (çıkış 0, 2026-11-30)**. Gerçek telefon turu **yapılmadı**.
+- **Karar (Efe, 2026-11-30):** mevcut durum 1.0.0 sayılır, son eksikler kapatılıp 1.0.0 kilitlenir; Build 1 (`d34312a`, "Waiting for Review") geri çekilip yerine `1.0.0 (3)` gönderilir. ASC'de build sürüm numarası kayıtla eşleşmelidir; bu yüzden yeniden arşiv şart.
+- TestFlight: iç grup "Team" (Efe + Yiğit Alp Akdoğan, rol Customer Support, yalnızca Crosscut); dış grup "Friends" beta incelemesinde, halka açık bağlantı onaydan sonra çalışır.
+- Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308 ile yönlendirir). GitHub deposu adı hâlâ `cine-tactico` (kozmetik).
+
+## 2. Dallar ve sahipleri
+| Dal | İçerik | Durum |
+|---|---|---|
+| `main` | v1.0.0 | Kilitli. Yayın/onay dışında commit yok. |
+| `feat/v1.0.1-cinema-avatars` (`687b1bf`, `e5ead5c`, `d6ec759`) | `3A` klaket+3×3 App Icon (5 PNG), 12 WebP karakter portresi, 3'lü rakip seçimi, avatar testleri | GitHub'a push edildi. 43/43 test iddiası Gemini'den; bağımsız doğrulanmadı. |
+| `release/v1.0.0` (yerel) | main + avatar dalı + chore dalı (v1.1 RLS migration çıkarıldı) + splash/OG/Crosscut meta + hata paketi (Ters Kadraj tekrar yok, varsayılan FİLM havuzu, kalıcı ses kapatma, MatchFound/GoldenReel düzeltmeleri, Dune Oscar) | **Push edilmedi.** Apple v1.0'ı onaylayınca: `npm run gate`, build numarası 2, ikon+splash ile arşiv, TestFlight, gönderim. |
+| `chore/security-and-v1.1-prep` (`d19a609` belgeler, `6df1c63` güvenlik geçişi) | Yol haritası, ASC runbook, changelog; motor/veri sertleştirmesi, CSP/HSTS başlıkları, k6, `fast-check` testi, Android paket adı, v1.1 RLS migration, `npm run gate` | **Push edilmedi.** Birleştirmeden önce Bölüm 4. |
+
+## 3. Yapılanlar kaydı (tekrar etme)
+Kronolojik, tek satır. 11-30'a kadar "yok" yazan işlerin hepsi `c335e7c`/`c8de55e`/`29102f8` ile commit'lendi. Ayrıntı: sürüm notu `CHANGELOG.md` [1.0.1], ölçümler `docs/release/V1_0_1_AUDIT.md`, kural kararları `docs/product/RULE_DECISIONS.md`. "Commit" sütunu işin git'te olup olmadığını söyler.
+
+| Tarih | Ajan | İş | Commit |
+|---|---|---|---|
+| 11-28 | Ajan | Sürüm yönetişimi: `VERSION_ROADMAP_AND_GATES.md`, `ASC_RUNBOOK.md`, `CHANGELOG.md` | `d19a609` (chore dalı) |
+| 11-28 | Gemini | Motor/veri sertleştirmesi, CSP/HSTS, k6, `fast-check`, `npm run gate`, v1.1 RLS migration | `6df1c63` (chore dalı; RLS `release/v1.0.0`'e alınmadı: `de9b494`) |
+| 11-28 | Gemini | `3A` klaket ikonu, 12 WebP portre, 3'lü rakip seçimi | `687b1bf` `e5ead5c` `d6ec759` (`feat/v1.0.1-cinema-avatars`, push edildi) |
+| 11-28/29 | Ajan | `release/v1.0.0`: splash/OG/Crosscut meta, Ters Kadraj tekrar yok, FİLM havuzu, kalıcı ses, MatchFound/GoldenReel, Dune Oscar, Star Power satır kuralı, yumuşak Zor bot, 5 kanon film | `6c53bff` `6f0d950` `6473785` `c5b6295` |
+| 11-29 | Ajan | Sayfa kayması (`body` güvenli alan ~81 pt + `100dvh`) → `--app-h`, `.h-app/.min-h-app`, `html[data-view="GAME"]` kilidi; simetri turu (üst çubuk, saat ekseni, sonuç kartı, Ayarlar, çıkış onayı, MatchFound 1,5 sn); "Günün Kadrajı" yazımı; katalog 1.045 = 868 film + 177 dizi, mağaza metni "850+ film" | **yok** |
+| 11-29 | Ajan | Zorluk şeritleri (`LANE_RULES`, `difficulty-lanes.test.ts`), foto-finiş ortalama kuralı, Ters Kadraj eşitlik zinciri (`answerSeconds`), Yerel Sıfırla düzeltmesi, profil kayıt yarışı, adalet analiz araçları (`src/tests/analysis-*.ts`) | **yok** |
+| 11-29 | Gemini | Dört kollu denetim: `bot-ai.ts` son hücre döngüsü, `ErrorBoundary`, `durableStore` hidrasyon, `botRecord` göçü, modal/a11y düzeltmeleri, katalog temizliği (Türkçe başlıklar, `(film)` ekleri), 6+6 mağaza görseli, gizlilik/destek/inceleme notları, sürüm `1.0.1 (2)` | **yok** |
+| 11-29 21:57 | Gemini | Ters Kadraj üreticisi yalnızca filmle ve 9 farklı oyuncu Hall koşuluyla; 10 Oscar kazananı, 17 sızmış Türkçe başlık; **Build 2 TestFlight'a yüklendi** | **yok** |
+| 11-30 | Cursor | Bölüm 8 (açık kod, karar, doğrulanmayan, kapanan), `RULE_DECISIONS.md` bağlantıları | **yok** |
+| 11-30 | Ajan | Bu doğrulama turu: tsc + testler, dosya zamanı kontrolü, kayıtların tek yerde toplanması | **yok** |
+
+**Kesinleşmiş kararlar (yeniden açılmaz):**
+- Katalog 1.040→1.045 yapım, günlük tahta, bot/avatar dağılımı, `3A` ikon, mağaza metinleri EN/TR (`Crosscut: Cinema Duel`, `Two clues. One film.`), gizlilik/yaş/fiyat/ülke beyanları: **bitti**; değişiklik Runbook'a göre yapılır.
+- Avatar: **12 WebP portre**. Altın madalyon, el çizimi SVG, "bilet-mühür" **iptal**. Yeni gradyan/emoji/Lucide yeniden çizimi yok (Lucide envanteri v1.2).
+- Tahta: **A+ yönü** (prototip `~/Desktop/Crosscut-Tahta-Prototipi/`). `XoxBoard.tsx` ve `ShotClock.tsx` için kullanıcı izni gerekir. Bu turlarda `XoxBoard.tsx`'e yalnızca kullanıcı isteğiyle küçük ayar yapıldı (320 köşe/metin, dolu kare boşluğu, hover, 35MM çerçeve).
+- Tasarım **donduruldu** (3A ikon, splash, OG). CinemaIcons/BottomNav/wordmark/avatars-35mm ertelendi. Günün Kadrajı yeniden açılışta bitirir: tasarım gereği. Zorluk şeritleri v1.0.1'de, `generatedBoards.ts` `LANE_RULES`: **sökme**.
+- Kural kararları (foto-finiş ortalaması, Ters Kadraj süre basamağı, aynı oyuncu bir kez, rastgele başlatma yok): `RULE_DECISIONS.md`.
+
+**Yanlış/eskimiş çıkan eski iddialar (kullanma):** "şeritler v1.0.2'dir"; "saat onay penceresinde durmuyor" (kodda duraklatılıyor, hissi ölçülmedi); "tüm P0–P3 kapatıldı" (Bölüm 8 açık kodu var); "1.000+ film"; sekme başlığı 16 px zıplaması (ölçüm: 32/32); ActorSearch "ONAYLA" gereksiz (yazarak gönderim o düğmeden geçer); Gemini'nin "43/43 test" ve "47/47 gate" sayıları (bu turda yalnızca `npm test` çıkış 0 doğrulandı).
+
+## 4. `6df1c63` için Ajanın okuma notları (birleştirmeden önce)
+Okuduğum kadarıyla (tam denetim değil):
+- **Düşük riskli, mantıklı:** `validateActorIntersection` bulanık eşleşmede uzunluk ön filtresi (mesafe ≥ uzunluk farkı, doğru); Levenshtein iki satırlı bellek sürümü; `botRecord`/`dailyResult` girdi doğrulaması; `matches.ts` UUID/limit koruması.
+- **Davranış değişir (bilinçli, test et):** `lastFiveMatches` artık `[...son, yeni].slice(-5)` (eski kod 5'ten az kayıtta ilk kaydı atıyordu; yeni hâli doğru). `page.tsx` maç-kayıt efektinin bağımlılık listesine `locale`/`dict` eklendi; çift kayıt riski yok çünkü `hasRecordedMatchRef` koruması var (kontrol edildi).
+- **Çevrimiçi'ne özel:** `useGameSession` sayaç mantığı `ONLINE_ROOM`'da arka planda duraklamaz. Çevrimdışı v1.0.1'i etkilemez.
+- **Doğrulanmadı / ayrı denetim şart:** 262 satırlık `20261128_v1_1_worker_authoritative_rls.sql` (+ `.down.sql`). Üretime uygulanmaz; v1.1 sunucu tasarımıyla birlikte ayrı bir güvenlik incelemesinden geçer. Gemini'nin `cloudflare`, `supabase`, `k6` denetim sonuçları (`docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md`) kendi beyanıdır; ben tekrar çalıştırmadım.
+- `package.json`: `fast-check` devDependency ve `gate` komutları eklendi. **Yalnızca bu dalda**; `main`'e giren pakete eklenmez.
+- Android `applicationId` artık `com.crosscutgame.app` (`com.cinetactico.game` hiç yayınlanmadı, Play sorunu yok). Android v1.2'ye kadar yayınlanmaz.
+
+## 5. Güncelleme sırası
+1. **Kilit (1.0.0, bu dal):** (a) sürüm 1.0.0, son eksikler kapandı [yapıldı 11-30]; (b) `npm run gate` tam yeşil [yapıldı 11-30]; (c) commit ve `v1.0.0-b2` etiketi [yapıldı 11-30, push yok]; (d) `1.0.0 (2)` imzalı arşiv → TestFlight; (e) **gerçek cihaz turu** (Bölüm 8 "Doğrulanmadı" + 6 akış + 320/375/390 + VoiceOver + uçak modu); (f) ASC: Build 1'i geri çek, `1.0.0 (2)` seç, Review Notes (`APP_REVIEW_NOTES.md`) güncel, gönder. Sıra kaybı kabul edildi.
+2. **Onay → yayın:** `v1.0.0` etiketi Build 2'nin commit'ine taşınır (Efe onayıyla), `CHANGELOG.md` yayın tarihi, `RELEASE_CHECKLIST.md`, `main` birleştirme (ancak onaydan sonra), duyuru videoları (yeni ikonla).
+3. **1.0.1 = online eşleşme** (eski v1.1.0): sunucu tasarımı (Cloudflare Worker hakem, `src/core` tek kaynak), RLS denetimi (`20261128_v1_1_worker_authoritative_rls.sql` ayrı güvenlik incelemesi), Turnstile, rate limit, App Privacy / yaş / inceleme notları / `/privacy` / mağaza metni (Kapı 1 ve 8), pil paketi P-1..P-4, ilk maç insan / rövanşta sıra değişir, teknik borç (`docs/v1.1-tech-debt.md`). Dal: `release/v1.0.1` (henüz açılmadı; `chore/security-and-v1.1-prep` üzerinden).
+4. **Ölçülü küçükler (1.0.1 ile birlikte ya da ayrı):** Ters Kadraj tahta tekrarı kısıtı, Next 14.2.35, geçiş günü kararı, `XoxBoard` madde 6.
+
+## 6. Ajan kuralları (kısa)
+1. **Bir çalışma dizini, bir ajan.** Dal değiştirmeden/stash yapmadan önce `git branch --show-current` + `git status`. Başka ajanın commit'siz işini stash'leme; sahibi commit etsin.
+2. Başlamadan bu belgeyi ve yol haritasını oku; bitirince Bölüm 2-3'ü güncelle. Bir iş burada "bitti" yazıyorsa tekrarlama.
+3. `main` ve `package.json` v1.0 onaylanana kadar değişmez; yeni npm paketi yalnızca dalda ve kullanıcı bilerek.
+4. Denetim/skill çıktıları `docs/updates/vX.Y.Z/` altında kalır; iddia ile doğrulanmış sonucu ayır ("çalıştırıldı" yalnızca komut çıktısı varsa).
+5. Beyan niteliğindeki adımları (App Privacy, yaş, DSA, gönderim) hesap sahibi onaylar; ajan yalnızca açık talimatla yapar ve kaydını düşer.
+6. Başka ajanın doğrulanmamış işi, doğrulanmadan `main`'e alınmaz.
+
+## 7. Açık kararlar (kullanıcı onayı bekliyor; ajan kendiliğinden başlamaz)
+- **Pil Sağlığı paketi (P-1..P-4)** (`docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md`): v1.0.1 kapsamına alınıp alınmayacağı. Onaylanmadan uygulanmaz.
+- **İkon:** karar 2026-11-30: yeni `3A` ikon ilk sürümle (1.0.0 Build 2) gelir. Eski "yalnızca sonraki sürümde" kararı (2026-11-28) bilerek tersine çevrildi.
+- A+ tahta uygulaması: `XoxBoard.tsx`/`ShotClock.tsx` dokunulmaz listesinde; açık izin gerekir.
+- **Bilinirlik/zorluk planı** (`docs/roadmap/FAME_AND_DIFFICULTY_PLAN.md`): "bilmediğim film çıkıyor" sorununun çözümü. Playtest günlüğü (Gemini) için 4 karar önerisi orada (film-only havuz, Ters Kadraj kuralı anlatılsın, günlük F5 devam, yanlış cevap geri bildirimi). **Kesin kararlar 2026-11-28 (plan §10-11):** küresel içerik (yerli sinema katmanı yok), diziler pasif, ilk 3 maç Çaylak şeridi, oda kitle seçici. Sıra plan §11'dedir. v1.0 onayından önce kod yazılmaz.
+- **Depoya girecek ağır dosyalar:** `docs/updates/v1.0.1/` (full-flow-audit 19 MB, gemini-archive 8 MB, asset-pack 6 MB), `docs/release/store` (34 MB), `docs/release/launch-pack` (24 MB, mp4 dahil). Öneri: kaynak ve betikler girer; denetim paftaları ve ham videolar girmez (`.gitignore` ya da dış yedek). `promo/` hiçbir zaman girmez, `.gitignore`'a eklenmesi önerilir. Karar Efe'de.
+- **Next 14.2.35 yükseltmesi:** paket statik; sömürülebilir yüzey yok (`V1_0_1_AUDIT.md` §7). Öneri: 1.0.1 (online) ile birlikte.
+- **Geçiş günü** (Bölüm 8): v1.0'dan aynı gün güncelleyen kişi aynı kadrajı farklı tahtada görür.
+
+## 8. Cursor notu (2026-11-30) — Ajan 1.0.0'a buradan başlar
+
+> **Durum (Ajan, 2026-11-30):** "Açık — kod" madde 1-5 **kapatıldı** (ipucu görünürlüğü + metin, Nasıl oynanır mod cümleleri, VoiceOver çevrilmiş etiket, lisans metni + Capacitor MIT, "Kör kadraj" → "Berabere"). Madde 6 (iki sütun TÜR rozeti) `XoxBoard` yapısına dokunur ve **Efe'nin izni olmadan yapılmaz**; açık. "Karar" ve "Doğrulanmadı" listeleri aynen geçerli. Madde 3'te `XoxBoard.tsx`'e yalnızca iki aria-label ifadesi değişti (yapı/stil yok).
+
+Kaynak: `release/v1.0.0` çalışma ağacı, `git status`, kod okuma. Son commit `c5b6295` (`feat(v1.0.1): Star Power row rule, softer HARD bot, 5 canon films`). Bu turda `npm test` çalışmadı, gerçek telefon yok, ekran ekran UI/logo/hissiyat turu yok. Aşağıdaki "kapandı" satırları kodda durduğu için kapandı. "Doğrulanmadı" kodda var, telefonda görülmedi.
+
+### Neden bu not
+Bölüm 3'teki "tüm P0–P3 kapandı" ve "saat durmuyor" cümleleri o günün kaydıdır. Saat sonradan bağlandı. Şeritler v1.0.2 sanılıyordu, bu daldalar. Ajan bu iki cümleyi iş listesi yapmasın.
+
+### Kayıt
+Çalışma ağacı ürünün kendisi. `c5b6295` yalnızca Star Power, yumuşatılmış Zor bot ve beş kanon film. Saat duraklaması, foto-finiş cümlesi, ters kadraj üreticisi, gizlilik, mağaza görselleri ve bu not commit edilmedi. Handoff Build 2'nin bu kirli ağaçtan TestFlight'a gittiğini söylüyor. O paket bir SHA'dan yeniden kurulamaz. Commit'i kullanıcı ister. Başka ajanın kayıtsız işini stash'leme.
+
+### Açık — kod, nedenleriyle
+1. **Ters Kadraj ve Konsept ipucu okunmuyor.** `GameView` ipucu yalnızca `showClapper` iken basılıyor. `ClapperCountdown` `fixed inset-0 z-40`. İpucu arenada, `z-20`. Cümle görünmeden `cinexox_ipucu_ters` / `cinexox_ipucu_konsept` "görüldü" yazılıyor. Bir daha çıkmıyor. Metin de eksik: "iki filmin ortak oyuncusunu yaz" diyor, kazananın çok kare alan olduğunu söylemiyor.
+2. **Nasıl oynanır yalnızca klasik çizgi.** `HowToPlayModal`: ortak film, 12 saniye, üç kare. Ters kadrajda çizgi yok, çok kare kazanır. Günlükte çizgi oyunu bitirmez, beş kare yeter. Altın Makara hat yoksa tek soru. Mod başına bir cümle. İpucu düzeltmesiyle birlikte yap. Ayrı iki yama oyuncuya iki yarım kural bırakır.
+3. **VoiceOver İngilizce ek okuyor.** `generatedBoards.ts` tür etiketi `Suç (Crime)`. Ekranda `translateCriterionLabel` parantezi siliyor, "Suç" görünüyor. `XoxBoard` aria ham `row.label` kullanıyor. Tasarım anayasası 1.2 parantezli İngilizce eki yasaklıyor. Aria da çevrilmiş etiketi okusun.
+4. **Lisanslar eksik.** `SettingsModal` yazı tipi (OFL) ve "Film ve kişi verisi: Wikidata (CC0)" diyor. Capacitor MIT yok (`RELEASE_CHECKLIST` §7 bunu 1.0.1'e bırakmıştı). Kişi verisinin tamamı Wikidata değil. Metin "ağırlıklı olarak" desin. Yeni lisans ekranı açma.
+5. **Kör kadraj ölü metin.** Motor beraberlik üretmiyor. `DRAW` altın makaraya gidiyor. Ürün kararı beraberlik %0. `PostGameAnalysisModal`, `MatchHistoryModal`, `tr.ts` `drawTitle` hâlâ "Kör kadraj". Metin kalksın. Beraberlik icat etme.
+6. **İki sütun birden TÜR.** İki tür yan yana olunca ikisi de "TÜR" rozeti alıyor (kolay elde Aksiyon ve Suç görüldü). İkinci rozet kalkabilir. `XoxBoard` yapısına (4×4, köşe, 3×3) dokunmak için kullanıcı izni gerekir. Rozet metni bu izinle karıştırılmasın.
+
+### Karar — kod yazma
+- **Geçiş günü.** v1.0'da o günün kadrajını oynamış kişi v1.0.1'de kayıtlı sonucu görür, tahta yeni üreticiden gelir. Paylaşım o gün tutmaz. Yayın gününü kabul etmek ya da geçiş tarihine kadar eski üretimi tutmak kullanıcı kararı.
+- **İlk oynayan %63–68.** Eşitlik kuralı düzeltmez. v1.0.1'de rastgele başlatma yok. v1.1: ilk maç insan, rövanşta sıra değişir. Günlük deterministik kalır.
+- **Aynı oyuncu bir kez** bırakıldı. Dokuz farklı oyuncu tahtaların %99,3'ünde imkânsız. Yıldızı ilk yazan rakibin karesini kilitler. "En çok iki kez" bu sürümün işi değil.
+- **Ters tahta tekrarı** v1.0.2: başlık kökü tahtaların %56,9'unda, aynı yönetmenden ≥3 film %23,2. Ölçmeden kısıt koyma.
+- **Foto-finiş ortalaması kalır.** Toplam puan ilk oynayana yaklaşık %90 verir (5 kareye karşı 4). Ortalama bunu nötrler. Oyuncu anlamazsa aday en iyi 4 kare (`analysis-fotofinish-top4.ts`). Şimdi değiştirme.
+- **Next 14.2.15** uyarısı sunucu yüzeyinde. Paket statik. 14.2.35 ayrı karar.
+- **Pil paketi P-1..P-4** v1.1. Onaysız uygulama.
+
+### Doğrulanmadı — yeniden yazma, telefonda gör
+- Foto-finiş cümlesi kartta: "Hat çıkmadı · Ortalama … ↔ …". Maçların yaklaşık %5'i. Cihazda görülmedi.
+- Çıkış onayı saati kodda durduruyor. Bölüm 3'teki "durmuyor" satırı o günün ölçümüydü, kod sonra bağlandı. Hissi yeniden ölç. "Durmuyor" diye ikinci bir yama yazma.
+- Yerel silme bütün `cinexox_` anahtarlarını ve Preferences yedeğini siliyor. Profil okunmadan diske yazılmıyor. iPhone'da görülmedi.
+- Şerit ve Zor bot bot simülasyonu. Zor, gündelik modelde yaklaşık %15. Gerçek insan değil.
+- 320 kesilmesi bu turda yeniden ölçülmedi. VoiceOver, uçak modu, beş gözlemci, v1.0'dan güncellemede kaydın durması yok. Test edilen build, gönderilen build olmalı.
+
+### Kapandı — tekrar açma
+REC statik. Nabız yalnızca saatte, son 3 saniye. Saat `00:SS`. Kayıp alt yazısından "Sahne senin, tekrar dene" çıktı. Sahte "NADİRLİK %" çıktı. Altın Makara puan satırı `SHOW_POINTS_SYSTEM` arkasında. Ters kadrajda aynı oyuncu iki kez yazılamaz, son hücrede bot dönmez. Figüran satır yok (ilk 3 kadro, ≥5 film). Yanlış cevap "Film bu kesişime uymuyor", kare çalınmıyor. Sayfa kayması `h-app` ile kapandı. Ayarlar tek kapatma. Işık konisi açık pencerede gizli. Online oda kapalı.
+
+### Bu notun bakmadığı yer
+Logo, ikon, splash, 12 portre, mağaza görsellerinin pikseli, Gişe, Vizyon, profil, ayarlar, günlük, ters kadraj ve konseptin elle oynanması, sonuç kartının 320/568'e sığması, altın makara klavyesi. Bunlar kapandı sayılmaz. Ajan ekran turunu bu listenin üstüne, aynı maddeleri baştan keşfederek değil, eksik kalan yüzey olarak yapsın.

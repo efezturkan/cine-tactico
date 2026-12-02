@@ -1,4 +1,5 @@
 const VOLUME_KEY = "cinexox_volume";
+const MUTE_KEY = "cinexox_muted";
 
 /** Kaydırıcı 0..1 -> doğrusal kazanç. Kare alma, hareketi tüm kaydırma boyuna yayar (audio-design). */
 export function volumeToGain(slider01: number): number {
@@ -22,6 +23,7 @@ export class AudioService {
   constructor() {
     try {
       if (typeof window !== "undefined" && window.localStorage) {
+        this.muted = window.localStorage.getItem(MUTE_KEY) === "1";
         const saved = window.localStorage.getItem(VOLUME_KEY);
         if (saved !== null) {
           const n = Number(saved);
@@ -113,6 +115,13 @@ export class AudioService {
     this.muted = !this.muted;
     if (this.muted) {
       this.stopAll();
+    }
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(MUTE_KEY, this.muted ? "1" : "0");
+      }
+    } catch {
+      // storage unavailable: mute still applies for this session
     }
     return this.muted;
   }

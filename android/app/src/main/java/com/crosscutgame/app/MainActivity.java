@@ -1,4 +1,4 @@
-package com.cinetactico.game;
+package com.crosscutgame.app;
 
 import com.getcapacitor.BridgeActivity;
 

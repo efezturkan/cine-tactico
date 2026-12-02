@@ -1,81 +1,49 @@
 # App Review Notes for Crosscut
 
-**App Name:** Crosscut  
+**App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
-**Version:** 1.0.0 (Build 1)  
+**Version:** 1.0.0 (Build 4)  
 **Platform:** iPhone (iOS 15.0+), portrait  
-**Primary Category:** Games → Trivia (Secondary: Games → Puzzle)  
-**Recommended Age Rating:** 4+ (All Questionnaire Items: "No" / "None" — factual film trivia only, no violence, no profanity, no gambling, no unrestricted web browser, no free-form user chat)
-
----
+**Category:** Games → Trivia (Secondary: Games → Puzzle) · **Age Rating:** 4+
 
 ### Dear Apple App Review Team,
 
-Thank you for reviewing **Crosscut**!
+Thank you for reviewing **Crosscut**. This is an updated build (Build 4) of version 1.0, replacing Build 1.
 
-Crosscut is an original cinematic tactical board game combining 3×3 intersection film trivia with Tic-Tac-Toe strategic placement, dynamic 12-second shot clocks, and fully offline autonomous AI gameplay.
-
-To help you experience the core game value in the shortest possible time, this guide is divided into:
-- **Part 1:** Quick Core Loop (Playable in under 1 minute, no sign-up required)
-- **Part 2:** Additional Feature Verification (Offline Mode, Daily Reel, Data, Language Switch)
-- **Part 3:** Asset, Licensing & Privacy Verification (Guidelines 5.1.1(v) & 5.2)
-
----
-
-## PART 1: QUICK CORE VALUE EXPERIENCE (< 60 SECONDS)
-
-### Instant Play vs Autonomous AI Bot (No Sign-Up Required)
-1. Launch **Crosscut**.
-2. The app starts playing immediately. Crosscut is a fully offline single-player game: **it has no accounts, no network connection, no tracking and no in-app purchases.**
-3. On the home lobby (**"Gişe"**), tap the primary gold button: **"DÜELLOYA GİR" / "ENTER DUEL"** (or open the **"Vizyondakiler" / "Now Showing"** tab and pick a mode).
-4. A **"Rakibini Seç" / "Choose Your Opponent"** sheet lists three offline AI opponents (Easy, Medium, Hard) with rating and play style. Tap any one; the match starts after a short countdown. These are on-device bots, not other users.
-5. **How to play a move:**
-   - Tap any unoccupied cell on the 3×3 board.
-   - Each cell represents the intersection of a **Row criterion** (e.g., *Christopher Nolan*) and a **Column criterion** (e.g., *Sci-Fi* or *Leonardo DiCaprio*).
-   - In the search modal, type at least 2 characters (e.g., *"Inception"* or *"Oppenheimer"*).
-   - Tap a valid movie from the list to seal the cell with your mark (**X**).
-6. **Observe the Bot & Tactical Rules:**
-   - Notice the **12-second shot clock** ticking down on each turn.
-   - The AI Bot immediately calculates a counter-move and marks a cell with (**O**), attempting to block your lines.
-   - **Win condition:** First player to form a 3-in-a-row line (horizontal, vertical, or diagonal) wins immediately. If all 9 cells are resolved without a line, a one-question Golden Reel round decides the winner. There are no draws.
+**What changed since Build 1:**
+- New 1024×1024 app icon and 12 bundled original character illustrations for the player card and offline bots.
+- Faster 3-portrait Opponent Picker sheet (Easy / Medium / Hard).
+- Stable non-scrolling duel layout on all iPhone sizes and cleaner post-match summary card.
+- Gameplay fixes: each actor can be used once per Reverse Frame board, fairer Hard bot, wrong-answer reason toast, and persistent mute setting.
+- **Nothing else changed:** still 100% offline, no accounts, no sign-in, no network requests, no ads, no tracking, no in-app purchases, and no new permissions.
 
 ---
 
-## PART 2: ADDITIONAL TEST FLOWS & COMPLIANCE VERIFICATION
-
-### Flow 1: Offline / Airplane Mode Verification (Guideline 4.2)
-1. Turn on **Airplane Mode** on your iOS test device (disable both Wi-Fi and Cellular data).
-2. Launch or return to Crosscut.
-3. Start a game against the AI Bot via **"DÜELLOYA GİR" / "ENTER DUEL"** or play **"Günün Kadrası" / "Daily Reel"**.
-4. **Behavior:** The entire curated movie/actor verification graph, daily board generator, and AI bot engine are bundled locally and run 100% client-side without internet access.
-
-### Flow 2: Daily Reel ("Günün Kadrası" / "Daily Reel")
-1. On the home lobby, tap the **"Günün Kadrası" / "Daily Reel"** ticket at the bottom (**"Bileti Aç" / "Open Ticket"**).
-2. The daily 3×3 board is the same for everyone and is chosen from the current UTC date. There is **no opponent**: the player fills all nine squares alone, 12 seconds per square. A wrong answer or a timeout locks that square.
-3. After the ninth square the result card shows your rank by squares won (9/9 "Kusursuz Kadraj" / "Perfect Reel" down to 0-2 "Bu çekim olmadı" / "Not this take"). The card has **Share** (native iOS share sheet) and **Copy to clipboard**.
-4. One attempt per UTC day: reopening the ticket shows today's result instead of a new game. Leaving a live Daily ends it with the squares earned. Consecutive days are counted as a local daily streak (flame icon, top bar).
-
-### Flow 3: Data (Guideline 5.1.1)
-Crosscut has **no accounts, no sign-in, and no server communication**. All data (nickname, avatar, bot match history) stays on the device. Profile > "Reset Local Data" erases it; uninstalling removes everything.
-
-### Flow 4: Language Switching (TR / EN)
-1. Open **Settings (Gear icon)** at the top right of the lobby.
-2. Next to **"Dil / Language"**, tap **TR** or **EN**.
-3. **Behavior:** All UI menus, board titles, criteria labels, bot rank titles, Settings panels, and Reset Local Data dialogs switch immediately between Turkish and English.
+### 1. Quick Core Loop (< 60 Seconds, No Sign-In)
+1. Launch **Crosscut** — play starts immediately with no account or login.
+2. On **Box Office / Gişe**, tap **ENTER DUEL / DÜELLOYA GİR** (or switch to **Now Showing / Vizyondakiler**).
+3. In **Choose Your Opponent / Rakibini Seç**, pick Easy, Medium, or Hard (all on-device AI bots, not human users) and tap **FACE OFF / KARŞILAŞ**.
+4. Tap any open cell on the 3×3 board. Type 2+ characters (e.g., *Inception*) and pick the film matching both row and column clues before the **12-second shot clock** runs out.
+5. Three in a row wins immediately. If all 9 cells resolve with no line, a 1-question **Golden Reel** tiebreaker decides the match (or average rarity per cell if unanswered).
 
 ---
 
-## PART 3: ASSET & INTELLECTUAL PROPERTY SUMMARY (GUIDELINE 5.2)
-
-- **Zero Copyrighted Posters:** Crosscut bundles **0 movie posters, 0 photographs of people** and no studio promotional stills, and connects to **0 external image CDNs** (no IMDb/TMDb poster URLs). All movies are rendered using typographic cards and vector icons.
-- **Factual Trivia Metadata:** Film titles, release years, directors, and cast intersections are factual historical metadata cross-referenced with public Wikidata Q-IDs.
+### 2. Additional Verification Flows
+- **Offline / Airplane Mode (4.2):** Turn on Airplane Mode (Wi-Fi + Cellular off). Both Bot Duels and Daily Reel run 100% locally using the bundled film catalog and AI engine.
+- **Daily Reel / Günün Kadrajı:** Tap the bottom ticket (**Open Ticket / Bileti Aç**). One shared UTC board per day, solo play across 9 cells (12s each), result card with native iOS Share sheet and Copy.
+- **Local Data Control (5.1.1):** No server accounts or cloud storage. All local progress (nickname, avatar, stats, streak, Daily Reel, bot records, preferences) stays on device (`localStorage` + `UserDefaults` `CA92.1`). Open **Cinephile Card / Sinefil Kartı → Reset Local / Yerel Sıfırla** to erase everything, or uninstall the app.
+- **Language Switch (TR / EN):** Tap **Settings (gear icon)** → **Language / Dil** → switch between **TR** and **EN** instantly.
 
 ---
 
-## CONTACT INFORMATION
+### 3. Asset & IP Summary (Guideline 5.2)
+- **Zero Copyrighted Posters or Stills:** Crosscut bundles **0 movie posters, 0 photographs, and 0 studio stills**, and connects to **0 external image CDNs**.
+- **12 Bundled Avatar Illustrations (new since Build 1):** 256×256 WebP assets (~134 KB total) bundled inside the app package — original stylized illustrations of generic cinema-lover archetypes commissioned by the developer (no photographs, studio stills, or licensed character art).
+- **Factual Metadata & Fonts:** Film/cast intersection metadata is factual historical trivia (Wikidata CC0 1.0); bundled fonts (`Inter`, `Newsreader`, `Barlow Condensed`) use SIL OFL 1.1.
 
-If you have any questions during review:
-- **Lead Developer:** Efe Öztürkan
+---
+
+### Contact Information
+- **Developer:** Efe Öztürkan
 - **Email:** `efezturkan@gmail.com`
-
-Thank you for your time and review!
+- **Phone:** *(Entered in App Store Connect Contact Information field)*

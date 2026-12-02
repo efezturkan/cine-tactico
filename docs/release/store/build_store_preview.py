@@ -29,14 +29,14 @@ def b64_png(path, width=192):
 
 
 SHOTS = {
-    "en": ["01-twelve-seconds", "02-reverse-frame", "03-daily-reel", "04-instant-search", "05-offline"],
-    "tr": ["01-on-iki-saniye", "02-ters-kadraj", "03-gunun-kadraji", "04-aninda-arama", "05-cevrimdisi"],
+    "en": ["01-twelve-seconds", "02-reverse-frame", "03-daily-reel", "04-instant-search", "05-offline", "06-choose-opponent"],
+    "tr": ["01-on-iki-saniye", "02-ters-kadraj", "03-gunun-kadraji", "04-aninda-arama", "05-cevrimdisi", "06-rakibini-sec"],
 }
 
 COPY = {
     "en": {
-        "name": "Crosscut: Movie Trivia Duel",
-        "subtitle": "12 seconds. 9 squares. 1 film.",
+        "name": "Crosscut: Cinema Duel",
+        "subtitle": "Two clues. One film.",
         "category": "Games · Trivia",
         "get": "GET",
         "open": "OPEN",
@@ -59,7 +59,7 @@ COPY = {
             "<b>ONE BOARD A DAY</b>",
             "Daily Reel: the same nine squares for everyone, one attempt, and a result card that shows your score and spoils nothing.",
             "<b>THE CATALOG</b>",
-            "1,000+ films and series. Instant title search in English and Turkish, with alternate titles. Two films, one title? The year tells them apart.",
+            "850+ films. Instant title search in English and Turkish, with alternate titles. Two films, one title? The year tells them apart.",
             "<b>THE ROOM</b>",
             "Dim the house lights. Aim the projector beam. Add 35mm grain, or paint the room red.",
             "<b>THE FINE PRINT</b>",
@@ -143,8 +143,8 @@ COPY = {
         ]
     },
     "tr": {
-        "name": "Crosscut: Film Bilgi Düellosu",
-        "subtitle": "12 saniye. 9 kare. 1 film.",
+        "name": "Crosscut: Sinema Düellosu",
+        "subtitle": "İki ipucu. Tek film.",
         "category": "Oyunlar · Bilgi Yarışması",
         "get": "AL",
         "open": "AÇ",
@@ -165,9 +165,9 @@ COPY = {
             "• Ters Kadraj: iki film bir karede buluşur. İkisinde de oynayan oyuncuyu bul.",
             "• Sinefil Konsept: kült temalar, türler ve ödüllerle karşı karşıya.",
             "<b>GÜNDE BİR TAHTA</b>",
-            "Günün Kadrası: herkese aynı dokuz kare, tek hak, skorunu gösteren ve hiçbir şey sızdırmayan sonuç kartı.",
+            "Günün Kadrajı: herkese aynı dokuz kare, tek hak, skorunu gösteren ve hiçbir şey sızdırmayan sonuç kartı.",
             "<b>KATALOG</b>",
-            "1.000'den fazla film ve dizi. Türkçe ve İngilizce anında başlık araması, alternatif adlarla. Aynı adlı iki film mi var? Yıl ayırır.",
+            "850'den fazla film. Türkçe ve İngilizce anında başlık araması, alternatif adlarla. Aynı adlı iki film mi var? Yıl ayırır.",
             "<b>SALON</b>",
             "Salon ışıklarını kıs. Projeksiyon huzmesini ayarla. 35mm gren ekle ya da salonu kırmızıya boya.",
             "<b>KÜÇÜK PUNTO</b>",

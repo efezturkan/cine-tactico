@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { audio } from "@/utils/audio";
 import { haptic, setHapticEnabled } from "@/utils/haptics";
 import {
-  X,
   Volume2,
   VolumeX,
   Smartphone,
@@ -82,9 +82,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {dict.settings.subtitle}
             </p>
           </div>
-          <Button variant="icon" onClick={onClose} title={dict.common.close}>
-            <X className="w-4 h-4" />
-          </Button>
         </div>
 
         {/* Settings List */}
@@ -106,7 +103,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 audio.playSelect();
                 if (onToggleMute) onToggleMute();
               }}
-              className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-0.5 ${
+              role="switch"
+              aria-checked={!muted}
+              aria-label={dict.settings.soundEffects}
+              className={`w-11 h-6 shrink-0 rounded-full transition-colors relative before:content-[''] before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center px-0.5 ${
                 !muted ? "bg-[#D9A441]" : "bg-white/10"
               }`}
             >
@@ -157,7 +157,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={handleToggleHaptics}
-              className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-0.5 ${
+              role="switch"
+              aria-checked={hapticsEnabled}
+              aria-label={dict.settings.haptics}
+              className={`w-11 h-6 shrink-0 rounded-full transition-colors relative before:content-[''] before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center px-0.5 ${
                 hapticsEnabled ? "bg-[#D9A441]" : "bg-white/10"
               }`}
             >
@@ -170,9 +173,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* 3. Dil / Language Seçici */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#D9A441]">
+          <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-[#181B22] flex items-center justify-center text-[#D9A441]">
                 <Globe className="w-4 h-4" />
               </div>
               <div>
@@ -180,7 +183,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span className="text-[11px] text-[#8A8F9A]">{dict.settings.languageSub}</span>
               </div>
             </div>
-            <div className="inline-flex items-center rounded-lg bg-[#14171d] border border-white/10 p-0.5">
+            <div className="inline-flex items-center shrink-0 rounded-lg bg-[#14171d] border border-white/10 p-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -190,7 +193,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     setLocale("tr");
                   }
                 }}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition ${
+                className={`px-3 min-h-[40px] text-xs font-medium rounded-md transition ${
                   locale === "tr" ? "bg-[#D9A441] text-[#0B0D12] font-semibold shadow-sm" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
                 }`}
               >
@@ -205,7 +208,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     setLocale("en");
                   }
                 }}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition ${
+                className={`px-3 min-h-[40px] text-xs font-medium rounded-md transition ${
                   locale === "en" ? "bg-[#D9A441] text-[#0B0D12] font-semibold shadow-sm" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
                 }`}
               >
@@ -256,11 +259,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
           </button>
 
-          {/* 6. Gizlilik Politikası */}
-          <a
+          {/* 6. Gizlilik Politikası (Capacitor WKWebView uyumlu Next.js Link) */}
+          <Link
             href="/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
             onClick={() => audio.playSelect()}
             className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
           >
@@ -274,7 +275,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
-          </a>
+          </Link>
 
           {/* 6. Kullanım Koşulları */}
           <button
@@ -304,8 +305,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {showTerms && (
             <div className="p-3 rounded-xl bg-[#07080B] border border-white/5 text-[11px] text-[#8A8F9A] leading-relaxed">
               {locale === "tr"
-                ? "Crosscut, sinemaseverler için geliştirilmiş taktiksel bir oyundur. Yapılan hamleler ve oyuncu kayıtları yerel veya anonim olarak saklanır. Servis kesintilerinden veya üçüncü taraf veri uyuşmazlıklarından dolayı sorumluluk kabul edilmez."
-                : "Crosscut is a tactical game designed for cinephiles. Moves and player records are stored locally or anonymously. No liability is accepted for service interruptions or third-party data discrepancies."}
+                ? "Crosscut, sinemaseverler için geliştirilmiş çevrimdışı bir taktik oyunudur. Profilin ve oyun kayıtların yalnızca kendi cihazında saklanır; bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
+                : "Crosscut is an offline tactical cinema game. Your profile and game records stay solely on your device; it is not affiliated with or endorsed by any studio, film, or person named in its puzzles."}
             </div>
           )}
 
@@ -320,7 +321,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 : "Fonts: Inter, Newsreader, Barlow Condensed (SIL Open Font License 1.1)."}
             </p>
             <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
-              {locale === "tr" ? "Film ve kişi verisi: Wikidata (CC0 1.0)." : "Film and person data: Wikidata (CC0 1.0)."}
+              {locale === "tr" ? "Film ve kişi verisi: ağırlıklı olarak Wikidata (CC0 1.0)." : "Film and person data: mainly Wikidata (CC0 1.0)."}
+            </p>
+            <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
+              {locale === "tr" ? "Uygulama kabuğu: Capacitor (MIT)." : "App shell: Capacitor (MIT)."}
             </p>
           </div>
 

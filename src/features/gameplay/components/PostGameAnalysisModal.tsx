@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlayerSymbol, GameBoard, CellAnswer } from "@/core";
+import { PlayerSymbol, GameBoard, CellAnswer, fotoFinishBreakdown } from "@/core";
 import { UserProfile } from "@/types/profile";
 import { RotateCcw, Home, Film, Share2, Check } from "lucide-react";
 import { audio } from "@/utils/audio";
@@ -17,6 +17,8 @@ interface PostGameAnalysisModalProps {
   winner: PlayerSymbol | "DRAW" | null;
   board: GameBoard;
   cells: (CellAnswer | null)[];
+  /** Hat çıkmadı, Altın Makara boş kaldı: kazananı hücre başına ortalama belirledi */
+  decidedByFotoFinish?: boolean;
   profile?: UserProfile;
   opponentName?: string;
   totalArcadeScore?: number;
@@ -41,13 +43,11 @@ const ModalSprocketColumn = ({ count = 12 }: { count?: number }) => (
 
 const LOSS_SUBTITLES_TR = [
   "Bir çekim daha?",
-  "Sahne senin, tekrar dene.",
   "Final kesimi bu değil.",
 ];
 
 const LOSS_SUBTITLES_EN = [
   "One more take?",
-  "The stage is yours, try again.",
   "This is not the final cut.",
 ];
 
@@ -55,6 +55,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   winner,
   board,
   cells,
+  decidedByFotoFinish,
   opponentName,
   onPlayAgain,
   onBackToHome,
@@ -65,7 +66,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   const [copiedShare, setCopiedShare] = useState(false);
 
   const [lossSubtitleIndex] = React.useState(
-    () => Math.floor(Math.random() * 3)
+    () => Math.floor(Math.random() * LOSS_SUBTITLES_TR.length)
   );
 
   const lossSubtitle = isEn
@@ -79,15 +80,6 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
 
   const playerAnswers = cells.filter((c) => c && c.answeredBy === "X");
   const opponentAnswers = cells.filter((c) => c && c.answeredBy === "O");
-  const rarityScore =
-    playerAnswers.length > 0
-      ? Math.round(
-          playerAnswers.reduce((acc, c) => {
-            const bonus = c?.rarityScore ?? (c?.movie?.hasOscar ? 5 : 8);
-            return acc + bonus;
-          }, 0) / playerAnswers.length
-        )
-      : 5;
 
   const rawTitle =
     board.displayTitle ||
@@ -114,7 +106,6 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
       winner,
       boardTitle: displayTitle,
       opponentName: opponentName ? tBotName(opponentName) : undefined,
-      rarityScore,
       locale,
       siteUrl: publicSiteUrl,
     });
@@ -161,8 +152,8 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
                 : "Sahne senin!"
               : isDraw
               ? isEn
-                ? "Blind frame"
-                : "Kör kadraj"
+                ? "Tied duel"
+                : "Berabere"
               : isEn
               ? "Not this take."
               : "Bu çekim olmadı."}
@@ -190,33 +181,43 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           <MiniKadrajPreview cells={cells} size="md" />
         </div>
 
-        {/* Clean Match Summary Card */}
-        <div className="w-full my-3 py-3 px-2 rounded-xl bg-[#0F1115] border border-white/5 grid grid-cols-3 gap-1 text-center">
+        {/* Clean Match Summary Card (2 sütun: SEN | RAKİP) */}
+        <div className="w-full my-3 py-3 px-2 rounded-xl bg-[#0F1115] border border-white/5 grid grid-cols-2 divide-x divide-white/5 text-center">
           <div>
-            <span className="text-[10px] font-mono font-bold text-[#8A8F9A] uppercase block">
+            <span className="text-[10px] font-sans font-bold text-[#8A8F9A] uppercase block">
               {isEn ? "YOU (X)" : "SEN (X)"}
             </span>
             <span className="text-base font-mono font-bold text-[#D9A441] mt-0.5 block">
               {playerAnswers.length} {isEn ? "Cells" : "Kare"}
             </span>
           </div>
-          <div className="border-x border-white/5">
-            <span className="text-[10px] font-mono font-bold text-[#8A8F9A] uppercase block">
+          <div>
+            <span className="text-[10px] font-sans font-bold text-[#8A8F9A] uppercase block">
               {isEn ? "OPPONENT (O)" : "RAKİP (O)"}
             </span>
             <span className="text-base font-mono font-bold text-[#4FA3C7] mt-0.5 block">
               {opponentAnswers.length} {isEn ? "Cells" : "Kare"}
             </span>
           </div>
-          <div>
-            <span className="text-[10px] font-mono font-bold text-[#8A8F9A] uppercase block">
-              {isEn ? "RARITY" : "NADİRLİK"}
-            </span>
-            <span className="text-base font-mono font-bold text-[#E8E6E1] mt-0.5 block">
-              {isEn ? `${rarityScore}%` : `%${rarityScore}`}
-            </span>
-          </div>
         </div>
+
+        {decidedByFotoFinish && (() => {
+          const b = fotoFinishBreakdown(cells);
+          const sameOneDec = b.avgX !== b.avgO && b.avgX.toFixed(1) === b.avgO.toFixed(1);
+          const decimals = sameOneDec ? 2 : 1;
+          const fmt = (n: number) => n.toFixed(decimals).replace(".", isEn ? "." : ",");
+          const exactTie = b.avgX === b.avgO;
+          return (
+            <p
+              data-testid="foto-finish-reason"
+              className="text-[11px] text-[#8A8F9A] text-center font-sans leading-snug -mt-1 mb-2"
+            >
+              {isEn
+                ? `No line, Golden Reel unanswered · Avg/cell ${fmt(b.avgX)} ↔ ${fmt(b.avgO)}${exactTie ? " · 2nd-player tiebreak" : ""}`
+                : `Hat çıkmadı · Ortalama ${fmt(b.avgX)} ↔ ${fmt(b.avgO)}${exactTie ? " · 2. hamle eşitlik kuralı" : ""}`}
+            </p>
+          );
+        })()}
 
         {/* Actions */}
         <div className="flex flex-col gap-2 mt-1">
@@ -233,41 +234,43 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
             <span>{dict.game.playAgain}</span>
           </Button>
 
-          <Button
-            variant="secondary"
-            data-testid="post-game-share-btn"
-            onClick={handleShareDuel}
-            className="w-full gap-2"
-          >
-            {copiedShare ? (
-              <>
-                <Check className="w-4 h-4 text-[#D9A441]" />
-                <span className="text-[#D9A441]">
-                  {dict.common.copied}
-                </span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-4 h-4 text-[#D9A441]" />
-                <span>{isEn ? "SHARE DUEL" : "DÜELLOYU PAYLAŞ"}</span>
-              </>
-            )}
-          </Button>
-
-          {onReviewKadraj && (
+          <div className={onReviewKadraj ? "grid grid-cols-2 gap-2" : "w-full"}>
             <Button
               variant="secondary"
-              data-testid="post-game-review-kadraj-btn"
-              onClick={() => {
-                audio.playSelect();
-                onReviewKadraj();
-              }}
-              className="w-full border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10"
+              data-testid="post-game-share-btn"
+              onClick={handleShareDuel}
+              className="w-full gap-1.5 text-xs px-2"
             >
-              <Film className="w-4 h-4 text-[#D9A441]" />
-              <span>{dict.game.reviewKadraj}</span>
+              {copiedShare ? (
+                <>
+                  <Check className="w-4 h-4 text-[#D9A441] shrink-0" />
+                  <span className="text-[#D9A441] truncate">
+                    {dict.common.copied}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-4 h-4 text-[#D9A441] shrink-0" />
+                  <span className="truncate">{isEn ? "Share" : "Paylaş"}</span>
+                </>
+              )}
             </Button>
-          )}
+
+            {onReviewKadraj && (
+              <Button
+                variant="secondary"
+                data-testid="post-game-review-kadraj-btn"
+                onClick={() => {
+                  audio.playSelect();
+                  onReviewKadraj();
+                }}
+                className="w-full gap-1.5 text-xs px-2 border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10"
+              >
+                <Film className="w-4 h-4 text-[#D9A441] shrink-0" />
+                <span className="truncate">{dict.game.reviewKadraj}</span>
+              </Button>
+            )}
+          </div>
 
           <Button
             variant="secondary"

@@ -25,7 +25,7 @@ export interface DailyShareSummary {
 }
 
 /**
- * Günün Kadrası sonucunu KİMİN kazandığına göre özetler.
+ * Günün Kadrajı sonucunu KİMİN kazandığına göre özetler.
  * Eskiden "9 kare dolu = Tam kadraj" sayılıyordu; botun kareleri de oyuncunun sayılıyor ve
  * Altın Makara'ya düşen herhangi bir maç "kusursuz" ilan ediliyordu.
  */
@@ -104,12 +104,12 @@ export function buildDuelSharePayload(opts: DuelShareOptions): { title: string; 
     ? opts.winner === "X"
       ? "Scene's yours!"
       : opts.winner === "DRAW"
-      ? "Blind Frame"
+      ? "Tied duel"
       : "Not this take."
     : opts.winner === "X"
     ? "Sahne senin!"
     : opts.winner === "DRAW"
-    ? "Kör kadraj"
+    ? "Berabere"
     : "Bu çekim olmadı.";
 
   const header = `${BRAND_NAME} · ${opts.boardTitle}`;

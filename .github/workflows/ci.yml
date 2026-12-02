@@ -27,6 +27,12 @@ jobs:
       - name: TypeScript Typecheck
         run: npx tsc --noEmit
 
+      - name: ESLint Quality Gate
+        run: npm run lint
+
+      - name: Clean-Room IP & Skill Supply-Chain Guard
+        run: python3 .agents/skills/cine-ip-and-skill-guard/scripts/ip_and_skill_scanner.py
+
       - name: Run Next.js Production Static Export
         run: npm run build
         env:

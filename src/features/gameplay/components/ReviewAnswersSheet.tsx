@@ -21,7 +21,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
   onClose,
   board,
   cellIndex,
-  contentPool = "HYBRID",
+  contentPool = "FILM",
 }) => {
   const { t, tCriterion, locale } = useTranslation();
   const isEn = locale === "en";
@@ -155,7 +155,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
                       {formatMovieDisplayTitle(movie, locale)}
                     </span>
                     {movie.hasOscar && (
-                      <span title={locale === "en" ? "Won an Oscar" : "Oscar'lü"} className="shrink-0 mt-0.5">
+                      <span title={locale === "en" ? "Won an Oscar" : "Oscar'lı"} className="shrink-0 mt-0.5">
                         <Award className="w-3 h-3 text-[#D9A441]" />
                       </span>
                     )}

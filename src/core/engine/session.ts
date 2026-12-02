@@ -1,6 +1,7 @@
 import { CellAnswer, GameBoard, PlayerSymbol } from "../types";
 import { countDailyFrames, isDailyWin } from "./dailyTier";
 import { evaluateBoardState, evaluateReverseBoardState, createLockedNeutralCell, isCellDeadlocked, WINNING_LINES } from "./rules";
+import { normalizeCinemaString } from "./validator";
 
 /** Bir hamleden sonra maçın ne durumda olduğu. Hook, bot ve testler aynı kararı kullanır. */
 export type BoardOutcome =
@@ -119,4 +120,33 @@ export function evaluateSoloOutcome(cells: readonly (CellAnswer | null)[]): Boar
     line = WINNING_LINES.find(combo => combo.every(i => mine(cells[i]))) ?? null;
   }
   return { kind: "WIN", winner, line };
+}
+
+/** Normalizes an actor name (stripping diacritics/punctuation/spacing) so accent variants match cleanly. */
+export function normalizeActorName(name: string): string {
+  return normalizeCinemaString(name);
+}
+
+/** Reverse Frame: players already placed on the board (an actor may be used once per board). */
+export function getUsedActors(cells: readonly (CellAnswer | null)[]): Set<string> {
+  const used = new Set<string>();
+  for (const cell of cells) {
+    if (cell?.actorName) used.add(normalizeActorName(cell.actorName));
+  }
+  return used;
+}
+
+/** Foto-finiş kararının gerekçesi: kare sayıları ve hücre başına ortalama Rarity puanı (sonuç kartı bunu yazar). */
+export function fotoFinishBreakdown(cells: readonly (CellAnswer | null)[]): {
+  cellsX: number;
+  cellsO: number;
+  avgX: number;
+  avgO: number;
+} {
+  let cellsX = 0, cellsO = 0, sumX = 0, sumO = 0;
+  for (const c of cells) {
+    if (c?.answeredBy === "X") { cellsX++; sumX += c.rarityScore ?? 0; }
+    if (c?.answeredBy === "O") { cellsO++; sumO += c.rarityScore ?? 0; }
+  }
+  return { cellsX, cellsO, avgX: cellsX ? sumX / cellsX : 0, avgO: cellsO ? sumO / cellsO : 0 };
 }

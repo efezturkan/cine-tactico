@@ -123,10 +123,10 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
               : "92dvh",
         }}
       >
-        <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
-
         {/* Tutamaç Çizgisi */}
         <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+
+        <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
 
         {/* 6E.1 Başlık & İki Film Kesişimi (Ters Kadraj Soluk Teal #5FB3A8, Işıltı Yok) */}
         <div className="flex items-start justify-between pb-3 border-b border-white/10 shrink-0">
@@ -189,7 +189,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
               >
                 <X className="w-4 h-4" />
               </button>

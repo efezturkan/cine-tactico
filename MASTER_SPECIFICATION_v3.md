@@ -138,7 +138,8 @@ Oyuncuya iki film gösterilir. Görevi, **bu iki filmde ortak olarak yer alan bi
 - **Bu modda 3'lü hat zorunlu DEĞİLDİR.**
 - 9 hücre tamamlandığında **en fazla hücreyi kazanan oyuncu** maçı kazanır.
 - Eşit hücre sayısında (örn: 4-4 ve 1 sahipsiz) **toplam rarity puanı** karşılaştırılır.
-- Rarity eşitliğinde toplam doğru cevap süresi değerlendirilir.
+- Rarity eşitliğinde **toplam doğru cevap süresi kısa olan** kazanır (`answerSeconds`).
+- Kare, puan ve süre de eşitse **ikinci oyuncu** kazanır (beraberlik %0; ilk oynayanın yapısal avantajını dengeler, bkz. `docs/product/RULE_DECISIONS.md`).
 - **Ters Kadraj'da Altın Makara KULLANILMAZ.** Modun yüksek temposu korunur.
 
 ---
@@ -197,14 +198,16 @@ Klasik Düello ve Sinefil Konsept modlarında 9 hücre sonuçlandığı halde 3'
 [ANINDA GALİBİYET]         ▼
                      [🏁 FOTO-FİNİŞ]
               (Maç boyu kazanılan hücrelerin
-               toplam Rarity puanları kıyaslanır)
+               HÜCRE BAŞINA ORTALAMA Rarity puanı)
                            │
-              Yüksek Rarity Puanı Olan Kazanır!
+              Yüksek Ortalama Olan Kazanır!
 ```
 
 ### Sonuç ve Foto-Finiş Kuralı
 - İlk geçerli doğru cevabı gönderen oyuncu maçı anında kazanır.
-- İki oyuncu da 12 saniyede cevap veremezse: Maç boyunca kazanılmış hücrelerin **toplam Rarity puanları** karşılaştırılır. Rarity puanı yüksek olan maçı çalar (**Foto-finiş**). Beraberlik oranı %0'dır.
+- İki oyuncu da 12 saniyede cevap veremezse: Maç boyunca kazanılmış hücrelerin **hücre başına ortalama Rarity puanı** karşılaştırılır. Ortalaması yüksek olan maçı çalar (**Foto-finiş**). Tam eşitlikte ikinci oyuncu kazanır; hiç kare alamayan oyuncu kazanamaz. Beraberlik oranı %0'dır.
+  - *Neden toplam değil?* Hat yoksa ilk oynayan neredeyse hep 5 kare, ikinci oynayan 4 kare alır; toplam puan eşit beceride ilk oynayanı ~%94 kazandırır, ortalama ~%50'ye indirir (`docs/product/RULE_DECISIONS.md`).
+  - Sonuç kartı gerekçeyi yazar: "Hat çıkmadı, Altın Makara boş kaldı: kare başına ortalama 13,2 ↔ 11,0."
 
 ---
 
@@ -269,7 +272,7 @@ Oyun, Letterboxd tipografik asaleti, ARRI/RED yönetmen monitörü HUD disiplini
 7. Ters Kadraj'da hazır oyuncu çipleri bulunmaz; oyuncu klavyeyle yazar.
 8. Ters Kadraj manuel cevap girişine dayanır (15 saniye, kontrollü normalizasyon).
 9. Ters Kadraj'da Altın Makara bulunmaz.
-10. Altın Makara'da iki oyuncu da bilemezse Rarity puanı kazananı belirler (Foto-Finiş).
+10. Altın Makara'da iki oyuncu da bilemezse hücre başına ortalama Rarity puanı kazananı belirler (Foto-Finiş).
 11. Single Player ve Multiplayer ortak oyun motoruyla geliştirilir.
 12. İki deneyim tek bir doğruluk kaynağı kullanır.
 13. Bot maçları gerçek oyuncu maçlarından ayrı istatistiklendirilir.
