@@ -109,17 +109,17 @@ export function LobbyPanel({
 
   return (
     <section
-      className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 lg:h-full flex flex-col gap-4 text-left"
+      className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3.5 text-left"
       data-testid="online-choose"
       aria-label={t("Online Lobi", "Online Lobby")}
     >
       {/* Üst başlık + kompakt takma ad çubuğu */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="font-serif text-lg font-bold text-[#F1EEE7]">{t("Online Lobi", "Online Lobby")}</h2>
+          <div className="flex items-center gap-2 whitespace-nowrap">
+            <h2 className="font-serif text-lg font-bold text-[#F1EEE7] whitespace-nowrap">{t("Online Lobi", "Online Lobby")}</h2>
             <span
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${
                 onlineAvailable
                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                   : "border-white/10 bg-white/[0.04] text-[#8A8F9A]"
@@ -132,7 +132,7 @@ export function LobbyPanel({
           <p className="text-xs text-[#8A8F9A] mt-0.5">{t("Hesapsız misafir eşleşme", "Guest play, no account needed")}</p>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:max-w-[260px] w-full">
+        <div className="flex items-center gap-1.5 sm:max-w-[228px] w-full">
           <label htmlFor="lobby-nick-input" className="sr-only">
             {t("Takma ad", "Nickname")}
           </label>
@@ -303,7 +303,7 @@ export function LobbyPanel({
       </form>
 
       {/* Açık Odalar Tablosu */}
-      <div className="pt-1 lg:flex-1 lg:flex lg:flex-col" aria-label={t("Açık Odalar", "Open Rooms")} data-testid="open-rooms">
+      <div className="pt-0.5" aria-label={t("Açık Odalar", "Open Rooms")} data-testid="open-rooms">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A] inline-flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" />
@@ -315,8 +315,8 @@ export function LobbyPanel({
         </div>
 
         {!onlineAvailable ? (
-          <div className="lg:flex-1 rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center">
-            <p className="text-xs sm:text-sm text-[#8A8F9A]">
+          <div className="min-h-[56px] max-h-[88px] rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 flex items-center">
+            <p className="text-xs sm:text-sm text-[#8A8F9A] leading-snug">
               {t(
                 "Online lobiye şu an ulaşılamıyor — Çevrimdışı (Bot) ile hemen oynayabilirsin.",
                 "Online lobby is currently unreachable — you can play vs Bot offline right away."
@@ -324,11 +324,11 @@ export function LobbyPanel({
             </p>
           </div>
         ) : loadingRooms ? (
-          <p className="lg:flex-1 rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
+          <p className="min-h-[56px] max-h-[88px] rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
             {t("Açık odalar yükleniyor…", "Loading open rooms…")}
           </p>
         ) : rooms.length === 0 ? (
-          <div className="lg:flex-1 rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center justify-between gap-3">
+          <div className="min-h-[56px] max-h-[88px] rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 flex items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-[#8A8F9A]">
               {t("Şu an bekleyen açık oda yok", "No open rooms right now")}
             </p>
@@ -387,7 +387,7 @@ export function LobbyPanel({
       </div>
 
       {!onExit && (
-        <div className="hidden lg:flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06] text-[11px] text-[#8A8F9A]">
+        <div className="hidden lg:flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06] text-[11px] text-[#8A8F9A]">
           <span>{t("Özel oda süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
           <span className="font-mono text-[#6F7480]">{t("Üyelik gerekmez", "No account")}</span>
         </div>

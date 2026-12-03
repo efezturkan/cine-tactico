@@ -66,11 +66,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 select-none animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/60 select-none animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x border-white/10 rounded-t-[24px] p-5 flex flex-col shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+      <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-5 flex flex-col shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
         {/* Handle bar */}
-        <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
@@ -85,7 +85,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Settings List */}
-        <div className="flex flex-col gap-2 py-4 overflow-y-auto max-h-[60vh]">
+        <div className="flex flex-col gap-2 py-4 overflow-y-auto max-h-[60vh] lg:max-h-[78vh]">
           {/* 1. Ses Anahtarı */}
           <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
             <div className="flex items-center gap-3">

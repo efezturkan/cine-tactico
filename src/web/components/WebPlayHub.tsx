@@ -238,18 +238,18 @@ function WebPlayHubImpl({
         onOpenProfile={onOpenProfile}
       />
 
-      <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 lg:px-8 py-5 lg:py-4 xl:py-6 flex flex-col lg:justify-center">
-        {/* KATMAN 1: 2 Kolonlu Sinema Sahnesi */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] gap-5 lg:gap-5 items-stretch">
-          {/* SOL BLOK: Günün Kadrajı Hero + Kompakt Hızlı Oyun */}
-          <div className="flex flex-col gap-4 lg:gap-3.5 min-w-0">
-            {/* Günün Kadrajı (#N) Birincil Sahne Kartı */}
+      <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 lg:px-8 py-5 lg:py-5 flex flex-col lg:justify-center">
+        {/* 2 Kolonlu Masaüstü Sinema Sahnesi (Sağda Lobi + Sicil/Arşiv/Kurallar; Solda Vizörlü Kadraj + Tek Satır Hızlı Oyun) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] gap-5 items-start">
+          {/* SOL BLOK: Günün Kadrajı Sahnesi + Sıkılaştırılmış Hızlı Oyun Çubuğu */}
+          <div className="flex flex-col gap-4 min-w-0">
+            {/* Günün Kadrajı (#N) Ana Sahne Kartı */}
             <section
               data-testid="desktop-daily-card"
               className="rounded-2xl border border-[#D9A441]/35 bg-[#14171D] lg:bg-gradient-to-b lg:from-[#161A22] lg:to-[#12151C] p-4 lg:p-5 flex flex-col gap-3.5"
               aria-label={t("Günün Kadrajı", "Daily Reel")}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex items-center justify-center shrink-0">
                     <Ticket className="w-4 h-4 text-[#D9A441]" />
@@ -277,20 +277,28 @@ function WebPlayHubImpl({
                     </p>
                   </div>
                 </div>
+                <span className="hidden lg:inline-flex items-center px-2 py-1 rounded-md bg-[#0B0D12] border border-white/[0.08] text-[10px] font-mono tracking-widest uppercase text-[#8A8F9A] shrink-0">
+                  {t("35MM · 9 HAK", "35MM · 9 PICKS")}
+                </span>
               </div>
 
-              {/* YALNIZCA MASAÜSTÜ: Spoiler'sız Mini 3×3 Önizleme Tahtası */}
+              {/* YALNIZCA MASAÜSTÜ: Spoiler'sız Sinema Vizörlü Mini 3×3 Önizleme */}
               <div
                 onClick={() => {
                   audio.playSelect();
                   onOpenDaily();
                 }}
                 role="presentation"
-                className="hidden lg:block rounded-xl border border-white/[0.08] bg-[#0B0D12]/80 p-3 cursor-pointer group hover:border-[#D9A441]/40 transition-colors"
+                className="hidden lg:block rounded-xl border border-[#D9A441]/25 bg-gradient-to-b from-[#0E1118] to-[#080A0F] p-3.5 shadow-[inset_0_1px_0_rgba(217,164,65,0.12)] cursor-pointer group hover:border-[#D9A441]/55 transition-colors"
               >
-                <div className="grid grid-cols-[minmax(0,0.9fr)_repeat(3,minmax(0,1fr))] gap-1.5 items-stretch">
-                  <div className="flex items-center justify-center rounded-md border border-white/[0.06] bg-[#14171D]/70 px-1.5 py-1 text-[10px] font-mono uppercase tracking-widest text-[#D9A441]/80">
-                    #{edition}
+                <div className="grid grid-cols-[minmax(0,0.92fr)_repeat(3,minmax(0,1fr))] gap-2 items-stretch">
+                  <div className="flex flex-col items-center justify-center rounded-lg border border-[#D9A441]/25 bg-[#12151E] px-1.5 py-1">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D9A441]">
+                      #{edition}
+                    </span>
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#6F7480]">
+                      {t("KADRAJ", "REEL")}
+                    </span>
                   </div>
                   {[0, 1, 2].map((colIdx) => {
                     const col = dailyBoard?.cols[colIdx];
@@ -298,9 +306,9 @@ function WebPlayHubImpl({
                     return (
                       <div
                         key={`col-${colIdx}`}
-                        className="flex items-center justify-center text-center rounded-md border border-white/[0.06] bg-[#14171D]/70 px-1.5 py-1 min-h-[30px] xl:min-h-[34px]"
+                        className="flex items-center justify-center text-center rounded-lg border border-white/10 bg-[#161B25] px-2 py-1.5 min-h-[42px]"
                       >
-                        <span className="text-[11px] font-medium text-[#C9CCD3] leading-tight line-clamp-2">
+                        <span className="text-[11px] font-semibold text-[#ECE9E2] leading-tight line-clamp-2">
                           {label}
                         </span>
                       </div>
@@ -312,8 +320,8 @@ function WebPlayHubImpl({
                     const rowLabel = row ? tCriterion(row.label) : `•`;
                     return (
                       <React.Fragment key={`row-${rowIdx}`}>
-                        <div className="flex items-center justify-center text-center rounded-md border border-white/[0.06] bg-[#14171D]/70 px-1.5 py-1 min-h-[34px] xl:min-h-[40px]">
-                          <span className="text-[11px] font-medium text-[#C9CCD3] leading-tight line-clamp-2">
+                        <div className="flex items-center justify-center text-center rounded-lg border border-white/10 bg-[#161B25] px-2 py-1.5 min-h-[60px] xl:min-h-[66px]">
+                          <span className="text-[11px] font-semibold text-[#ECE9E2] leading-tight line-clamp-2">
                             {rowLabel}
                           </span>
                         </div>
@@ -324,22 +332,33 @@ function WebPlayHubImpl({
                           return (
                             <div
                               key={`cell-${cellIdx}`}
-                              className={`min-h-[34px] xl:min-h-[40px] rounded-md border flex items-center justify-center transition-colors ${
+                              className={`relative min-h-[60px] xl:min-h-[66px] rounded-lg border flex items-center justify-center overflow-hidden transition-colors ${
                                 dailyResult
                                   ? isSolved
-                                    ? "bg-[#D9A441] border-[#8E651B] text-[#0B0D12]"
-                                    : "bg-[#181B22] border-white/[0.06] text-[#5B606B]"
-                                  : "bg-[#12151C] border-white/[0.08] group-hover:border-[#D9A441]/35"
+                                    ? "bg-gradient-to-br from-[#D9A441] to-[#B68224] border-[#F2C96E]/50 text-[#0B0D12]"
+                                    : "bg-[#151820] border-white/[0.07] text-[#5B606B]"
+                                  : "bg-[#10141D] border-white/[0.08] group-hover:border-[#D9A441]/35 shadow-[inset_0_0_24px_rgba(0,0,0,0.45)]"
                               }`}
                             >
+                              {/* 35mm Vizör Köşe Tırnakları */}
+                              {!dailyResult && (
+                                <>
+                                  <span aria-hidden="true" className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
+                                  <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
+                                  <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
+                                  <span aria-hidden="true" className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
+                                </>
+                              )}
                               {dailyResult ? (
                                 isSolved ? (
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <CheckCircle2 className="w-4 h-4" />
                                 ) : (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-white/10" />
+                                  <span className="text-xs font-mono text-white/20">—</span>
                                 )
                               ) : (
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#D9A441]/30 group-hover:bg-[#D9A441]/65 transition-colors" />
+                                <span aria-hidden="true" className="text-xs font-mono text-[#D9A441]/35 group-hover:text-[#D9A441]/75 transition-colors">
+                                  +
+                                </span>
                               )}
                             </div>
                           );
@@ -377,55 +396,55 @@ function WebPlayHubImpl({
               </button>
             </section>
 
-            {/* Hızlı Oyun Kartı (Masaüstünde ikincil hiyerarşi: Günün Kadrajı ile yarışmaz) */}
+            {/* Hızlı Oyun: Masaüstünde tek satır sıkı kontrol çubuğu, mobilde dokunma dostu dikey dizilim */}
             <section
-              className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-4 flex flex-col gap-3"
+              className="rounded-2xl border border-white/10 bg-[#14171D] p-4 flex flex-col gap-3"
               aria-label={t("Hızlı Oyun", "Quick Play")}
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <div>
-                  <h2 className="font-serif text-base lg:text-lg font-bold text-[#F1EEE7]">{t("Hızlı Oyun", "Quick Play")}</h2>
-                  <p className="text-xs text-[#8A8F9A] mt-0.5">{currentModeMeta.desc}</p>
+              <div className="flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-1">
+                <h2 className="font-serif text-base font-bold text-[#F1EEE7] shrink-0">
+                  {t("Hızlı Oyun", "Quick Play")}
+                </h2>
+                <p className="text-xs text-[#8A8F9A] lg:truncate">{currentModeMeta.desc}</p>
+              </div>
+
+              <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                {/* Mod Seçici: Klasik | Ters Kadraj */}
+                <div
+                  role="radiogroup"
+                  aria-label={t("Oyun modu", "Game mode")}
+                  className="grid grid-cols-2 lg:inline-flex gap-1.5 lg:gap-1 lg:p-1 lg:rounded-lg lg:bg-[#0B0D12] lg:border lg:border-white/10 shrink-0"
+                >
+                  {modes.map((m) => {
+                    const selected = m.id === activeMode;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        data-testid={`desktop-mode-${m.id}`}
+                        onClick={() => {
+                          audio.playSelect();
+                          onSelectMode(m.id);
+                        }}
+                        className={`min-h-[44px] lg:min-h-[34px] lg:h-[34px] px-3 rounded-lg lg:rounded-md border lg:border-0 text-sm lg:text-xs font-medium whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                          selected
+                            ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7] lg:bg-[#181B22] lg:ring-1 lg:ring-[#D9A441]/60"
+                            : "border-white/10 bg-[#0B0D12]/60 lg:bg-transparent text-[#A5A8B0] hover:border-white/25 hover:text-[#E8E6E1]"
+                        }`}
+                      >
+                        {m.title}
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
 
-              {/* Sade Mod Seçici: Klasik / Ters Kadraj */}
-              <div
-                role="radiogroup"
-                aria-label={t("Oyun modu", "Game mode")}
-                className="grid grid-cols-2 gap-2"
-              >
-                {modes.map((m) => {
-                  const selected = m.id === activeMode;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      data-testid={`desktop-mode-${m.id}`}
-                      onClick={() => {
-                        audio.playSelect();
-                        onSelectMode(m.id);
-                      }}
-                      className={`min-h-[44px] lg:h-9 px-3 rounded-lg border text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-                        selected
-                          ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7]"
-                          : "border-white/10 bg-[#0B0D12]/60 text-[#A5A8B0] hover:border-white/25 hover:text-[#E8E6E1]"
-                      }`}
-                    >
-                      {m.title}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Tek satırlık Online / Botla Oyna (Çevrimdışı) geçişi */}
-              <div className="flex flex-col gap-1.5">
+                {/* Bağlantı Seçimi: Online | Bot */}
                 <div
                   role="group"
                   aria-label={t("Bağlantı seçimi", "Play target")}
-                  className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D12] border border-white/10"
+                  className="grid grid-cols-2 lg:inline-flex gap-1.5 lg:gap-1 p-1 rounded-xl lg:rounded-lg bg-[#0B0D12] border border-white/10 shrink-0"
                 >
                   <button
                     type="button"
@@ -433,7 +452,7 @@ function WebPlayHubImpl({
                     aria-pressed={effectiveSource === "online"}
                     disabled={!onlineAvailable}
                     onClick={() => setPlaySource("online")}
-                    className={`min-h-[44px] lg:h-8 px-2.5 rounded-lg text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                    className={`min-h-[44px] lg:min-h-[34px] lg:h-[34px] px-2.5 lg:px-3 rounded-lg lg:rounded-md text-xs sm:text-sm lg:text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                       effectiveSource === "online"
                         ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
                         : "text-[#8A8F9A] hover:text-[#E8E6E1]"
@@ -448,45 +467,47 @@ function WebPlayHubImpl({
                     data-testid="play-mode-offline"
                     aria-pressed={effectiveSource === "offline"}
                     onClick={() => setPlaySource("offline")}
-                    className={`min-h-[44px] lg:h-8 px-2.5 rounded-lg text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                    className={`min-h-[44px] lg:min-h-[34px] lg:h-[34px] px-2.5 lg:px-3 rounded-lg lg:rounded-md text-xs sm:text-sm lg:text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                       effectiveSource === "offline"
                         ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
                         : "text-[#8A8F9A] hover:text-[#E8E6E1]"
                     }`}
                   >
                     <Bot className="w-3.5 h-3.5 text-[#4FA3C7] shrink-0" />
-                    <span className="truncate">{t("Botla Oyna (Çevrimdışı)", "Play vs Bot (Offline)")}</span>
+                    <span className="lg:hidden truncate">{t("Botla Oyna (Çevrimdışı)", "Play vs Bot (Offline)")}</span>
+                    <span className="hidden lg:inline">{t("Bot", "Bot")}</span>
                   </button>
                 </div>
 
-                {!onlineAvailable && (
-                  <p className="text-xs text-[#8A8F9A]" data-testid="offline-fallback-note">
-                    {t(
-                      "Bağlantı yok — otomatik olarak Botla Oyna (Çevrimdışı) seçildi.",
-                      "No connection — Play vs Bot (Offline) selected automatically."
-                    )}
-                  </p>
-                )}
+                {/* Hızlı Başlat Butonu */}
+                <button
+                  type="button"
+                  data-testid="desktop-start-duel-btn"
+                  onClick={handleQuickLaunch}
+                  className="w-full lg:w-auto lg:ml-auto min-h-[44px] lg:min-h-[40px] lg:h-10 px-5 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-bold lg:bg-[#181B22] lg:hover:bg-[#1f232c] lg:border lg:border-[#D9A441]/55 lg:text-[#F1EEE7] lg:font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                >
+                  <Play className="w-4 h-4 fill-current lg:text-[#D9A441]" />
+                  <span>
+                    {effectiveSource === "offline"
+                      ? t("Botla Oyna", "Play vs Bot")
+                      : t("Oyna", "Play")}
+                  </span>
+                </button>
               </div>
 
-              <button
-                type="button"
-                data-testid="desktop-start-duel-btn"
-                onClick={handleQuickLaunch}
-                className="w-full min-h-[44px] lg:h-10 px-5 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-bold lg:bg-[#181B22] lg:hover:bg-[#1f232c] lg:border lg:border-[#D9A441]/55 lg:text-[#F1EEE7] lg:font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-              >
-                <Play className="w-4 h-4 fill-current lg:text-[#D9A441]" />
-                <span>
-                  {effectiveSource === "offline"
-                    ? t("Botla Oyna", "Play vs Bot")
-                    : t("Oyna", "Play")}
-                </span>
-              </button>
+              {!onlineAvailable && (
+                <p className="text-xs text-[#8A8F9A]" data-testid="offline-fallback-note">
+                  {t(
+                    "Bağlantı yok — otomatik olarak Botla Oyna (Çevrimdışı) seçildi.",
+                    "No connection — Play vs Bot (Offline) selected automatically."
+                  )}
+                </p>
+              )}
             </section>
           </div>
 
-          {/* SAĞ BLOK: Standart Trivia Lobi Sistemi */}
-          <div className="min-w-0">
+          {/* SAĞ BLOK: Kompakt Online Lobi + Doğrudan Altında Sicil, Arşiv & 3 Adımda Nasıl Oynanır */}
+          <div className="flex flex-col gap-4 min-w-0">
             <LobbyPanel
               isEn={isEn}
               name={profile.username}
@@ -498,166 +519,160 @@ function WebPlayHubImpl({
               onlineAvailable={onlineAvailable}
               secondaryQuickOnDesktop
             />
-          </div>
-        </div>
 
-        {/* KATMAN 2 (Yalnızca Masaüstü lg+): 3 Kompakt Bilgilendirme & İstatistik Şeridi */}
-        <section
-          aria-label={t("Özet ve Kurallar", "Summary and Rules")}
-          className="hidden lg:grid lg:grid-cols-3 gap-5 mt-4 xl:mt-5"
-        >
-          {/* Kart 1: Sinefil Sicilin */}
-          <div className="rounded-2xl border border-white/10 bg-[#14171D]/85 p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-[#D9A441]" />
-                <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
-                  {t("Sinefil Sicilin", "Your Record")}
-                </h2>
-              </div>
-              <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#D9A441]">
-                <Flame className="w-3.5 h-3.5 fill-[#D9A441]" />
-                {profile.dailyStreak || 0} {t("gün", "d")}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-[#0B0D12]/70 border border-white/[0.06] py-2 px-1">
-                <p className="font-mono text-base font-bold text-[#F1EEE7] tabular-nums">
-                  {winRate !== null ? `%${winRate}` : "—"}
-                </p>
-                <p className="text-[11px] text-[#8A8F9A]">{t("Kazanma", "Win rate")}</p>
-              </div>
-              <div className="rounded-lg bg-[#0B0D12]/70 border border-white/[0.06] py-2 px-1">
-                <p className="font-mono text-base font-bold text-[#F1EEE7] tabular-nums">
-                  {profile.totalMatches || 0}
-                </p>
-                <p className="text-[11px] text-[#8A8F9A]">{t("Toplam Maç", "Matches")}</p>
-              </div>
-              <div className="rounded-lg bg-[#0B0D12]/70 border border-white/[0.06] py-2 px-1 flex flex-col items-center justify-center">
-                <div className="flex items-center gap-1 h-6">
-                  {Array.from({ length: 5 }).map((_, i) => {
-                    const res = recentFive[i];
-                    return (
-                      <span
-                        key={i}
-                        className={`w-2 h-2 rounded-full ${
-                          res === "W"
-                            ? "bg-[#D9A441]"
-                            : res === "L"
-                            ? "bg-[#C75A4F]"
-                            : res === "D"
-                            ? "bg-[#4FA3C7]"
-                            : "bg-white/10"
-                        }`}
-                      />
-                    );
-                  })}
+            {/* YALNIZCA MASAÜSTÜ (lg+): Sinefil Sicilin + Hızlı Arşiv Yan Yana */}
+            <div className="hidden lg:grid lg:grid-cols-2 gap-4">
+              {/* Kart 1: Sinefil Sicilin */}
+              <section
+                aria-label={t("Sinefil Sicilin", "Your Record")}
+                className="rounded-2xl border border-white/10 bg-[#14171D] p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-[#D9A441]" />
+                    <h2 className="font-serif text-sm font-bold text-[#F1EEE7]">
+                      {t("Sinefil Sicilin", "Your Record")}
+                    </h2>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#D9A441]">
+                    <Flame className="w-3.5 h-3.5 fill-[#D9A441]" />
+                    {profile.dailyStreak || 0} {t("gün", "d")}
+                  </span>
                 </div>
-                <p className="text-[11px] text-[#8A8F9A]">{t("Son 5 Maç", "Last 5")}</p>
-              </div>
+
+                <div className="grid grid-cols-3 gap-1.5 text-center">
+                  <div className="rounded-lg bg-[#0B0D12]/80 border border-white/[0.06] py-1.5 px-1">
+                    <p className="font-mono text-sm font-bold text-[#F1EEE7] tabular-nums">
+                      {winRate !== null ? `%${winRate}` : "—"}
+                    </p>
+                    <p className="text-[10px] text-[#8A8F9A]">{t("Kazanma", "Win %")}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#0B0D12]/80 border border-white/[0.06] py-1.5 px-1">
+                    <p className="font-mono text-sm font-bold text-[#F1EEE7] tabular-nums">
+                      {profile.totalMatches || 0}
+                    </p>
+                    <p className="text-[10px] text-[#8A8F9A]">{t("Maç", "Matches")}</p>
+                  </div>
+                  <div className="rounded-lg bg-[#0B0D12]/80 border border-white/[0.06] py-1.5 px-1 flex flex-col items-center justify-center">
+                    <div className="flex items-center gap-1 h-5">
+                      {Array.from({ length: 5 }).map((_, i) => {
+                        const res = recentFive[i];
+                        return (
+                          <span
+                            key={i}
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              res === "W"
+                                ? "bg-[#D9A441]"
+                                : res === "L"
+                                ? "bg-[#C75A4F]"
+                                : res === "D"
+                                ? "bg-[#4FA3C7]"
+                                : "bg-white/10"
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-[#8A8F9A]">{t("Son 5", "Last 5")}</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playSelect();
+                    onOpenStats();
+                  }}
+                  className="text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] inline-flex items-center gap-1 self-start transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                >
+                  <span>{t("İstatistikleri aç", "Open stats")}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </section>
+
+              {/* Kart 2: Hızlı Arşiv */}
+              <section
+                aria-label={t("Hızlı Arşiv", "Quick Archive")}
+                className="rounded-2xl border border-white/10 bg-[#14171D] p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="w-4 h-4 text-[#D9A441]" />
+                    <h2 className="font-serif text-sm font-bold text-[#F1EEE7]">
+                      {t("Hızlı Arşiv", "Quick Archive")}
+                    </h2>
+                  </div>
+                  <span className="text-[11px] font-mono text-[#8A8F9A]">
+                    #1–#{Math.max(1, Number(edition) || 1)}
+                  </span>
+                </div>
+
+                <p className="text-xs text-[#A5A8B0] leading-snug">
+                  {t(
+                    "Kaçırdığın günlük kadrajları istediğin zaman çöz.",
+                    "Replay any past Daily Reel edition anytime."
+                  )}
+                </p>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 text-[10px] text-[#8A8F9A]">
+                    <span className="px-1.5 py-0.5 rounded bg-[#0B0D12]/80 border border-white/[0.08]">
+                      {t("Popüler", "Popular")}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#0B0D12]/80 border border-white/[0.08]">
+                      {t("Festival", "Festival")}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audio.playSelect();
+                      onOpenArchive();
+                    }}
+                    className="text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] inline-flex items-center gap-1 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                  >
+                    <span>{t("Arşiv", "Archive")}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </section>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                audio.playSelect();
-                onOpenStats();
-              }}
-              className="text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] inline-flex items-center gap-1 self-start transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+            {/* YALNIZCA MASAÜSTÜ (lg+): Kompakt 3 Adımda Nasıl Oynanır Şeridi */}
+            <section
+              aria-label={t("3 Adımda Nasıl Oynanır", "How to Play")}
+              className="hidden lg:flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#14171D] px-4 py-3"
             >
-              <span>{t("İstatistikleri aç", "Open stats")}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {/* Kart 2: Arşiv & Zorluk Şeritleri */}
-          <div className="rounded-2xl border border-white/10 bg-[#14171D]/85 p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 text-[#D9A441]" />
-                <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
-                  {t("Arşiv ve Seçkiler", "Archive & Lanes")}
-                </h2>
-              </div>
-              <span className="text-[11px] font-mono text-[#8A8F9A]">
-                #1 – #{Math.max(1, Number(edition) || 1)}
-              </span>
-            </div>
-
-            <p className="text-xs text-[#A5A8B0] leading-relaxed">
-              {t(
-                "Kaçırdığın eski Günün Kadrajı sayılarını istediğin zaman çöz; online odalarda Popüler Gişe, Festival veya Arşiv zorluk şeritlerinden birini seç.",
-                "Catch up on past Daily Reel editions anytime, or pick Popular, Festival, or Archive difficulty lanes in custom rooms."
-              )}
-            </p>
-
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] text-[#8A8F9A]">
-                <span className="px-2 py-0.5 rounded bg-[#0B0D12]/80 border border-white/[0.08]">
-                  {t("Popüler", "Popular")}
-                </span>
-                <span className="px-2 py-0.5 rounded bg-[#0B0D12]/80 border border-white/[0.08]">
-                  {t("Festival", "Festival")}
-                </span>
-                <span className="px-2 py-0.5 rounded bg-[#0B0D12]/80 border border-white/[0.08]">
-                  {t("Arşiv", "Archive")}
-                </span>
+              <div className="flex items-center gap-3 min-w-0">
+                <BookOpen className="w-4 h-4 text-[#D9A441] shrink-0" />
+                <div className="flex items-center gap-3 flex-wrap text-xs text-[#C9CCD3]">
+                  <span>
+                    <strong className="font-mono text-[#D9A441]">01</strong> {t("İpucunu seç", "Pick clues")}
+                  </span>
+                  <span className="text-white/20">·</span>
+                  <span>
+                    <strong className="font-mono text-[#D9A441]">02</strong> {t("12 sn’de filmi yaz", "12 s per pick")}
+                  </span>
+                  <span className="text-white/20">·</span>
+                  <span>
+                    <strong className="font-mono text-[#D9A441]">03</strong> {t("3’lü yap", "3 in a line")}
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   audio.playSelect();
-                  onOpenArchive();
+                  onOpenHowToPlay();
                 }}
-                className="text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] inline-flex items-center gap-1 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                className="text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] inline-flex items-center gap-1 shrink-0 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
               >
-                <span>{t("Arşivi aç", "Browse archive")}</span>
+                <span>{t("Kurallar", "Rules")}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
-            </div>
+            </section>
           </div>
-
-          {/* Kart 3: 3 Adımda Nasıl Oynanır */}
-          <div className="rounded-2xl border border-white/10 bg-[#14171D]/85 p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#D9A441]" />
-                <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
-                  {t("3 Adımda Nasıl Oynanır", "How to Play")}
-                </h2>
-              </div>
-              <span className="text-[11px] font-mono text-[#8A8F9A]">{t("3×3 · 12 sn", "3×3 · 12 s")}</span>
-            </div>
-
-            <ol className="flex flex-col gap-1.5 text-xs text-[#C9CCD3]">
-              <li className="flex items-baseline gap-2">
-                <span className="font-mono text-[11px] font-bold text-[#D9A441]">01</span>
-                <span>{t("Satır ve sütun ipucunun kesiştiği kareyi seç.", "Pick a square where row and column clues meet.")}</span>
-              </li>
-              <li className="flex items-baseline gap-2">
-                <span className="font-mono text-[11px] font-bold text-[#D9A441]">02</span>
-                <span>{t("İki ipucuna da uyan filmi 12 sn içinde yaz.", "Name a film fitting both clues within 12 seconds.")}</span>
-              </li>
-              <li className="flex items-baseline gap-2">
-                <span className="font-mono text-[11px] font-bold text-[#D9A441]">03</span>
-                <span>{t("Yatay, dikey veya çapraz 3’lü sırayı tamamla.", "Complete 3 in a line; ties go to the Golden Reel.")}</span>
-              </li>
-            </ol>
-
-            <button
-              type="button"
-              onClick={() => {
-                audio.playSelect();
-                onOpenHowToPlay();
-              }}
-              className="text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] inline-flex items-center gap-1 self-start transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-            >
-              <span>{t("Tüm kuralları gör", "Full rules")}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </section>
+        </div>
       </main>
 
       <WebFooter compact onOpenHowToPlay={onOpenHowToPlay} />
