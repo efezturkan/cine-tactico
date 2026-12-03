@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Shuffle, Plus, LogIn, Zap, Users } from "lucide-react";
+import { Plus, LogIn, Zap, Users, Edit3, Check, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { online } from "./client";
-import { cleanNick, randomCinemaNick } from "../shared/nicknames";
+import { extractRoomCode } from "../shared/protocol";
 import { DEFAULT_ROOM, ROOM_CODE_LEN, POLL_LOBBY_MS } from "../shared/protocol";
 import type { ClockSeconds, Lane, PublicRoom, RoomMode, RoomSettings } from "../shared/protocol";
+import type { IdentityPlayer } from "../../identity/shared/protocol";
+import { QuickIdentityCard } from "../../identity/client/QuickIdentityCard";
+import { checkHandle, setHandle } from "../../identity/client/identityClient";
+import { HANDLE_COOLDOWN_MS, validateHandle } from "../../identity/shared/handle";
 
 export const LANE_LABEL: Record<Lane, { tr: string; en: string }> = {
   CAYLAK: { tr: "Popüler Gişe", en: "Popular" },
@@ -21,7 +25,7 @@ export const clockLabel = (c: ClockSeconds, isEn: boolean) =>
   c === 0 ? (isEn ? "Untimed" : "Süresiz") : isEn ? `${c} s` : `${c} sn`;
 
 export function normalizeRoomCode(raw: string): string {
-  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, ROOM_CODE_LEN);
+  return extractRoomCode(raw);
 }
 
 function Segment<T extends string | number>({
@@ -79,6 +83,8 @@ export interface LobbyPanelProps {
   loadingRooms?: boolean;
   onExit?: () => void;
   onPlayBot?: () => void;
+  identityPlayer?: IdentityPlayer | null;
+  onIdentityUpdated?: (player: IdentityPlayer) => void;
 }
 
 /**
@@ -98,14 +104,62 @@ export function LobbyPanel({
   loadingRooms = false,
   onExit,
   onPlayBot,
+  identityPlayer,
+  onIdentityUpdated,
 }: LobbyPanelProps) {
   const [quickMode, setQuickMode] = useState<RoomMode>("CLASSIC");
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
   const [creating, setCreating] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
   const [code, setCode] = useState("");
-  const [text, setText] = useState(name);
-  useEffect(() => setText(name), [name]);
+  const [editingHandle, setEditingHandle] = useState(false);
+  const [draftHandle, setDraftHandle] = useState(identityPlayer?.handle ?? name);
+  const [handleFeedback, setHandleFeedback] = useState<{ kind: "idle" | "ok" | "bad"; msg?: string }>({ kind: "idle" });
+  const [savingHandle, setSavingHandle] = useState(false);
+  useEffect(() => {
+    setDraftHandle(identityPlayer?.handle ?? name);
+  }, [identityPlayer?.handle, name]);
+
+  const cooldownLeftMs =
+    identityPlayer?.handleIsCustom && identityPlayer.handleChangedAt
+      ? Math.max(0, HANDLE_COOLDOWN_MS - (Date.now() - Date.parse(identityPlayer.handleChangedAt)))
+      : 0;
+  const cooldownDays = Math.ceil(cooldownLeftMs / 86_400_000);
+
+  useEffect(() => {
+    if (!editingHandle) return;
+    const clean = draftHandle.trim().replace(/^@+/, "");
+    const current = identityPlayer?.handle ?? name;
+    if (!clean || clean === current) {
+      setHandleFeedback({ kind: "idle" });
+      return;
+    }
+    const local = validateHandle(clean);
+    if (!local.ok) {
+      setHandleFeedback({
+        kind: "bad",
+        msg:
+          local.code === "chars"
+            ? isEn ? "ASCII only: A-Z, 0-9, _ ." : "Yalnızca A-Z, 0-9, _ ve ."
+            : local.code === "length"
+            ? isEn ? "3–18 characters" : "3–18 karakter olmalı"
+            : isEn ? "Not allowed" : "Uygun değil",
+      });
+      return;
+    }
+    const t = setTimeout(() => {
+      checkHandle(local.handle)
+        .then((r) =>
+          setHandleFeedback(
+            r.available
+              ? { kind: "ok", msg: isEn ? "Available" : "Uygun" }
+              : { kind: "bad", msg: isEn ? "Already taken" : "Bu isim alınmış" }
+          )
+        )
+        .catch(() => {});
+    }, 200);
+    return () => clearTimeout(t);
+  }, [draftHandle, editingHandle, identityPlayer?.handle, name, isEn]);
 
   const t = (tr: string, en: string) => (isEn ? en : tr);
   const codeOk = code.length === ROOM_CODE_LEN;
@@ -122,9 +176,14 @@ export function LobbyPanel({
         <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-serif text-lg font-bold text-[#F1EEE7]">
-                {t("Hızlı Eşleşme", "Quick Match")}
-              </h2>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-serif text-lg font-bold text-[#F1EEE7]">
+                  {t("Hızlı Eşleşme", "Quick Match")}
+                </h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border border-[#D9A441]/30 bg-[#D9A441]/10 text-[#D9A441]">
+                  {t("Dereceli · 12 sn", "Ranked · 12 s")}
+                </span>
+              </div>
               <p className="text-xs text-[#8A8F9A] mt-0.5">
                 {t("Hesapsız misafir düellosu", "Guest duel, no sign-in")}
               </p>
@@ -183,9 +242,14 @@ export function LobbyPanel({
         {/* 2. Özel Gösterim (Oda Kur / Kodla Katıl) */}
         <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3">
           <div>
-            <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
-              {t("Özel Gösterim", "Private Screening")}
-            </h2>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
+                {t("Özel Gösterim", "Private Screening")}
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider border border-white/10 bg-white/[0.04] text-[#A5A8B0]">
+                {t("Özel · Derecesiz", "Casual · Unranked")}
+              </span>
+            </div>
             <p className="text-xs text-[#8A8F9A] mt-0.5">
               {t("Arkadaşınla oda kur ya da 6 haneli kodla katıl", "Host a room or join with a 6-character code")}
             </p>
@@ -305,48 +369,116 @@ export function LobbyPanel({
         </section>
       </div>
 
-      {/* SAĞ SÜTUN: Sinefil Adın + Açık Salonlar */}
+      {/* SAĞ SÜTUN: Sinefil Kimliği / Hızlı Kimlik Kartı + Açık Salonlar */}
       <div className="flex flex-col gap-3.5 min-w-0">
-        {/* Oyuncu Adı */}
-        <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-2">
-          <label htmlFor="lobby-nick-input" className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A]">
-            {t("Sinefil Adın", "Your Name")}
-          </label>
-          <div className="flex items-center gap-2">
-            <input
-              id="lobby-nick-input"
-              value={text}
-              onChange={(e) => {
-                const c = cleanNick(e.target.value);
-                setText(c);
-                if (c) onName(c);
-              }}
-              onBlur={() => {
-                if (!text.trim()) setText(name);
-              }}
-              maxLength={18}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={t("Oyuncu adı", "Nickname")}
-              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 text-sm text-[#E8E6E1] placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
-              data-testid="online-nick"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                const n = randomCinemaNick();
-                setText(n);
-                onName(n);
-              }}
-              title={t("Rastgele ad seç", "Random nickname")}
-              className="h-11 lg:h-9 px-3 rounded-lg border border-white/15 bg-[#181B22] hover:border-white/30 text-xs font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-              data-testid="online-nick-random"
-            >
-              <Shuffle className="w-3.5 h-3.5 text-[#D9A441]" />
-              <span>{t("Rastgele", "Random")}</span>
-            </button>
-          </div>
-        </section>
+        {!identityPlayer || !identityPlayer.handleIsCustom ? (
+          <QuickIdentityCard
+            isEn={isEn}
+            player={identityPlayer ?? null}
+            onConfirmed={(updated) => {
+              onIdentityUpdated?.(updated);
+              onName(updated.handle);
+            }}
+          />
+        ) : (
+          <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A]">
+                {t("Sinefil Kimliğin", "Your Handle")}
+              </span>
+              {identityPlayer && (
+                <span className="font-mono text-[11px] text-[#6F7480]">{identityPlayer.publicCode}</span>
+              )}
+            </div>
+
+            {editingHandle ? (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    id="lobby-nick-input"
+                    value={draftHandle}
+                    onChange={(e) => setDraftHandle(e.target.value)}
+                    maxLength={18}
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder={t("ASCII @handle (3-18)", "ASCII @handle (3-18)")}
+                    className="min-w-0 flex-1 h-10 rounded-lg border border-[#D9A441] bg-[#0B0D12] px-3 font-mono text-sm text-[#E8E6E1] focus:outline-none"
+                    data-testid="online-nick"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingHandle || handleFeedback.kind === "bad"}
+                    data-testid="online-nick-save"
+                    onClick={async () => {
+                      const clean = draftHandle.trim().replace(/^@+/, "");
+                      if (!clean || clean === (identityPlayer?.handle ?? name)) {
+                        setEditingHandle(false);
+                        return;
+                      }
+                      setSavingHandle(true);
+                      try {
+                        const res = await setHandle(clean);
+                        if (res.ok && res.player) {
+                          onIdentityUpdated?.(res.player);
+                          onName(res.player.handle);
+                          setEditingHandle(false);
+                        } else {
+                          setHandleFeedback({
+                            kind: "bad",
+                            msg: res.code === "taken" ? t("Bu isim alınmış", "Already taken") : t("Değiştirilemedi", "Unavailable"),
+                          });
+                        }
+                      } finally {
+                        setSavingHandle(false);
+                      }
+                    }}
+                    className="h-10 px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold disabled:opacity-45 shrink-0"
+                  >
+                    {t("Kaydet", "Save")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingHandle(false);
+                      setDraftHandle(identityPlayer?.handle ?? name);
+                    }}
+                    className="h-10 px-2.5 rounded-lg border border-white/10 text-xs text-[#8A8F9A] shrink-0"
+                  >
+                    {t("İptal", "Cancel")}
+                  </button>
+                </div>
+                {handleFeedback.msg && (
+                  <p className={`text-xs inline-flex items-center gap-1 ${handleFeedback.kind === "ok" ? "text-emerald-400" : "text-rose-400"}`}>
+                    {handleFeedback.kind === "ok" ? <Check className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
+                    <span>{handleFeedback.msg}</span>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-base font-bold text-[#F1EEE7] truncate" data-testid="online-nick-display">
+                  @{identityPlayer?.handle ?? name}
+                </span>
+                {identityPlayer && (
+                  <button
+                    type="button"
+                    disabled={cooldownLeftMs > 0}
+                    onClick={() => setEditingHandle(true)}
+                    data-testid="online-nick-edit"
+                    className="h-9 px-3 rounded-lg border border-white/15 bg-[#181B22] hover:border-white/30 disabled:opacity-45 text-xs font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 text-[#D9A441]" />
+                    <span>
+                      {cooldownLeftMs > 0
+                        ? t(`Kilitli (${cooldownDays}g)`, `Locked (${cooldownDays}d)`)
+                        : t("Değiştir", "Edit")}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Açık Salonlar */}
         <section
@@ -479,6 +611,8 @@ interface Props {
   onPlayBot?: () => void;
   desktopNav?: React.ReactNode;
   mobileBottomNav?: React.ReactNode;
+  identityPlayer?: IdentityPlayer | null;
+  onIdentityUpdated?: (player: IdentityPlayer) => void;
 }
 
 /** Doğrudan /room bağlantısı veya Online sekmesi açıldığında kullanılan görünüm. */
@@ -557,6 +691,8 @@ export function OnlineLobby(p: Props) {
           loadingRooms={loadingRooms}
           onPlayBot={p.onPlayBot}
           onExit={p.desktopNav || p.mobileBottomNav ? undefined : p.onExit}
+          identityPlayer={p.identityPlayer}
+          onIdentityUpdated={p.onIdentityUpdated}
         />
       </main>
       {p.mobileBottomNav}

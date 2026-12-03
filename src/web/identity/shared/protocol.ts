@@ -1,0 +1,69 @@
+/**
+ * Web Oyuncu Kimliği & İlerleme Sözleşmesi (istemci <-> sunucu).
+ * Faz 1 kapsamı: 4 katmanlı kimlik, ilerleme koruması, ASCII @handle, iptal & silme.
+ */
+
+export type AccountTier = "guest" | "verified";
+export type ProfileVisibility = "public" | "private";
+
+export interface IdentityPlayer {
+  id: string;
+  publicCode: string;
+  handle: string;
+  handleCanonical: string;
+  handleIsCustom: boolean;
+  handleChangedAt: string | null;
+  accountTier: AccountTier;
+  avatarId: string;
+  favoriteDirector: string | null;
+  profileVisibility: ProfileVisibility;
+  careerMatches: number;
+  careerWins: number;
+  legacyMatchesClaimed: number;
+  legacyWinsClaimed: number;
+  legacyImportedAt: string | null;
+  dailyStreak: number;
+  lastStreakDateUtc: string | null;
+  createdAt: string;
+}
+
+export function effectiveWins(p: Pick<IdentityPlayer, "careerWins" | "legacyWinsClaimed">): number {
+  return (p.careerWins || 0) + (p.legacyWinsClaimed || 0);
+}
+
+export function effectiveMatches(p: Pick<IdentityPlayer, "careerMatches" | "legacyMatchesClaimed">): number {
+  return (p.careerMatches || 0) + (p.legacyMatchesClaimed || 0);
+}
+
+export type MeResponse =
+  | { authenticated: false }
+  | { authenticated: true; player: IdentityPlayer };
+
+export interface SessionResponse {
+  authenticated: true;
+  created: boolean;
+  player: IdentityPlayer;
+}
+
+export interface HandleCheckResponse {
+  available: boolean;
+  canonical?: string;
+  code?: string;
+}
+
+export interface HandleSetResponse {
+  ok: boolean;
+  player?: IdentityPlayer;
+  code?: string;
+  retryAfterMs?: number;
+}
+
+export interface ProgressSyncResponse {
+  ok: boolean;
+  alreadyImported: boolean;
+  player: IdentityPlayer;
+}
+
+export interface RevokeOrDeleteResponse {
+  ok: boolean;
+}

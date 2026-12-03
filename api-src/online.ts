@@ -1,6 +1,8 @@
 // Vercel işlevi girişi: `npm run build:api` bunu api/online.mjs olarak paketler.
 import { handle } from "../src/web/online/server/handler";
 import { storeFromEnv } from "../src/web/online/server/store";
+import { identityDbFromEnv } from "../src/web/identity/server/db";
+import { resolveSessionSecret } from "../src/web/identity/server/session";
 
 const env = process.env as Record<string, string | undefined>;
 let cachedStore: ReturnType<typeof storeFromEnv> | null = null;
@@ -14,10 +16,13 @@ const limits = {
   ...(num(env.ONLINE_DAILY_MATCH_CAP) !== undefined ? { dailyMatches: num(env.ONLINE_DAILY_MATCH_CAP)! } : {}),
   ...(num(env.ONLINE_PUBLIC_ROOM_CAP) !== undefined ? { publicRooms: num(env.ONLINE_PUBLIC_ROOM_CAP)! } : {}),
 };
-// Depo (Redis) kotası dolar ya da erişilemezse çökme değil temiz "yoğun" yanıtı: istemci uyarı gösterir, bot seçeneği kalır.
+// Depo (Redis) veya kimlik veritabanı erişilemezse çökme değil temiz "yoğun" yanıtı: istemci uyarı gösterir, bot seçeneği kalır.
 const run = async (req: Request) => {
   try {
-    return await handle(req, getStore(), Date.now(), limits);
+    return await handle(req, getStore(), Date.now(), limits, {
+      identityDb: identityDbFromEnv(env),
+      sessionSecret: resolveSessionSecret(env),
+    });
   } catch {
     return new Response(JSON.stringify({ error: "busy" }), {
       status: 503,

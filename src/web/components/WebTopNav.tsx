@@ -17,6 +17,7 @@ export interface WebTopNavProps {
   onOnline: () => void;
   onProfile: () => void;
   profile?: UserProfile;
+  displayHandle?: string;
   muted?: boolean;
   onToggleMute?: () => void;
   onOpenHowToPlay?: () => void;
@@ -30,6 +31,7 @@ function WebTopNavImpl({
   onOnline,
   onProfile,
   profile,
+  displayHandle,
   muted,
   onToggleMute,
   onOpenHowToPlay,
@@ -149,7 +151,7 @@ function WebTopNavImpl({
                 <AvatarIcon id={profile.avatarId} className="w-full h-full rounded-lg" />
               </span>
               <span className="hidden xl:inline text-sm font-medium text-[#E8E6E1] max-w-[130px] truncate">
-                {profile.username}
+                {displayHandle ?? profile.username}
               </span>
             </button>
           )}

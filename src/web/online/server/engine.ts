@@ -29,14 +29,18 @@ import {
   PublicMatch,
   OnlineMode,
   Lane,
+  QueueType,
 } from "../shared/protocol";
 
 export interface MatchState {
   id: string;
   mode: OnlineMode;
+  queueType: QueueType;
   board: GameBoard;
   /** Gizli anahtarın SHA-256 özeti: yalnızca sunucuda durur, istemciye gitmez */
   auth: { X: string; O: string };
+  /** Kalıcı oyuncu kimlikleri: yalnızca sunucuda durur, istemciye gitmez */
+  playerIds?: { X: string; O: string };
   names: { X: string; O: string };
   cells: (WireCell | null)[];
   attempts: AttemptsPerCell;
@@ -100,9 +104,10 @@ function toCellAnswers(cells: (WireCell | null)[]): (CellAnswer | null)[] {
 export function createMatch(args: {
   id: string;
   mode: OnlineMode;
+  queueType?: QueueType;
   board: GameBoard;
-  x: { name: string; authHash: string };
-  o: { name: string; authHash: string };
+  x: { name: string; authHash: string; playerId?: string };
+  o: { name: string; authHash: string; playerId?: string };
   now: number;
   /** Hamle süresi ms (0 = süresiz); verilmezse hızlı eşleşmenin 12 sn'si */
   clockMs?: number;
@@ -112,8 +117,10 @@ export function createMatch(args: {
   return {
     id: args.id,
     mode: args.mode,
+    queueType: args.queueType ?? "quick",
     board: args.board,
     auth: { X: args.x.authHash, O: args.o.authHash },
+    ...(args.x.playerId && args.o.playerId ? { playerIds: { X: args.x.playerId, O: args.o.playerId } } : {}),
     names: { X: args.x.name, O: args.o.name },
     cells: Array(9).fill(null),
     attempts: {},
@@ -335,6 +342,7 @@ export function toPublic(state: MatchState, me: Side, now: number): PublicMatch 
   return {
     id: state.id,
     mode: state.mode,
+    queueType: state.queueType ?? "quick",
     board: state.board,
     me,
     names: state.names,

@@ -108,7 +108,7 @@ function DesktopHomeImpl({
       }
       if (typeof document !== "undefined" && document.hidden) return;
       online
-        .roomsList()
+        .ping()
         .then(() => {
           if (!dead) setOnlineAvailable(true);
         })

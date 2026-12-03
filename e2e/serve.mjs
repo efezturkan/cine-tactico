@@ -22,17 +22,20 @@ const MIME = {
   ".jpg": "image/jpeg",
 };
 
-let api = null;
-async function loadApi() {
-  if (!api) api = await import(path.resolve(ROOT, "../api/online.mjs") + "?t=" + Date.now());
-  return api;
+const apiCache = new Map();
+async function loadApi(name) {
+  if (!apiCache.has(name)) {
+    apiCache.set(name, await import(path.resolve(ROOT, `../api/${name}.mjs`) + "?t=" + Date.now()));
+  }
+  return apiCache.get(name);
 }
 
 http.createServer(async (req, res) => {
   const urlStr = req.url || "/";
-  if (urlStr.startsWith("/api/online")) {
+  if (urlStr.startsWith("/api/online") || urlStr.startsWith("/api/identity")) {
     try {
-      const mod = await loadApi();
+      const apiName = urlStr.startsWith("/api/identity") ? "identity" : "online";
+      const mod = await loadApi(apiName);
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const body = chunks.length ? Buffer.concat(chunks) : undefined;
@@ -42,7 +45,10 @@ http.createServer(async (req, res) => {
         body: req.method === "POST" ? body : undefined,
       });
       const out = await (req.method === "POST" ? mod.POST : mod.GET)(r);
-      res.writeHead(out.status, { ...GLOBAL_HEADERS, ...Object.fromEntries(out.headers) });
+      const headers = { ...GLOBAL_HEADERS, ...Object.fromEntries(out.headers) };
+      const setCookies = typeof out.headers.getSetCookie === "function" ? out.headers.getSetCookie() : [];
+      if (setCookies.length > 0) headers["set-cookie"] = setCookies;
+      res.writeHead(out.status, headers);
       return res.end(Buffer.from(await out.arrayBuffer()));
     } catch (e) {
       res.writeHead(500);

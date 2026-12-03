@@ -46,6 +46,10 @@ import { useWebDialogs } from "@/web/useWebDialogs";
 import { useTabPresence } from "@/web/useTabPresence";
 import { OnlineGame, type OnlineStartIntent } from "@/web/online/client/OnlineGame";
 import { activeMatch } from "@/web/online/client/onlineRecord";
+import { getMe, ensureSession, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
+import { WebIdentityCard } from "@/web/identity/client/WebIdentityCard";
+import { effectiveWins, type IdentityPlayer } from "@/web/identity/shared/protocol";
+import { wipeAllLocalData } from "@/utils/durableStore";
 import { LanguageProvider, useTranslation } from "@/i18n";
 import { resolveInitialLocale, LOCALE_STORAGE_KEY } from "@/i18n/LanguageContext";
 
@@ -221,6 +225,51 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // Kayıtlı profil okunmadan varsayılan profil diske yazılmaz (ilk render'da kayıtlı veriyi ezmesin)
   const [profileHydrated, setProfileHydrated] = useState<boolean>(false);
+  const [identityPlayer, setIdentityPlayer] = useState<IdentityPlayer | null>(null);
+  const legacySyncTriedRef = useRef(false);
+
+  const syncIdentityToProfile = useCallback((p: IdentityPlayer) => {
+    setIdentityPlayer(p);
+    setProfile((prev) => ({
+      ...prev,
+      username: p.handle,
+      avatarId: p.avatarId || prev.avatarId,
+      ...(p.favoriteDirector ? { favoriteDirector: p.favoriteDirector } : {}),
+      dailyStreak: Math.max(prev.dailyStreak, p.dailyStreak || 0),
+    }));
+  }, []);
+
+  const refreshIdentity = useCallback(() => {
+    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
+    void getMe()
+      .then((res) => {
+        if (res.authenticated) syncIdentityToProfile(res.player);
+        else setIdentityPlayer(null);
+      })
+      .catch(() => {});
+  }, [syncIdentityToProfile]);
+
+  useEffect(() => {
+    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
+    refreshIdentity();
+  }, [refreshIdentity]);
+
+  useEffect(() => {
+    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
+    if (!identityPlayer || identityPlayer.legacyImportedAt || !profileHydrated || legacySyncTriedRef.current) return;
+    if (profile.wins <= 0 && profile.totalMatches <= 0 && profile.dailyStreak <= 0) return;
+    legacySyncTriedRef.current = true;
+    void syncLegacyProgress({
+      wins: profile.wins,
+      matches: profile.totalMatches,
+      dailyStreak: profile.dailyStreak,
+      lastStreakDateUtc: profile.lastStreakDateUtc ?? null,
+    })
+      .then((res) => {
+        if (res.ok && res.player) syncIdentityToProfile(res.player);
+      })
+      .catch(() => {});
+  }, [identityPlayer, profileHydrated, profile.wins, profile.totalMatches, profile.dailyStreak, profile.lastStreakDateUtc, syncIdentityToProfile]);
 
   // LocalStorage senkronizasyonu (Çevrimdışı ve Misafir Oyuncu Koruması)
   useEffect(() => {
@@ -675,6 +724,18 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   const handleUpdateProfile = (updated: Partial<UserProfile>) => {
     setProfile(p => ({ ...p, ...updated }));
+    if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer) {
+      if (updated.avatarId !== undefined || updated.favoriteDirector !== undefined) {
+        void updateIdentityProfile({
+          ...(updated.avatarId !== undefined ? { avatarId: updated.avatarId } : {}),
+          ...(updated.favoriteDirector !== undefined ? { favoriteDirector: updated.favoriteDirector || null } : {}),
+        })
+          .then((res) => {
+            if (res.ok && res.player) syncIdentityToProfile(res.player);
+          })
+          .catch(() => {});
+      }
+    }
   };
 
   const handleToggleMute = () => {
@@ -1095,6 +1156,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           setCurrentView("PROFILE");
         }}
         profile={profile}
+        displayHandle={(process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer ? `@${identityPlayer.handle}` : undefined}
         muted={muted}
         onToggleMute={handleToggleMute}
         onOpenHowToPlay={() => setShowHelp(true)}
@@ -1275,6 +1337,22 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             isMuted={muted}
             onToggleMute={handleToggleMute}
             initialTab={profileInitialTab}
+            effectiveWinsOverride={(process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer ? effectiveWins(identityPlayer) : undefined}
+            webIdentitySlot={
+              (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (
+                <WebIdentityCard
+                  isEn={locale === "en"}
+                  player={identityPlayer}
+                  onPlayerUpdated={syncIdentityToProfile}
+                  onEnsureSession={async () => {
+                    const res = await ensureSession();
+                    syncIdentityToProfile(res.player);
+                    return res.player;
+                  }}
+                  onAccountWiped={wipeAllLocalData}
+                />
+              ) : undefined
+            }
           />
         </main>
         <BottomNav
@@ -1316,6 +1394,9 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           }}
           onRegisterRequestExit={(fn) => { onlineRequestExitRef.current = fn; }}
           desktopNav={renderDesktopNav("ONLINE")}
+          identityPlayer={identityPlayer}
+          onIdentityUpdated={syncIdentityToProfile}
+          onRefreshIdentity={refreshIdentity}
           mobileBottomNav={
             <BottomNav
               activeTab="ONLINE"

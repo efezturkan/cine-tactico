@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { GameView } from "@/features/gameplay/components/GameView";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
@@ -12,8 +13,10 @@ import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
 import { OnlineLobby, MODE_LABEL, LANE_LABEL, clockLabel } from "./OnlineLobby";
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
+import { QrSvg } from "./QrSvg";
 import { cleanNick } from "../shared/nicknames";
 import { shareText } from "@/utils/share";
+import type { IdentityPlayer } from "../../identity/shared/protocol";
 import {
   CLOCK_GRACE_MS,
   POLL_WAIT_MS,
@@ -53,9 +56,17 @@ interface Props {
   onRegisterRequestExit?: (fn: () => void) => void;
   desktopNav?: React.ReactNode;
   mobileBottomNav?: React.ReactNode;
+  identityPlayer?: IdentityPlayer | null;
+  onIdentityUpdated?: (player: IdentityPlayer) => void;
+  onRefreshIdentity?: () => void;
 }
 
-type Intent = { kind: "choose" } | { kind: "resume"; id: string } | OnlineStartIntent;
+const WAIT_ROOM_KEY = "crosscut_waiting_room";
+type Intent =
+  | { kind: "choose" }
+  | { kind: "resume"; id: string }
+  | { kind: "wait_room"; code: string; cfg: RoomSettings; pub: boolean }
+  | OnlineStartIntent;
 type ErrKind = "net" | "room-gone" | "room-invalid" | "room-full" | "room-self" | "no-opponent" | "day-full" | "lobby-full" | "busy";
 
 /**
@@ -74,6 +85,7 @@ export function OnlineGame(props: Props) {
     return { kind: "choose" };
   });
   const [roomCode, setRoomCode] = useState<string | null>(null);
+  const [maskCode, setMaskCode] = useState(false);
   const [errKind, setErrKind] = useState<ErrKind>("net");
   const [copied, setCopied] = useState(false);
   const [phase, setPhase] = useState<"searching" | "playing" | "error">("searching");
@@ -91,12 +103,50 @@ export function OnlineGame(props: Props) {
   const matchIdRef = useRef<string | null>(null);
   const busyRef = useRef(false);
   const me: Side = match?.me ?? "X";
-  // Tek kimlik: ad profil kartındaki addır (ProfileModal'dan da değiştirilir)
-  const name = props.profile.username;
+  // Tek kimlik: sunucu kimliği varsa authoritative @handle, yoksa profil adı
+  const name = props.identityPlayer?.handle ?? props.profile.username;
   const setName = (n: string) => props.onRename(n);
-  const playName = cleanNick(name) || "Guest";
+  const playName = props.identityPlayer?.handle ?? (cleanNick(name) || "Guest");
   const playNameRef = useRef(playName);
   playNameRef.current = playName;
+  const { onIdentityUpdated } = props;
+  const onRefreshIdentityRef = useRef(props.onRefreshIdentity);
+  onRefreshIdentityRef.current = props.onRefreshIdentity;
+
+  // Sayfa yenilenince bekleyen oda varsa sunucudan geri yükle
+  useEffect(() => {
+    if (intent.kind !== "choose") return;
+    let saved: { code?: string; cfg?: RoomSettings; pub?: boolean } | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(WAIT_ROOM_KEY) || "null");
+    } catch {
+      saved = null;
+    }
+    if (!saved?.code) return;
+    let dead = false;
+    void online
+      .status()
+      .then((s) => {
+        if (dead) return;
+        if (s.status === "matched") {
+          sessionStorage.removeItem(WAIT_ROOM_KEY);
+          setIntent({ kind: "resume", id: s.matchId });
+        } else if (s.roomCode) {
+          setIntent({
+            kind: "wait_room",
+            code: s.roomCode,
+            cfg: saved?.cfg ?? DEFAULT_ROOM,
+            pub: Boolean(saved?.pub),
+          });
+        } else {
+          sessionStorage.removeItem(WAIT_ROOM_KEY);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [intent.kind]);
   const lastFetchRef = useRef(0);
   const matchRef = useRef<PublicMatch | null>(null);
   const skewRef = useRef(0);
@@ -135,6 +185,7 @@ export function OnlineGame(props: Props) {
     const matched = (id: string) => {
       if (dead || matchIdRef.current) return;
       matchIdRef.current = id;
+      try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
       activeMatch.set(id);
       void online.match(id).then((m) => {
         if (dead) return;
@@ -168,22 +219,34 @@ export function OnlineGame(props: Props) {
           onGiveUp();
           return;
         }
-        online.status(playNameRef.current).then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
+        online.status().then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
       }, everyMs);
     };
 
     if (intent.kind === "quick") {
       online.join(playNameRef.current, intent.mode ?? props.mode).then((r) => {
         if (dead) return;
+        onRefreshIdentityRef.current?.();
         if (r.status === "matched") return matched(r.matchId);
         poll(POLL_WAIT_MS, QUICK_SEARCH_MAX_S, () => !dead && (setErrKind("no-opponent"), setPhase("error")));
       }).catch(fail);
     } else if (intent.kind === "create") {
       online.roomCreate(playNameRef.current, intent.cfg, intent.pub).then((r) => {
         if (dead) return;
+        onRefreshIdentityRef.current?.();
         setRoomCode(r.code);
-        poll(POLL_HOST_MS, 900, () => !dead && (setErrKind("room-gone"), setPhase("error")));
+        try { sessionStorage.setItem(WAIT_ROOM_KEY, JSON.stringify({ code: r.code, cfg: intent.cfg, pub: intent.pub })); } catch {}
+        poll(POLL_HOST_MS, 900, () => {
+          try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+          if (!dead) { setErrKind("room-gone"); setPhase("error"); }
+        });
       }).catch(fail);
+    } else if (intent.kind === "wait_room") {
+      setRoomCode(intent.code);
+      poll(POLL_HOST_MS, 900, () => {
+        try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+        if (!dead) { setErrKind("room-gone"); setPhase("error"); }
+      });
     } else if (intent.kind === "resume") {
       online.match(intent.id).then((m) => {
         if (dead) return;
@@ -198,13 +261,14 @@ export function OnlineGame(props: Props) {
     } else {
       online.roomJoin(playNameRef.current, intent.code).then((r) => {
         if (dead) return;
+        onRefreshIdentityRef.current?.();
         if (r.status === "matched") matched(r.matchId);
         else { setErrKind("room-gone"); setPhase("error"); }
       }).catch(fail);
     }
 
-    // Sekme kapanırsa oda/sıra anında kapanır (kapanamazsa 30 sn sonra kendiliğinden düşer)
-    const onHide = () => { if (!matchIdRef.current) online.leaveBeacon(); };
+    // Hızlı eşleşmede sekme kapanırsa sıradan düş; özel oda beklerken F5/yenilemede odayı koru (30 sn hb TTL sekme kapanışını temizler)
+    const onHide = () => { if (!matchIdRef.current && intent.kind === "quick") online.leaveBeacon(); };
     window.addEventListener("pagehide", onHide);
 
     return () => {
@@ -260,11 +324,12 @@ export function OnlineGame(props: Props) {
     setActiveCell(null);
   }, [match?.turn, match?.winner, match?.goldenReel?.active]);
 
-  // Maç bitince: kayıtlı maçı bırak, sonucu bir kez yerel kayda yaz
+  // Maç bitince: kayıtlı maçı bırak, sonucu bir kez yerel kayda yaz ve sunucu ilerlemesini yenile
   useEffect(() => {
     if (!matchId || matchWinner === null) return;
     activeMatch.clear();
     recordOnlineResult(matchId, matchWinner === "DRAW" ? "DRAW" : matchWinner === me ? "WIN" : "LOSS");
+    onRefreshIdentityRef.current?.();
   }, [matchId, matchWinner, me]);
 
   // Saat görüntüsü: 250 ms'de bir yeniden çiz
@@ -412,12 +477,15 @@ export function OnlineGame(props: Props) {
         onPlayBot={props.onPlayBot}
         desktopNav={props.desktopNav}
         mobileBottomNav={props.mobileBottomNav}
+        identityPlayer={props.identityPlayer}
+        onIdentityUpdated={props.onIdentityUpdated}
       />
     );
   }
 
   // ── Eşleşme ekranı ───────────────────────────────────────────────────────────
   if (phase !== "playing" || !match) {
+    const isCreateOrWait = intent.kind === "create" || intent.kind === "wait_room";
     const heading = phase === "error"
       ? errKind === "room-invalid" ? (isEn ? "Invalid room code" : "Geçersiz oda kodu")
       : errKind === "room-gone" ? (isEn ? "Room expired" : "Oda süresi doldu")
@@ -428,7 +496,7 @@ export function OnlineGame(props: Props) {
       : errKind === "busy" ? (isEn ? "Salon is busy right now" : "Salon şu an yoğun")
       : errKind === "no-opponent" ? (isEn ? "No opponent found" : "Uygun rakip bulunamadı")
       : (isEn ? "Can't reach the salon" : "Salona ulaşılamıyor")
-      : intent.kind === "create"
+      : isCreateOrWait
       ? (roomCode ? (isEn ? "Send this to your friend" : "Arkadaşına gönder") : (isEn ? "Opening your room…" : "Oda açılıyor…"))
       : intent.kind === "join" ? (isEn ? "Joining the room" : "Odaya katılınıyor")
       : isEn ? "Finding an opponent" : "Rakip aranıyor";
@@ -468,25 +536,72 @@ export function OnlineGame(props: Props) {
         <main className="flex-1 w-full flex flex-col items-center justify-center px-6 text-center">
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">{heading}</h1>
           <p className="mt-3 text-sm text-[#A5A8B0] max-w-sm text-pretty">{subcopy}</p>
-          {phase === "searching" && intent.kind === "create" && !roomCode && (
+          {phase === "searching" && isCreateOrWait && !roomCode && (
             <p className="mt-6 text-xs font-mono uppercase tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-creating-spinner">
               {isEn ? "Creating room…" : "Oda hazırlanıyor…"}
             </p>
           )}
-          {phase === "searching" && intent.kind === "create" && roomCode && (
-            <div className="mt-6 flex flex-col items-center gap-3" data-testid="online-room">
-              <p className="font-mono text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">{roomCode}</p>
-              <p className="text-xs text-[#A5A8B0] break-all max-w-xs" data-testid="online-room-link">{inviteUrl}</p>
-              <Button variant="primary" onClick={copyInvite} data-testid="online-share">{copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}</Button>
+          {phase === "searching" && isCreateOrWait && roomCode && (
+            <div className="mt-5 w-full max-w-md flex flex-col items-center gap-3.5" data-testid="online-room">
+              <div className="flex items-center gap-2">
+                <p className="font-mono text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">
+                  {maskCode ? "●●●●●●" : roomCode}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMaskCode((m) => !m)}
+                  data-testid="online-mask-toggle"
+                  aria-label={maskCode ? (isEn ? "Show room code" : "Oda kodunu göster") : (isEn ? "Hide room code" : "Oda kodunu gizle")}
+                  className="w-9 h-9 rounded-lg border border-white/10 bg-[#14171D] text-[#8A8F9A] hover:text-[#F1EEE7] inline-flex items-center justify-center"
+                >
+                  {maskCode ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                </button>
+              </div>
+
+              {/* 2 Koltuklu Bekleme Odası Kartı */}
+              <div className="w-full grid grid-cols-2 gap-2 text-left" data-testid="online-room-seats">
+                <div className="rounded-xl border border-[#D9A441]/35 bg-[#14171D] px-3 py-2.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441] block">
+                    {isEn ? "Host · X" : "Kurucu · X"}
+                  </span>
+                  <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block mt-0.5">
+                    @{playName}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-dashed border-white/15 bg-[#14171D]/50 px-3 py-2.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8A8F9A] block">
+                    {isEn ? "Empty Seat · O" : "Boş Koltuk · O"}
+                  </span>
+                  <span className="text-xs text-[#8A8F9A] truncate block mt-0.5">
+                    {isEn ? "Waiting for opponent…" : "Rakip bekleniyor…"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full rounded-2xl border border-white/10 bg-[#14171D] p-3.5">
+                {inviteUrl && !maskCode && (
+                  <div className="shrink-0" data-testid="online-room-qr">
+                    <QrSvg value={inviteUrl} size={96} label={isEn ? "Room invite QR" : "Oda davet QR kodu"} />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0 flex flex-col items-center sm:items-start gap-2 text-center sm:text-left">
+                  <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
+                    {maskCode ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/●●●●●●` : inviteUrl}
+                  </p>
+                  <Button variant="primary" onClick={copyInvite} data-testid="online-share">
+                    {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}
+                  </Button>
+                </div>
+              </div>
+
               <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
                 {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
                 {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
                 {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
               </p>
-              <p className="text-sm text-[#A5A8B0]">{isEn ? "Waiting for your friend…" : "Arkadaşın bekleniyor…"}</p>
             </div>
           )}
-          {phase === "searching" && intent.kind !== "create" && (
+          {phase === "searching" && !isCreateOrWait && (
             <p className="mt-6 font-mono text-lg tabular-nums text-[#D9A441]" aria-live="polite" data-testid="online-waited">
               {String(Math.floor(waited / 60)).padStart(2, "0")}:{String(waited % 60).padStart(2, "0")}
             </p>
@@ -497,10 +612,23 @@ export function OnlineGame(props: Props) {
             ) : phase === "error" ? (
               <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
             ) : null}
-            {(phase === "error" || intent.kind === "quick") && (
-              <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">{isEn ? "Play vs Bot" : "Botla Oyna"}</Button>
+            {(phase === "error" || intent.kind === "quick" || (isCreateOrWait && waited >= 15)) && (
+              <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">
+                {isCreateOrWait ? (isEn ? "Play vs Bot while waiting" : "Beklerken Botla Oyna") : (isEn ? "Play vs Bot" : "Botla Oyna")}
+              </Button>
             )}
-            <Button variant="inline" className="min-h-[44px]" onClick={() => (props.initialIntent ? props.onExit() : setIntent({ kind: "choose" }))} data-testid="online-cancel">{isEn ? "Cancel" : "Vazgeç"}</Button>
+            <Button
+              variant="inline"
+              className="min-h-[44px]"
+              onClick={() => {
+                try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+                if (props.initialIntent) props.onExit();
+                else setIntent({ kind: "choose" });
+              }}
+              data-testid="online-cancel"
+            >
+              {isEn ? "Cancel" : "Vazgeç"}
+            </Button>
           </div>
         </main>
       </div>

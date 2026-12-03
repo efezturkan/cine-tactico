@@ -1,6 +1,7 @@
 /**
  * Misafir eşleşme sunucusunun tüm mantığı. Vercel işlevi ve yerel test sunucusu aynı fonksiyonu çağırır.
- * Hesap yok: kimlik, tarayıcının ürettiği gizli `pid`; depoda yalnızca SHA-256 özeti durur.
+ * Web üretiminde kimlik `HttpOnly` imzalı `cc_sid` çereziyle doğrulanır; canlı hamle/yoklama uçları
+ * 0 DB sorgusuyla (yalnız HMAC + Redis) çalışır, maç başlangıçları 1 kez `token_version` doğrular.
  *
  * Ücretsiz katman bütçesi (Upstash: ayda 500K komut): okuma yolları kilitsiz ve ucuzdur (bir `match` yoklaması
  * 2-3 komut), hız sınırı bellekte tutulur (Redis'e yazmaz), günlük maç ve oda sayısı sınırlıdır, her anahtarın
@@ -15,6 +16,8 @@ import {
   MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS,
   OnlineMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
+import type { IdentityDb } from "../../identity/server/db";
+import { buildClearCookie, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
 
 const SEC_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -23,8 +26,11 @@ const SEC_HEADERS = {
   "x-frame-options": "DENY",
   "x-robots-tag": "noindex, noai, noimageai",
 };
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: SEC_HEADERS });
+const json = (body: unknown, status = 200, cookies: string[] = []) => {
+  const h = new Headers(SEC_HEADERS);
+  for (const c of cookies) h.append("set-cookie", c);
+  return new Response(JSON.stringify(body), { status, headers: h });
+};
 
 async function sha256(text: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -74,7 +80,7 @@ function allow(key: string, max: number, windowMs: number, now: number): boolean
   return e.n <= max;
 }
 
-interface Ticket { h: string; name: string; ts: number }
+interface Ticket { h: string; name: string; ts: number; playerId?: string }
 
 async function loadMatch(store: Store, id: string): Promise<MatchState | null> {
   const raw = await store.get(`m:${id}`);
@@ -131,7 +137,13 @@ async function tryPair(store: Store, limits: Limits, mode: OnlineMode, me: Ticke
     if (!(await store.get(`hb:${t.h}`))) continue; // koptu
     if (await store.get(`ticket:${t.h}`)) continue; // zaten eşleşmiş
     const { board } = getBoardForMode(mode);
-    const id = await startMatch(store, limits, now, { mode, board, x: { name: t.name, authHash: t.h }, o: { name: me.name, authHash: me.h } });
+    const id = await startMatch(store, limits, now, {
+      mode,
+      queueType: "quick",
+      board,
+      x: { name: t.name, authHash: t.h, playerId: t.playerId },
+      o: { name: me.name, authHash: me.h, playerId: me.playerId },
+    });
     if (!id) { await store.rpush(`q:${mode}`, raw, QUEUE_TTL_S * 4, 64); return "day-full"; }
     await store.set(`ticket:${t.h}`, id, 120);
     await store.set(`ticket:${me.h}`, id, 120);
@@ -192,11 +204,24 @@ async function readBoundedBody(req: Request, maxBytes: number): Promise<{ raw?: 
   return { raw: new TextDecoder("utf-8").decode(merged) };
 }
 
-export async function handle(req: Request, store: Store, now: number = Date.now(), limitsIn: Partial<Limits> = {}): Promise<Response> {
+export interface OnlineHandlerDeps {
+  identityDb?: IdentityDb;
+  sessionSecret?: string;
+  allowLegacyPid?: boolean;
+}
+
+export async function handle(
+  req: Request,
+  store: Store,
+  now: number = Date.now(),
+  limitsIn: Partial<Limits> = {},
+  deps?: OnlineHandlerDeps
+): Promise<Response> {
   const limits: Limits = { ...DEFAULT_LIMITS, ...limitsIn };
   const url = new URL(req.url);
   const op = url.searchParams.get("op") || "";
   const ip = clientIp(req);
+  const secure = url.protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   if (SCRAPER_UA.test(req.headers.get("user-agent") || "")) return json({ error: "forbidden" }, 403);
   if (!allow(`rl:${ip}`, 120, 10_000, now)) return json({ error: "rate" }, 429);
 
@@ -220,17 +245,62 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
       body = parsed as Record<string, unknown>;
     } catch { return json({ error: "json" }, 400); }
   }
-  const pid = (req.method === "POST" ? body.pid : req.headers.get("x-player-id")) as unknown;
-  if (op !== "ping" && !validPid(pid)) return json({ error: "pid" }, 400);
+
   if (op === "ping") return json({ ok: true, now });
-  const h = await sha256(pid as string);
+
+  const useCookieAuth = Boolean(deps?.sessionSecret);
+  const allowLegacy = deps === undefined || deps.allowLegacyPid === true;
+
+  let h = "";
+  let playerId: string | undefined;
+  let authoritativeName: string | undefined;
+
+  if (useCookieAuth) {
+    const rawCookie = parseCookieHeader(req.headers.get("cookie"));
+    const v = await verifySessionToken(rawCookie, deps!.sessionSecret!, now);
+    if (op === "rooms-list") {
+      // Açık oda listesi salt-okunur ve 0 DB maliyetlidir; oturum yoksa da listeler.
+      if (v.valid) {
+        playerId = v.payload.pid;
+        h = await sha256(playerId);
+      }
+    } else {
+      if (!v.valid) {
+        return json({ error: "unauthorized" }, 401, v.reason !== "missing" ? [buildClearCookie(secure)] : []);
+      }
+      playerId = v.payload.pid;
+      h = await sha256(playerId);
+
+      // Yalnızca maç başlangıç uçlarında 1 kez DB'den token_version & deleted_at doğrulanır.
+      if (deps?.identityDb && (op === "join" || op === "room-create" || op === "room-join")) {
+        let rec;
+        try {
+          rec = await deps.identityDb.getPlayerById(playerId);
+        } catch {
+          return json({ error: "busy" }, 503);
+        }
+        if (!rec || rec.deletedAt !== null || rec.tokenVersion !== v.payload.tv) {
+          return json({ error: "unauthorized" }, 401, [buildClearCookie(secure)]);
+        }
+        authoritativeName = rec.player.handle;
+      }
+    }
+  } else if (allowLegacy) {
+    const pid = (req.method === "POST" ? body.pid : req.headers.get("x-player-id")) as unknown;
+    if (!validPid(pid)) return json({ error: "pid" }, 400);
+    h = await sha256(pid as string);
+  } else {
+    return json({ error: "unauthorized" }, 401);
+  }
+
+  const resolvedName = () => authoritativeName ?? cleanName(body.name);
 
   try {
     if (op === "join") {
       const mode = body.mode;
       if (!validMode(mode)) return json({ error: "mode" }, 400);
       if (!allow(`join:${ip}`, 12, 60_000, now)) return json({ error: "rate" }, 429);
-      const me: Ticket = { h, name: cleanName(body.name), ts: now };
+      const me: Ticket = { h, name: resolvedName(), ts: now, playerId };
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       await store.del(`ticket:${h}`);
       const found = await withLock(store, "lock:pair", async () => {
@@ -255,7 +325,7 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
       }
       await store.del(`ticket:${h}`);
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
-      const room: Room = { ...cfg, host: { h, name: cleanName(body.name), ts: now }, pub: isPublic };
+      const room: Room = { ...cfg, host: { h, name: resolvedName(), ts: now, playerId }, pub: isPublic };
       const make = async (): Promise<string> => {
         for (let i = 0; i < 6; i++) {
           const c = newRoomCode();
@@ -295,7 +365,7 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
     if (op === "room-join") {
       const code = normCode(body.code);
       if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
-      const guest: Ticket = { h, name: cleanName(body.name), ts: now };
+      const guest: Ticket = { h, name: resolvedName(), ts: now, playerId };
       const out = await withLock(store, `lock:room:${code}`, async () => {
         const raw = await store.get(`room:${code}`);
         if (!raw) return { error: ((await store.get(`roomfull:${code}`)) ? "room-full" : "room-gone") as "room-full" | "room-gone" };
@@ -309,9 +379,13 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
         }
         const { board } = getBoardForMode(room.mode, undefined, LANE_DIFFICULTY[room.lane]);
         const id = await startMatch(store, limits, now, {
-          mode: room.mode, board,
-          x: { name: room.host.name, authHash: room.host.h }, o: { name: guest.name, authHash: guest.h },
-          clockMs: room.clock * 1000, lane: room.mode === "CLASSIC" ? room.lane : null,
+          mode: room.mode,
+          queueType: room.pub ? "room_public" : "room_private",
+          board,
+          x: { name: room.host.name, authHash: room.host.h, playerId: room.host.playerId },
+          o: { name: guest.name, authHash: guest.h, playerId: guest.playerId },
+          clockMs: room.clock * 1000,
+          lane: room.mode === "CLASSIC" ? room.lane : null,
         });
         if (!id) return { error: "day-full" as const };
         await store.del(`room:${code}`);
@@ -330,10 +404,16 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
     }
 
     if (op === "status") {
-      // Yalnızca bilet kontrolü (2 komut): eşleştirme `join`/`room-join` anında yapılır, burada denenmez.
+      // Yalnızca bilet kontrolü: eşleştirme `join`/`room-join` anında yapılır, burada denenmez.
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       const t = await store.get(`ticket:${h}`);
-      return json(t ? { status: "matched", matchId: t } : { status: "waiting" });
+      if (t) return json({ status: "matched", matchId: t });
+      const rc = await store.get(`roomOf:${h}`);
+      if (rc) {
+        const exists = await store.get(`room:${rc}`);
+        if (exists) return json({ status: "waiting", roomCode: rc });
+      }
+      return json({ status: "waiting" });
     }
 
     if (op === "leave") {
@@ -404,6 +484,29 @@ export async function handle(req: Request, store: Store, now: number = Date.now(
           if (!(await store.get(`seen:${id}:${opp}`))) m = { ...forfeit(m, opp), endedBy: "abandoned" };
         }
         if (m !== m0) await saveMatch(store, m);
+
+        if (m0.winner === null && m.winner !== null && deps?.identityDb && m.playerIds && m.winner !== "DRAW") {
+          const winSide = m.winner;
+          const loseSide: Side = winSide === "X" ? "O" : "X";
+          const endedReason =
+            m.endedBy === "abandoned" && m.usedMovieIds.length < 2
+              ? "aborted"
+              : (m.endedBy ?? "line");
+          await deps.identityDb
+            .recordMatchProgress({
+              matchId: m.id,
+              queueType: m.queueType ?? "quick",
+              utcDay: new Date(now).toISOString().slice(0, 10),
+              winnerId: m.playerIds[winSide],
+              loserId: m.playerIds[loseSide],
+              validMoves: m.usedMovieIds.length,
+              durationMs: Math.max(0, now - m.createdAt),
+              endedBy: endedReason,
+              now,
+            })
+            .catch(() => {});
+        }
+
         if (result) return json({ ...result, match: toPublic(m, side, now) });
         return json(toPublic(m, side, now));
       });

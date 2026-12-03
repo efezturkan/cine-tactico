@@ -49,6 +49,17 @@ export interface Limits {
 export const DEFAULT_LIMITS: Limits = { dailyMatches: 30, publicRooms: 20, roomsPer15Min: 150 };
 
 export type Side = "X" | "O";
+export type QueueType = "quick" | "room_private" | "room_public";
+
+/** Tam davet URL'si veya ?oda= / ?room= parametresinden 6 haneli oda kodunu ayıklar. */
+export function extractRoomCode(raw: string): string {
+  const s = String(raw ?? "").trim();
+  const pathMatch = s.match(/\/room\/([A-Za-z0-9]{6})(?:[/?#]|$)/i);
+  if (pathMatch) return pathMatch[1].toUpperCase();
+  const queryMatch = s.match(/[?&](?:oda|room)=([A-Za-z0-9]{6})(?:&|$)/i);
+  if (queryMatch) return queryMatch[1].toUpperCase();
+  return s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, ROOM_CODE_LEN);
+}
 
 /** Teldeki hücre: film kimliği (istemci kendi veritabanından film nesnesini geri kurar). */
 export interface WireCell {
@@ -71,6 +82,7 @@ export interface PublicGoldenReel {
 export interface PublicMatch {
   id: string;
   mode: OnlineMode;
+  queueType?: QueueType;
   board: GameBoard;
   me: Side;
   names: { X: string; O: string };
@@ -97,7 +109,7 @@ export interface PublicMatch {
 
 export type JoinResponse =
   | { status: "matched"; matchId: string }
-  | { status: "waiting" };
+  | { status: "waiting"; roomCode?: string };
 
 export interface MoveResponse {
   ok: boolean;

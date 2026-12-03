@@ -50,6 +50,8 @@ interface ProfileModalProps {
   isMuted?: boolean;
   onToggleMute?: () => void;
   initialTab?: "CAREER" | "DNA";
+  webIdentitySlot?: React.ReactNode;
+  effectiveWinsOverride?: number;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -61,6 +63,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onOpenArchive,
   onOpenDailyArchive,
   onOpenWebStats,
+  webIdentitySlot,
+  effectiveWinsOverride,
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState(profile.username);
@@ -83,7 +87,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (!isOpen && !isPage) return null;
 
-  const currentRank = calculateRank(profile.wins);
+  const currentRank = calculateRank(effectiveWinsOverride ?? profile.wins);
   // 7D.4: Yeni kullanıcıda 0 / 0 / "—" (oran %0 değil)
   const winRateDisplay =
     profile.totalMatches > 0
@@ -222,6 +226,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </div>
 
       {/* 7D.4 Sinefil Sicili: Galibiyet / Mağlubiyet / Oran */}
+      {webIdentitySlot}
       <div className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 text-center mb-3 lg:mb-0">
         <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#D9A441] block mb-2 pb-1.5 border-b border-white/5">
           {isEn ? "Cinephile record" : "Sinefil sicili"}
