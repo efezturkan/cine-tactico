@@ -27,7 +27,15 @@ async function newPlayer(browser: any, name: string, viewport = { width: 1280, h
 }
 
 async function goOnline(page: Page) {
-  await expect(page.getByTestId("online-choose")).toBeVisible({ timeout: 10_000 });
+  const choose = page.getByTestId("online-choose");
+  if (!(await choose.isVisible().catch(() => false))) {
+    const navOnline = page.getByTestId("desktop-nav-online");
+    const botOnline = page.getByTestId("bottom-nav-online");
+    if (await navOnline.isVisible().catch(() => false)) await navOnline.click();
+    else if (await botOnline.isVisible().catch(() => false)) await botOnline.click();
+    else await page.goto("/room");
+  }
+  await expect(choose).toBeVisible({ timeout: 10_000 });
 }
 async function goQuick(page: Page) {
   await goOnline(page);
@@ -67,6 +75,7 @@ test("yalnız bekleyen oyuncu botla oynama seçeneğini görür", async ({ brows
   await expect(a.page.getByTestId("online-play-bot")).toBeVisible();
   await a.page.getByTestId("online-cancel").click();
   await expect(a.page.getByTestId("online-choose")).toBeVisible();
+  await a.page.getByTestId("desktop-nav-play").click();
   await expect(a.page.getByTestId("desktop-home")).toBeVisible();
   await a.ctx.close();
 });

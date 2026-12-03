@@ -15,6 +15,8 @@ import {
   ChevronRight,
   ShieldCheck,
   RotateCcw,
+  CalendarDays,
+  BarChart3,
 } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
@@ -43,6 +45,8 @@ interface ProfileModalProps {
   profile: UserProfile;
   onUpdateProfile: (updated: Partial<UserProfile>) => void;
   onOpenArchive?: () => void;
+  onOpenDailyArchive?: () => void;
+  onOpenWebStats?: () => void;
   isMuted?: boolean;
   onToggleMute?: () => void;
   initialTab?: "CAREER" | "DNA";
@@ -55,6 +59,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   profile,
   onUpdateProfile,
   onOpenArchive,
+  onOpenDailyArchive,
+  onOpenWebStats,
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState(profile.username);
@@ -130,14 +136,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   };
 
   const content = (
-    <div className="w-full max-w-[430px] lg:max-w-[760px] mx-auto flex flex-col select-none text-[#E8E6E1] p-4 sm:p-5">
+    <div className={`w-full max-w-[430px] ${isPage ? "lg:max-w-[920px]" : ""} mx-auto flex flex-col select-none text-[#E8E6E1] p-4 sm:p-5`}>
       {/* 7D.1 Başlık: Serif 'Sinefil Kartı', mikro etiket yok, X yok */}
-      <div className="text-center pb-4 mb-4 border-b border-white/5">
+      <div className="text-center pb-4 mb-4 lg:mb-6 border-b border-white/5">
         <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide">
           {dict.profile.title}
         </h1>
       </div>
 
+      <div className={isPage ? "lg:grid lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-6 lg:items-start" : ""}>
+      <div className={isPage ? "lg:rounded-2xl lg:bg-[#14171D]/60 lg:border lg:border-white/10 lg:p-6" : ""}>
       {/* Kimlik Bloğu: Avatar, İsim, Seviye, Favori Yönetmen */}
       <div className="flex flex-col items-center text-center">
         {/* Avatar + Kamera Rozeti */}
@@ -214,7 +222,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </div>
 
       {/* 7D.4 Sinefil Sicili: Galibiyet / Mağlubiyet / Oran */}
-      <div className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 text-center mb-3">
+      <div className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 text-center mb-3 lg:mb-0">
         <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#D9A441] block mb-2 pb-1.5 border-b border-white/5">
           {isEn ? "Cinephile record" : "Sinefil sicili"}
         </span>
@@ -245,7 +253,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         </div>
       </div>
+      </div>
 
+      <div className="flex flex-col">
       {/* 7D.5 Son 5 Düello (Dokununca Arşiv açılır) */}
       <button
         type="button"
@@ -292,6 +302,59 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       </button>
 
+      {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (onOpenDailyArchive || onOpenWebStats) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+          {onOpenDailyArchive && (
+            <button
+              type="button"
+              data-testid="profile-daily-archive-btn"
+              onClick={() => {
+                audio.playSelect();
+                onOpenDailyArchive();
+              }}
+              className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 hover:border-[#D9A441]/40 transition flex items-center justify-between text-left"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CalendarDays className="w-4 h-4 text-[#D9A441] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-xs font-serif font-bold text-[#E8E6E1] block truncate">
+                    {isEn ? "Daily Reel Archive" : "Günün Kadrajı Arşivi"}
+                  </span>
+                  <span className="text-[11px] text-[#8A8F9A] block truncate">
+                    {isEn ? "Play missed days" : "Kaçırdığın günleri oyna"}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#8A8F9A] shrink-0" />
+            </button>
+          )}
+          {onOpenWebStats && (
+            <button
+              type="button"
+              data-testid="profile-web-stats-btn"
+              onClick={() => {
+                audio.playSelect();
+                onOpenWebStats();
+              }}
+              className="w-full p-3.5 rounded-xl bg-[#14171D] border border-white/10 hover:border-[#D9A441]/40 transition flex items-center justify-between text-left"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <BarChart3 className="w-4 h-4 text-[#D9A441] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-xs font-serif font-bold text-[#E8E6E1] block truncate">
+                    {isEn ? "Detailed Stats" : "Detaylı İstatistikler"}
+                  </span>
+                  <span className="text-[11px] text-[#8A8F9A] block truncate">
+                    {isEn ? "Streaks & Cult Score" : "Seri ve Cult Skoru"}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#8A8F9A] shrink-0" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Veri ve Gizlilik Yönetimi (Apple 5.1.1(v) Uyumlu) */}
       <div className="p-3.5 rounded-xl bg-[#14171D] border border-white/5 space-y-2.5">
         <div className="flex items-center justify-between">
@@ -330,6 +393,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         </div>
       </div>
+      </div>
+      </div>
 
 
       {/* 7D.2 Avatar Seçici Alt Sheet */}
@@ -340,10 +405,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowAvatarPicker(false);
           }}
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/75 select-none"
+          className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/75 select-none"
         >
-          <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x border-white/10 rounded-t-[24px] p-4 sm:p-5 flex flex-col max-h-[85dvh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
-            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+          <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[85dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+            <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
             <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
               <h2 className="font-serif text-base font-bold text-[#E8E6E1]">
                 {dict.profile.avatarPicker}
@@ -405,10 +470,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowDirectorPicker(false);
           }}
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/75 select-none"
+          className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/75 select-none"
         >
-          <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x border-white/10 rounded-t-[24px] p-4 sm:p-5 flex flex-col max-h-[80dvh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
-            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+          <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[80dvh] lg:max-h-[75vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+            <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
             <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
               <h2 className="font-serif text-base font-bold text-[#E8E6E1]">
                 {isEn ? "Favorite Director" : "Favori Yönetmen"}
@@ -497,7 +562,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (isPage) {
     return (
-      <div className="w-full max-w-[430px] lg:max-w-[760px] min-h-app bg-[#0B0D12] flex flex-col pt-4 pb-28">
+      <div className="w-full max-w-[430px] lg:max-w-[920px] min-h-app bg-[#0B0D12] flex flex-col pt-4 pb-28 lg:pb-10">
         {content}
       </div>
     );

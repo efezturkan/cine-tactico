@@ -67,11 +67,11 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/75 select-none"
+      className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/75 select-none"
     >
-      {/* 2.4 & 7E Alt Sheet (Bottom Sheet) */}
-      <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x border-white/10 rounded-t-[24px] p-4 sm:p-5 flex flex-col max-h-[92dvh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
-        <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+      {/* 2.4 & 7E Alt Sheet (mobilde alttan, masaüstünde ortalanmış pencere) */}
+      <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[82vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
 
         {/* 7E.1 Başlık: Serif 'Arşiv', altında 'Son düellolar' */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">

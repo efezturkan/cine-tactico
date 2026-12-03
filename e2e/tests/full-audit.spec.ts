@@ -187,7 +187,7 @@ test("Masaüstü 1440x900: BottomNav gizli, sağ bilgi paneli, ok tuşları, ESC
 
   // Geri/ileri tuşu gezintisi
   await page.goto("/");
-  await page.getByTestId("desktop-nav-archive").click();
+  await page.getByTestId("desktop-daily-archive-btn").click();
   await expect(page).toHaveURL(/\/archive$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
@@ -226,6 +226,12 @@ test("Masaüstü 1440x900: BottomNav gizli, sağ bilgi paneli, ok tuşları, ESC
   await page.keyboard.press("ArrowDown");
   const focusedCell2 = await page.evaluate(() => document.activeElement?.getAttribute("data-board-cell"));
   expect(focusedCell2).toBe("4");
+
+  // 1-9 rakamları masaüstünde kare aramasını açar, ESC kapatır
+  await page.keyboard.press("5");
+  await expect(page.locator('[role="dialog"] input[type="text"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 });
 
 test("Tablet (820x1180) ve Mobil (390x844) oyun görseli + 44px dokunma hedefi + geçersiz oda & 503 bot fallback", async ({ page }, testInfo) => {
@@ -263,7 +269,7 @@ test("Tablet (820x1180) ve Mobil (390x844) oyun görseli + 44px dokunma hedefi +
     }
     return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "busy" }) });
   });
-  await page.goto("/");
+  await page.goto("/room");
   await page.waitForLoadState("networkidle");
   await page.getByTestId("online-create-room").click();
   await page.getByTestId("online-room-create-go").click();

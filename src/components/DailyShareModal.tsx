@@ -3,7 +3,7 @@
 import { getDailyEditionNumber } from "@/utils/dateUtils";
 import React, { useState } from "react";
 import { CellAnswer } from "@/core";
-import { X, Share2, Copy, Check } from "lucide-react";
+import { X, Share2, Copy, Check, CalendarDays } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { Button } from "@/components/ui/Button";
 import { MiniKadrajPreview } from "@/components/ui/MiniKadrajPreview";
@@ -29,6 +29,8 @@ interface DailyShareModalProps {
   winner?: "X" | "O" | "DRAW" | null;
   /** Web arşivi: gösterilen günün numarası; yoksa bugünün numarası. */
   edition?: number;
+  /** Web arşivi: geçmiş günlere geçiş. */
+  onOpenArchive?: () => void;
 }
 
 export const DailyShareModal: React.FC<DailyShareModalProps> = ({
@@ -37,6 +39,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
   cells,
   winner,
   edition,
+  onOpenArchive,
 }) => {
   const [copiedText, setCopiedText] = useState(false);
   const { dict, locale } = useTranslation();
@@ -134,6 +137,21 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
               </>
             )}
           </Button>
+
+          {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && onOpenArchive && (
+            <button
+              type="button"
+              data-testid="daily-share-archive-btn"
+              onClick={() => {
+                audio.playSelect();
+                onOpenArchive();
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-xl text-xs font-semibold text-[#A5A8B0] hover:text-[#D9A441] hover:bg-white/[0.04] inline-flex items-center justify-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+            >
+              <CalendarDays className="w-3.5 h-3.5 text-[#D9A441]" />
+              <span>{locale === "en" ? "Past reels (Archive)" : "Geçmiş kadrajlar (Arşiv)"}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

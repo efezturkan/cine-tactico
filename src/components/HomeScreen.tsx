@@ -27,6 +27,7 @@ import { OpeningLightLeak } from "./OpeningLightLeak";
 import { useTranslation } from "@/i18n";
 import { BRAND_WORDMARK } from "@/config/brand";
 import { DesktopHome } from "./DesktopHome";
+import type { OnlineStartIntent } from "@/web/online/client/OnlineGame";
 
 export type ArenaModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
 
@@ -45,10 +46,10 @@ interface HomeScreenProps {
   onOpenProfileModal: () => void;
   onOpenDaily: () => void;
   onOpenDna: () => void;
-  /** Web: arşiv ve istatistik sayfaları. */
+  /** Web: arşiv ve online sayfaları. */
   onOpenArchive?: () => void;
-  onOpenStats?: () => void;
-  onPlayOnline?: () => void;
+  onOpenOnline?: () => void;
+  onStartOnline?: (intent: OnlineStartIntent) => void;
   onOpenGameModesHub?: () => void;
   onOpenGameSelect?: () => void;
   onOpenHowToPlay?: () => void;
@@ -95,8 +96,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenProfileModal,
   onOpenDaily,
   onOpenArchive,
-  onOpenStats,
-  onPlayOnline,
+  onOpenOnline,
+  onStartOnline,
   onOpenGameModesHub,
   onOpenGameSelect,
   onOpenHowToPlay,
@@ -181,11 +182,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         activeMode={activeMode}
         onSelectMode={handleSelectModeCard}
         onLaunch={handleLaunchDuel}
+        onStartOnline={onStartOnline}
+        onOpenOnline={onOpenOnline}
         onOpenDaily={onOpenDaily}
         onOpenGameSelect={onOpenGameSelect || onOpenGameModesHub}
         onOpenArchive={onOpenArchive}
-        onOpenStats={onOpenStats}
-        onPlayOnline={onPlayOnline}
         onOpenProfile={onOpenProfileModal}
         onOpenHowToPlay={onOpenHowToPlay || (() => setShowHowToPlay(true))}
         onOpenSettings={() => setShowSettings(true)}
@@ -493,42 +494,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </button>
 
-        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && onPlayOnline && (
-          <button
-            type="button"
-            data-testid="mobile-online-btn"
-            onClick={() => { audio.playSelect(); onPlayOnline(); }}
-            className="w-full min-h-[48px] rounded-xl text-sm font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/40 hover:bg-[#D9A441]/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-          >
-            {isEn ? "Play online, no sign-in" : "Online oyna, giriş yok"}
-          </button>
-        )}
-
-        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (onOpenArchive || onOpenStats) && (
-          <div className="flex items-center justify-center gap-2">
-            {onOpenArchive && (
-              <button
-                type="button"
-                data-testid="mobile-archive-link"
-                onClick={() => { audio.playSelect(); onOpenArchive(); }}
-                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#A5A8B0] hover:text-[#F1EEE7] bg-[#14171D] border border-white/10 transition"
-              >
-                {isEn ? "Archive" : "Arşiv"}
-              </button>
-            )}
-            {onOpenStats && (
-              <button
-                type="button"
-                data-testid="mobile-stats-link"
-                onClick={() => { audio.playSelect(); onOpenStats(); }}
-                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#A5A8B0] hover:text-[#F1EEE7] bg-[#14171D] border border-white/10 transition"
-              >
-                {isEn ? "Stats" : "İstatistik"}
-              </button>
-            )}
-          </div>
-        )}
-
         {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
         <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
           <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#E8E6E1]/30">
@@ -538,13 +503,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       </div>
 
-      {/* ── 6. BOTTOM NAVIGATION BAR (DESIGN.md 4 Sekme: Gişe, Vizyondakiler, Özel Gösterim, Sinefil Kartı) ─── */}
+      {/* ── 6. BOTTOM NAVIGATION BAR ─── */}
       <BottomNav
         activeTab="HOME"
         onSelectTab={(tabId) => {
           if (tabId === "GAME_SELECT") {
             if (onOpenGameSelect) onOpenGameSelect();
             else if (onOpenGameModesHub) onOpenGameModesHub();
+          } else if (tabId === "ONLINE") {
+            if (onOpenOnline) onOpenOnline();
           } else if (tabId === "PROFILE") {
             onOpenProfileModal();
           }

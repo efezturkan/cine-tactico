@@ -51,6 +51,8 @@ interface Props {
   initialIntent?: OnlineStartIntent;
   onMatchActiveChange?: (active: boolean) => void;
   onRegisterRequestExit?: (fn: () => void) => void;
+  desktopNav?: React.ReactNode;
+  mobileBottomNav?: React.ReactNode;
 }
 
 type Intent = { kind: "choose" } | { kind: "resume"; id: string } | OnlineStartIntent;
@@ -403,10 +405,12 @@ export function OnlineGame(props: Props) {
         isEn={isEn}
         name={name}
         onName={setName}
-        onQuick={() => setIntent({ kind: "quick" })}
+        onQuick={(mode) => setIntent({ kind: "quick", mode })}
         onCreate={(cfg, pub) => setIntent({ kind: "create", cfg, pub })}
         onJoin={(code) => setIntent({ kind: "join", code })}
         onExit={props.onExit}
+        desktopNav={props.desktopNav}
+        mobileBottomNav={props.mobileBottomNav}
       />
     );
   }
@@ -571,7 +575,7 @@ export function OnlineGame(props: Props) {
       onResolveGoldenReelAnswer={resolveGoldenAnswer}
       onResolveGoldenReelTimeout={fetchMatchNow}
       onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : props.initialIntent ? props.onExit() : setIntent({ kind: "choose" }))}
-      playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Lobby" : "Lobiye Dön")}
+      playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Rooms" : "Odalar'a Dön")}
       onBackToHome={props.onExit}
       onCancelSurrender={() => setConfirmLeave(false)}
       onConfirmSurrender={leave}

@@ -187,7 +187,7 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
         }}
       >
         {skippable && (
-          <span className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center text-xs tracking-widest uppercase text-[#E8E6E1]/60">
+          <span className="hidden lg:block absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center text-xs tracking-widest uppercase text-[#E8E6E1]/60">
             {skipLabel}
           </span>
         )}

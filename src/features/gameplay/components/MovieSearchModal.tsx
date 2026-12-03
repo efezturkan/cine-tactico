@@ -121,15 +121,15 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/75 select-none"
+      className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/75 select-none"
       style={{
         top: vpStyle.top !== undefined ? `${vpStyle.top}px` : 0,
         height: vpStyle.height !== undefined ? `${vpStyle.height}px` : "100dvh",
       }}
     >
-      {/* 2.4 Alt Sheet (Bottom Sheet) */}
+      {/* 2.4 Alt Sheet (mobilde alttan, masaüstünde ortalanmış sinema penceresi) */}
       <div
-        className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x border-white/10 rounded-t-[24px] p-4 sm:p-5 flex flex-col max-h-[92dvh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
+        className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
         style={{
           maxHeight:
             vpStyle.height !== undefined
@@ -138,7 +138,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         }}
       >
         {/* Tutamaç Çizgisi (Handle Line) */}
-        <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
 
         <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
 

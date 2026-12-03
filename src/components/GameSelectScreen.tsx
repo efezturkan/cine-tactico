@@ -23,6 +23,7 @@ interface GameSelectScreenProps {
   onStartMode: (mode: VizyonModeKey) => void;
   onOpenDaily: () => void;
   onSelectBoard: (boardIndex: number, mode: "VS_BOT") => void;
+  onOpenOnline?: () => void;
   onOpenProfileModal?: () => void;
   onOpenHowToPlay?: () => void;
 }
@@ -32,6 +33,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   onStartMode,
   onOpenDaily,
   onSelectBoard,
+  onOpenOnline,
   onOpenProfileModal,
   onOpenHowToPlay,
 }) => {
@@ -94,7 +96,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
           <button
             type="button"
             onClick={tap(onOpenHowToPlay)}
-            className="absolute right-3 top-8 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] transition-colors"
+            className={`absolute right-3 top-8 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] transition-colors ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden" : ""}`}
             aria-label={isEn ? "How to play" : "Nasıl oynanır"}
           >
             <HelpCircle className="w-5 h-5 stroke-[1.5]" />
@@ -102,7 +104,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
         )}
       </header>
 
-      <main className="flex-1 px-4 lg:px-8 pb-28 space-y-6">
+      <main className={`flex-1 px-4 lg:px-8 pb-28 ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:pb-10" : ""} space-y-6`}>
         <div className="h-px bg-white/10 mx-6" />
 
         {/* 1. MODLAR */}
@@ -209,6 +211,8 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
         onSelectTab={(tabId) => {
           if (tabId === "HOME") {
             onBack();
+          } else if (tabId === "ONLINE") {
+            if (onOpenOnline) onOpenOnline();
           } else if (tabId === "PROFILE") {
             if (onOpenProfileModal) onOpenProfileModal();
             else onBack();

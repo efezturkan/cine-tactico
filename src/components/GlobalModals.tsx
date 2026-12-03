@@ -17,6 +17,8 @@ import {
   OpponentPickerSheet,
 } from "@/components";
 import { HowToPlayModal } from "./HowToPlayModal";
+import { SettingsModal } from "./SettingsModal";
+import { SalonLightSheet } from "./SalonLightSheet";
 import { BotRecordBook } from "@/utils/botRecord";
 
 
@@ -53,10 +55,17 @@ export interface GlobalModalsProps {
   onQueuePlayWithAiImmediately: () => void;
   onMatchFoundCountdownComplete: () => void;
   onCloseDailyShare: () => void;
+  onOpenArchive?: () => void;
   onCloseProfile: () => void;
   onUpdateProfile: (updates: Partial<UserProfile>) => void;
   onToggleMute: () => void;
   onCloseHelp: () => void;
+  onOpenHelp?: () => void;
+  showWebSettings?: boolean;
+  onCloseWebSettings?: () => void;
+  showWebSalonLight?: boolean;
+  onOpenWebSalonLight?: () => void;
+  onCloseWebSalonLight?: () => void;
 }
 
 export function GlobalModals(props: GlobalModalsProps) {
@@ -98,6 +107,7 @@ export function GlobalModals(props: GlobalModalsProps) {
         cells={props.dailyCells}
         winner={props.dailyWinner}
         edition={props.dailyEdition}
+        onOpenArchive={props.onOpenArchive}
       />
 
       <ProfileModal
@@ -115,6 +125,30 @@ export function GlobalModals(props: GlobalModalsProps) {
         isOpen={props.showHelp}
         onClose={props.onCloseHelp}
       />
+
+      {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && props.onCloseWebSettings && (
+        <SettingsModal
+          isOpen={Boolean(props.showWebSettings)}
+          onClose={props.onCloseWebSettings}
+          muted={props.muted}
+          onToggleMute={props.onToggleMute}
+          onOpenSalonLight={() => {
+            props.onCloseWebSettings?.();
+            props.onOpenWebSalonLight?.();
+          }}
+          onOpenHowToPlay={() => {
+            props.onCloseWebSettings?.();
+            props.onOpenHelp?.();
+          }}
+        />
+      )}
+
+      {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && props.onCloseWebSalonLight && (
+        <SalonLightSheet
+          isOpen={Boolean(props.showWebSalonLight)}
+          onClose={props.onCloseWebSalonLight}
+        />
+      )}
     </>
   );
 }

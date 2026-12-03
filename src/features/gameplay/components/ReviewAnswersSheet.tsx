@@ -92,9 +92,9 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
         aria-hidden="true"
       />
 
-      {/* Kompakt Alt Sheet */}
+      {/* Kompakt Alt Sheet (masaüstünde ortalanmış pencere) */}
       <div
-        className="fixed inset-x-0 bottom-0 z-40 max-w-lg mx-auto bg-[#14171D] border-t border-x border-[#D9A441]/30 rounded-t-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.9)] p-4 pb-6 sm:pb-5 animate-in slide-in-from-bottom duration-200 select-none flex flex-col max-h-[46vh]"
+        className="fixed inset-x-0 bottom-0 lg:inset-0 lg:m-auto lg:h-fit z-40 max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-[#D9A441]/30 rounded-t-2xl lg:rounded-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.9)] p-4 pb-6 sm:pb-5 animate-in slide-in-from-bottom duration-200 select-none flex flex-col max-h-[46vh] lg:max-h-[65vh]"
         role="dialog"
         aria-label={t("game.validAlternativesTitle")}
       >

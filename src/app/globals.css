@@ -38,7 +38,10 @@ html[data-view="GAME"] .salon-atmosphere {
 /* Projeksiyon huzması yalnızca ana sayfanın sahnesidir; mod seçimi, oda ve profil ekranlarında kartların üstüne ışık lekesi düşürür.
    Öznitelik ilk boyamada henüz yoksa huzma görünür kalır (ana sayfada yanıp sönme olmaz). */
 html[data-view="GAME_SELECT"] .salon-beam,
-html[data-view="PROFILE"] .salon-beam {
+html[data-view="PROFILE"] .salon-beam,
+html[data-view="ONLINE"] .salon-beam,
+html[data-view="ARCHIVE"] .salon-beam,
+html[data-view="STATS"] .salon-beam {
   display: none;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "@/i18n";
 import { listDailyResults, loadDailyProgress, DAILY_PROGRESS_KEY } from "@/utils/dailyResult";
 import { buildArchive, type ArchiveDay } from "../stats";
@@ -19,14 +19,12 @@ function readProgressKey(): string | null {
 
 export function ArchiveView({
   onBack,
-  onGo,
   onPlay,
-  onDaily,
+  desktopNav,
 }: {
   onBack: () => void;
-  onGo: (to: "ARCHIVE" | "STATS") => void;
   onPlay: (edition: number) => void;
-  onDaily?: () => void;
+  desktopNav?: React.ReactNode;
 }) {
   const { locale } = useTranslation();
   const en = locale === "en";
@@ -38,18 +36,63 @@ export function ArchiveView({
     }
   }, []);
 
+  const [filter, setFilter] = useState<"all" | "unplayed" | "won">("all");
+  const unplayedCount = useMemo(() => days.filter((d) => d.status !== "completed").length, [days]);
+  const wonCount = useMemo(() => days.filter((d) => d.status === "completed" && d.won).length, [days]);
+  const visibleDays = useMemo(() => {
+    if (filter === "unplayed") return days.filter((d) => d.status !== "completed");
+    if (filter === "won") return days.filter((d) => d.status === "completed" && d.won);
+    return days;
+  }, [days, filter]);
+
   const statusLabel = (d: ArchiveDay) =>
     d.status === "completed" ? (d.won ? (en ? "Won" : "Kazandın") : en ? "Lost" : "Kaybettin") : d.status === "partial" ? (en ? "In progress" : "Yarım kaldı") : en ? "Not played" : "Oynanmadı";
 
+  const filters: { id: "all" | "unplayed" | "won"; label: string; count: number }[] = [
+    { id: "all", label: en ? "All" : "Tümü", count: days.length },
+    { id: "unplayed", label: en ? "Unplayed" : "Oynanmadı", count: unplayedCount },
+    { id: "won", label: en ? "Won" : "Kazandıklarım", count: wonCount },
+  ];
+
   return (
-    <WebPage title={en ? "Daily Reel archive" : "Günün Kadrajı arşivi"} onBack={onBack} active="ARCHIVE" onGo={onGo} onDaily={onDaily}>
-      <p className="mt-1.5 text-sm text-[#8A8F9A] max-w-[60ch]">
-        {en
-          ? "Every day has its own board. Play the ones you missed; archive days never touch your streak."
-          : "Her günün kendi kadrajı var. Kaçırdıklarını oyna; arşiv günleri serini etkilemez."}
-      </p>
+    <WebPage title={en ? "Daily Reel archive" : "Günün Kadrajı arşivi"} onBack={onBack} desktopNav={desktopNav}>
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#8A8F9A] max-w-[60ch]">
+          {en
+            ? "Every day has its own board. Play the ones you missed; archive days never touch your streak."
+            : "Her günün kendi kadrajı var. Kaçırdıklarını oyna; arşiv günleri serini etkilemez."}
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={en ? "Filter archive" : "Arşivi filtrele"}>
+          {filters.map((f) => {
+            const active = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                data-testid={`archive-filter-${f.id}`}
+                aria-pressed={active}
+                onClick={() => setFilter(f.id)}
+                className={`min-h-[36px] px-3 rounded-lg text-xs font-medium border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                  active
+                    ? "bg-[#D9A441]/15 border-[#D9A441]/60 text-[#D9A441]"
+                    : "bg-[#14171D] border-white/10 text-[#8A8F9A] hover:text-[#F1EEE7] hover:border-white/20"
+                }`}
+              >
+                {f.label} <span className="ml-1 font-mono tabular-nums opacity-80">{f.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {visibleDays.length === 0 ? (
+        <div className="mt-6 rounded-xl bg-[#14171D] border border-white/10 p-6 text-center text-sm text-[#8A8F9A]">
+          {filter === "won"
+            ? en ? "No completed wins yet." : "Henüz kazanılmış arşiv günü yok."
+            : en ? "All daily reels are already completed." : "Tüm arşiv günleri tamamlandı."}
+        </div>
+      ) : (
       <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" data-testid="archive-list">
-        {days.map((d, i) => (
+        {visibleDays.map((d) => (
           <li key={d.edition}>
             <button
               type="button"
@@ -60,7 +103,7 @@ export function ArchiveView({
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-[#F1EEE7] tabular-nums">
                   NO.{String(d.edition).padStart(2, "0")}
-                  {i === 0 && <span className="ml-2 text-[11px] font-medium text-[#D9A441]">{en ? "Today" : "Bugün"}</span>}
+                  {d.edition === days[0]?.edition && <span className="ml-2 text-[11px] font-medium text-[#D9A441]">{en ? "Today" : "Bugün"}</span>}
                 </span>
                 <span className="block text-xs text-[#8A8F9A] tabular-nums">{d.dateKey}</span>
               </span>
@@ -80,6 +123,7 @@ export function ArchiveView({
           </li>
         ))}
       </ul>
+      )}
     </WebPage>
   );
 }

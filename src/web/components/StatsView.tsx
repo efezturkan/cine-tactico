@@ -11,13 +11,11 @@ import { WebPage } from "./WebPage";
 export function StatsView({
   profile,
   onBack,
-  onGo,
-  onDaily,
+  desktopNav,
 }: {
   profile: UserProfile;
   onBack: () => void;
-  onGo: (to: "ARCHIVE" | "STATS") => void;
-  onDaily?: () => void;
+  desktopNav?: React.ReactNode;
 }) {
   const { locale } = useTranslation();
   const en = locale === "en";
@@ -54,7 +52,7 @@ export function StatsView({
     m === "CLASSIC" ? (en ? "Classic" : "Klasik") : m === "REVERSE_CAST" ? (en ? "Reverse" : "Ters Kadraj") : m === "CINE_CONCEPT" ? (en ? "Concept" : "Konsept") : en ? "Daily Reel" : "Günün Kadrajı";
 
   return (
-    <WebPage title={en ? "Your stats" : "İstatistiklerin"} onBack={onBack} active="STATS" onGo={onGo} onDaily={onDaily}>
+    <WebPage title={en ? "Your stats" : "İstatistiklerin"} onBack={onBack} desktopNav={desktopNav}>
       <p className="mt-1.5 text-sm text-[#8A8F9A]">
         {en ? "Stored only in this browser." : "Yalnızca bu tarayıcıda saklanır."}
       </p>

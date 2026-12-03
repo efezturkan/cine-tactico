@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Shuffle, Plus, LogIn, Zap, Users } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { online } from "./client";
 import { cleanNick, randomCinemaNick } from "../shared/nicknames";
 import { DEFAULT_ROOM, ROOM_CODE_LEN, POLL_LOBBY_MS } from "../shared/protocol";
@@ -70,19 +71,19 @@ export interface LobbyPanelProps {
   isEn: boolean;
   name: string;
   onName: (n: string) => void;
-  onQuick: () => void;
+  onQuick: (mode: RoomMode) => void;
   onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
   onJoin: (code: string) => void;
   rooms: PublicRoom[];
   onlineAvailable: boolean;
   loadingRooms?: boolean;
   onExit?: () => void;
-  hideQuickOnDesktop?: boolean;
 }
 
 /**
- * Standart web trivia lobi paneli:
- * takma ad çubuğu, Hızlı Eşleşme (mobilde; masaüstünde ana sahnede), Özel Oda Kur / Oda Koduyla Katıl, Açık Odalar tablosu.
+ * Online Odalar paneli:
+ * Hızlı Eşleşme (Klasik / Ters Kadraj seçimi), Özel Gösterim (oda kur / kodla katıl),
+ * oyuncu adı ve Açık Salonlar listesi.
  */
 export function LobbyPanel({
   isEn,
@@ -95,8 +96,8 @@ export function LobbyPanel({
   onlineAvailable,
   loadingRooms = false,
   onExit,
-  hideQuickOnDesktop = false,
 }: LobbyPanelProps) {
+  const [quickMode, setQuickMode] = useState<RoomMode>("CLASSIC");
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
   const [creating, setCreating] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
@@ -108,27 +109,26 @@ export function LobbyPanel({
   const codeOk = code.length === ROOM_CODE_LEN;
 
   return (
-    <section
-      className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3.5 text-left"
+    <div
       data-testid="online-choose"
-      aria-label={t("Online Lobi", "Online Lobby")}
+      aria-label={t("Online Salon", "Online Rooms")}
+      className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-3.5 lg:gap-5 items-start text-left"
     >
-      {/* Üst başlık + kompakt takma ad çubuğu */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <h2 className="font-serif text-lg font-bold text-[#F1EEE7] whitespace-nowrap">
-              {hideQuickOnDesktop ? (
-                <>
-                  <span className="lg:hidden">{t("Online Lobi", "Online Lobby")}</span>
-                  <span className="hidden lg:inline">{t("Özel & Açık Odalar", "Private & Open Rooms")}</span>
-                </>
-              ) : (
-                t("Online Lobi", "Online Lobby")
-              )}
-            </h2>
+      {/* SOL SÜTUN: Hızlı Eşleşme + Özel Gösterim (Oda Kur & Kodla Katıl) */}
+      <div className="flex flex-col gap-3.5 min-w-0">
+        {/* 1. Hızlı Eşleşme */}
+        <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="font-serif text-lg font-bold text-[#F1EEE7]">
+                {t("Hızlı Eşleşme", "Quick Match")}
+              </h2>
+              <p className="text-xs text-[#8A8F9A] mt-0.5">
+                {t("Hesapsız misafir düellosu", "Guest duel, no sign-in")}
+              </p>
+            </div>
             <span
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${
                 onlineAvailable
                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                   : "border-white/10 bg-white/[0.04] text-[#8A8F9A]"
@@ -138,290 +138,321 @@ export function LobbyPanel({
               {onlineAvailable ? t("Çevrimiçi", "Online") : t("Çevrimdışı", "Offline")}
             </span>
           </div>
-          <p className="text-xs text-[#8A8F9A] mt-0.5">
-            {hideQuickOnDesktop ? (
-              <>
-                <span className="lg:hidden">{t("Hesapsız misafir eşleşme", "Guest play, no account needed")}</span>
-                <span className="hidden lg:inline">{t("Arkadaşınla oyna veya açık odaya katıl", "Play with a friend or join an open room")}</span>
-              </>
-            ) : (
-              t("Hesapsız misafir eşleşme", "Guest play, no account needed")
-            )}
-          </p>
-        </div>
 
-        <div className="flex items-center gap-1.5 sm:max-w-[228px] w-full">
-          <label htmlFor="lobby-nick-input" className="sr-only">
-            {t("Takma ad", "Nickname")}
-          </label>
-          <input
-            id="lobby-nick-input"
-            value={text}
-            onChange={(e) => {
-              const c = cleanNick(e.target.value);
-              setText(c);
-              if (c) onName(c);
-            }}
-            onBlur={() => {
-              if (!text.trim()) setText(name);
-            }}
-            maxLength={18}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={t("Oyuncu adı", "Nickname")}
-            className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 text-sm text-[#E8E6E1] placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
-            data-testid="online-nick"
-          />
+          <div
+            role="group"
+            aria-label={t("Hızlı eşleşme modu", "Quick match mode")}
+            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D12] border border-white/10"
+          >
+            {(["CLASSIC", "REVERSE_CAST"] as RoomMode[]).map((m) => {
+              const selected = quickMode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={selected}
+                  data-testid={`lobby-quick-${m}`}
+                  onClick={() => setQuickMode(m)}
+                  className={`min-h-[44px] lg:min-h-[36px] rounded-lg px-2.5 text-xs sm:text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                    selected
+                      ? "bg-[#181B22] text-[#F1EEE7] border border-[#D9A441]/60"
+                      : "text-[#8A8F9A] hover:text-[#E8E6E1] border border-transparent"
+                  }`}
+                >
+                  {MODE_LABEL[m][isEn ? "en" : "tr"]}
+                </button>
+              );
+            })}
+          </div>
+
+          <Button
+            variant="primary"
+            fullWidth
+            disabled={!onlineAvailable}
+            onClick={() => onQuick(quickMode)}
+            data-testid="online-quick"
+            className="gap-2"
+          >
+            <Zap className="w-4 h-4 fill-current shrink-0" />
+            <span>{t("HIZLI EŞLEŞME", "QUICK MATCH")}</span>
+          </Button>
+        </section>
+
+        {/* 2. Özel Gösterim (Oda Kur / Kodla Katıl) */}
+        <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3">
+          <div>
+            <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
+              {t("Özel Gösterim", "Private Screening")}
+            </h2>
+            <p className="text-xs text-[#8A8F9A] mt-0.5">
+              {t("Arkadaşınla oda kur ya da 6 haneli kodla katıl", "Host a room or join with a 6-character code")}
+            </p>
+          </div>
+
           <button
             type="button"
-            onClick={() => {
-              const n = randomCinemaNick();
-              setText(n);
-              onName(n);
-            }}
-            title={t("Rastgele ad seç", "Random nickname")}
-            className="h-11 lg:h-9 px-2.5 rounded-lg border border-white/15 bg-[#181B22] hover:border-white/30 text-xs font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-            data-testid="online-nick-random"
+            onClick={() => setCreating((v) => !v)}
+            disabled={!onlineAvailable}
+            aria-expanded={creating}
+            data-testid="online-create-room"
+            className={`w-full min-h-[44px] lg:h-10 px-4 rounded-xl border font-medium text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-45 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+              creating
+                ? "border-[#D9A441]/60 bg-[#D9A441]/10 text-[#F1EEE7]"
+                : "border-white/15 bg-[#181B22] hover:border-white/30 text-[#E8E6E1]"
+            }`}
           >
-            <Shuffle className="w-3.5 h-3.5 text-[#D9A441]" />
-            <span>{t("Rastgele", "Random")}</span>
+            <Plus className="w-4 h-4 text-[#D9A441]" />
+            <span>{t("Oda Kur", "Create Private Room")}</span>
           </button>
-        </div>
-      </div>
 
-      {/* Hızlı Eşleşme (yalnızca mobil/bağımsız lobi) + Özel Oda Kur */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 ${hideQuickOnDesktop ? "lg:grid-cols-1" : ""}`}>
-        <button
-          type="button"
-          onClick={onQuick}
-          disabled={!onlineAvailable}
-          data-testid="online-quick"
-          className={`min-h-[44px] lg:h-10 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] disabled:opacity-45 disabled:pointer-events-none text-[#0B0D12] font-semibold text-sm inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-            hideQuickOnDesktop ? "lg:hidden" : ""
-          }`}
-        >
-          <Zap className="w-4 h-4 fill-current" />
-          <span>{t("Hızlı Eşleşme", "Quick Match")}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCreating((v) => !v)}
-          disabled={!onlineAvailable}
-          aria-expanded={creating}
-          data-testid="online-create-room"
-          className={`min-h-[44px] lg:h-10 px-4 rounded-lg border font-medium text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-45 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-            creating
-              ? "border-[#D9A441]/60 bg-[#D9A441]/10 text-[#F1EEE7]"
-              : "border-white/15 bg-[#181B22] hover:border-white/30 text-[#E8E6E1]"
-          }`}
-        >
-          <Plus className="w-4 h-4 text-[#D9A441]" />
-          <span>{t("Özel Oda Kur", "Create Private Room")}</span>
-        </button>
-      </div>
-
-      {/* Genişleyen Özel Oda Formu */}
-      {creating && (
-        <div
-          className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#0B0D12]/70 p-3.5"
-          data-testid="online-room-form"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Segment
-              label={t("Mod", "Mode")}
-              value={cfg.mode}
-              testid="opt-mode"
-              options={(["CLASSIC", "REVERSE_CAST"] as RoomMode[]).map((v) => ({
-                v,
-                text: MODE_LABEL[v][isEn ? "en" : "tr"],
-              }))}
-              onPick={(mode) => setCfg({ ...cfg, mode })}
-            />
-            <Segment
-              label={t("Süre", "Move time")}
-              value={cfg.clock}
-              testid="opt-clock"
-              options={([12, 30, 0] as ClockSeconds[]).map((v) => ({ v, text: clockLabel(v, isEn) }))}
-              onPick={(clock) => setCfg({ ...cfg, clock })}
-            />
-          </div>
-          {cfg.mode === "CLASSIC" && (
-            <Segment
-              label={t("Zorluk", "Difficulty")}
-              value={cfg.lane}
-              testid="opt-lane"
-              options={(["CAYLAK", "SEYIRCI", "SINEFIL"] as Lane[]).map((v) => ({
-                v,
-                text: LANE_LABEL[v][isEn ? "en" : "tr"],
-              }))}
-              onPick={(lane) => setCfg({ ...cfg, lane })}
-            />
-          )}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#C9CCD3] cursor-pointer min-h-[44px] sm:min-h-0">
-              <input
-                type="checkbox"
-                checked={isPublic}
-                onChange={(e) => setIsPublic(e.target.checked)}
-                data-testid="opt-public"
-                className="w-4 h-4 accent-[#D9A441] rounded"
-              />
-              <span>{t("Açık Odalar listesinde göster", "List in Open Rooms")}</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => onCreate(cfg, isPublic)}
-              data-testid="online-room-create-go"
-              className="min-h-[44px] lg:h-9 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-semibold text-sm transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+          {creating && (
+            <div
+              className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#0B0D12]/70 p-3.5"
+              data-testid="online-room-form"
             >
-              {t("Odayı Kur", "Create Room")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Tek satırlık Oda Koduyla Katıl */}
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (codeOk && onlineAvailable) onJoin(code);
-        }}
-      >
-        <input
-          value={code}
-          onChange={(e) => setCode(normalizeRoomCode(e.target.value))}
-          onPaste={(e) => {
-            const pasted = e.clipboardData.getData("text");
-            if (pasted) {
-              e.preventDefault();
-              setCode(normalizeRoomCode(pasted));
-            }
-          }}
-          placeholder={t("Oda Koduyla Katıl (6 hane)", "Join by room code (6 chars)")}
-          aria-label={t("Oda Koduyla Katıl", "Join by room code")}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 font-mono text-sm uppercase tracking-[0.22em] text-[#E8E6E1] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
-          data-testid="online-code-input"
-        />
-        <button
-          type="submit"
-          disabled={!codeOk || !onlineAvailable}
-          data-testid="online-join-room"
-          className="min-h-[44px] lg:h-9 px-4 rounded-lg border border-white/15 bg-[#181B22] hover:border-[#D9A441]/60 hover:text-[#F1EEE7] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-        >
-          <LogIn className="w-3.5 h-3.5 text-[#D9A441]" />
-          <span>{t("Katıl", "Join")}</span>
-        </button>
-      </form>
-
-      {/* Açık Odalar Tablosu */}
-      <div className="pt-0.5" aria-label={t("Açık Odalar", "Open Rooms")} data-testid="open-rooms">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A] inline-flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5" />
-            <span>{t("Açık Odalar", "Open Rooms")}</span>
-          </h3>
-          {onlineAvailable && rooms.length > 0 && (
-            <span className="text-xs font-mono tabular-nums text-[#8A8F9A]">{rooms.length}</span>
-          )}
-        </div>
-
-        {!onlineAvailable ? (
-          <div className="min-h-[56px] max-h-[88px] rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 flex items-center">
-            <p className="text-xs sm:text-sm text-[#8A8F9A] leading-snug">
-              {t(
-                "Online lobiye şu an ulaşılamıyor — Çevrimdışı (Bot) ile hemen oynayabilirsin.",
-                "Online lobby is currently unreachable — you can play vs Bot offline right away."
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Segment
+                  label={t("Mod", "Mode")}
+                  value={cfg.mode}
+                  testid="opt-mode"
+                  options={(["CLASSIC", "REVERSE_CAST"] as RoomMode[]).map((v) => ({
+                    v,
+                    text: MODE_LABEL[v][isEn ? "en" : "tr"],
+                  }))}
+                  onPick={(mode) => setCfg({ ...cfg, mode })}
+                />
+                <Segment
+                  label={t("Süre", "Move time")}
+                  value={cfg.clock}
+                  testid="opt-clock"
+                  options={([12, 30, 0] as ClockSeconds[]).map((v) => ({ v, text: clockLabel(v, isEn) }))}
+                  onPick={(clock) => setCfg({ ...cfg, clock })}
+                />
+              </div>
+              {cfg.mode === "CLASSIC" && (
+                <Segment
+                  label={t("Zorluk", "Difficulty")}
+                  value={cfg.lane}
+                  testid="opt-lane"
+                  options={(["CAYLAK", "SEYIRCI", "SINEFIL"] as Lane[]).map((v) => ({
+                    v,
+                    text: LANE_LABEL[v][isEn ? "en" : "tr"],
+                  }))}
+                  onPick={(lane) => setCfg({ ...cfg, lane })}
+                />
               )}
-            </p>
-          </div>
-        ) : loadingRooms ? (
-          <p className="min-h-[56px] max-h-[88px] rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
-            {t("Açık odalar yükleniyor…", "Loading open rooms…")}
-          </p>
-        ) : rooms.length === 0 ? (
-          <div className="min-h-[56px] max-h-[88px] rounded-lg border border-white/10 bg-[#0B0D12]/50 px-3.5 py-2.5 flex items-center justify-between gap-3">
-            <p className="text-xs sm:text-sm text-[#8A8F9A]">
-              {t("Şu an bekleyen açık oda yok", "No open rooms right now")}
-            </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#C9CCD3] cursor-pointer min-h-[44px] sm:min-h-0">
+                  <input
+                    type="checkbox"
+                    checked={isPublic}
+                    onChange={(e) => setIsPublic(e.target.checked)}
+                    data-testid="opt-public"
+                    className="w-4 h-4 accent-[#D9A441] rounded"
+                  />
+                  <span>{t("Açık Salonlar listesinde göster", "List in Open Rooms")}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => onCreate(cfg, isPublic)}
+                  data-testid="online-room-create-go"
+                  className="min-h-[44px] lg:h-9 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-semibold text-sm transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                >
+                  {t("Odayı Kur", "Create Room")}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tek satırlık Oda Koduyla Katıl */}
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (codeOk && onlineAvailable) onJoin(code);
+            }}
+          >
+            <input
+              value={code}
+              onChange={(e) => setCode(normalizeRoomCode(e.target.value))}
+              onPaste={(e) => {
+                const pasted = e.clipboardData.getData("text");
+                if (pasted) {
+                  e.preventDefault();
+                  setCode(normalizeRoomCode(pasted));
+                }
+              }}
+              placeholder={t("Koda Katıl (6 hane)", "Join by room code (6 chars)")}
+              aria-label={t("Oda Koduyla Katıl", "Join by room code")}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 font-mono text-sm uppercase tracking-[0.22em] text-[#E8E6E1] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
+              data-testid="online-code-input"
+            />
+            <button
+              type="submit"
+              disabled={!codeOk || !onlineAvailable}
+              data-testid="online-join-room"
+              className="min-h-[44px] lg:h-9 px-4 rounded-lg border border-white/15 bg-[#181B22] hover:border-[#D9A441]/60 hover:text-[#F1EEE7] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+            >
+              <LogIn className="w-3.5 h-3.5 text-[#D9A441]" />
+              <span>{t("Katıl", "Join")}</span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      {/* SAĞ SÜTUN: Sinefil Adın + Açık Salonlar */}
+      <div className="flex flex-col gap-3.5 min-w-0">
+        {/* Oyuncu Adı */}
+        <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-2">
+          <label htmlFor="lobby-nick-input" className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A]">
+            {t("Sinefil Adın", "Your Name")}
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id="lobby-nick-input"
+              value={text}
+              onChange={(e) => {
+                const c = cleanNick(e.target.value);
+                setText(c);
+                if (c) onName(c);
+              }}
+              onBlur={() => {
+                if (!text.trim()) setText(name);
+              }}
+              maxLength={18}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={t("Oyuncu adı", "Nickname")}
+              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 text-sm text-[#E8E6E1] placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
+              data-testid="online-nick"
+            />
             <button
               type="button"
               onClick={() => {
-                setIsPublic(true);
-                setCreating(true);
+                const n = randomCinemaNick();
+                setText(n);
+                onName(n);
               }}
-              className="min-h-[44px] lg:min-h-[32px] px-2 rounded text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              title={t("Rastgele ad seç", "Random nickname")}
+              className="h-11 lg:h-9 px-3 rounded-lg border border-white/15 bg-[#181B22] hover:border-white/30 text-xs font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              data-testid="online-nick-random"
             >
-              {t("İlk odayı sen kur →", "Create one →")}
+              <Shuffle className="w-3.5 h-3.5 text-[#D9A441]" />
+              <span>{t("Rastgele", "Random")}</span>
             </button>
           </div>
-        ) : (
-          <div className="rounded-xl border border-white/10 bg-[#0B0D12]/50 overflow-hidden">
-            <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_76px] gap-2 px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">
-              <span>{t("Oda Sahibi", "Host")}</span>
-              <span>{t("Mod", "Mode")}</span>
-              <span>{t("Zorluk", "Difficulty")}</span>
-              <span>{t("Süre", "Time")}</span>
-              <span className="text-right">{t("Katıl", "Join")}</span>
+        </section>
+
+        {/* Açık Salonlar */}
+        <section
+          className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3"
+          aria-label={t("Açık Salonlar", "Open Rooms")}
+          data-testid="open-rooms"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A] inline-flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[#D9A441]" />
+              <span>{t("Açık Salonlar", "Open Rooms")}</span>
+            </h3>
+            {onlineAvailable && rooms.length > 0 && (
+              <span className="text-xs font-mono tabular-nums text-[#8A8F9A]">{rooms.length}</span>
+            )}
+          </div>
+
+          {!onlineAvailable ? (
+            <div className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center">
+              <p className="text-xs sm:text-sm text-[#8A8F9A] leading-snug">
+                {t(
+                  "Online salona şu an ulaşılamıyor — Gişe'den botla hemen oynayabilirsin.",
+                  "Online rooms are currently unreachable — you can play vs Bot from Box Office."
+                )}
+              </p>
             </div>
-            <ul className="divide-y divide-white/[0.06]">
-              {rooms.map((r) => (
-                <li key={r.code}>
-                  <button
-                    type="button"
-                    onClick={() => onJoin(r.code)}
-                    data-testid="open-room"
-                    className="w-full min-h-[44px] px-3.5 py-2 text-left hover:bg-white/[0.04] transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_76px] items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-[#F1EEE7]">{r.name}</span>
-                      <span className="sm:hidden block truncate text-xs text-[#8A8F9A]">
-                        {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
-                        {r.mode === "CLASSIC" ? ` · ${LANE_LABEL[r.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(r.clock, isEn)}
+          ) : loadingRooms ? (
+            <p className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
+              {t("Açık salonlar yükleniyor…", "Loading open rooms…")}
+            </p>
+          ) : rooms.length === 0 ? (
+            <div className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm text-[#8A8F9A]">
+                {t("Şu an bekleyen açık salon yok", "No open rooms right now")}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPublic(true);
+                  setCreating(true);
+                }}
+                className="min-h-[44px] lg:min-h-[32px] px-2 rounded text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              >
+                {t("İlk odayı sen kur →", "Create one →")}
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-white/10 bg-[#0B0D12]/50 overflow-hidden">
+              <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] gap-2 px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">
+                <span>{t("Oda Sahibi", "Host")}</span>
+                <span>{t("Mod", "Mode")}</span>
+                <span>{t("Zorluk", "Difficulty")}</span>
+                <span>{t("Süre", "Time")}</span>
+                <span className="text-right">{t("Katıl", "Join")}</span>
+              </div>
+              <ul className="divide-y divide-white/[0.06]">
+                {rooms.map((r) => (
+                  <li key={r.code}>
+                    <button
+                      type="button"
+                      onClick={() => onJoin(r.code)}
+                      data-testid="open-room"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-left hover:bg-white/[0.04] transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-[#F1EEE7]">{r.name}</span>
+                        <span className="sm:hidden block truncate text-xs text-[#8A8F9A]">
+                          {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
+                          {r.mode === "CLASSIC" ? ` · ${LANE_LABEL[r.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(r.clock, isEn)}
+                        </span>
                       </span>
-                    </span>
-                    <span className="hidden sm:block truncate text-xs text-[#C9CCD3]">
-                      {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
-                    </span>
-                    <span className="hidden sm:block truncate text-xs text-[#8A8F9A]">
-                      {r.mode === "CLASSIC" ? LANE_LABEL[r.lane][isEn ? "en" : "tr"] : "—"}
-                    </span>
-                    <span className="hidden sm:block text-xs font-mono tabular-nums text-[#8A8F9A]">
-                      {clockLabel(r.clock, isEn)}
-                    </span>
-                    <span className="text-right text-xs font-semibold text-[#D9A441]">{t("Katıl", "Join")}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+                      <span className="hidden sm:block truncate text-xs text-[#C9CCD3]">
+                        {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
+                      </span>
+                      <span className="hidden sm:block truncate text-xs text-[#8A8F9A]">
+                        {r.mode === "CLASSIC" ? LANE_LABEL[r.lane][isEn ? "en" : "tr"] : "—"}
+                      </span>
+                      <span className="hidden sm:block text-xs font-mono tabular-nums text-[#8A8F9A]">
+                        {clockLabel(r.clock, isEn)}
+                      </span>
+                      <span className="text-right text-xs font-semibold text-[#D9A441]">{t("Katıl", "Join")}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="hidden lg:flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-[#8A8F9A]">
+            <span>{t("Oda süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
+            <span className="font-mono text-[#6F7480]">{t("Üyelik gerekmez", "No account")}</span>
+          </div>
+        </section>
+
+        {onExit && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={onExit}
+              data-testid="online-cancel"
+              className="min-h-[44px] lg:min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition"
+            >
+              {t("Geri", "Back")}
+            </button>
           </div>
         )}
       </div>
-
-      {!onExit && (
-        <div className="hidden lg:flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06] text-[11px] text-[#8A8F9A]">
-          <span>{t("Özel oda süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
-          <span className="font-mono text-[#6F7480]">{t("Üyelik gerekmez", "No account")}</span>
-        </div>
-      )}
-
-      {onExit && (
-        <div className="pt-1 flex justify-end">
-          <button
-            type="button"
-            onClick={onExit}
-            data-testid="online-cancel"
-            className="min-h-[44px] lg:min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition"
-          >
-            {t("Geri", "Back")}
-          </button>
-        </div>
-      )}
-    </section>
+    </div>
   );
 }
 
@@ -429,13 +460,15 @@ interface Props {
   isEn: boolean;
   name: string;
   onName: (n: string) => void;
-  onQuick: () => void;
+  onQuick: (mode: RoomMode) => void;
   onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
   onJoin: (code: string) => void;
   onExit: () => void;
+  desktopNav?: React.ReactNode;
+  mobileBottomNav?: React.ReactNode;
 }
 
-/** Doğrudan /room bağlantısı açıldığında kullanılan bağımsız lobi görünümü. */
+/** Doğrudan /room bağlantısı veya Online sekmesi açıldığında kullanılan görünüm. */
 export function OnlineLobby(p: Props) {
   const [rooms, setRooms] = useState<PublicRoom[]>([]);
   const [loadingRooms, setLoadingRooms] = useState(true);
@@ -492,17 +525,13 @@ export function OnlineLobby(p: Props) {
 
   return (
     <div className="relative h-app w-full overflow-y-auto overscroll-contain bg-[#0B0D12] text-[#E8E6E1] flex flex-col">
-      <nav aria-label={p.isEn ? "Room navigation" : "Salon gezinmesi"} className="mx-auto w-full max-w-3xl px-4 pt-4">
-        <button
-          type="button"
-          onClick={p.onExit}
-          className="min-h-[44px] px-3 rounded-lg text-xs font-medium text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition"
-        >
-          {p.isEn ? "Back to Home" : "Gişeye dön"}
-        </button>
-      </nav>
-      <main className="mx-auto flex flex-1 w-full max-w-3xl flex-col justify-center px-4 py-6">
-        <h1 className="sr-only">{p.isEn ? "Online Lobby | Crosscut" : "Online Lobi | Crosscut"}</h1>
+      {p.desktopNav}
+      <main className="mx-auto flex flex-1 w-full max-w-[430px] lg:max-w-[1040px] flex-col lg:justify-center px-4 lg:px-8 pt-8 lg:pt-6 pb-28 lg:py-6">
+        <h1 className="text-3xl lg:text-2xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center lg:text-left pb-3">
+          <span className="lg:hidden">{p.isEn ? "Online Screening" : "Özel Gösterim"}</span>
+          <span className="hidden lg:inline">{p.isEn ? "Online Rooms" : "Online Odalar"}</span>
+        </h1>
+        <div className="lg:hidden h-px bg-white/10 mx-6 mb-5" />
         <LobbyPanel
           isEn={p.isEn}
           name={p.name}
@@ -513,9 +542,10 @@ export function OnlineLobby(p: Props) {
           rooms={rooms}
           onlineAvailable={onlineAvailable}
           loadingRooms={loadingRooms}
-          onExit={p.onExit}
+          onExit={p.desktopNav || p.mobileBottomNav ? undefined : p.onExit}
         />
       </main>
+      {p.mobileBottomNav}
     </div>
   );
 }

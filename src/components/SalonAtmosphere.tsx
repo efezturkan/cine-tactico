@@ -18,23 +18,6 @@ export const SalonAtmosphere: React.FC = () => {
     applySalonConfigToDom(getSavedSalonConfig());
   }, []);
 
-  // Web: ışık sayfanın arkasında, ilk ekran yüksekliğinde sabit durur; kaydırınca içerikle gider, üstüne tam ekran katman çizilmez.
-  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
-    return (
-      <div aria-hidden="true" className="salon-atmosphere pointer-events-none absolute inset-x-0 top-0 h-[100svh] -z-10 overflow-hidden">
-        <div className="absolute inset-0" style={{ background: "var(--salon-tint, transparent)" }} />
-        <div
-          className="salon-beam absolute inset-0"
-          style={{
-            clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
-            background: "linear-gradient(to bottom, var(--salon-beam, #F2D9A0) 0%, transparent 75%)",
-            opacity: "var(--salon-beam-opacity, 0.09)",
-          }}
-        />
-      </div>
-    );
-  }
-
   return (
     <div aria-hidden="true" className="salon-atmosphere pointer-events-none fixed inset-0 z-[45] overflow-hidden">
       {/* 1. Salonun ışık rengi */}

@@ -41,7 +41,7 @@ import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
 import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
 import { ArchiveView } from "@/web/components/ArchiveView";
 import { StatsView } from "@/web/components/StatsView";
-import { WebPlayHub } from "@/web/components/WebPlayHub";
+import { WebTopNav, type WebNavSection } from "@/web/components/WebTopNav";
 import { useWebDialogs } from "@/web/useWebDialogs";
 import { useTabPresence } from "@/web/useTabPresence";
 import { OnlineGame, type OnlineStartIntent } from "@/web/online/client/OnlineGame";
@@ -61,6 +61,7 @@ const getDailyBoardConfig = (dateKey: string = getGlobalDailyDateKey()): { board
 function CineXoxApp({ initialPath }: { initialPath?: string }) {
   const { dict, locale } = useTranslation();
   const [currentView, setCurrentView] = useState<"HOME" | "GAME_SELECT" | "PROFILE" | "GAME" | "ARCHIVE" | "STATS" | "ONLINE">("HOME");
+  const [onlineMatchActive, setOnlineMatchActive] = useState(false);
   // Web arşivi & UTC gece yarısı koruması: oyun başladığı an gün anahtarı sabitlenir (gece yarısı kaymaz).
   const [activeDailyKey, setActiveDailyKey] = useState<string | null>(null);
   const [dailyAnchorTodayKey, setDailyAnchorTodayKey] = useState<string | null>(null);
@@ -149,6 +150,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   const [showProfile, setShowProfile] = useState<boolean>(false);
   const [profileInitialTab, setProfileInitialTab] = useState<"CAREER" | "DNA">("CAREER");
   const [showHelp, setShowHelp] = useState<boolean>(false);
+  const [showWebSettings, setShowWebSettings] = useState<boolean>(false);
+  const [showWebSalonLight, setShowWebSalonLight] = useState<boolean>(false);
   const [onlineMode, setOnlineMode] = useState<"CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT">("CLASSIC");
   const [onlineIntent, setOnlineIntent] = useState<OnlineStartIntent | undefined>(undefined);
   const [inviteRoom, setInviteRoom] = useState<string | undefined>(undefined);
@@ -326,8 +329,9 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   );
 
   useEffect(() => {
-    document.documentElement.dataset.view = currentView;
-  }, [currentView]);
+    document.documentElement.dataset.view =
+      (currentView === "ONLINE" && onlineMatchActive) ? "GAME" : currentView;
+  }, [currentView, onlineMatchActive]);
 
   useEffect(() => {
     setClockCell(activeCellIndex);
@@ -907,10 +911,25 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       ? Math.max(1, currentEdition() - Math.round((Date.parse(`${getGlobalDailyDateKey()}T00:00:00Z`) - Date.parse(`${activeDailyKey}T00:00:00Z`)) / 86_400_000))
       : undefined,
     onCloseDailyShare: handleCloseDailyShare,
+    onOpenArchive: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
+      ? () => {
+          handleCloseDailyShare();
+          setCurrentView("ARCHIVE");
+        }
+      : undefined,
     onCloseProfile: () => setShowProfile(false),
     onUpdateProfile: handleUpdateProfile,
     onToggleMute: handleToggleMute,
     onCloseHelp: () => setShowHelp(false),
+    onOpenHelp: () => setShowHelp(true),
+    showWebSettings,
+    onCloseWebSettings: () => setShowWebSettings(false),
+    showWebSalonLight,
+    onOpenWebSalonLight: () => setShowWebSalonLight(true),
+    onCloseWebSalonLight: () => {
+      setShowWebSalonLight(false);
+      setShowWebSettings(true);
+    },
   };
 
   // ── Web: URL ↔ ekran senkronu (derin bağlantı, geri/ileri, yenileme). iOS hedefinde ölü koddur, ayıklanır. ──
@@ -1060,42 +1079,28 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   }, []);
 
   const webEffects = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? <WebEffects en={locale === "en"} /> : null;
-  const desktopSubNav = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (
-    <header className="hidden lg:block w-full h-14 shrink-0 border-b border-white/10 bg-[#0B0D12]/90">
-      <div className="max-w-[1160px] mx-auto h-full px-4 lg:px-6 flex items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => { audio.playSelect(); setCurrentView("HOME"); }}
-          className="text-xl font-serif tracking-[0.14em] text-[#F1EEE7] hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-        >
-          <span translate="no">
-            {BRAND_WORDMARK[0]}<span className="text-[#D9A441] italic">·</span>{BRAND_WORDMARK[1]}
-          </span>
-        </button>
-        <nav aria-label={locale === "en" ? "Main" : "Ana gezinme"} className="flex items-center gap-1">
-          {[
-            [locale === "en" ? "Home" : "Gişe", () => setCurrentView("HOME"), currentView === "HOME"],
-            [locale === "en" ? "Boards" : "Vizyondakiler", () => setCurrentView("GAME_SELECT"), currentView === "GAME_SELECT"],
-            [locale === "en" ? "Archive" : "Arşiv", () => setCurrentView("ARCHIVE"), currentView === "ARCHIVE"],
-            [locale === "en" ? "Stats" : "Sinefil sicili", () => setCurrentView("STATS"), currentView === "STATS"],
-            [locale === "en" ? "Profile" : "Sinefil Kartı", () => setCurrentView("PROFILE"), currentView === "PROFILE"],
-          ].map(([label, fn, active]) => (
-            <button
-              key={label as string}
-              type="button"
-              onClick={() => { audio.playSelect(); (fn as () => void)(); }}
-              aria-current={active ? "page" : undefined}
-              className={`h-9 px-3 rounded-lg text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-                active ? "text-[#D9A441] bg-[#181B22]" : "text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05]"
-              }`}
-            >
-              {label as string}
-            </button>
-          ))}
-        </nav>
-      </div>
-    </header>
-  ) : null;
+  const renderDesktopNav = (active: WebNavSection) =>
+    (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (
+      <WebTopNav
+        active={active}
+        onHome={() => setCurrentView("HOME")}
+        onBoards={() => setCurrentView("GAME_SELECT")}
+        onOnline={() => {
+          setInviteRoom(undefined);
+          setOnlineIntent(undefined);
+          setCurrentView("ONLINE");
+        }}
+        onProfile={() => {
+          setProfileInitialTab("CAREER");
+          setCurrentView("PROFILE");
+        }}
+        profile={profile}
+        muted={muted}
+        onToggleMute={handleToggleMute}
+        onOpenHowToPlay={() => setShowHelp(true)}
+        onOpenSettings={() => setShowWebSettings(true)}
+      />
+    ) : null;
 
   if (showSplash) {
     return (
@@ -1115,59 +1120,19 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 1. HOME SCREEN VIEW
   if (currentView === "HOME") {
-    if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
-      return (
-        <>
-          {webEffects}
-          <WebPlayHub
-            profile={profile}
-            activeMode={queueMode === "REVERSE_CAST" ? "REVERSE_CAST" : "CLASSIC"}
-            onSelectMode={(m) => {
-              setQueueMode(m);
-              if (routeAppliedRef.current) {
-                const p = routeToPath(modeToRoute(m));
-                window.history.replaceState(null, "", p);
-                lastPathRef.current = p;
-              }
-            }}
-            onPlayOffline={(m) => handleDirectStartMode(m)}
-            onStartOnline={(intent) => {
-              audio.playSelect();
-              setInviteRoom(undefined);
-              setOnlineIntent(intent);
-              setOnlineMode(intent.kind === "quick" && intent.mode ? intent.mode : "CLASSIC");
-              setCurrentView("ONLINE");
-            }}
-            onOpenDaily={() => handleOpenDailyFromHome()}
-            onOpenArchive={() => setCurrentView("ARCHIVE")}
-            onOpenStats={() => setCurrentView("STATS")}
-            onOpenProfile={() => {
-              audio.playSelect();
-              setProfileInitialTab("CAREER");
-              setCurrentView("PROFILE");
-            }}
-            onOpenHowToPlay={() => {
-              audio.playSelect();
-              setShowHelp(true);
-            }}
-            onRename={(n) => {
-              if (n.trim()) handleUpdateProfile({ username: n });
-            }}
-            muted={muted}
-            onToggleMute={handleToggleMute}
-          />
-          <GlobalModals {...globalModalsProps} />
-        </>
-      );
-    }
-
-    return (
-      <main className="w-full min-h-app bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
+    const homeInner = (
+      <>
+        {webEffects}
         <HomeScreen
           profile={profile}
           selectedMode={queueMode === "SINEFIL" ? "CINE_CONCEPT" : queueMode}
           onSelectMode={(m) => {
             setQueueMode(m);
+            if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && routeAppliedRef.current) {
+              const p = routeToPath(modeToRoute(m));
+              window.history.replaceState(null, "", p);
+              lastPathRef.current = p;
+            }
           }}
           onStartGame={handleStartFromHome}
           onDirectStartMode={handleDirectStartMode}
@@ -1177,6 +1142,20 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             setCurrentView("PROFILE");
           }}
           onOpenDaily={handleOpenDailyFromHome}
+          onOpenArchive={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => setCurrentView("ARCHIVE") : undefined}
+          onOpenOnline={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => {
+            audio.playSelect();
+            setInviteRoom(undefined);
+            setOnlineIntent(undefined);
+            setCurrentView("ONLINE");
+          } : undefined}
+          onStartOnline={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (intent) => {
+            audio.playSelect();
+            setInviteRoom(undefined);
+            setOnlineIntent(intent);
+            setOnlineMode(intent.kind === "quick" && intent.mode ? intent.mode : "CLASSIC");
+            setCurrentView("ONLINE");
+          } : undefined}
           onOpenGameModesHub={() => {
             audio.playSelect();
             setCurrentView("GAME_SELECT");
@@ -1198,6 +1177,20 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           onToggleMute={handleToggleMute}
         />
         <GlobalModals {...globalModalsProps} />
+      </>
+    );
+
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+      return (
+        <div className="h-app overflow-y-auto overscroll-contain w-full bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
+          {homeInner}
+        </div>
+      );
+    }
+
+    return (
+      <main className="w-full min-h-app bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
+        {homeInner}
       </main>
     );
   }
@@ -1207,7 +1200,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     return (
       <div className={`relative ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-night flex flex-col items-center tab-fade-in`}>
         {webEffects}
-        {desktopSubNav}
+        {renderDesktopNav("BOARDS")}
         <GameSelectScreen
           onBack={() => setCurrentView("HOME")}
           onStartMode={handleDirectStartMode}
@@ -1216,6 +1209,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             audio.playSelect();
             setPickerTarget({ kind: "BOARD", boardIndex: boardIdx });
           }}
+          onOpenOnline={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => {
+            audio.playSelect();
+            setInviteRoom(undefined);
+            setOnlineIntent(undefined);
+            setCurrentView("ONLINE");
+          } : undefined}
           onOpenProfileModal={() => {
             audio.playSelect();
             setProfileInitialTab("CAREER");
@@ -1238,9 +1237,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         {webEffects}
         <ArchiveView
           onBack={() => setCurrentView("HOME")}
-          onGo={(to) => setCurrentView(to)}
           onPlay={handleOpenDailyFromHome}
-          onDaily={() => handleOpenDailyFromHome()}
+          desktopNav={renderDesktopNav("ARCHIVE")}
         />
         <GlobalModals {...globalModalsProps} />
       </>
@@ -1253,8 +1251,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         <StatsView
           profile={profile}
           onBack={() => setCurrentView("HOME")}
-          onGo={(to) => setCurrentView(to)}
-          onDaily={() => handleOpenDailyFromHome()}
+          desktopNav={renderDesktopNav("STATS")}
         />
         <GlobalModals {...globalModalsProps} />
       </>
@@ -1266,13 +1263,15 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     return (
       <div className={`relative ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-[#0B0D12] flex flex-col items-center tab-fade-in w-full`}>
         {webEffects}
-        {desktopSubNav}
+        {renderDesktopNav("PROFILE")}
         <main className="w-full flex-1 flex flex-col items-center">
           <ProfileModal
             isPage={true}
             profile={profile}
             onUpdateProfile={handleUpdateProfile}
             onOpenArchive={() => setShowMatchHistory(true)}
+            onOpenDailyArchive={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => setCurrentView("ARCHIVE") : undefined}
+            onOpenWebStats={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => setCurrentView("STATS") : undefined}
             isMuted={muted}
             onToggleMute={handleToggleMute}
             initialTab={profileInitialTab}
@@ -1283,6 +1282,11 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           onSelectTab={(tab) => {
             if (tab === "HOME") setCurrentView("HOME");
             else if (tab === "GAME_SELECT") setCurrentView("GAME_SELECT");
+            else if (tab === "ONLINE" && (process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
+              setInviteRoom(undefined);
+              setOnlineIntent(undefined);
+              setCurrentView("ONLINE");
+            }
           }}
         />
         <MatchHistoryModal
@@ -1306,16 +1310,35 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           initialIntent={onlineIntent}
           muted={muted}
           onToggleMute={handleToggleMute}
-          onMatchActiveChange={(active) => { onlineMatchActiveRef.current = active; }}
+          onMatchActiveChange={(active) => {
+            onlineMatchActiveRef.current = active;
+            setOnlineMatchActive(active);
+          }}
           onRegisterRequestExit={(fn) => { onlineRequestExitRef.current = fn; }}
+          desktopNav={renderDesktopNav("ONLINE")}
+          mobileBottomNav={
+            <BottomNav
+              activeTab="ONLINE"
+              onSelectTab={(tab) => {
+                if (tab === "HOME") setCurrentView("HOME");
+                else if (tab === "GAME_SELECT") setCurrentView("GAME_SELECT");
+                else if (tab === "PROFILE") {
+                  setProfileInitialTab("CAREER");
+                  setCurrentView("PROFILE");
+                }
+              }}
+            />
+          }
           onExit={() => {
             onlineMatchActiveRef.current = false;
+            setOnlineMatchActive(false);
             setInviteRoom(undefined);
             setOnlineIntent(undefined);
             setCurrentView("HOME");
           }}
           onPlayBot={() => {
             onlineMatchActiveRef.current = false;
+            setOnlineMatchActive(false);
             const m = onlineIntent?.kind === "quick" && onlineIntent.mode ? onlineIntent.mode : onlineMode;
             setInviteRoom(undefined);
             setOnlineIntent(undefined);

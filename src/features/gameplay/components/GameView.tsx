@@ -190,22 +190,50 @@ export function GameView(props: GameViewProps) {
     setIntroPhase(null);
   };
 
-  const { activeCellIndex, showSurrenderConfirm, isGoldenReelActive, onRequestExitGame } = props;
+  const {
+    activeCellIndex,
+    showSurrenderConfirm,
+    isGoldenReelActive,
+    onRequestExitGame,
+    onCellSelect,
+    cells: boardCells,
+    winner: matchWinner,
+    mode: gameMode,
+    currentTurn: activeTurn,
+  } = props;
+  const isPostGameModalVisible = gameMode !== "DAILY_SOLO" && showPostGameModal && delayedWinner !== null;
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
-      if (infoCrit) {
+      if (e.defaultPrevented || e.isComposing) return;
+      if (e.key === "Escape") {
+        if (infoCrit) {
+          e.preventDefault();
+          setInfoCrit(null);
+          return;
+        }
+        if (showClapper) return;
+        if (activeCellIndex !== null || showSurrenderConfirm || isGoldenReelActive || isPostGameModalVisible) return;
+        if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
         e.preventDefault();
-        setInfoCrit(null);
+        if (isReviewMode) handleReturnToResult();
+        else onRequestExitGame();
         return;
       }
-      if (showClapper) return;
-      if (activeCellIndex !== null || showSurrenderConfirm || isGoldenReelActive || showPostGameModal) return;
+      // 1-9 rakamları masaüstünde boş kareyi doğrudan açar
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key < "1" || e.key > "9") return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
+      if (showClapper || infoCrit || isReviewMode || matchWinner !== null) return;
+      if (activeCellIndex !== null || showSurrenderConfirm || isGoldenReelActive || isPostGameModalVisible) return;
+      if (gameMode === "VS_BOT" && activeTurn === "O") return;
       if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
-      e.preventDefault();
-      if (isReviewMode) handleReturnToResult();
-      else onRequestExitGame();
+      const idx = Number(e.key) - 1;
+      if (!boardCells[idx]) {
+        e.preventDefault();
+        onCellSelect(idx);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -215,10 +243,15 @@ export function GameView(props: GameViewProps) {
     activeCellIndex,
     showSurrenderConfirm,
     isGoldenReelActive,
-    showPostGameModal,
+    isPostGameModalVisible,
     isReviewMode,
     handleReturnToResult,
     onRequestExitGame,
+    onCellSelect,
+    boardCells,
+    matchWinner,
+    gameMode,
+    activeTurn,
   ]);
 
   const isIntro = showClapper;
@@ -269,7 +302,7 @@ export function GameView(props: GameViewProps) {
           onPhaseChange={setIntroPhase}
           isMuted={props.muted}
           skippable={process.env.NEXT_PUBLIC_APP_TARGET === "web"}
-          skipLabel={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (isEn ? "Tap to skip" : "Atlamak için dokun") : ""}
+          skipLabel={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (isEn ? "Press Enter or click to skip" : "Atlamak için tıkla veya Enter'a bas") : ""}
         />
       )}
 
@@ -539,7 +572,7 @@ export function GameView(props: GameViewProps) {
           <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-[11px] text-[#8A8F9A]">
             <p>{isEn ? "Click any clue header for details." : "İpucuna tıklayarak kural kartını aç."}</p>
             <p className="font-mono text-[10px] text-[#8A8F9A]/90">
-              {isEn ? "←↑↓→ move · Enter pick · ESC exit" : "←↑↓→ kare · Enter seç · ESC çık"}
+              {isEn ? "1-9 cell · ←↑↓→ · Enter · ESC" : "1-9 kare · ←↑↓→ · Enter · ESC"}
             </p>
           </div>
         </aside>
