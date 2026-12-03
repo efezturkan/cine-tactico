@@ -39,6 +39,17 @@ Foto-finişte ortalama kuralı, Ters Kadraj'ta dördüncü basamak (ikinci oyunc
 ## 4. Bot kalibrasyonu
 Zor bot yumuşatıldı (recall .96, cult .7, attack .97, defend .95, informed .92). Taktik doğruluk (600 konum): kazanan hamleyi görme Kolay %45 / Orta %87 / Zor %98; hattı kesme %36 / %76 / %95. Kazanma oranları ilk/ikinci oynayana göre çok değişir (Ters Kadraj Zor>Orta: ilk %97, ikinci %64). İnsanla doğrulanmadı. Araçlar: `analysis-bot-fairness.ts`, `sim-human-skill.ts`.
 
+## 5. Web düello: "Seçenek A" (kare yanmaz) — yalnızca web hedefi
+**Karar (Efe):** Yanlış cevap kareyi yakmaz, süre dolması kare yakmaz. Gerekçe: "Ben bilemedim, rakip bilemedi, benim aklıma geldi, o kareyi doldurmak istiyorum." Kare yakmak eğlenceyi öldürüyor; rakibin kaçırdığı kareyi doldurabilmek oyunun keyfi.
+**Kural (web, VS_BOT ve çevrimiçi düello):**
+- Yanlış/boş tur kareyi kilitlemez, aynı oyuncu aynı kareyi tekrar deneyebilir; sıra geçer.
+- Ardışık 6 başarısız tur (`MAX_CONSECUTIVE_MISSES`) maçı bitirir (`evaluateStalemateOutcome`): kare çoğunluğu kazanır, eşitse foto-finiş; 0-0 ise ikinci oyuncu (O). Ters Kadraj `evaluateReverseBoardState` ile sonuçlanır.
+- Cevaplanamaz kalan kareler, geçerli cevap kalmadığında `lockExhaustedCells` ile sahipsiz kapanır.
+- Bot, son turlarda kaçırdığı kareyi tercih etmez (`avoidCells`, `preferFresh`).
+- **Günlük (tek kişilik) değişmez:** 9 kare = 9 hak, yanlış cevap kareyi yakar.
+**Kapsam:** Bu kural şimdilik yalnızca `NEXT_PUBLIC_APP_TARGET=web` derlemesindedir. iOS (`ios-offline`, 1.0.0 ve sonraki derlemeler) klasik Deadlock kuralında kalır (Spec §Sahipsiz Hücre Emniyeti). iOS'a taşınması ayrı, bilinçli bir karardır (1.0.1 / `ios-full`); o zamana kadar `useGameSession` içindeki kapı (`process.env.NEXT_PUBLIC_APP_TARGET === "web"`) kaldırılmaz.
+Not: `validator.ts` takma ad eşleşmesi (ör. "RDJ") ve başlık çakışmasında FİLM tercihi tüm hedeflerde geçerlidir; kural değil, doğrulama iyileştirmesidir.
+
 ## Bekleyenler
 - Sonuç kartı gerekçe cümlesi (foto-finiş ortalaması) kodda (`PostGameAnalysisModal`, `decidedByFotoFinish`). Telefonda foto-finişe düşen bir maçta görülmedi. Yeniden yazma.
 - "Nasıl oynanır" hâlâ yalnızca klasik çizgiyi öğretiyor. Ayrı açık: Ters Kadraj / Konsept ipucu klaket açıkken basılıyor, klaket ekranı kapattığı için okunmadan `görüldü` oluyor. Ayrıntı `docs/roadmap/STATUS.md` Bölüm 8.

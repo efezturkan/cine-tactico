@@ -75,6 +75,7 @@ CineXOX, Letterboxd gibi sinema günlüğü ve film keşif ürünlerinin yerine 
 - **Yanlış cevap:** Hücre boş kalır ve sıra rakibe geçer. Yanlış cevap verilen hücre rakibe devredilmez; ancak yanlış yapan oyuncunun o hücredeki **deneme hakkı tükenir** (`attempts[player] = true`).
 - **Zaman Aşımı (Shot-Clock Timeout):** 15 saniye dolduğunda geçerli hamle yapılmamışsa, bu durum 1 yanlış deneme hakkı olarak sayılır ve sıra rakibe geçer.
 - **Sahipsiz Hücre Emniyeti (Deadlock Prevention):** Her hücre için her iki oyuncunun da sırayla 1'er kez cevap deneme hakkı vardır. İki oyuncu da aynı hücrede yanlış cevap verirse veya süresini tüketirse, o hücre **SONUÇLANDIRILMIŞ VE SAHİPSİZ / KİLİTLİ (`LOCKED_NEUTRAL`)** olarak işaretlenir. Hücre karartılır, asma kilit simgesi alır ve o maç için kapatılır. Böylece sonsuz döngü engellenir.
+  - **Web istisnası (Seçenek A):** Web düellosunda yanlış cevap/süre aşımı kareyi yakmaz; 6 ardışık başarısız tur maçı kare çoğunluğuyla bitirir. Yalnızca web hedefi; iOS bu maddenin yukarıdaki halinde kalır. Ayrıntı: `docs/product/RULE_DECISIONS.md` §5.
 - **Film Tekrar Kullanım Yasağı:** Bir maç boyunca herhangi bir hücrede kullanılmış bir film, başka bir hücrede tekrar kullanılamaz; girilirse hatalı hamle sayılır.
 
 ### Kazanma Koşulu
