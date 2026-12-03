@@ -78,6 +78,7 @@ export interface LobbyPanelProps {
   onlineAvailable: boolean;
   loadingRooms?: boolean;
   onExit?: () => void;
+  onPlayBot?: () => void;
 }
 
 /**
@@ -96,6 +97,7 @@ export function LobbyPanel({
   onlineAvailable,
   loadingRooms = false,
   onExit,
+  onPlayBot,
 }: LobbyPanelProps) {
   const [quickMode, setQuickMode] = useState<RoomMode>("CLASSIC");
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
@@ -363,13 +365,23 @@ export function LobbyPanel({
           </div>
 
           {!onlineAvailable ? (
-            <div className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center">
+            <div className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <p className="text-xs sm:text-sm text-[#8A8F9A] leading-snug">
                 {t(
-                  "Online salona şu an ulaşılamıyor — Gişe'den botla hemen oynayabilirsin.",
-                  "Online rooms are currently unreachable — you can play vs Bot from Box Office."
+                  "Online salona şu an ulaşılamıyor — botla hemen düello açabilirsin.",
+                  "Online rooms are currently unreachable — jump straight into a bot duel."
                 )}
               </p>
+              {onPlayBot && (
+                <Button
+                  variant="secondary"
+                  onClick={onPlayBot}
+                  data-testid="online-play-bot"
+                  className="shrink-0 whitespace-nowrap"
+                >
+                  {t("Botla Oyna", "Play vs Bot")}
+                </Button>
+              )}
             </div>
           ) : loadingRooms ? (
             <p className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
@@ -464,6 +476,7 @@ interface Props {
   onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
   onJoin: (code: string) => void;
   onExit: () => void;
+  onPlayBot?: () => void;
   desktopNav?: React.ReactNode;
   mobileBottomNav?: React.ReactNode;
 }
@@ -542,6 +555,7 @@ export function OnlineLobby(p: Props) {
           rooms={rooms}
           onlineAvailable={onlineAvailable}
           loadingRooms={loadingRooms}
+          onPlayBot={p.onPlayBot}
           onExit={p.desktopNav || p.mobileBottomNav ? undefined : p.onExit}
         />
       </main>

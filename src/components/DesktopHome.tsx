@@ -93,7 +93,12 @@ function DesktopHomeImpl({
   // Online sunucu sağlığını kontrol et; 503 veya çevrimdışında otomatik Bot'a düş
   useEffect(() => {
     let dead = false;
+    const mql =
+      typeof window !== "undefined" && window.matchMedia
+        ? window.matchMedia("(min-width: 1024px)")
+        : null;
     const check = () => {
+      if (mql && !mql.matches) return;
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         if (!dead) {
           setOnlineAvailable(false);
@@ -115,12 +120,14 @@ function DesktopHomeImpl({
         });
     };
     const onOffline = () => {
+      if (mql && !mql.matches) return;
       if (!dead) {
         setOnlineAvailable(false);
         setPlaySource("offline");
       }
     };
     const onOnline = () => {
+      if (mql && !mql.matches) return;
       if (!dead) {
         setOnlineAvailable(true);
         check();
@@ -128,12 +135,14 @@ function DesktopHomeImpl({
     };
     check();
     const timer = setInterval(check, POLL_LOBBY_MS);
+    mql?.addEventListener?.("change", check);
     document.addEventListener("visibilitychange", check);
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
     return () => {
       dead = true;
       clearInterval(timer);
+      mql?.removeEventListener?.("change", check);
       document.removeEventListener("visibilitychange", check);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);

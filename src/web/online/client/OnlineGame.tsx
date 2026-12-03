@@ -409,6 +409,7 @@ export function OnlineGame(props: Props) {
         onCreate={(cfg, pub) => setIntent({ kind: "create", cfg, pub })}
         onJoin={(code) => setIntent({ kind: "join", code })}
         onExit={props.onExit}
+        onPlayBot={props.onPlayBot}
         desktopNav={props.desktopNav}
         mobileBottomNav={props.mobileBottomNav}
       />

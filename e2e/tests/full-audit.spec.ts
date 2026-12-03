@@ -227,9 +227,11 @@ test("Masaüstü 1440x900: BottomNav gizli, sağ bilgi paneli, ok tuşları, ESC
   const focusedCell2 = await page.evaluate(() => document.activeElement?.getAttribute("data-board-cell"));
   expect(focusedCell2).toBe("4");
 
-  // 1-9 rakamları masaüstünde kare aramasını açar, ESC kapatır
+  // 1-9 rakamları masaüstünde kare aramasını açar; arama metni doluyken bile ESC kapatır
   await page.keyboard.press("5");
-  await expect(page.locator('[role="dialog"] input[type="text"]')).toBeVisible();
+  const searchInput = page.locator('[role="dialog"] input[type="text"]');
+  await expect(searchInput).toBeVisible();
+  await searchInput.fill("Inception");
   await page.keyboard.press("Escape");
   await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 });

@@ -156,9 +156,11 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
 
           <Button
             variant="icon"
+            data-dialog-close="true"
             onClick={onClose}
             className="shrink-0"
             title={dict.common.close}
+            aria-label={dict.common.close}
           >
             <X className="w-4 h-4" />
           </Button>
@@ -207,7 +209,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
             {query && (
               <button
                 type="button"
-                aria-label={dict.common.close}
+                aria-label={isEn ? "Clear search" : "Aramayı temizle"}
                 onClick={() => setQuery("")}
                 className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
               >
