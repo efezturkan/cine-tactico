@@ -31,7 +31,12 @@ async function goOnline(page: Page) {
 }
 async function goQuick(page: Page) {
   await goOnline(page);
-  await page.getByTestId("online-quick").click();
+  const quick = page.getByTestId("online-quick");
+  if (await quick.isVisible().catch(() => false)) {
+    await quick.click();
+  } else {
+    await page.getByTestId("desktop-start-duel-btn").click();
+  }
 }
 
 test("iki misafir giriş yapmadan eşleşir ve aynı maçı görür", async ({ browser }) => {

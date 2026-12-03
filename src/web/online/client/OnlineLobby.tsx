@@ -77,12 +77,12 @@ export interface LobbyPanelProps {
   onlineAvailable: boolean;
   loadingRooms?: boolean;
   onExit?: () => void;
-  secondaryQuickOnDesktop?: boolean;
+  hideQuickOnDesktop?: boolean;
 }
 
 /**
  * Standart web trivia lobi paneli:
- * takma ad çubuğu, Hızlı Eşleşme, Özel Oda Kur / Oda Koduyla Katıl, taranabilir Açık Odalar tablosu.
+ * takma ad çubuğu, Hızlı Eşleşme (mobilde; masaüstünde ana sahnede), Özel Oda Kur / Oda Koduyla Katıl, Açık Odalar tablosu.
  */
 export function LobbyPanel({
   isEn,
@@ -95,7 +95,7 @@ export function LobbyPanel({
   onlineAvailable,
   loadingRooms = false,
   onExit,
-  secondaryQuickOnDesktop = false,
+  hideQuickOnDesktop = false,
 }: LobbyPanelProps) {
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
   const [creating, setCreating] = useState(false);
@@ -117,7 +117,16 @@ export function LobbyPanel({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
         <div className="min-w-0">
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <h2 className="font-serif text-lg font-bold text-[#F1EEE7] whitespace-nowrap">{t("Online Lobi", "Online Lobby")}</h2>
+            <h2 className="font-serif text-lg font-bold text-[#F1EEE7] whitespace-nowrap">
+              {hideQuickOnDesktop ? (
+                <>
+                  <span className="lg:hidden">{t("Online Lobi", "Online Lobby")}</span>
+                  <span className="hidden lg:inline">{t("Özel & Açık Odalar", "Private & Open Rooms")}</span>
+                </>
+              ) : (
+                t("Online Lobi", "Online Lobby")
+              )}
+            </h2>
             <span
               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${
                 onlineAvailable
@@ -129,7 +138,16 @@ export function LobbyPanel({
               {onlineAvailable ? t("Çevrimiçi", "Online") : t("Çevrimdışı", "Offline")}
             </span>
           </div>
-          <p className="text-xs text-[#8A8F9A] mt-0.5">{t("Hesapsız misafir eşleşme", "Guest play, no account needed")}</p>
+          <p className="text-xs text-[#8A8F9A] mt-0.5">
+            {hideQuickOnDesktop ? (
+              <>
+                <span className="lg:hidden">{t("Hesapsız misafir eşleşme", "Guest play, no account needed")}</span>
+                <span className="hidden lg:inline">{t("Arkadaşınla oyna veya açık odaya katıl", "Play with a friend or join an open room")}</span>
+              </>
+            ) : (
+              t("Hesapsız misafir eşleşme", "Guest play, no account needed")
+            )}
+          </p>
         </div>
 
         <div className="flex items-center gap-1.5 sm:max-w-[228px] w-full">
@@ -171,20 +189,18 @@ export function LobbyPanel({
         </div>
       </div>
 
-      {/* Hızlı Eşleşme + Özel Oda Kur */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {/* Hızlı Eşleşme (yalnızca mobil/bağımsız lobi) + Özel Oda Kur */}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 ${hideQuickOnDesktop ? "lg:grid-cols-1" : ""}`}>
         <button
           type="button"
           onClick={onQuick}
           disabled={!onlineAvailable}
           data-testid="online-quick"
-          className={`min-h-[44px] lg:h-10 px-4 rounded-lg disabled:opacity-45 disabled:pointer-events-none font-semibold text-sm inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-            secondaryQuickOnDesktop
-              ? "bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] lg:bg-[#181B22] lg:hover:bg-[#1f232c] lg:border lg:border-[#D9A441]/50 lg:text-[#F1EEE7]"
-              : "bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12]"
+          className={`min-h-[44px] lg:h-10 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] disabled:opacity-45 disabled:pointer-events-none text-[#0B0D12] font-semibold text-sm inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+            hideQuickOnDesktop ? "lg:hidden" : ""
           }`}
         >
-          <Zap className={`w-4 h-4 fill-current ${secondaryQuickOnDesktop ? "lg:text-[#D9A441]" : ""}`} />
+          <Zap className="w-4 h-4 fill-current" />
           <span>{t("Hızlı Eşleşme", "Quick Match")}</span>
         </button>
 

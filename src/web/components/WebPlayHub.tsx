@@ -15,9 +15,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import type { GameBoard } from "@/core/types";
 import type { UserProfile } from "@/types/profile";
-import { getDailyBoardForDate } from "@/data/boards";
 import { audio } from "@/utils/audio";
 import { getDailyEditionNumber, getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { loadDailyResult, type StoredDailyResult } from "@/utils/dailyResult";
@@ -33,6 +31,179 @@ import { WebFooter } from "./WebFooter";
 import { WebTopNav } from "./WebTopNav";
 
 export type HubMode = "CLASSIC" | "REVERSE_CAST";
+
+interface ShowcaseScene {
+  tagTr: string;
+  tagEn: string;
+  colsTr: [string, string, string];
+  colsEn: [string, string, string];
+  rowsTr: [string, string, string];
+  rowsEn: [string, string, string];
+  /** Sıralı canlı vitrin kareleri: 0..8 indekslerinde X / O veya odaklanan hedef */
+  steps: { x: number[]; o: number[]; focus: number }[];
+}
+
+const CLASSIC_SCENES: ShowcaseScene[] = [
+  {
+    tagTr: "AUTEUR × TÜR",
+    tagEn: "AUTEUR × GENRE",
+    colsTr: ["Bilim Kurgu", "Gerilim", "Oscar"],
+    colsEn: ["Sci-Fi", "Thriller", "Oscar"],
+    rowsTr: ["C. Nolan", "R. De Niro", "M. Scorsese"],
+    rowsEn: ["C. Nolan", "R. De Niro", "M. Scorsese"],
+    steps: [
+      { x: [0, 4], o: [2], focus: 8 },
+      { x: [0, 4, 8], o: [2, 6], focus: 1 },
+      { x: [0, 4, 8], o: [2, 6, 3], focus: 5 },
+    ],
+  },
+  {
+    tagTr: "KÜLT × YILDIZ",
+    tagEn: "CULT × STAR",
+    colsTr: ["2000+", "Suç", "Gişe"],
+    colsEn: ["2000+", "Crime", "Blockbuster"],
+    rowsTr: ["L. DiCaprio", "Q. Tarantino", "C. Bale"],
+    rowsEn: ["L. DiCaprio", "Q. Tarantino", "C. Bale"],
+    steps: [
+      { x: [1, 4], o: [0], focus: 7 },
+      { x: [1, 4, 7], o: [0, 6], focus: 2 },
+      { x: [1, 4, 7], o: [0, 6, 8], focus: 3 },
+    ],
+  },
+];
+
+const REVERSE_SCENE: ShowcaseScene = {
+  tagTr: "FİLM × FİLM → ORTAK OYUNCU",
+  tagEn: "FILM × FILM → SHARED ACTOR",
+  colsTr: ["Inception", "Oppenheimer", "Dune"],
+  colsEn: ["Inception", "Oppenheimer", "Dune"],
+  rowsTr: ["Interstellar", "Shutter Island", "Tenet"],
+  rowsEn: ["Interstellar", "Shutter Island", "Tenet"],
+  steps: [
+    { x: [3], o: [1], focus: 4 },
+    { x: [3, 4], o: [1, 8], focus: 6 },
+    { x: [3, 4, 6], o: [1, 8, 2], focus: 0 },
+  ],
+};
+
+/** Yalnızca masaüstü ana sahne vitrini: seçili moda göre spoiler'sız canlı 3×3 örnek kadraj döndürür. */
+function LiveStagePreview({ mode, isEn }: { mode: HubMode; isEn: boolean }) {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    setTick(0);
+    if (typeof window === "undefined") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      setTick((prev) => (prev + 1) % 6);
+    }, 2400);
+    return () => clearInterval(id);
+  }, [mode]);
+
+  const scene =
+    mode === "REVERSE_CAST"
+      ? REVERSE_SCENE
+      : CLASSIC_SCENES[Math.floor(tick / 3) % CLASSIC_SCENES.length];
+  const step = scene.steps[tick % scene.steps.length];
+  const cols = isEn ? scene.colsEn : scene.colsTr;
+  const rows = isEn ? scene.rowsEn : scene.rowsTr;
+  const focusRow = Math.floor(step.focus / 3);
+  const focusCol = step.focus % 3;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="hidden lg:block rounded-xl border border-[#D9A441]/25 bg-gradient-to-b from-[#0E1118] to-[#080A0F] p-3 shadow-[inset_0_1px_0_rgba(217,164,65,0.12)]"
+    >
+      <div className="flex items-center justify-between gap-2 mb-2 px-0.5">
+        <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#D9A441]/90">
+          {isEn ? scene.tagEn : scene.tagTr}
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#8A8F9A]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#D9A441] animate-pulse motion-reduce:animate-none" />
+          {isEn ? "LIVE PREVIEW · 12S" : "CANLI SAHNE · 12 SN"}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,0.92fr)_repeat(3,minmax(0,1fr))] gap-1.5 items-stretch">
+        <div className="flex items-center justify-center rounded-lg border border-[#D9A441]/20 bg-[#12151E] px-1.5 py-1 text-[10px] font-mono tracking-widest text-[#D9A441]/80">
+          3×3
+        </div>
+        {cols.map((label, colIdx) => {
+          const lit = colIdx === focusCol;
+          return (
+            <div
+              key={`col-${colIdx}`}
+              className={`flex items-center justify-center text-center rounded-lg border px-2 py-1 min-h-[34px] transition-colors duration-500 ${
+                lit
+                  ? "border-[#D9A441]/55 bg-[#1B202C] text-[#F7F4EC]"
+                  : "border-white/10 bg-[#151A24] text-[#C9CCD3]"
+              }`}
+            >
+              <span className="text-[11px] font-semibold leading-tight truncate">{label}</span>
+            </div>
+          );
+        })}
+
+        {rows.map((rowLabel, rowIdx) => {
+          const rowLit = rowIdx === focusRow;
+          return (
+            <React.Fragment key={`row-${rowIdx}`}>
+              <div
+                className={`flex items-center justify-center text-center rounded-lg border px-2 py-1 min-h-[46px] transition-colors duration-500 ${
+                  rowLit
+                    ? "border-[#D9A441]/55 bg-[#1B202C] text-[#F7F4EC]"
+                    : "border-white/10 bg-[#151A24] text-[#C9CCD3]"
+                }`}
+              >
+                <span className="text-[11px] font-semibold leading-tight line-clamp-2">{rowLabel}</span>
+              </div>
+              {[0, 1, 2].map((colIdx) => {
+                const idx = rowIdx * 3 + colIdx;
+                const isX = step.x.includes(idx);
+                const isO = step.o.includes(idx);
+                const isFocus = step.focus === idx;
+                return (
+                  <div
+                    key={`cell-${idx}`}
+                    className={`relative min-h-[46px] rounded-lg border flex items-center justify-center transition-all duration-500 ${
+                      isX
+                        ? "bg-gradient-to-br from-[#D9A441]/90 to-[#B68224]/90 border-[#F2C96E]/55 text-[#0B0D12]"
+                        : isO
+                        ? "bg-gradient-to-br from-[#4FA3C7]/25 to-[#2F6F8C]/35 border-[#4FA3C7]/60 text-[#7AD0F2]"
+                        : isFocus
+                        ? "bg-[#171C27] border-[#D9A441]/60 shadow-[inset_0_0_18px_rgba(217,164,65,0.14)]"
+                        : "bg-[#10141D] border-white/[0.08]"
+                    }`}
+                  >
+                    {!isX && !isO && (
+                      <>
+                        <span aria-hidden="true" className={`absolute top-1 left-1 w-1.5 h-1.5 border-t border-l ${isFocus ? "border-[#D9A441]/80" : "border-white/20"}`} />
+                        <span aria-hidden="true" className={`absolute top-1 right-1 w-1.5 h-1.5 border-t border-r ${isFocus ? "border-[#D9A441]/80" : "border-white/20"}`} />
+                        <span aria-hidden="true" className={`absolute bottom-1 left-1 w-1.5 h-1.5 border-b border-l ${isFocus ? "border-[#D9A441]/80" : "border-white/20"}`} />
+                        <span aria-hidden="true" className={`absolute bottom-1 right-1 w-1.5 h-1.5 border-b border-r ${isFocus ? "border-[#D9A441]/80" : "border-white/20"}`} />
+                      </>
+                    )}
+                    {isX ? (
+                      <span className="font-serif text-sm font-black tracking-tight">X</span>
+                    ) : isO ? (
+                      <span className="w-3.5 h-3.5 rounded-full border-2 border-[#7AD0F2]" />
+                    ) : isFocus ? (
+                      <span className="text-xs font-mono font-bold text-[#D9A441] animate-pulse motion-reduce:animate-none">+</span>
+                    ) : (
+                      <span className="text-[10px] font-mono text-white/15">•</span>
+                    )}
+                  </div>
+                );
+              })}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export interface WebPlayHubProps {
   profile: UserProfile;
@@ -65,7 +236,7 @@ function WebPlayHubImpl({
   muted,
   onToggleMute,
 }: WebPlayHubProps) {
-  const { locale, tCriterion } = useTranslation();
+  const { locale } = useTranslation();
   const isEn = locale === "en";
   const t = (tr: string, en: string) => (isEn ? en : tr);
 
@@ -73,24 +244,18 @@ function WebPlayHubImpl({
   const [onlineAvailable, setOnlineAvailable] = useState<boolean>(true);
   const [rooms, setRooms] = useState<PublicRoom[]>([]);
   const [dailyResult, setDailyResult] = useState<StoredDailyResult | null>(null);
-  const [dailyBoard, setDailyBoard] = useState<GameBoard | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showSalonLight, setShowSalonLight] = useState(false);
 
   const edition = getDailyEditionNumber();
 
-  // Bugünkü Günün Kadrajı sonucu ve spoiler'sız önizleme tahtası (hidrasyon sonrası okunur)
+  // Bugünkü Günün Kadrajı sonucu (hidrasyon sonrası okunur)
   useEffect(() => {
     const key = getGlobalDailyDateKey();
     try {
       setDailyResult(loadDailyResult(localStorage, key));
     } catch {
       setDailyResult(null);
-    }
-    try {
-      setDailyBoard(getDailyBoardForDate(key).board);
-    } catch {
-      setDailyBoard(null);
     }
   }, []);
 
@@ -239,133 +404,41 @@ function WebPlayHubImpl({
       />
 
       <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 lg:px-8 py-5 lg:py-5 flex flex-col lg:justify-center">
-        {/* 2 Kolonlu Masaüstü Sinema Sahnesi (Sağda Lobi + Sicil/Arşiv/Kurallar; Solda Vizörlü Kadraj + Tek Satır Hızlı Oyun) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] gap-5 items-start">
-          {/* SOL BLOK: Günün Kadrajı Sahnesi + Sıkılaştırılmış Hızlı Oyun Çubuğu */}
+        {/* 2 Kolonlu Masaüstü Sinema Sahnesi: Sol üst Ana Eşleşme/Maç, sol alt Kompakt Günlük; Sağ üst Oda Sistemi, sağ alt Sicil/Arşiv/Kurallar */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] gap-5 items-start">
+          {/* SOL BLOK */}
           <div className="flex flex-col gap-4 min-w-0">
-            {/* Günün Kadrajı (#N) Ana Sahne Kartı */}
+            {/* SOL ALT (masaüstünde lg:order-2; mobilde üstte kalır): Kompakt Günün Kadrajı Kartı */}
             <section
               data-testid="desktop-daily-card"
-              className="rounded-2xl border border-[#D9A441]/35 bg-[#14171D] lg:bg-gradient-to-b lg:from-[#161A22] lg:to-[#12151C] p-4 lg:p-5 flex flex-col gap-3.5"
+              className="lg:order-2 rounded-2xl border border-[#D9A441]/30 bg-[#14171D] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
               aria-label={t("Günün Kadrajı", "Daily Reel")}
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex items-center justify-center shrink-0">
-                    <Ticket className="w-4 h-4 text-[#D9A441]" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-serif text-lg lg:text-xl font-bold text-[#F1EEE7] leading-tight">
-                        {t(`Günün Kadrajı #${edition}`, `Daily Reel #${edition}`)}
-                      </h2>
-                      {dailyResult ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                          <CheckCircle2 className="w-3 h-3" />
-                          {t("Tamamlandı", "Completed")}
-                        </span>
-                      ) : (
-                        <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#D9A441]/12 text-[#D9A441] border border-[#D9A441]/30">
-                          {t("Bugünün Seçkisi", "Today's Feature")}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#8A8F9A] mt-0.5 leading-snug">
-                      {dailyResult && cult
-                        ? `${copy.title}: ${cult.score} (${dailySolvedCount}/9) · ${copy.band(cult.band)}`
-                        : t("Herkes için tek ortak 3×3 sinema kadrajı · 9 hak", "One shared 3×3 cinema board every day · 9 picks")}
-                    </p>
-                  </div>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex items-center justify-center shrink-0">
+                  <Ticket className="w-4 h-4 text-[#D9A441]" />
                 </div>
-                <span className="hidden lg:inline-flex items-center px-2 py-1 rounded-md bg-[#0B0D12] border border-white/[0.08] text-[10px] font-mono tracking-widest uppercase text-[#8A8F9A] shrink-0">
-                  {t("35MM · 9 HAK", "35MM · 9 PICKS")}
-                </span>
-              </div>
-
-              {/* YALNIZCA MASAÜSTÜ: Spoiler'sız Sinema Vizörlü Mini 3×3 Önizleme */}
-              <div
-                onClick={() => {
-                  audio.playSelect();
-                  onOpenDaily();
-                }}
-                role="presentation"
-                className="hidden lg:block rounded-xl border border-[#D9A441]/25 bg-gradient-to-b from-[#0E1118] to-[#080A0F] p-3.5 shadow-[inset_0_1px_0_rgba(217,164,65,0.12)] cursor-pointer group hover:border-[#D9A441]/55 transition-colors"
-              >
-                <div className="grid grid-cols-[minmax(0,0.92fr)_repeat(3,minmax(0,1fr))] gap-2 items-stretch">
-                  <div className="flex flex-col items-center justify-center rounded-lg border border-[#D9A441]/25 bg-[#12151E] px-1.5 py-1">
-                    <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D9A441]">
-                      #{edition}
-                    </span>
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#6F7480]">
-                      {t("KADRAJ", "REEL")}
-                    </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-serif text-base lg:text-lg font-bold text-[#F1EEE7] leading-tight">
+                      {t(`Günün Kadrajı #${edition}`, `Daily Reel #${edition}`)}
+                    </h2>
+                    {dailyResult ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <CheckCircle2 className="w-3 h-3" />
+                        {t("Tamamlandı", "Completed")}
+                      </span>
+                    ) : (
+                      <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-[#0B0D12] text-[#8A8F9A] border border-white/10">
+                        {t("Tek Şans · 9 Kare", "Solo · 9 Picks")}
+                      </span>
+                    )}
                   </div>
-                  {[0, 1, 2].map((colIdx) => {
-                    const col = dailyBoard?.cols[colIdx];
-                    const label = col ? tCriterion(col.label) : `•`;
-                    return (
-                      <div
-                        key={`col-${colIdx}`}
-                        className="flex items-center justify-center text-center rounded-lg border border-white/10 bg-[#161B25] px-2 py-1.5 min-h-[42px]"
-                      >
-                        <span className="text-[11px] font-semibold text-[#ECE9E2] leading-tight line-clamp-2">
-                          {label}
-                        </span>
-                      </div>
-                    );
-                  })}
-
-                  {[0, 1, 2].map((rowIdx) => {
-                    const row = dailyBoard?.rows[rowIdx];
-                    const rowLabel = row ? tCriterion(row.label) : `•`;
-                    return (
-                      <React.Fragment key={`row-${rowIdx}`}>
-                        <div className="flex items-center justify-center text-center rounded-lg border border-white/10 bg-[#161B25] px-2 py-1.5 min-h-[60px] xl:min-h-[66px]">
-                          <span className="text-[11px] font-semibold text-[#ECE9E2] leading-tight line-clamp-2">
-                            {rowLabel}
-                          </span>
-                        </div>
-                        {[0, 1, 2].map((colIdx) => {
-                          const cellIdx = rowIdx * 3 + colIdx;
-                          const cell = dailyResult?.cells[cellIdx];
-                          const isSolved = dailyResult ? cell?.answeredBy === "X" : false;
-                          return (
-                            <div
-                              key={`cell-${cellIdx}`}
-                              className={`relative min-h-[60px] xl:min-h-[66px] rounded-lg border flex items-center justify-center overflow-hidden transition-colors ${
-                                dailyResult
-                                  ? isSolved
-                                    ? "bg-gradient-to-br from-[#D9A441] to-[#B68224] border-[#F2C96E]/50 text-[#0B0D12]"
-                                    : "bg-[#151820] border-white/[0.07] text-[#5B606B]"
-                                  : "bg-[#10141D] border-white/[0.08] group-hover:border-[#D9A441]/35 shadow-[inset_0_0_24px_rgba(0,0,0,0.45)]"
-                              }`}
-                            >
-                              {/* 35mm Vizör Köşe Tırnakları */}
-                              {!dailyResult && (
-                                <>
-                                  <span aria-hidden="true" className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
-                                  <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
-                                  <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
-                                  <span aria-hidden="true" className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-[#D9A441]/35 group-hover:border-[#D9A441]/70 transition-colors" />
-                                </>
-                              )}
-                              {dailyResult ? (
-                                isSolved ? (
-                                  <CheckCircle2 className="w-4 h-4" />
-                                ) : (
-                                  <span className="text-xs font-mono text-white/20">—</span>
-                                )
-                              ) : (
-                                <span aria-hidden="true" className="text-xs font-mono text-[#D9A441]/35 group-hover:text-[#D9A441]/75 transition-colors">
-                                  +
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </React.Fragment>
-                    );
-                  })}
+                  <p className="text-xs text-[#8A8F9A] mt-0.5 leading-snug truncate">
+                    {dailyResult && cult
+                      ? `${copy.title}: ${cult.score} (${dailySolvedCount}/9) · ${copy.band(cult.band)}`
+                      : t("Herkes için tek ortak 3×3 günlük bulmaca", "One shared 3×3 daily cinema puzzle")}
+                  </p>
                 </div>
               </div>
 
@@ -376,11 +449,7 @@ function WebPlayHubImpl({
                   audio.playSelect();
                   onOpenDaily();
                 }}
-                className={`w-full min-h-[44px] lg:h-11 px-4 rounded-lg font-semibold text-sm inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-                  dailyResult
-                    ? "bg-[#181B22] hover:bg-[#1f232c] border border-[#D9A441]/45 text-[#D9A441]"
-                    : "bg-[#181B22] hover:bg-[#1f232c] border border-[#D9A441]/45 text-[#D9A441] lg:bg-[#D9A441] lg:hover:bg-[#e4b04e] lg:text-[#0B0D12] lg:border-transparent lg:font-bold"
-                }`}
+                className="w-full lg:w-auto lg:shrink-0 min-h-[44px] lg:min-h-[40px] lg:h-10 px-4 rounded-lg bg-[#181B22] hover:bg-[#1f232c] border border-[#D9A441]/45 text-[#D9A441] font-semibold text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
               >
                 {dailyResult ? (
                   <>
@@ -390,30 +459,47 @@ function WebPlayHubImpl({
                 ) : (
                   <>
                     <Play className="w-4 h-4 fill-current" />
-                    <span>{t("Günün Kadrajını Oyna", "Play Daily Reel")}</span>
+                    <span className="lg:hidden">{t("Hemen Oyna", "Play Now")}</span>
+                    <span className="hidden lg:inline">{t("Günün Kadrajını Çöz", "Play Daily Reel")}</span>
                   </>
                 )}
               </button>
             </section>
 
-            {/* Hızlı Oyun: Masaüstünde tek satır sıkı kontrol çubuğu, mobilde dokunma dostu dikey dizilim */}
+            {/* SOL ÜST (masaüstünde lg:order-1 — TEK MERKEZİ OYNA ALANI + CANLI 3×3 VİTRİN + TEK SARI CTA) */}
             <section
-              className="rounded-2xl border border-white/10 bg-[#14171D] p-4 flex flex-col gap-3"
+              className="lg:order-1 rounded-2xl border border-white/10 lg:border-[#D9A441]/35 bg-[#14171D] lg:bg-gradient-to-b lg:from-[#161A22] lg:to-[#12151C] p-4 lg:p-5 flex flex-col gap-3.5"
               aria-label={t("Hızlı Oyun", "Quick Play")}
             >
-              <div className="flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-1">
-                <h2 className="font-serif text-base font-bold text-[#F1EEE7] shrink-0">
-                  {t("Hızlı Oyun", "Quick Play")}
-                </h2>
-                <p className="text-xs text-[#8A8F9A] lg:truncate">{currentModeMeta.desc}</p>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-serif text-lg lg:text-xl font-bold text-[#F1EEE7] leading-tight">
+                      <span className="lg:hidden">{t("Hızlı Oyun", "Quick Play")}</span>
+                      <span className="hidden lg:inline">{currentModeMeta.title}</span>
+                    </h2>
+                    <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#D9A441]/12 text-[#D9A441] border border-[#D9A441]/30">
+                      {effectiveSource === "online"
+                        ? t("Online Eşleşme", "Online Match")
+                        : t("Çevrimdışı Bot", "Offline Bot")}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#8A8F9A] mt-0.5">{currentModeMeta.desc}</p>
+                </div>
+                <span className="hidden lg:inline-flex items-center px-2 py-1 rounded-md bg-[#0B0D12] border border-white/[0.08] text-[10px] font-mono tracking-widest uppercase text-[#8A8F9A] shrink-0">
+                  {t("12 SN TUR", "12S CLOCK")}
+                </span>
               </div>
 
-              <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
-                {/* Mod Seçici: Klasik | Ters Kadraj */}
+              {/* YALNIZCA MASAÜSTÜ: Canlı, spoiler'sız 3×3 oyun vitrini */}
+              <LiveStagePreview mode={activeMode} isEn={isEn} />
+
+              {/* Mod + Rakip Seçimi */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                 <div
                   role="radiogroup"
                   aria-label={t("Oyun modu", "Game mode")}
-                  className="grid grid-cols-2 lg:inline-flex gap-1.5 lg:gap-1 lg:p-1 lg:rounded-lg lg:bg-[#0B0D12] lg:border lg:border-white/10 shrink-0"
+                  className="grid grid-cols-2 gap-1.5 lg:p-1 lg:rounded-xl lg:bg-[#0B0D12] lg:border lg:border-white/10"
                 >
                   {modes.map((m) => {
                     const selected = m.id === activeMode;
@@ -428,10 +514,10 @@ function WebPlayHubImpl({
                           audio.playSelect();
                           onSelectMode(m.id);
                         }}
-                        className={`min-h-[44px] lg:min-h-[34px] lg:h-[34px] px-3 rounded-lg lg:rounded-md border lg:border-0 text-sm lg:text-xs font-medium whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                        className={`min-h-[44px] lg:min-h-[36px] lg:h-9 px-3 rounded-lg text-sm lg:text-xs font-medium whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                           selected
-                            ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7] lg:bg-[#181B22] lg:ring-1 lg:ring-[#D9A441]/60"
-                            : "border-white/10 bg-[#0B0D12]/60 lg:bg-transparent text-[#A5A8B0] hover:border-white/25 hover:text-[#E8E6E1]"
+                            ? "border border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7] lg:border-white/15 lg:bg-[#181B22]"
+                            : "border border-white/10 bg-[#0B0D12]/60 lg:border-0 lg:bg-transparent text-[#A5A8B0] hover:border-white/25 hover:text-[#E8E6E1]"
                         }`}
                       >
                         {m.title}
@@ -440,11 +526,10 @@ function WebPlayHubImpl({
                   })}
                 </div>
 
-                {/* Bağlantı Seçimi: Online | Bot */}
                 <div
                   role="group"
                   aria-label={t("Bağlantı seçimi", "Play target")}
-                  className="grid grid-cols-2 lg:inline-flex gap-1.5 lg:gap-1 p-1 rounded-xl lg:rounded-lg bg-[#0B0D12] border border-white/10 shrink-0"
+                  className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D12] border border-white/10"
                 >
                   <button
                     type="button"
@@ -452,14 +537,14 @@ function WebPlayHubImpl({
                     aria-pressed={effectiveSource === "online"}
                     disabled={!onlineAvailable}
                     onClick={() => setPlaySource("online")}
-                    className={`min-h-[44px] lg:min-h-[34px] lg:h-[34px] px-2.5 lg:px-3 rounded-lg lg:rounded-md text-xs sm:text-sm lg:text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                    className={`min-h-[44px] lg:min-h-[36px] lg:h-9 px-2.5 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                       effectiveSource === "online"
                         ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
                         : "text-[#8A8F9A] hover:text-[#E8E6E1]"
                     }`}
                   >
                     <Globe className="w-3.5 h-3.5 text-[#D9A441] shrink-0" />
-                    <span className="truncate">{t("Online", "Online")}</span>
+                    <span className="truncate">{t("Online Eşleşme", "Online")}</span>
                   </button>
 
                   <button
@@ -467,7 +552,7 @@ function WebPlayHubImpl({
                     data-testid="play-mode-offline"
                     aria-pressed={effectiveSource === "offline"}
                     onClick={() => setPlaySource("offline")}
-                    className={`min-h-[44px] lg:min-h-[34px] lg:h-[34px] px-2.5 lg:px-3 rounded-lg lg:rounded-md text-xs sm:text-sm lg:text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                    className={`min-h-[44px] lg:min-h-[36px] lg:h-9 px-2.5 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                       effectiveSource === "offline"
                         ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
                         : "text-[#8A8F9A] hover:text-[#E8E6E1]"
@@ -475,24 +560,9 @@ function WebPlayHubImpl({
                   >
                     <Bot className="w-3.5 h-3.5 text-[#4FA3C7] shrink-0" />
                     <span className="lg:hidden truncate">{t("Botla Oyna (Çevrimdışı)", "Play vs Bot (Offline)")}</span>
-                    <span className="hidden lg:inline">{t("Bot", "Bot")}</span>
+                    <span className="hidden lg:inline">{t("Bot (Çevrimdışı)", "Bot (Offline)")}</span>
                   </button>
                 </div>
-
-                {/* Hızlı Başlat Butonu */}
-                <button
-                  type="button"
-                  data-testid="desktop-start-duel-btn"
-                  onClick={handleQuickLaunch}
-                  className="w-full lg:w-auto lg:ml-auto min-h-[44px] lg:min-h-[40px] lg:h-10 px-5 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-bold lg:bg-[#181B22] lg:hover:bg-[#1f232c] lg:border lg:border-[#D9A441]/55 lg:text-[#F1EEE7] lg:font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
-                >
-                  <Play className="w-4 h-4 fill-current lg:text-[#D9A441]" />
-                  <span>
-                    {effectiveSource === "offline"
-                      ? t("Botla Oyna", "Play vs Bot")
-                      : t("Oyna", "Play")}
-                  </span>
-                </button>
               </div>
 
               {!onlineAvailable && (
@@ -503,10 +573,30 @@ function WebPlayHubImpl({
                   )}
                 </p>
               )}
+
+              {/* TEK BİRİNCİL SARI CTA */}
+              <button
+                type="button"
+                data-testid="desktop-start-duel-btn"
+                onClick={handleQuickLaunch}
+                className="w-full min-h-[44px] lg:h-11 px-5 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-bold text-sm tracking-wide inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              >
+                {effectiveSource === "online" ? (
+                  <>
+                    <Globe className="w-4 h-4" />
+                    <span>{t("Online Maç Bul", "Find Online Match")}</span>
+                  </>
+                ) : (
+                  <>
+                    <Bot className="w-4 h-4" />
+                    <span>{t("Botla Oyna", "Play vs Bot")}</span>
+                  </>
+                )}
+              </button>
             </section>
           </div>
 
-          {/* SAĞ BLOK: Kompakt Online Lobi + Doğrudan Altında Sicil, Arşiv & 3 Adımda Nasıl Oynanır */}
+          {/* SAĞ BLOK: Masaüstünde Yalnızca Odalar + Sicil, Arşiv & Kurallar */}
           <div className="flex flex-col gap-4 min-w-0">
             <LobbyPanel
               isEn={isEn}
@@ -517,7 +607,7 @@ function WebPlayHubImpl({
               onJoin={(code) => onStartOnline({ kind: "join", code })}
               rooms={rooms}
               onlineAvailable={onlineAvailable}
-              secondaryQuickOnDesktop
+              hideQuickOnDesktop
             />
 
             {/* YALNIZCA MASAÜSTÜ (lg+): Sinefil Sicilin + Hızlı Arşiv Yan Yana */}
