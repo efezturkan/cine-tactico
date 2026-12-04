@@ -122,8 +122,8 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
   assert(
     homeScreen.includes('process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online"') &&
       homeScreen.includes("mobile-play-mode-online") &&
-      bottomNav.includes('"Odalar"'),
-    "Mobil web Online-First (RAKİP BUL varsayılan) ve alt sekme Odalar; iOS hedefinde izole"
+      bottomNav.includes('"Salonlar"'),
+    "Mobil web Online-First (RAKİP BUL varsayılan) ve alt sekme Salonlar; iOS hedefinde izole"
   );
 }
 
