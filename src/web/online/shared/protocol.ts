@@ -6,6 +6,7 @@
 import type { GameBoard } from "@/core";
 
 export type OnlineMode = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
+export type QuickQueueMode = OnlineMode | "RANDOM";
 /** Oda ayarı: yalnızca üç seçenek (mod, zorluk şeridi, hamle süresi). */
 export type RoomMode = "CLASSIC" | "REVERSE_CAST";
 /** Zorluk şeridi: Popüler Gişe = CAYLAK, Festival = SEYIRCI, Arşiv = SINEFIL. Ters Kadrajda şerit yoktur. */

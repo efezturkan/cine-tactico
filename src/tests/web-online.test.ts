@@ -395,6 +395,32 @@ async function main() {
     };
     const err503 = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.8.0.10" }, body: JSON.stringify({ pid: hA, name: "A", mode: "CLASSIC" }) }), brokenStore, 10_000_000);
     assert(err503.status === 503 && ((await err503.json()) as any).error === "busy", "Redis hatası/kotada 503 busy döner");
+
+    // Rastgele (RANDOM) online havuz birleştirme testleri
+    const poolStore = memoryStore();
+    const rP1 = "d1".repeat(16), rP2 = "d2".repeat(16), rP3 = "d3".repeat(16), rP4 = "d4".repeat(16), rP5 = "d5".repeat(16), rP6 = "d6".repeat(16);
+    const revWait = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.1" }, body: JSON.stringify({ pid: rP1, name: "RevWait", mode: "REVERSE_CAST" }) }), poolStore, 12_000_000);
+    assert(((await revWait.json()) as any).status === "waiting", "RANDOM havuz testi: REVERSE_CAST bekler");
+    const randPairRev = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.2" }, body: JSON.stringify({ pid: rP2, name: "RandJoin", mode: "RANDOM" }) }), poolStore, 12_000_000);
+    const randPairRevBody = (await randPairRev.json()) as any;
+    assert(randPairRevBody.status === "matched", "RANDOM oyuncu bekleyen REVERSE_CAST oyuncusuyla eşleşir");
+    const mRev = (await (await handle(new Request(`http://x/api/online?op=match&id=${randPairRevBody.matchId}`, { headers: { "x-forwarded-for": "10.9.0.2", "x-player-id": rP2 } }), poolStore, 12_000_000)).json()) as PublicMatch;
+    assert(mRev.mode === "REVERSE_CAST", "RANDOM + REVERSE_CAST eşleşmesi REVERSE_CAST modunda açılır");
+
+    const randWait = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.3" }, body: JSON.stringify({ pid: rP3, name: "RandWait", mode: "RANDOM" }) }), poolStore, 12_000_001);
+    assert(((await randWait.json()) as any).status === "waiting", "RANDOM bekleyen sıraya girer");
+    const specPairRand = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.4" }, body: JSON.stringify({ pid: rP4, name: "SpecJoin", mode: "CLASSIC" }) }), poolStore, 12_000_001);
+    const specPairBody = (await specPairRand.json()) as any;
+    assert(specPairBody.status === "matched", "CLASSIC oyuncu bekleyen RANDOM oyuncusuyla eşleşir");
+    const mCls = (await (await handle(new Request(`http://x/api/online?op=match&id=${specPairBody.matchId}`, { headers: { "x-forwarded-for": "10.9.0.4", "x-player-id": rP4 } }), poolStore, 12_000_001)).json()) as PublicMatch;
+    assert(mCls.mode === "CLASSIC", "CLASSIC + RANDOM eşleşmesi CLASSIC modunda açılır");
+
+    await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.5" }, body: JSON.stringify({ pid: rP5, name: "RandA", mode: "RANDOM" }) }), poolStore, 12_000_002);
+    const r2r = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.9.0.6" }, body: JSON.stringify({ pid: rP6, name: "RandB", mode: "RANDOM" }) }), poolStore, 12_000_002);
+    const r2rBody = (await r2r.json()) as any;
+    assert(r2rBody.status === "matched", "RANDOM + RANDOM eşleşir");
+    const mR2R = (await (await handle(new Request(`http://x/api/online?op=match&id=${r2rBody.matchId}`, { headers: { "x-forwarded-for": "10.9.0.6", "x-player-id": rP6 } }), poolStore, 12_000_002)).json()) as PublicMatch;
+    assert(["CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"].includes(mR2R.mode), "RANDOM + RANDOM geçerli bir modla açılır");
   }
 
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);

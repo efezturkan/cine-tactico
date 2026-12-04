@@ -14,6 +14,9 @@ interface ClapperCountdownProps {
   /** Yalnızca web: dokunma/tıklama/tuş klaketi hemen bitirir. iOS 1.0.0'da kapalı (atlanamaz akış korunur). */
   skippable?: boolean;
   skipLabel?: string;
+  /** Klaket sırasında 12 sn saat başlamadan önce seçilen modu ve 1 satırlık kuralı net gösterir. */
+  modeBadge?: string;
+  modeHint?: string;
 }
 
 export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
@@ -23,6 +26,8 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
   onPhaseChange,
   skippable = false,
   skipLabel = "",
+  modeBadge,
+  modeHint,
 }) => {
   const [isLetterboxOpen, setIsLetterboxOpen] = useState<boolean>(true);
   const isCompletedRef = useRef<boolean>(false);
@@ -186,6 +191,21 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
           touchAction: "none",
         }}
       >
+        {modeBadge && (
+          <div
+            data-testid="clapper-mode-banner"
+            className="pointer-events-none absolute top-[max(1.6rem,calc(env(safe-area-inset-top)+0.9rem))] left-4 right-4 mx-auto max-w-sm rounded-2xl border border-[#D9A441]/45 bg-[#14171D]/95 px-4 py-2.5 text-center shadow-2xl"
+          >
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider text-[#D9A441] bg-[#D9A441]/15 border border-[#D9A441]/30">
+              {modeBadge}
+            </span>
+            {modeHint && (
+              <p className="mt-1 text-xs sm:text-[13px] font-medium text-[#F1EEE7] leading-snug">
+                {modeHint}
+              </p>
+            )}
+          </div>
+        )}
         {skippable && (
           <span className="hidden lg:block absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center text-xs tracking-widest uppercase text-[#E8E6E1]/60">
             {skipLabel}

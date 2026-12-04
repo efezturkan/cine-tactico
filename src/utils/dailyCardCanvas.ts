@@ -70,9 +70,10 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   }
 
   // 3. Orta Bilet Kartı (perforasyon çentikli)
+  const isStory = opts.aspect === "story";
   const cardX = 96;
   const cardW = width - 192;
-  const cardY = opts.aspect === "story" ? 180 : 88;
+  const cardY = isStory ? 180 : 72;
   const cardH = height - cardY * 2;
 
   ctx.fillStyle = "#14171D";
@@ -83,7 +84,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   ctx.stroke();
 
   // Sol & sağ bilet çentikleri
-  const notchY = cardY + cardH * 0.72;
+  const notchY = cardY + cardH * (isStory ? 0.74 : 0.78);
   ctx.fillStyle = "#0B0D12";
   ctx.beginPath();
   ctx.arc(cardX, notchY, 24, 0, Math.PI * 2);
@@ -104,34 +105,36 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
 
   const isEn = opts.locale === "en";
   const cx = width / 2;
-  let y = cardY + (opts.aspect === "story" ? 120 : 72);
+  const maxTextW = cardW - 80;
+  let y = cardY + (isStory ? 116 : 64);
 
   // 4. Bilet rozeti + CROSS·CUT başlık
   ctx.fillStyle = "#D9A441";
-  ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.font = `700 ${isStory ? 24 : 22}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.textAlign = "center";
   ctx.fillText(
     `${isEn ? "DAILY REEL" : "GÜNÜN KADRAJI"} · NO.${opts.edition}`,
     cx,
-    y
+    y,
+    maxTextW
   );
 
-  y += opts.aspect === "story" ? 78 : 58;
+  y += isStory ? 78 : 56;
   ctx.fillStyle = "#F1EEE7";
-  ctx.font = "700 62px Georgia, 'Times New Roman', serif";
-  ctx.fillText("CROSS · CUT", cx, y);
+  ctx.font = `700 ${isStory ? 62 : 54}px Georgia, 'Times New Roman', serif`;
+  ctx.fillText("CROSS · CUT", cx, y, maxTextW);
 
-  y += opts.aspect === "story" ? 66 : 50;
+  y += isStory ? 66 : 48;
   ctx.fillStyle = "#D9A441";
-  ctx.font = "700 42px Georgia, 'Times New Roman', serif";
-  ctx.fillText(opts.headline, cx, y);
+  ctx.font = `700 ${isStory ? 42 : 34}px Georgia, 'Times New Roman', serif`;
+  ctx.fillText(opts.headline, cx, y, maxTextW);
 
   // 5. 3x3 Spoiler-free ızgara
-  const tile = opts.aspect === "story" ? 172 : 112;
-  const gap = opts.aspect === "story" ? 22 : 14;
+  const tile = isStory ? 172 : 108;
+  const gap = isStory ? 22 : 14;
   const gridSize = tile * 3 + gap * 2;
   const gx = cx - gridSize / 2;
-  const gy = y + (opts.aspect === "story" ? 96 : 44);
+  const gy = y + (isStory ? 88 : 38);
 
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
@@ -175,28 +178,31 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
     }
   }
 
-  // 6. Skor & Seri satırı (notch üstünde)
-  const scoreY = notchY - (opts.aspect === "story" ? 86 : 46);
+  // 6. Skor & Seri satırı (ızgara altı ile çentik çizgisi arasında ortalı)
+  const gridBottom = gy + gridSize;
+  const scoreY = Math.round((gridBottom + notchY) / 2) + 12;
   ctx.fillStyle = "#E8E6E1";
-  ctx.font = "700 40px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.font = `700 ${isStory ? 40 : 34}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.fillText(
     `${opts.mine}/9 ${isEn ? "FRAMES" : "KARE"}   ·   ${isEn ? "STREAK" : "SERİ"} ${opts.streak}`,
     cx,
-    scoreY
+    scoreY,
+    maxTextW
   );
 
   // 7. Alt bilgi & kanonik bağlantı
-  const footY = notchY + (opts.aspect === "story" ? 130 : 72);
+  const footY = notchY + (isStory ? 118 : 66);
   ctx.fillStyle = "#8A8F9A";
-  ctx.font = "600 24px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.font = `600 ${isStory ? 24 : 22}px -apple-system, BlinkMacSystemFont, sans-serif`;
   ctx.fillText(
     isEn ? "Spoiler-free 35mm cinema reel" : "Spoiler içermeyen 35mm sinema bileti",
     cx,
-    footY
+    footY,
+    maxTextW
   );
   ctx.fillStyle = "#D9A441";
-  ctx.font = "700 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText(opts.shareUrl.replace(/^https?:\/\//, ""), cx, footY + 46);
+  ctx.font = `700 ${isStory ? 22 : 20}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.fillText(opts.shareUrl.replace(/^https?:\/\//, ""), cx, footY + (isStory ? 46 : 40), maxTextW);
 
   const dataUrl = canvas.toDataURL("image/png");
   const base64 = dataUrl.split(",")[1] || "";

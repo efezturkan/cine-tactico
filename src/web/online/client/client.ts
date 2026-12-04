@@ -1,5 +1,5 @@
 "use client";
-import type { JoinResponse, MoveResponse, OnlineMode, PublicMatch, PublicRoom, RoomSettings } from "../shared/protocol";
+import type { JoinResponse, MoveResponse, PublicMatch, PublicRoom, QuickQueueMode, RoomSettings } from "../shared/protocol";
 import { ensureSession } from "../../identity/client/identityClient";
 
 const API_BASE = "";
@@ -28,7 +28,7 @@ async function call<T>(op: string, init?: { body?: Record<string, unknown>; quer
 
 export const online = {
   ping: () => call<{ ok: boolean; now: number }>("ping"),
-  join: async (_name: string, mode: OnlineMode) => {
+  join: async (_name: string, mode: QuickQueueMode) => {
     await ensureSession();
     return call<JoinResponse>("join", { body: { mode } });
   },

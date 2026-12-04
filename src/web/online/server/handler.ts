@@ -14,7 +14,7 @@ import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeout
 import { cleanNick } from "../shared/nicknames";
 import {
   MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS,
-  OnlineMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, Limits, Side, JoinResponse, MoveResponse,
+  OnlineMode, QuickQueueMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
 import { buildClearCookie, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
@@ -48,6 +48,8 @@ function randomHex(bytesLen: number): string {
 
 const validPid = (p: unknown): p is string => typeof p === "string" && /^[a-f0-9]{32,64}$/.test(p);
 const validMode = (m: unknown): m is OnlineMode => m === "CLASSIC" || m === "CINE_CONCEPT" || m === "REVERSE_CAST";
+const validQuickMode = (m: unknown): m is QuickQueueMode => m === "RANDOM" || validMode(m);
+const RANDOM_POOL_MODES: OnlineMode[] = ["CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"];
 const LANE_DIFFICULTY: Record<Lane, "EASY" | "MEDIUM" | "HARD"> = { CAYLAK: "EASY", SEYIRCI: "MEDIUM", SINEFIL: "HARD" };
 /** Oda ayarı beyaz liste: bilinmeyen değer varsayılana düşer, istemciye güvenilmez. */
 function cleanSettings(b: Record<string, unknown>): RoomSettings {
@@ -126,30 +128,53 @@ async function startMatch(store: Store, limits: Limits, now: number, args: Omit<
   return id;
 }
 
-/** Sırada bekleyen biri varsa eşleştirir. `null` = bekleyen yok, "day-full" = günlük kontenjan doldu. */
-async function tryPair(store: Store, limits: Limits, mode: OnlineMode, me: Ticket, now: number): Promise<string | null | "day-full"> {
+async function tryPairFromQueue(
+  store: Store,
+  limits: Limits,
+  queueKey: string,
+  matchMode: OnlineMode,
+  me: Ticket,
+  now: number
+): Promise<string | null | "day-full"> {
   for (let i = 0; i < 64; i++) {
-    const raw = await store.lpop(`q:${mode}`);
+    const raw = await store.lpop(queueKey);
     if (!raw) return null;
     let t: Ticket;
     try { t = JSON.parse(raw) as Ticket; } catch { continue; }
     if (!t || t.h === me.h) continue;
     if (!(await store.get(`hb:${t.h}`))) continue; // koptu
     if (await store.get(`ticket:${t.h}`)) continue; // zaten eşleşmiş
-    const { board } = getBoardForMode(mode);
+    const { board } = getBoardForMode(matchMode);
     const id = await startMatch(store, limits, now, {
-      mode,
+      mode: matchMode,
       queueType: "quick",
       board,
       x: { name: t.name, authHash: t.h, playerId: t.playerId },
       o: { name: me.name, authHash: me.h, playerId: me.playerId },
     });
-    if (!id) { await store.rpush(`q:${mode}`, raw, QUEUE_TTL_S * 4, 64); return "day-full"; }
+    if (!id) { await store.rpush(queueKey, raw, QUEUE_TTL_S * 4, 64); return "day-full"; }
     await store.set(`ticket:${t.h}`, id, 120);
     await store.set(`ticket:${me.h}`, id, 120);
     return id;
   }
   return null;
+}
+
+/** Sırada bekleyen biri varsa eşleştirir; RANDOM kuyruğu belirli modlarla havuz paylaşır. */
+async function tryPair(store: Store, limits: Limits, mode: QuickQueueMode, me: Ticket, now: number): Promise<string | null | "day-full"> {
+  if (mode === "RANDOM") {
+    const startIdx = Math.abs(Math.floor(now)) % RANDOM_POOL_MODES.length;
+    for (let k = 0; k < RANDOM_POOL_MODES.length; k++) {
+      const m = RANDOM_POOL_MODES[(startIdx + k) % RANDOM_POOL_MODES.length];
+      const f = await tryPairFromQueue(store, limits, `q:${m}`, m, me, now);
+      if (f !== null) return f;
+    }
+    const picked = RANDOM_POOL_MODES[Math.floor(Math.random() * RANDOM_POOL_MODES.length)];
+    return tryPairFromQueue(store, limits, "q:RANDOM", picked, me, now);
+  }
+  const direct = await tryPairFromQueue(store, limits, `q:${mode}`, mode, me, now);
+  if (direct !== null) return direct;
+  return tryPairFromQueue(store, limits, "q:RANDOM", mode, me, now);
 }
 
 /** Bilinen yapay zekâ/kazıma istemcileri API'ye giremez (tarayıcı oyuncuları etkilenmez). */
@@ -298,7 +323,7 @@ export async function handle(
   try {
     if (op === "join") {
       const mode = body.mode;
-      if (!validMode(mode)) return json({ error: "mode" }, 400);
+      if (!validQuickMode(mode)) return json({ error: "mode" }, 400);
       if (!allow(`join:${ip}`, 12, 60_000, now)) return json({ error: "rate" }, 429);
       const me: Ticket = { h, name: resolvedName(), ts: now, playerId };
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);

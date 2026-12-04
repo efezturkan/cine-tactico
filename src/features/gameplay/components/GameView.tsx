@@ -324,6 +324,24 @@ export function GameView(props: GameViewProps) {
           isMuted={props.muted}
           skippable={process.env.NEXT_PUBLIC_APP_TARGET === "web"}
           skipLabel={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (isEn ? "Press Enter or click to skip" : "Atlamak için tıkla veya Enter'a bas") : ""}
+          modeBadge={
+            props.mode === "DAILY_SOLO"
+              ? dict.home.dailyBoardTitle
+              : props.board.boardMode === "REVERSE_CAST"
+              ? dict.home.modes.reverseTitle
+              : props.board.boardMode === "CINE_CONCEPT"
+              ? dict.home.modes.conceptTitle
+              : dict.home.modes.classicTitle
+          }
+          modeHint={
+            props.mode === "DAILY_SOLO"
+              ? dict.home.dailyBoardSub
+              : props.board.boardMode === "REVERSE_CAST"
+              ? (isEn ? "Find the actor in both films" : "İki filmin ortak oyuncusunu bul")
+              : props.board.boardMode === "CINE_CONCEPT"
+              ? (isEn ? "Match the theme & genre film" : "Tema ve türe uyan filmi bul")
+              : (isEn ? "Name a film matching row & column" : "Satır ve sütunu sağlayan filmi bul")
+          }
         />
       )}
 

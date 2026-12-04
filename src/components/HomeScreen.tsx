@@ -6,13 +6,13 @@ import {
   Clapperboard,
   Users,
   Compass,
-  Shuffle,
   Volume2,
   VolumeX,
   Flame,
   Settings,
   Ticket,
   CheckCircle2,
+  RotateCcw,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { ContentPoolType } from "@/core";
@@ -33,13 +33,12 @@ import { DesktopHome } from "./DesktopHome";
 import type { OnlineStartIntent } from "@/web/online/client/OnlineGame";
 
 export type ArenaModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
-export type HomeModeKey = ArenaModeKey | "SURPRISE";
 
 interface HomeScreenProps {
   profile: UserProfile;
-  selectedMode?: ArenaModeKey;
+  selectedMode?: ArenaModeKey | null;
   activeOpponent?: BotOpponentProfile;
-  onSelectMode?: (mode: ArenaModeKey) => void;
+  onSelectMode?: (mode: ArenaModeKey | null) => void;
   onStartGame: (
     modeName: string,
     difficulty: "EASY" | "NORMAL" | "HARD",
@@ -126,8 +125,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showSalonLight, setShowSalonLight] = useState<boolean>(false);
   const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
-  const [internalMode, setInternalMode] = useState<HomeModeKey>(
-    selectedMode || "CLASSIC"
+  const [internalMode, setInternalMode] = useState<ArenaModeKey | null>(
+    selectedMode ?? null
   );
   const [dailyEditionNo, setDailyEditionNo] = useState<string>("--");
   const [todayDailyResult, setTodayDailyResult] = useState<StoredDailyResult | null>(null);
@@ -154,9 +153,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const { dict, locale, tBotName } = useTranslation();
   const isEn = locale === "en";
 
-  const dynamicModes = [
+  const dynamicModes: {
+    id: ArenaModeKey;
+    title: string;
+    subLabel: string;
+    heroSummary: string;
+    color: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     {
-      id: "CLASSIC" as HomeModeKey,
+      id: "CLASSIC",
       title: dict.home.modes.classicTitle,
       subLabel: dict.home.modes.classicSub,
       heroSummary: dict.home.modes.classicDesc,
@@ -164,7 +170,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       icon: Clapperboard,
     },
     {
-      id: "REVERSE_CAST" as HomeModeKey,
+      id: "REVERSE_CAST",
       title: dict.home.modes.reverseTitle,
       subLabel: dict.home.modes.reverseSub,
       heroSummary: dict.home.modes.reverseDesc,
@@ -172,50 +178,38 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       icon: Users,
     },
     {
-      id: "CINE_CONCEPT" as HomeModeKey,
+      id: "CINE_CONCEPT",
       title: dict.home.modes.conceptTitle,
       subLabel: dict.home.modes.conceptSub,
       heroSummary: dict.home.modes.conceptDesc,
       color: "#9A8FD8",
       icon: Compass,
     },
-    {
-      id: "SURPRISE" as HomeModeKey,
-      title: isEn ? "Surprise" : "Karışık",
-      subLabel: isEn ? "Random mode" : "Sürpriz",
-      heroSummary: isEn
-        ? "Randomly selects Classic, Reverse, or Concept for a fresh duel."
-        : "Üç moddan biri rastgele seçilir; her düello sürpriz kurgu.",
-      color: "#D9A441",
-      icon: Shuffle,
-    },
   ];
-  const desktopModes = dynamicModes.slice(0, 3).map((m) => ({
-    ...m,
-    id: m.id as ArenaModeKey,
-  }));
+  const desktopModes = dynamicModes;
 
   useEffect(() => {
-    if (selectedMode && internalMode !== "SURPRISE") {
+    if (selectedMode !== undefined) {
       setInternalMode(selectedMode);
     }
-  }, [selectedMode, internalMode]);
+  }, [selectedMode]);
 
-  const activeMode: HomeModeKey = internalMode === "SURPRISE" ? "SURPRISE" : (selectedMode || internalMode);
-  const activeModeMeta =
-    dynamicModes.find((m) => m.id === activeMode) || dynamicModes[0];
+  const activeMode: ArenaModeKey | null =
+    selectedMode !== undefined ? selectedMode : internalMode;
+  const activeModeMeta = activeMode
+    ? dynamicModes.find((m) => m.id === activeMode) ?? null
+    : null;
 
-  const handleSelectModeCard = (modeKey: HomeModeKey) => {
+  const handleSelectModeCard = (modeKey: ArenaModeKey | null) => {
     audio.playSelect();
     haptic.light();
-    setInternalMode(modeKey);
-    if (onSelectMode && modeKey !== "SURPRISE") {
-      onSelectMode(modeKey);
-    }
+    const nextMode = modeKey !== null && activeMode === modeKey ? null : modeKey;
+    setInternalMode(nextMode);
+    onSelectMode?.(nextMode);
   };
 
   const resolveLaunchMode = (): ArenaModeKey => {
-    if (activeMode === "SURPRISE") {
+    if (activeMode === null) {
       const pool: ArenaModeKey[] = ["CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"];
       return pool[Math.floor(Math.random() * pool.length)];
     }
@@ -235,8 +229,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   };
 
-  // 8B. Moda göre otomatik atmosfer: köşe işareti ve mod vurgusu moddan gelir
-  const effectiveCornerColor = activeModeMeta.color;
+  const effectiveCornerColor = activeModeMeta?.color ?? "#D9A441";
 
   return (
     <>
@@ -244,7 +237,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <DesktopHome
         profile={profile}
         modes={desktopModes}
-        activeMode={activeMode === "SURPRISE" ? desktopModes[0].id : activeMode}
+        activeMode={activeMode}
         onSelectMode={handleSelectModeCard}
         onLaunch={handleLaunchDuel}
         onStartOnline={onStartOnline}
@@ -398,7 +391,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}
         <div
-          className="w-full pt-5 px-5 pb-6 rounded-2xl relative overflow-hidden transition bg-[#14171D] border border-white/10"
+          className="w-full pt-4 px-4 pb-5 rounded-2xl relative overflow-hidden transition bg-[#14171D] border border-white/10"
         >
           {/* Tek geçişli GPU sheen yansıması (Reduce Motion destekli) */}
           <div
@@ -406,22 +399,66 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#D9A441]/10 to-transparent gpu-sheen-once motion-reduce:hidden"
           />
           {/* Viewfinder Framing Brackets (İmza Öğesi 2: Köşe boşluğu >= 12px) */}
-          <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-[#D9A441] pointer-events-none rounded-tl-sm" />
-          <div className="absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 border-[#D9A441] pointer-events-none rounded-tr-sm" />
-          <div className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2 border-[#D9A441] pointer-events-none rounded-bl-sm" />
-          <div className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-[#D9A441] pointer-events-none rounded-br-sm" />
+          <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 rounded-tl-sm pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+          <div className="absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 rounded-tr-sm pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+          <div className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2 rounded-bl-sm pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+          <div className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 rounded-br-sm pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+
+          <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
+            {activeMode !== null ? (
+              <button
+                type="button"
+                data-testid="hero-reset-random-btn"
+                onClick={() => handleSelectModeCard(null)}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A5A8B0] hover:text-[#D9A441] transition px-1.5 py-0.5 rounded-lg"
+              >
+                <RotateCcw className="w-3 h-3 shrink-0" />
+                <span>{isEn ? "Back to random" : "Rastgele dön"}</span>
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-[#8A8F9A] uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E5484D]" />
+                <span>REC · 35MM</span>
+              </span>
+            )}
+            <span
+              data-testid="hero-mode-badge"
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0B0D12]/80 border border-white/10 shrink-0"
+              style={{ color: effectiveCornerColor }}
+            >
+              {activeModeMeta
+                ? `${activeModeMeta.subLabel} · ${isEn ? "12s" : "12 sn"}`
+                : isEn
+                ? "3 Modes · Random · 12s"
+                : "3 Mod · Rastgele · 12 sn"}
+            </span>
+          </div>
 
           <div className="relative z-10 flex flex-col items-center text-center">
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#E8E6E1] tracking-wide leading-tight">
-              {activeModeMeta.title}
+            <h2
+              data-testid="hero-mode-title"
+              className="text-xl sm:text-2xl font-serif font-bold text-[#E8E6E1] tracking-wide leading-tight"
+            >
+              {activeModeMeta
+                ? activeModeMeta.title
+                : isEn
+                ? "Cinema Duel"
+                : "Sinema Düellosu"}
             </h2>
 
-            <p className="text-xs sm:text-[13px] text-[#8A8F9A] font-medium mt-1 leading-snug max-w-sm">
-              {activeModeMeta.heroSummary}
+            <p
+              data-testid="hero-mode-summary"
+              className="text-xs sm:text-[13px] text-[#8A8F9A] font-medium mt-1 leading-snug max-w-sm"
+            >
+              {activeModeMeta
+                ? activeModeMeta.heroSummary
+                : isEn
+                ? "Classic, Reverse Frame, or Concept — drawn when the board opens."
+                : "Klasik, Ters Kadraj veya Konsept — tahta açılınca rastgele gelir."}
             </p>
 
             {/* 2.3 & 7A.2 Tek Birincil Altın Buton */}
-            <div className="w-full mt-4">
+            <div className="w-full mt-3.5">
               <Button
                 variant="primary"
                 fullWidth
@@ -443,7 +480,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   haptic.light();
                   onOpenOpponentPicker();
                 }}
-                className="mt-2.5 min-h-[36px] px-3 py-1 rounded-full bg-[#181B22] border border-white/10 hover:border-[#D9A441]/40 text-[11px] font-sans text-[#A5A8B0] inline-flex items-center gap-1.5 transition"
+                className="mt-2 min-h-[34px] px-3 py-1 rounded-full bg-[#181B22] border border-white/10 hover:border-[#D9A441]/40 text-[11px] font-sans text-[#A5A8B0] inline-flex items-center gap-1.5 transition"
               >
                 <span>{isEn ? "Rival:" : "Rakip:"}</span>
                 <span className="font-bold text-[#E8E6E1]">{tBotName(activeOpponent.name)}</span>
@@ -453,17 +490,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
 
-        {/* ── 4. 4'LÜ MOD AFİŞLERİ (Klasik, Ters Kadraj, Konsept + Karışık Sürpriz) ─── */}
-        <div className="w-full space-y-1.5">
+        {/* ── 4. 3'LÜ İSTEĞE BAĞLI MOD KARTLARI (Başlangıçta nötr, dokununca aktif / tekrar dokununca rastgele) ─── */}
+        <div className="w-full space-y-1">
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
-              {isEn ? "NOW SHOWING MODES" : "VİZYONDAKİ MODLAR"}
+              {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
             </span>
           </div>
 
           <div
-            className="grid grid-cols-2 gap-2 py-0.5"
-            role="radiogroup"
+            className="flex flex-col gap-1.5 py-0.5"
+            role="group"
             aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"}
           >
             {dynamicModes.map((m) => {
@@ -474,11 +511,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <button
                   key={m.id}
                   type="button"
-                  role="radio"
-                  aria-checked={isSelected}
+                  aria-pressed={isSelected}
                   data-testid={`mode-card-${m.id}`}
                   onClick={() => handleSelectModeCard(m.id)}
-                  className={`px-3 py-2 min-h-[52px] rounded-2xl flex items-center text-left gap-2.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
+                  className={`px-3 py-2 min-h-[46px] rounded-2xl flex items-center text-left gap-2.5 transition active:scale-[0.99] relative cursor-pointer select-none ${
                     isSelected
                       ? "border-[1.5px] border-[#D9A441]"
                       : "border border-white/10 hover:border-white/20"
@@ -501,16 +537,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <Icon className="w-4 h-4" />
                   </div>
 
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
                     <span
-                      className="text-xs font-serif font-bold leading-tight block"
+                      className="text-xs sm:text-[13px] font-serif font-bold leading-tight truncate"
                       style={{
-                        color: isSelected ? "#F1EEE7" : "#8A8F9A",
+                        color: isSelected ? "#F1EEE7" : "#C9CCD3",
                       }}
                     >
                       {m.title}
                     </span>
-                    <span className="text-[10.5px] font-sans text-[#8A8F9A] block mt-0.5 leading-tight">
+                    <span className="text-[11px] font-sans text-[#8A8F9A] leading-tight shrink-0">
                       {m.subLabel}
                     </span>
                   </div>

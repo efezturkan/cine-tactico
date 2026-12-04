@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Share2,
   ArrowRight,
+  RotateCcw,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { audio } from "@/utils/audio";
@@ -38,8 +39,8 @@ import type { ArenaModeKey } from "./HomeScreen";
 export interface DesktopHomeProps {
   profile: UserProfile;
   modes: { id: ArenaModeKey; title: string; subLabel: string; heroSummary: string; color: string }[];
-  activeMode: ArenaModeKey;
-  onSelectMode: (m: ArenaModeKey) => void;
+  activeMode: ArenaModeKey | null;
+  onSelectMode: (m: ArenaModeKey | null) => void;
   onLaunch: () => void;
   onStartOnline?: (intent: OnlineStartIntent) => void;
   onOpenOnline?: () => void;
@@ -75,7 +76,18 @@ function DesktopHomeImpl({
   const { dict, locale } = useTranslation();
   const isEn = locale === "en";
   const t = (tr: string, en: string) => (isEn ? en : tr);
-  const active = modes.find((m) => m.id === activeMode) ?? modes[0];
+  const active = activeMode ? modes.find((m) => m.id === activeMode) ?? null : null;
+  const activeColor = active?.color ?? "#D9A441";
+  const heroTitle = active ? active.title : t("Sinema Düellosu", "Cinema Duel");
+  const heroBadge = active
+    ? `${active.subLabel} · ${isEn ? "12 s" : "12 sn"}`
+    : t("3 Mod · Rastgele · 12 sn", "3 Modes · Random · 12s");
+  const heroSummary = active
+    ? active.heroSummary
+    : t(
+        "Klasik, Ters Kadraj veya Konsept — tahta açılınca rastgele gelir.",
+        "Classic, Reverse Frame, or Concept — drawn when the board opens."
+      );
   const onlineSupported = activeMode !== "CINE_CONCEPT" && Boolean(onStartOnline);
 
   const [onlineAvailable, setOnlineAvailable] = useState(true);
@@ -157,13 +169,13 @@ function DesktopHomeImpl({
   const handlePrimaryAction = React.useCallback(() => {
     audio.playSelect();
     if (effectiveSource === "online" && onStartOnline && activeMode !== "CINE_CONCEPT") {
-      onStartOnline({ kind: "quick", mode: activeMode });
+      onStartOnline({ kind: "quick", mode: activeMode ?? "RANDOM" });
       return;
     }
     onLaunch();
   }, [effectiveSource, onStartOnline, activeMode, onLaunch]);
 
-  // Masaüstü klavye kısayolları: 1-3 mod, D günlük, ? rehber, Enter düelloya gir
+  // Masaüstü klavye kısayolları: 0 rastgele, 1-3 mod (tekrar basınca sıfırlar), D günlük, ? rehber, Enter düelloya gir
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -179,9 +191,14 @@ function DesktopHomeImpl({
       }
       if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
       if (window.matchMedia && !window.matchMedia("(min-width: 1024px)").matches) return;
+      if (e.key === "0") {
+        onSelectMode(null);
+        return;
+      }
       const idx = ["1", "2", "3"].indexOf(e.key);
       if (idx >= 0 && modes[idx]) {
-        onSelectMode(modes[idx].id);
+        const picked = modes[idx].id;
+        onSelectMode(activeMode === picked ? null : picked);
       } else if (e.key === "d" || e.key === "D") {
         onOpenDaily();
       } else if (e.key === "?") {
@@ -196,7 +213,7 @@ function DesktopHomeImpl({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modes, onSelectMode, onOpenDaily, onOpenHowToPlay, handlePrimaryAction]);
+  }, [modes, activeMode, onSelectMode, onOpenDaily, onOpenHowToPlay, handlePrimaryAction]);
 
   const cult = dailyResult ? computeCultScore(dailyResult.cells) : null;
   const copy = cultCopy(isEn ? "en" : "tr");
@@ -216,7 +233,7 @@ function DesktopHomeImpl({
       <div
         className="absolute top-14 left-8 right-8 h-px pointer-events-none z-10 transition-colors duration-500"
         style={{
-          background: `linear-gradient(to right, transparent, ${active.color} 30%, ${active.color} 70%, transparent)`,
+          background: `linear-gradient(to right, transparent, ${activeColor} 30%, ${activeColor} 70%, transparent)`,
         }}
       />
 
@@ -244,7 +261,7 @@ function DesktopHomeImpl({
             className="text-3xl xl:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none"
           >
             {BRAND_WORDMARK[0]}
-            <span style={{ color: active.color }} className="italic font-serif">
+            <span style={{ color: activeColor }} className="italic font-serif">
               ·
             </span>
             {BRAND_WORDMARK[1]}
@@ -266,50 +283,72 @@ function DesktopHomeImpl({
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none transition-opacity duration-500"
               style={{
-                background: `radial-gradient(ellipse 80% 55% at 50% 0%, ${active.color}16, transparent 70%)`,
+                background: `radial-gradient(ellipse 80% 55% at 50% 0%, ${activeColor}16, transparent 70%)`,
               }}
             />
 
             {/* Viewfinder vizör köşe işaretleri */}
             <div
               className="absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 rounded-tl-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: active.color }}
+              style={{ borderColor: activeColor }}
             />
             <div
               className="absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 rounded-tr-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: active.color }}
+              style={{ borderColor: activeColor }}
             />
             <div
               className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 rounded-bl-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: active.color }}
+              style={{ borderColor: activeColor }}
             />
             <div
               className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 rounded-br-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: active.color }}
+              style={{ borderColor: activeColor }}
             />
 
             {/* Üst Vizör Telemetri Satırı */}
             <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-[#8A8F9A] uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E5484D]" />
-                <span>REC · 35MM</span>
-              </span>
+              {activeMode !== null ? (
+                <button
+                  type="button"
+                  data-testid="desktop-reset-random-btn"
+                  onClick={() => {
+                    audio.playSelect();
+                    onSelectMode(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A5A8B0] hover:text-[#D9A441] transition px-2 py-1 rounded-lg hover:bg-white/[0.04]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("Rastgele dön", "Back to random")}</span>
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-[#8A8F9A] uppercase">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E5484D]" />
+                  <span>REC · 35MM</span>
+                </span>
+              )}
               <span
+                data-testid="desktop-hero-badge"
                 className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0B0D12]/80 border border-white/10"
-                style={{ color: active.color }}
+                style={{ color: activeColor }}
               >
-                {active.subLabel} · {isEn ? "12 s" : "12 sn"}
+                {heroBadge}
               </span>
             </div>
 
             {/* Orta Odak Başlığı + Açıklama + Rakip Seçimi + CTA */}
             <div className="relative z-10 flex flex-col items-center text-center my-4 gap-4">
               <div>
-                <h2 className="text-3xl xl:text-4xl font-serif font-bold text-[#F1EEE7] tracking-wide leading-tight">
-                  {active.title}
+                <h2
+                  data-testid="desktop-hero-title"
+                  className="text-3xl xl:text-4xl font-serif font-bold text-[#F1EEE7] tracking-wide leading-tight"
+                >
+                  {heroTitle}
                 </h2>
-                <p className="text-sm text-[#A5A8B0] mt-2 max-w-md mx-auto leading-relaxed">
-                  {active.heroSummary}
+                <p
+                  data-testid="desktop-hero-summary"
+                  className="text-sm text-[#A5A8B0] mt-2 max-w-md mx-auto leading-relaxed"
+                >
+                  {heroSummary}
                 </p>
               </div>
 
@@ -405,7 +444,7 @@ function DesktopHomeImpl({
                 aria-hidden="true"
                 className="hidden xl:flex items-center gap-2 text-[10px] font-mono text-[#8A8F9A]/70 [@media(pointer:coarse)]:hidden"
               >
-                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">1–3</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">0–3</kbd>
                 <span>{t("Mod", "Mode")}</span>
                 <span>·</span>
                 <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">Enter</kbd>
@@ -424,11 +463,11 @@ function DesktopHomeImpl({
           <div className="flex flex-col justify-between gap-3.5 min-w-0">
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A] px-1">
-                {isEn ? "NOW SHOWING MODES" : "VİZYONDAKİ MODLAR"}
+                {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
               </span>
 
               <div
-                role="radiogroup"
+                role="group"
                 aria-label={t("Oyun Modu Seçimi", "Select Game Mode")}
                 className="flex flex-col gap-2.5"
               >
@@ -439,12 +478,11 @@ function DesktopHomeImpl({
                     <button
                       key={m.id}
                       type="button"
-                      role="radio"
-                      aria-checked={isSelected}
+                      aria-pressed={isSelected}
                       data-testid={`desktop-mode-${m.id}`}
                       onClick={() => {
                         audio.playSelect();
-                        onSelectMode(m.id);
+                        onSelectMode(isSelected ? null : m.id);
                       }}
                       className={`p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                         isSelected

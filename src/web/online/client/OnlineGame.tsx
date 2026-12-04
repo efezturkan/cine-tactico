@@ -26,6 +26,7 @@ import {
   QUICK_SEARCH_MAX_S,
   DEFAULT_ROOM,
   OnlineMode,
+  QuickQueueMode,
   PublicMatch,
   RoomSettings,
   Side,
@@ -33,7 +34,7 @@ import {
 } from "../shared/protocol";
 
 export type OnlineStartIntent =
-  | { kind: "quick"; mode?: OnlineMode }
+  | { kind: "quick"; mode?: QuickQueueMode }
   | { kind: "create"; cfg: RoomSettings; pub: boolean }
   | { kind: "join"; code: string };
 

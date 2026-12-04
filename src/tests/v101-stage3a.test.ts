@@ -95,7 +95,28 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
   assert(gView.includes("isIntro ? \"opacity-0\" : \"opacity-100\""), "Klaket sırasında tahta başlığı maskelenir");
 
   const homeScreen = readSrc("src/components/HomeScreen.tsx");
-  assert(homeScreen.includes("SURPRISE") && !homeScreen.includes("<OpeningLightLeak"), "4. mod Karışık/Surprise var ve OpeningLightLeak kaldırıldı");
+  assert(
+    !homeScreen.includes("SURPRISE") &&
+      homeScreen.includes("Sinema Düellosu") &&
+      homeScreen.includes("3 Mod · Rastgele · 12 sn") &&
+      !homeScreen.includes("Hızlı Eşleş") &&
+      !homeScreen.includes("<OpeningLightLeak"),
+    "Ana ekran varsayılan rastgele modda (Karışık kartı yok, 3 mod toggle + OpeningLightLeak kaldırıldı)"
+  );
+
+  const desktopHome = readSrc("src/components/DesktopHome.tsx");
+  assert(
+    desktopHome.includes("Sinema Düellosu") &&
+      desktopHome.includes("3 Mod · Rastgele · 12 sn") &&
+      desktopHome.includes('mode: activeMode ?? "RANDOM"'),
+    "DesktopHome varsayılan rastgele mod ve RANDOM kuyruk ile uyumlu"
+  );
+
+  const vizyon = readSrc("src/components/GameSelectScreen.tsx");
+  assert(
+    !vizyon.includes("vizyon-mode-") && vizyon.includes("crosscut_board_progress_v1"),
+    "Vizyondakiler tekrarsız tematik tahtaları ve yerel çözüldü durumunu gösterir"
+  );
 }
 
 console.log(`\nSTAGE 3A RESULT: ${passed}/${passed + failed} PASSED`);
