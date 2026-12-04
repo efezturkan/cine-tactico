@@ -91,7 +91,8 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
     setErrorMessage(null);
     setIsPhotoFinish(false);
     setIsSubmitting(false);
-    audio.playPowerup();
+    audio.playGoldenReelEntry();
+    haptic.kesin();
 
     focusTimerRef.current = setTimeout(() => {
       inputRef.current?.focus();
@@ -209,6 +210,14 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
       }}
     >
       <div className="relative w-full max-w-md animate-card-in bg-panel border-2 border-gold rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center max-h-full overflow-y-auto overflow-x-hidden text-ink">
+        {/* Altın Makara 35mm vizör köşeleri + anlık altın flaş */}
+        <div className="anim-bracket-lock absolute inset-3 pointer-events-none">
+          <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-gold/65 rounded-tl-sm" />
+          <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-gold/65 rounded-tr-sm" />
+          <span className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-gold/65 rounded-bl-sm" />
+          <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-gold/65 rounded-br-sm" />
+        </div>
+        <div className="anim-shutter-flash absolute inset-0 bg-[#F7D98C] pointer-events-none" />
         {/* Dönen Altın Makara Simgesi */}
         <div className="relative my-3 flex items-center justify-center">
           <div

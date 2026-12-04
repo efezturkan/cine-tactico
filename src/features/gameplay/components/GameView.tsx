@@ -114,12 +114,13 @@ export function GameView(props: GameViewProps) {
   const [selectedReviewCellIndex, setSelectedReviewCellIndex] = useState<number | null>(null);
   const [infoCrit, setInfoCrit] = useState<Criterion | null>(null);
 
-  // Tur 10B: 3. Kazanan hat 350ms çizildikten sonra sonuç kartı 400ms nefes payıyla gelir
+  // Tur 10B + Seçenek A: "KESTİK!" 3'lü kare kilidi tamamlandıktan sonra sonuç kartı nefes payıyla gelir
   useEffect(() => {
     if (props.winner !== null) {
+      const delayMs = props.winningLine ? 620 : 420;
       const timer = setTimeout(() => {
         setDelayedWinner(props.winner);
-      }, 400);
+      }, delayMs);
       return () => clearTimeout(timer);
     } else {
       setDelayedWinner(null);
@@ -127,7 +128,7 @@ export function GameView(props: GameViewProps) {
       setShowPostGameModal(true);
       setSelectedReviewCellIndex(null);
     }
-  }, [props.winner]);
+  }, [props.winner, props.winningLine]);
 
   useEffect(() => {
     if (props.externalReviewMode) {
@@ -283,8 +284,22 @@ export function GameView(props: GameViewProps) {
   // 2.5 Metin kısaltma: displayTitle (kısa ad)
   // Önce TAM başlık çevrilir, sonra ":" öncesi kısa ad alınır (çeviri tablosu tam başlıklarla anahtarlı;
   // eskiden kısa ad çevrilmeye çalışılıyor ve İngilizce arayüzde "Epik Bilim Kurgu" Türkçe kalıyordu)
+  const MODE_PREFIXES = new Set([
+    "klasik düello",
+    "classic duel",
+    "ters kadraj",
+    "reverse frame",
+    "sinefil konsept",
+    "cinephile concept",
+  ]);
   const fullTitle = tBoardTitle(props.board.title);
-  const displayTitle = fullTitle.includes(":") ? fullTitle.split(":")[0].trim() : fullTitle;
+  const displayTitle = (() => {
+    const colonIdx = fullTitle.indexOf(":");
+    if (colonIdx === -1) return fullTitle;
+    const head = fullTitle.slice(0, colonIdx).trim();
+    const tail = fullTitle.slice(colonIdx + 1).trim();
+    return MODE_PREFIXES.has(head.toLowerCase()) && tail ? tail : head;
+  })();
   const filledCount = props.cells.filter((c) => c !== null).length;
   const xCount = props.cells.filter((c) => c?.answeredBy === "X").length;
   const oCount = props.cells.filter((c) => c?.answeredBy === "O").length;
@@ -387,18 +402,18 @@ export function GameView(props: GameViewProps) {
           </div>
         </header>
 
-        {/* ── 2. OYUNCU ŞERİDİ: SOLD SEN | SAĞDA RAKİP (Hafifletilmiş görsel ağırlık, isim taşması önlendi) ─── */}
-        <div className="game-strip w-full flex items-center justify-between px-2 py-0.5 select-none shrink-0 text-xs gap-3">
+        {/* ── 2. OYUNCU ŞERİDİ: SOLDA SEN | SAĞDA RAKİP (Dengeli satır ritmi, taşma yok) ─── */}
+        <div className="game-strip w-full flex items-center justify-between px-2 py-1 select-none shrink-0 text-xs gap-3">
           {/* SEN (X) */}
           <div
             className={`flex items-center gap-1.5 min-w-0 flex-1 justify-start transition-opacity ${
               isPlayerTurn ? "opacity-100 font-bold" : "opacity-60"
             }`}
           >
-            <span className="w-4 h-4 rounded bg-[#D9A441]/20 border border-[#D9A441]/50 text-[#D9A441] font-sans font-bold flex items-center justify-center text-[11px] shrink-0">
+            <span className="w-4 h-4 rounded bg-[#D9A441]/20 border border-[#D9A441]/50 text-[#D9A441] font-sans font-bold flex items-center justify-center text-[10px] leading-none shrink-0">
               X
             </span>
-            <span className="text-[#D9A441] tracking-wider uppercase text-[11px] truncate">
+            <span className="text-[#D9A441] tracking-[0.06em] uppercase text-[11px] truncate">
               {props.profile?.username || (isEn ? "YOU" : "SEN")}
             </span>
           </div>
@@ -412,20 +427,24 @@ export function GameView(props: GameViewProps) {
               !isPlayerTurn ? "opacity-100 font-bold" : "opacity-60"
             }`}
           >
-            <span className="text-[#4FA3C7] tracking-wider uppercase text-[11px] truncate">
+            <span className="text-[#4FA3C7] tracking-[0.06em] uppercase text-[11px] truncate">
               {props.pendingOpponent?.name ? tBotName(props.pendingOpponent.name) : isEn ? "Opponent" : "Rakip"}
             </span>
-            <span className="w-4 h-4 rounded bg-[#4FA3C7]/20 border border-[#4FA3C7]/50 text-[#4FA3C7] font-sans font-bold flex items-center justify-center text-[11px] shrink-0">
+            <span className="w-4 h-4 rounded bg-[#4FA3C7]/20 border border-[#4FA3C7]/50 text-[#4FA3C7] font-sans font-bold flex items-center justify-center text-[10px] leading-none shrink-0">
               O
             </span>
           </div>
           )}
         </div>
 
-        {/* ── 3. SAHNE: sayaç + kadraj + süre çubuğu + durum tek blok; kalan boşlukta dikey ortalanır ─── */}
-        <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-start pt-[1.5vh]">
+        {/* ── 3. SAHNE: sayaç + kadraj + süre çubuğu + durum tek blok; kalan boşlukta optik dikey merkezde ─── */}
+        <div
+          className={`w-full flex-1 min-h-0 flex flex-col items-center justify-center ${
+            process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "pb-[2vh]" : "pb-[3vh]"
+          }`}
+        >
         <main className="w-full flex flex-col items-center min-w-0">
-          {/* ── SAYAÇ / İNCELEME BAŞLIĞI: tahta kartıyla AYNI merkez ekseninde (başlık, kart ve saat tek eksen) ─── */}
+          {/* ── SAYAÇ / İNCELEME BAŞLIĞI: eşit 14px iç boşluk + harf aralığı telafisi (-mr-[0.18em]) ─── */}
           <div className="w-full flex items-center justify-center mb-1.5 shrink-0 min-h-[26px]">
             {isReviewMode ? (
               <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D9A441]/10 border border-[#D9A441]/30 text-[#D9A441] font-mono text-[10px] sm:text-xs font-bold tracking-wider animate-in fade-in duration-150">
@@ -434,13 +453,15 @@ export function GameView(props: GameViewProps) {
               </div>
             ) : props.winner === null ? (
               <div
-                className={`font-mono text-xs sm:text-sm font-bold tracking-[0.2em] pl-[0.2em] px-3 py-0.5 rounded-md border transition duration-300 ${
+                className={`inline-flex items-center justify-center tabular-nums font-mono text-xs sm:text-sm font-bold px-3.5 py-0.5 rounded-md border transition duration-300 ${
                   props.secondsRemaining >= 0 && props.secondsRemaining <= 3
                     ? "text-[#E5484D] border-[#E5484D]/40 bg-[#E5484D]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
                     : "text-[#D9A441] border-[#D9A441]/25 bg-[#14171D] shadow-[0_0_8px_rgba(217,164,65,0.08)]"
                 }`}
               >
-                {props.secondsRemaining < 0 ? "\u221E" : `00:${Math.max(0, Math.ceil(props.secondsRemaining)).toString().padStart(2, "0")}`}
+                <span className="tracking-[0.18em] -mr-[0.18em]">
+                  {props.secondsRemaining < 0 ? "\u221E" : `00:${Math.max(0, Math.ceil(props.secondsRemaining)).toString().padStart(2, "0")}`}
+                </span>
               </div>
             ) : null}
           </div>
@@ -449,6 +470,7 @@ export function GameView(props: GameViewProps) {
             board={props.board}
             cells={props.cells}
             winningLine={props.winningLine}
+            decidedByFotoFinish={props.decidedByFotoFinish}
             currentTurn={props.currentTurn}
             winner={props.winner}
             onCellClick={

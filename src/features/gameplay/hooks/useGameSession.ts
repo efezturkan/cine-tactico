@@ -170,14 +170,15 @@ export function useGameSession(
     if (winningPlayer === "X") {
       setScoreX(s => s + 1);
       audio.playVictory();
-      haptic.success();
+      haptic.victory();
       burstConfetti(100);
     } else if (winningPlayer === "O") {
       setScoreO(s => s + 1);
       audio.playDefeat();
       haptic.error();
     } else {
-      audio.playSelect();
+      audio.playPhotoFinish();
+      haptic.photoFinish();
     }
   }, [mode, dailyFeedbackEffects, burstConfetti]);
 

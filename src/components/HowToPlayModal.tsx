@@ -99,9 +99,9 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
             <div className="flex items-center justify-center gap-3 sm:gap-4">
               {/* 1. Yatay Hat */}
               <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B0D12] border border-white/10 shrink-0">
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
@@ -113,27 +113,27 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               {/* 2. Dikey Hat */}
               <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B0D12] border border-white/10 shrink-0">
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
               </div>
 
               {/* 3. Çapraz Hat */}
               <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B0D12] border border-white/10 shrink-0">
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
                 <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441]" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
               </div>
             </div>
             <p className="text-xs text-[#8A8F9A] text-center mt-2.5">

@@ -318,25 +318,70 @@ input, textarea {
   animation: tab-fade-in 120ms ease-out both;
 }
 
-/* ─── Tur 10B: Kazanan Hat 260ms stroke-dashoffset + parlama ─── */
-@keyframes winning-line-draw {
-  from { stroke-dashoffset: 400; }
-  to   { stroke-dashoffset: 0; }
+/* ─── Seçenek A: KESTİK! & 35mm Kare Kilidi (Yalnızca GPU transform/opacity) ─── */
+@keyframes tile-win-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.055); }
+  100% { transform: scale(1.015); }
 }
-@keyframes winning-line-glow {
-  0%   { stroke-dashoffset: 400; opacity: 0; }
-  65%  { opacity: 0.55; }
-  100% { stroke-dashoffset: 0; opacity: 0.32; }
+.anim-tile-win-pop {
+  animation: tile-win-pop 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.winning-line-animate {
-  stroke-dasharray: 400;
-  stroke-dashoffset: 400;
-  animation: winning-line-draw 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+@keyframes bracket-lock {
+  0%   { transform: scale(1.22); opacity: 0; }
+  60%  { transform: scale(0.96); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
-.winning-line-glow {
-  stroke-dasharray: 400;
-  stroke-dashoffset: 400;
-  animation: winning-line-glow 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.anim-bracket-lock {
+  animation: bracket-lock 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes anamorphic-sweep {
+  0%   { transform: translateX(-120%) skewX(-16deg); opacity: 0; }
+  25%  { opacity: 0.6; }
+  75%  { opacity: 0.55; }
+  100% { transform: translateX(220%) skewX(-16deg); opacity: 0; }
+}
+.anim-anamorphic {
+  animation: anamorphic-sweep 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes focus-ring-pulse {
+  0%   { transform: scale(0.55); opacity: 0.9; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+.anim-ring-pulse {
+  animation: focus-ring-pulse 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes shutter-flash {
+  0%   { opacity: 0; }
+  28%  { opacity: 0.2; }
+  100% { opacity: 0; }
+}
+.anim-shutter-flash {
+  animation: shutter-flash 160ms ease-out both;
+}
+
+@keyframes cut-stamp-slam {
+  0%   { opacity: 0; transform: scale(1.32) rotate(-2.5deg); }
+  22%  { opacity: 1; transform: scale(0.98) rotate(-1.5deg); }
+  36%  { opacity: 1; transform: scale(1) rotate(-1.5deg); }
+  78%  { opacity: 1; transform: scale(1) rotate(-1.5deg); }
+  100% { opacity: 0; transform: scale(0.96) rotate(-1.5deg); }
+}
+.anim-cut-stamp-slam {
+  animation: cut-stamp-slam 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes mini-win-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  30%      { transform: scale(1.12); opacity: 1; }
+  60%      { transform: scale(1); opacity: 0.92; }
+}
+.anim-mini-win-pulse {
+  animation: mini-win-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* ─── Tur 10B: Yanlış Hücre 120ms Hafif Yatay Sallanma ─── */

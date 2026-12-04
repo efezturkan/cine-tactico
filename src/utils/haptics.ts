@@ -63,7 +63,12 @@ export const haptic = {
   medium: () => play([impact(ImpactStyle.Medium)], 35),
   success: () => play([notify(NotificationType.Success)], [20, 40, 30]),
   error: () => play([notify(NotificationType.Error)], [60, 30, 60]),
-  victory: () => play([notify(NotificationType.Success), impact(ImpactStyle.Heavy)], [40, 60, 40, 60, 100]),
+  victory: () =>
+    play(
+      [impact(ImpactStyle.Light), impact(ImpactStyle.Light), notify(NotificationType.Success), impact(ImpactStyle.Heavy)],
+      [20, 45, 20, 45, 90]
+    ),
+  photoFinish: () => play([impact(ImpactStyle.Light), impact(ImpactStyle.Medium)], [25, 65, 35]),
   cellSelect: () => haptic.light(),
   wrong: () => play([impact(ImpactStyle.Light), impact(ImpactStyle.Light)], [20, 30, 20]),
   kesin: () => haptic.medium(),

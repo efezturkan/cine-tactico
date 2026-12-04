@@ -405,26 +405,148 @@ export class AudioService {
     this.initializeContext();
     if (!this.context) return;
 
-    const chords = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99];
     const now = this.context.currentTime;
+    const ctx = this.context;
 
-    chords.forEach((freq, index) => {
-      if (!this.context) return;
-      const osc = this.context.createOscillator();
-      const gain = this.context.createGain();
-
+    // 1. Faz (0ms / 65ms / 130ms): 1-2-3 kare kilidine eşzamanlı yükselen optik kilit tonları
+    const lockNotes = [587.33, 739.99, 880.0]; // D5 -> F#5 -> A5
+    lockNotes.forEach((freq, idx) => {
+      const t = now + idx * 0.065;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + index * 0.07);
-
-      gain.gain.setValueAtTime(0.2, now + index * 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.07 + 0.45);
-
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
       osc.connect(gain);
       gain.connect(this.out());
-
       this.registerOscillator(osc);
-      osc.start(now + index * 0.07);
-      osc.stop(now + index * 0.07 + 0.5);
+      osc.start(t);
+      osc.stop(t + 0.095);
+    });
+
+    // 2. Faz (185ms): "KESTİK!" yumuşak ahşap klaket vuruşu + sıcak Dmaj9 sinema çözülüşü
+    const hitTime = now + 0.185;
+    const woodOsc = ctx.createOscillator();
+    const woodGain = ctx.createGain();
+    woodOsc.type = "triangle";
+    woodOsc.frequency.setValueAtTime(250, hitTime);
+    woodOsc.frequency.exponentialRampToValueAtTime(72, hitTime + 0.045);
+    woodGain.gain.setValueAtTime(0.28, hitTime);
+    woodGain.gain.exponentialRampToValueAtTime(0.001, hitTime + 0.055);
+    woodOsc.connect(woodGain);
+    woodGain.connect(this.out());
+    this.registerOscillator(woodOsc);
+    woodOsc.start(hitTime);
+    woodOsc.stop(hitTime + 0.06);
+
+    const snapOsc = ctx.createOscillator();
+    const snapGain = ctx.createGain();
+    snapOsc.type = "sawtooth";
+    snapOsc.frequency.setValueAtTime(1350, hitTime);
+    snapOsc.frequency.exponentialRampToValueAtTime(340, hitTime + 0.016);
+    snapGain.gain.setValueAtTime(0.16, hitTime);
+    snapGain.gain.exponentialRampToValueAtTime(0.001, hitTime + 0.02);
+    snapOsc.connect(snapGain);
+    snapGain.connect(this.out());
+    this.registerOscillator(snapOsc);
+    snapOsc.start(hitTime);
+    snapOsc.stop(hitTime + 0.025);
+
+    const maj9Chord = [293.66, 440.0, 659.25, 739.99]; // D4, A4, E5, F#5
+    maj9Chord.forEach((freq, idx) => {
+      const t = hitTime + idx * 0.018;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.13, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      osc.connect(gain);
+      gain.connect(this.out());
+      this.registerOscillator(osc);
+      osc.start(t);
+      osc.stop(t + 0.56);
+    });
+  }
+
+  // Berabere / Foto Finiş: çift analog obtüratör tıklaması + nötr beşli akor
+  public playPhotoFinish(): void {
+    if (this.muted) return;
+    this.initializeContext();
+    if (!this.context) return;
+
+    const now = this.context.currentTime;
+    const ctx = this.context;
+
+    [0, 0.11].forEach((offset) => {
+      const t = now + offset;
+      const clickOsc = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+      clickOsc.type = "triangle";
+      clickOsc.frequency.setValueAtTime(1240 * pitchVariation(0.03), t);
+      clickOsc.frequency.exponentialRampToValueAtTime(360, t + 0.018);
+      clickGain.gain.setValueAtTime(0.18, t);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+      clickOsc.connect(clickGain);
+      clickGain.connect(this.out());
+      this.registerOscillator(clickOsc);
+      clickOsc.start(t);
+      clickOsc.stop(t + 0.025);
+    });
+
+    [293.66, 440.0].forEach((freq, idx) => {
+      const t = now + 0.06 + idx * 0.03;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      osc.connect(gain);
+      gain.connect(this.out());
+      this.registerOscillator(osc);
+      osc.start(t);
+      osc.stop(t + 0.4);
+    });
+  }
+
+  // Altın Makara girişi: kısa 35mm projektör makara hızlanması + altın üçlü çınlama
+  public playGoldenReelEntry(): void {
+    if (this.muted) return;
+    this.initializeContext();
+    if (!this.context) return;
+
+    const now = this.context.currentTime;
+    const ctx = this.context;
+
+    const spoolOsc = ctx.createOscillator();
+    const spoolGain = ctx.createGain();
+    spoolOsc.type = "triangle";
+    spoolOsc.frequency.setValueAtTime(240, now);
+    spoolOsc.frequency.exponentialRampToValueAtTime(520, now + 0.22);
+    spoolGain.gain.setValueAtTime(0.1, now);
+    spoolGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    spoolOsc.connect(spoolGain);
+    spoolGain.connect(this.out());
+    this.registerOscillator(spoolOsc);
+    spoolOsc.start(now);
+    spoolOsc.stop(now + 0.25);
+
+    const goldNotes = [440.0, 554.37, 659.25, 880.0];
+    goldNotes.forEach((freq, idx) => {
+      const t = now + 0.07 + idx * 0.045;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gain);
+      gain.connect(this.out());
+      this.registerOscillator(osc);
+      osc.start(t);
+      osc.stop(t + 0.23);
     });
   }
 

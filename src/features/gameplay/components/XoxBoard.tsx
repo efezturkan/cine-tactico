@@ -11,6 +11,7 @@ interface XoxBoardProps {
   board: GameBoard;
   cells: (CellAnswer | null)[];
   winningLine: [number, number, number] | null;
+  decidedByFotoFinish?: boolean;
   currentTurn: PlayerSymbol;
   winner: PlayerSymbol | "DRAW" | null;
   onCellClick: (index: number) => void;
@@ -37,7 +38,7 @@ const CellMoviePoster: React.FC<{
 
   if (isNeutral) {
     return (
-      <div className="relative w-full h-full flex flex-col items-center justify-center p-1 bg-[#14171D] border border-white/10 rounded-xl select-none min-w-0 overflow-hidden">
+      <div className="relative w-full h-full flex flex-col items-center justify-center p-1 bg-[#14171D] border border-white/10 rounded-[9px] sm:rounded-[11px] select-none min-w-0 overflow-hidden">
         <Lock className="w-3.5 h-3.5 text-[#A5A8B0] mb-0.5" />
         <span className="text-[10px] sm:text-[11px] font-black text-[#A5A8B0] uppercase tracking-wider">
           {dict.game.cellUnowned}
@@ -47,7 +48,7 @@ const CellMoviePoster: React.FC<{
   }
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between p-1.5 sm:p-2 overflow-hidden rounded-xl select-none min-w-0 bg-[#14171D] the-slam-stamp">
+    <div className="relative w-full h-full flex flex-col justify-between p-1.5 sm:p-2 overflow-hidden rounded-[9px] sm:rounded-[11px] select-none min-w-0 bg-[#14171D] the-slam-stamp">
       {/* Üst Bilgi: Rarity Puanı (Varsa) */}
       <div className="flex items-center justify-between w-full min-w-0 z-10">
         <span />
@@ -72,6 +73,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
   board,
   cells,
   winningLine,
+  decidedByFotoFinish = false,
   winner,
   onCellClick,
   isIntro = false,
@@ -122,14 +124,14 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
     if (crit.type === "DIRECTOR") {
       badgeLabel = isEn ? "DIRECTOR" : "YÖNETMEN";
       iconElement = (
-        <span className="font-serif text-[#D9A441]/70 font-bold text-xs sm:text-sm select-none">
+        <span className="font-serif text-[#D9A441]/80 font-bold text-[10px] sm:text-xs leading-none tracking-tight select-none">
           {getInitials(crit.label)}
         </span>
       );
     } else if (crit.type === "ACTOR") {
       badgeLabel = isEn ? "ACTOR" : "OYUNCU";
       iconElement = (
-        <span className="font-serif text-[#D9A441]/70 font-bold text-xs sm:text-sm select-none">
+        <span className="font-serif text-[#D9A441]/80 font-bold text-[10px] sm:text-xs leading-none tracking-tight select-none">
           {getInitials(crit.label)}
         </span>
       );
@@ -142,7 +144,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
     } else if (crit.type === "MOVIE_INTERSECTION") {
       badgeLabel = isEn ? "FILM" : "FİLM";
       iconElement = (
-        <span className="font-serif text-[#D9A441]/70 font-bold text-xs sm:text-sm select-none">
+        <span className="font-serif text-[#D9A441]/80 font-bold text-[10px] sm:text-xs leading-none tracking-tight select-none">
           {getInitials(crit.label)}
         </span>
       );
@@ -158,9 +160,9 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
     }
 
     const header = (
-      <div className="flex flex-col items-center justify-center text-center w-full h-full px-0 py-0.5 sm:p-1 md:p-1.5 select-none min-w-0 overflow-hidden">
-        {/* İnce Çerçeveli KARE (Yüzey-2 Zemin, Altın %70 Harf / Çizgi İkon) */}
-        <div className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-md bg-[#181B22] border border-white/10 flex items-center justify-center shrink-0 mb-0.5 sm:mb-1">
+      <div className="flex flex-col items-center justify-center text-center w-full h-full px-1 py-0.5 sm:p-1.5 select-none min-w-0 overflow-hidden">
+        {/* İnce Çerçeveli KARE (24px min taşmasız baş harf kutusu) */}
+        <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-md bg-[#181B22] border border-white/10 flex items-center justify-center shrink-0 mb-0.5 sm:mb-1">
           {iconElement}
         </div>
         {areRowColDifferent && (
@@ -207,7 +209,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
           >
             {/* Sol Üst Köşe Logo Rozeti */}
             <div
-              className="w-full aspect-square flex flex-col items-center justify-center rounded-lg sm:rounded-xl min-w-0 overflow-hidden"
+              className="w-full aspect-square flex flex-col items-center justify-center rounded-[10px] sm:rounded-xl min-w-0 overflow-hidden"
               style={{
                 background: "#181B22",
                 border: "1px solid rgba(217, 164, 65, 0.14)",
@@ -223,7 +225,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
             {board.cols.map((col, idx) => (
               <div
                 key={col.id || idx}
-                className="w-full aspect-square rounded-lg sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
+                className="w-full aspect-square rounded-[10px] sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
                 style={{
                   background: "#181B22",
                   border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -238,7 +240,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
               <React.Fragment key={row.id || rIdx}>
                 {/* Satır Kriter Başlığı */}
                 <div
-                  className="w-full aspect-square rounded-lg sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
+                  className="w-full aspect-square rounded-[10px] sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
                   style={{
                     background: "#181B22",
                     border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -251,7 +253,9 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                 {[0, 1, 2].map((cIdx) => {
                   const cellIndex = rIdx * 3 + cIdx;
                   const cellData = cells[cellIndex];
-                  const isWinning = winningLine?.includes(cellIndex);
+                  const winOrder = winningLine ? winningLine.indexOf(cellIndex) : -1;
+                  const isWinning = winOrder !== -1;
+                  const dimNonWinning = Boolean(winningLine && !isReviewMode && !isWinning);
                   const isOccupied = cellData !== null;
                   const isPlayerX = cellData?.answeredBy === "X";
                   const isShaking = shakingCellIndex === cellIndex;
@@ -261,8 +265,8 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                   let cellBorder = "rgba(255, 255, 255, 0.08)";
 
                   if (isWinning) {
-                    cellBorder = "#D9A441";
-                    cellBg = "rgba(217, 164, 65, 0.15)";
+                    cellBorder = "#F0C66B";
+                    cellBg = "rgba(217, 164, 65, 0.20)";
                   } else if (isSelectedInReview) {
                     cellBorder = "#D9A441";
                     cellBg = "rgba(217, 164, 65, 0.12)";
@@ -296,19 +300,41 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                         audio.playSelect();
                         onCellClick(cellIndex);
                       }}
-                      className={`w-full aspect-square relative rounded-xl overflow-hidden min-w-0 transition transform ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-                        isWinning ? "scale-[1.02] z-10 winning-beam ring-1 ring-[#D9A441]" : ""
-                      } ${isSelectedInReview ? "ring-2 ring-[#D9A441] shadow-[0_0_16px_rgba(217,164,65,0.35)]" : ""} ${isShaking ? "animate-shake-120" : ""}`}
+                      className={`w-full aspect-square relative rounded-[10px] sm:rounded-xl overflow-hidden min-w-0 transition ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                        isWinning ? "z-10 anim-tile-win-pop ring-1 ring-[#F0C66B]/80 shadow-[0_0_18px_rgba(217,164,65,0.34)]" : ""
+                      } ${dimNonWinning ? "opacity-45" : ""} ${isSelectedInReview ? "ring-2 ring-[#D9A441] shadow-[0_0_16px_rgba(217,164,65,0.35)]" : ""} ${isShaking ? "animate-shake-120" : ""}`}
                       style={{
                         background: cellBg,
-                        border: `1px solid ${cellBorder}`,
+                        border: `${isWinning ? "1.5px" : "1px"} solid ${cellBorder}`,
+                        animationDelay: isWinning ? `${winOrder * 65}ms` : undefined,
                       }}
                     >
-                      {/* Boş Kare Köşe İşaretleri (35mm Kamera Vizörü) */}
+                      {/* Kazanan 35mm Vizör Nişangahı [ ┌ ┐ └ ┘ ] + 3. karede odak halkası */}
+                      {isWinning && !isReviewMode && (
+                        <>
+                          <div
+                            className="anim-bracket-lock absolute inset-1.5 pointer-events-none z-20"
+                            style={{ animationDelay: `${winOrder * 65}ms` }}
+                          >
+                            <span className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-[#F7D98C]" />
+                            <span className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-[#F7D98C]" />
+                            <span className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-[#F7D98C]" />
+                            <span className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-[#F7D98C]" />
+                          </div>
+                          {winOrder === 2 && (
+                            <div
+                              className="anim-ring-pulse absolute inset-0 m-auto w-10 h-10 rounded-full border-2 border-[#F7D98C] pointer-events-none z-20"
+                              style={{ animationDelay: "180ms" }}
+                            />
+                          )}
+                        </>
+                      )}
+
+                      {/* Boş Kare Köşe İşaretleri (35mm Kamera Vizörü — 6px iç pay) */}
                       {!isOccupied && (
                         <>
                           <div
-                            className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
+                            className="absolute top-1.5 left-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
                             style={{
                               borderTop: isSelectedInReview
                                 ? "2px solid #D9A441"
@@ -319,7 +345,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                             }}
                           />
                           <div
-                            className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
+                            className="absolute top-1.5 right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
                             style={{
                               borderTop: isSelectedInReview
                                 ? "2px solid #D9A441"
@@ -330,7 +356,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                             }}
                           />
                           <div
-                            className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
+                            className="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
                             style={{
                               borderBottom: isSelectedInReview
                                 ? "2px solid #D9A441"
@@ -341,7 +367,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                             }}
                           />
                           <div
-                            className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
+                            className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
                             style={{
                               borderBottom: isSelectedInReview
                                 ? "2px solid #D9A441"
@@ -435,36 +461,46 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
             </div>
           )}
 
-          {/* Tur 10B: Kazanan Hat (260ms hizli altin isin + dis parlama) */}
-          {winningLine && (
+          {/* Seçenek A + C: Projektör Oto-Fokus (Anamorfik Işık + 3. kare odak halkası) + KESTİK! / CUT! */}
+          {(winningLine || winner === "DRAW") && !isReviewMode && (
             <div className="absolute inset-0 pointer-events-none z-20 grid grid-cols-4 grid-rows-4 gap-1 sm:gap-2">
-              <div className="col-start-2 col-end-5 row-start-2 row-end-5 relative pointer-events-none">
-                <svg
-                  viewBox="0 0 300 300"
-                  style={{ filter: "drop-shadow(0 0 8px rgba(217,164,65,0.75))" }}
-                  className="absolute inset-0 w-full h-full pointer-events-none"
-                >
-                  <line
-                    x1={(winningLine[0] % 3) * 100 + 50}
-                    y1={Math.floor(winningLine[0] / 3) * 100 + 50}
-                    x2={(winningLine[2] % 3) * 100 + 50}
-                    y2={Math.floor(winningLine[2] / 3) * 100 + 50}
-                    stroke="#F0C76E"
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                    className="winning-line-glow"
-                  />
-                  <line
-                    x1={(winningLine[0] % 3) * 100 + 50}
-                    y1={Math.floor(winningLine[0] / 3) * 100 + 50}
-                    x2={(winningLine[2] % 3) * 100 + 50}
-                    y2={Math.floor(winningLine[2] / 3) * 100 + 50}
-                    stroke="#F7D98C"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    className="winning-line-animate"
-                  />
-                </svg>
+              <div className="col-start-2 col-end-5 row-start-2 row-end-5 relative pointer-events-none overflow-hidden rounded-[10px] sm:rounded-xl">
+                {winningLine && (
+                  <div className="anim-anamorphic absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#F7D98C]/40 to-transparent mix-blend-screen" />
+                )}
+
+                <div
+                  className={`anim-shutter-flash absolute inset-0 ${
+                    winningLine ? "bg-[#F7D98C]" : "bg-[#E8E6E1]"
+                  }`}
+                />
+
+                <div className="absolute inset-0 flex items-center justify-center z-20">
+                  <div
+                    className={`anim-cut-stamp-slam px-4 py-1.5 rounded-lg bg-[#0B0D12]/92 border-2 shadow-[0_12px_32px_rgba(0,0,0,0.9)] ${
+                      winningLine ? "border-[#D9A441]" : "border-[#8A8F9A]/70"
+                    }`}
+                    style={{ animationDelay: "170ms" }}
+                  >
+                    <span
+                      className={`font-serif text-xl sm:text-2xl font-black tracking-widest ${
+                        winningLine ? "text-[#F7D98C]" : "text-[#E8E6E1]"
+                      }`}
+                    >
+                      {winningLine
+                        ? locale === "en"
+                          ? "CUT!"
+                          : "KESTİK!"
+                        : decidedByFotoFinish
+                        ? locale === "en"
+                          ? "PHOTO FINISH!"
+                          : "FOTO FİNİŞ!"
+                        : locale === "en"
+                        ? "DRAW!"
+                        : "BERABERE!"}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           )}

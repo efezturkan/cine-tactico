@@ -10,6 +10,7 @@ import {
 import {
   Edit3,
   Check,
+  Copy,
   X,
   Camera,
   ChevronRight,
@@ -74,6 +75,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   const [showResetLocalModal, setShowResetLocalModal] = useState<boolean>(false);
   const [isResettingLocal, setIsResettingLocal] = useState<boolean>(false);
+  const [copiedTag, setCopiedTag] = useState<boolean>(false);
 
   const { dict, locale, tBot } = useTranslation();
   const isEn = locale === "en";
@@ -242,13 +244,34 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
           )}
           {playerTag && (
-            <span
-              data-testid="profile-player-tag"
-              title={isEn ? "Permanent player tag" : "Silinemez kalıcı oyuncu etiketi"}
-              className="text-[11px] font-mono font-semibold text-[#8A8F9A] tracking-wider bg-[#14171D] border border-white/10 rounded-md px-2 py-0.5"
-            >
-              #{playerTag}
-            </span>
+            <div className="inline-flex items-center gap-1">
+              <span
+                data-testid="profile-player-tag"
+                title={isEn ? "Permanent player tag" : "Silinemez kalıcı oyuncu etiketi"}
+                className="text-[11px] font-mono font-semibold text-[#8A8F9A] tracking-wider bg-[#14171D] border border-white/10 rounded-md px-2 py-0.5"
+              >
+                #{playerTag}
+              </span>
+              <button
+                type="button"
+                data-testid="profile-copy-tag-btn"
+                aria-label={isEn ? "Copy player tag" : "Oyuncu kodunu kopyala"}
+                onClick={() => {
+                  audio.playSelect();
+                  haptic.light();
+                  navigator.clipboard?.writeText(`#${playerTag}`).catch(() => {});
+                  setCopiedTag(true);
+                  setTimeout(() => setCopiedTag(false), 1600);
+                }}
+                className="min-w-[44px] min-h-[44px] -my-2 -mx-1.5 inline-flex items-center justify-center text-[#8A8F9A] hover:text-[#D9A441] transition-colors"
+              >
+                {copiedTag ? (
+                  <Check className="w-3.5 h-3.5 text-[#8EBB70]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
           )}
         </div>
 
