@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, RefreshCw, Sparkles, AlertCircle } from "lucide-react";
 import { generateCuratedHandle, validateHandle } from "../shared/handle";
 import type { IdentityPlayer } from "../shared/protocol";
@@ -46,6 +46,8 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
     msg: isEn ? "Ready to use" : "Kullanıma hazır",
   });
   const [saving, setSaving] = useState(false);
+  // Kullanıcı yazdıkça artar: uçuştaki "Yeni Öneri" yanıtı, kullanıcının yazdığını ezmesin.
+  const editSeq = useRef(0);
 
   useEffect(() => {
     if (player?.handle) setDraft(player.handle);
@@ -63,31 +65,39 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
       return;
     }
     setStatus({ state: "checking", msg: isEn ? "Checking..." : "Kontrol ediliyor..." });
+    // Eski taslağın geç gelen yanıtı, yeni taslağın durumunu ezmesin (ör. sonradan yazılan geçersiz isim "Uygun" görünmesin).
+    let stale = false;
     const t = setTimeout(() => {
       checkHandle(local.handle)
         .then((r) => {
+          if (stale) return;
           if (r.available) {
             setStatus({ state: "ok", msg: isEn ? "Available" : "Uygun" });
           } else {
             setStatus({ state: "bad", msg: rejectMessage(r.code, isEn) });
           }
         })
-        .catch(() => setStatus({ state: "idle" }));
+        .catch(() => { if (!stale) setStatus({ state: "idle" }); });
     }, 220);
-    return () => clearTimeout(t);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
   }, [draft, player, isEn]);
 
   const handleSuggest = async () => {
+    const seq = editSeq.current;
     for (let i = 0; i < 6; i++) {
       const cand = generateCuratedHandle(Math.random, i > 2 ? 1 : 0);
       try {
         const res = await checkHandle(cand);
+        if (editSeq.current !== seq) return;
         if (res.available) {
           setDraft(cand);
           return;
         }
       } catch {
-        setDraft(cand);
+        if (editSeq.current === seq) setDraft(cand);
         return;
       }
     }
@@ -164,7 +174,10 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#8A8F9A]">@</span>
             <input
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                editSeq.current += 1;
+                setDraft(e.target.value);
+              }}
               maxLength={18}
               autoComplete="off"
               spellCheck={false}

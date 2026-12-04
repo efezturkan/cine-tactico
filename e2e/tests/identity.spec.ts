@@ -174,3 +174,25 @@ test("kimlik servisi 429 (hız sınırı) dönerse kullanıcı 'çok fazla denem
   await expect(page.getByTestId("quick-identity-card")).not.toContainText(/Connection error|Bağlantı hatası/);
   await ctx.close();
 });
+
+test("geç gelen eski handle kontrolü, sonradan yazılan geçersiz ismi 'Uygun' yapmaz", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  // handle-check yanıtını bilerek geciktir: istek uçuştayken kullanıcı geçersiz isim yazar.
+  await page.route("**/api/identity?op=handle-check*", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canonical: "x" }) });
+  });
+  await page.goto("/");
+  await page.getByTestId("desktop-nav-online").click();
+  const input = page.getByTestId("quick-identity-input");
+  await expect(page.getByTestId("quick-identity-card")).toBeVisible({ timeout: 8000 });
+  await input.fill("ValidName77");
+  await page.waitForTimeout(500); // 220 ms bekleme geçti, istek yolda
+  await input.fill("EfeŞahin");
+  await page.waitForTimeout(2200); // eski yanıt şimdi döner
+  await expect(page.getByTestId("quick-identity-continue")).toBeDisabled();
+  await expect(page.getByTestId("quick-identity-status")).not.toContainText(/Uygun|Available/);
+  await ctx.close();
+});
