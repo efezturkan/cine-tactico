@@ -48,7 +48,7 @@ const RESERVED_HANDLES = new Set([
   "developer",
 ]);
 
-const PROFANITY_TERMS = [
+const PROFANITY_SUBSTRING_TERMS = [
   "fuck",
   "shit",
   "bitch",
@@ -68,9 +68,9 @@ const PROFANITY_TERMS = [
   "hitler",
   "porn",
   "amk",
-  "aq",
   "orospu",
-  "pic",
+  "piclik",
+  "picsin",
   "siktir",
   "sikim",
   "yarrak",
@@ -82,6 +82,9 @@ const PROFANITY_TERMS = [
   "pezevenk",
   "pust",
 ];
+
+// Kısa/belirsiz terimler yalnızca ayrı kelime token'ı olarak yakalanır ("Picture", "EpicFilm", "Aquaman" engellenmez).
+const PROFANITY_TOKEN_TERMS = new Set(["pic", "aq"]);
 
 /**
  * ASCII @handle doğrulama: yalnızca a-z, A-Z, 0-9, _ ve . kabul edilir.
@@ -109,7 +112,13 @@ export function validateHandle(raw: unknown): HandleValidationResult {
   ) {
     return { ok: false, code: "reserved" };
   }
-  if (PROFANITY_TERMS.some((term) => canonical.includes(term) || stripped.includes(term))) {
+  const tokens = canonical.split(/[._0-9]+/).filter(Boolean);
+  if (
+    PROFANITY_SUBSTRING_TERMS.some((term) => canonical.includes(term) || stripped.includes(term)) ||
+    PROFANITY_TOKEN_TERMS.has(canonical) ||
+    PROFANITY_TOKEN_TERMS.has(stripped) ||
+    tokens.some((tok) => PROFANITY_TOKEN_TERMS.has(tok))
+  ) {
     return { ok: false, code: "profanity" };
   }
   return { ok: true, handle, canonical };

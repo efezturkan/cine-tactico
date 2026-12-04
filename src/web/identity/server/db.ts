@@ -534,7 +534,7 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
       return withTx(() => {
         const p = players.get(playerId);
         if (!p || p.deletedAt !== null || p.tokenVersion !== tokenVersion) return false;
-        const anon = `deleted_${playerId.replace(/-/g, "").slice(0, 8)}`;
+        const anon = `deleted_${playerId.replace(/-/g, "").slice(-12)}`;
         p.deletedAt = now;
         p.tokenVersion += 1;
         p.handle = anon;
@@ -953,7 +953,7 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
 
     async deleteAccount({ playerId, tokenVersion, now }) {
       const nowIso = new Date(now).toISOString();
-      const anon = `deleted_${playerId.replace(/-/g, "").slice(0, 8)}`;
+      const anon = `deleted_${playerId.replace(/-/g, "").slice(-12)}`;
       return withPgTx(async (q) => {
         const res = await q("SELECT token_version, deleted_at FROM players WHERE id = $1::uuid FOR UPDATE", [playerId]);
         if (res.rows.length === 0) return false;

@@ -148,6 +148,14 @@ async function main() {
     assert(!validateHandle(".frame").ok && !validateHandle("frame.").ok && !validateHandle("fra..me").ok, "baş/son nokta ve .. reddedilir");
     assert(!validateHandle("admin").ok && !validateHandle("CrossCut").ok && !validateHandle("deleted_12ab").ok, "ayrılmış kelimeler reddedilir");
     assert(validateHandle("Reel_Nomad.7").ok, "geçerli ASCII @handle kabul edilir");
+    for (const okName of ["Picture", "EpicFilm", "Oscarpick", "Topic35", "Aquaman"]) {
+      assert(validateHandle(okName).ok, `masum sinema adı kabul edilir: ${okName}`);
+    }
+    for (const badName of ["pic", "pic_123", "my.pic", "aq_99", "mr.aq", "amk_test", "siktir"]) {
+      const r = validateHandle(badName);
+      assert(!r.ok && r.code === "profanity", `hakaret/kısaltma reddedilir (${badName})`);
+    }
+    assert(!validateHandle("aq").ok, "2 harfli aq reddedilir");
     const curated = generateCuratedHandle(() => 0.1, 0);
     assert(validateHandle(curated).ok && !/\d/.test(curated), "ilk küratörlü isim sayısal spam içermez");
     assert(/^CC-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(generatePublicCode()), "public_code 0/O/1/I içermez");
@@ -553,7 +561,7 @@ async function main() {
     assert(del.status === 200 && del.rawSetCookie.includes("Max-Age=0"), "delete başarılı ve çerezi temizler");
 
     const rec = await db.getPlayerById(pid);
-    const anon = `deleted_${pid.replace(/-/g, "").slice(0, 8)}`;
+    const anon = `deleted_${pid.replace(/-/g, "").slice(-12)}`;
     assert(
       rec !== null &&
         rec.deletedAt !== null &&
@@ -563,6 +571,18 @@ async function main() {
         db._debug.audits.some((a) => a.playerId === pid && a.reason === "account_deleted" && a.oldHandle === null),
       "delete hesabı anonimleştirir, kimlikleri siler ve PII'siz audit kaydı düşer"
     );
+
+    // Regresyon: aynı dakikada oluşan iki hesap da silinebilir (UUID v7 ön eki zaman damgası; anonim ad rastgele kuyruktan türer)
+    {
+      const dbR = memoryIdentityDb();
+      const stR = memoryStore();
+      const t0 = Date.UTC(2026, 11, 4, 13, 0, 0);
+      const r1 = await idCall(dbR, stR, "session", { ip: "10.7.1.1", body: { client_nonce: "nonce_reg_1_12345678" }, now: t0 });
+      const r2 = await idCall(dbR, stR, "session", { ip: "10.7.1.2", body: { client_nonce: "nonce_reg_2_12345678" }, now: t0 });
+      const d1 = await idCall(dbR, stR, "delete", { ip: "10.7.1.1", cookie: r1.cookie, now: t0 + 1000 });
+      const d2 = await idCall(dbR, stR, "delete", { ip: "10.7.1.2", cookie: r2.cookie, now: t0 + 1000 });
+      assert(d1.status === 200 && d2.status === 200, "aynı anda oluşan iki hesap da silinir (anonim ad çakışmaz)");
+    }
 
     // Eski @handle serbest kalmış olmalı
     const s2 = await idCall(db, store, "session", { ip: "10.7.0.2", body: { client_nonce: "nonce_del_2_12345678" }, now: now + 2000 });

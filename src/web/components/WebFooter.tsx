@@ -8,7 +8,7 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
   const { locale, setLocale } = useTranslation();
   const en = locale === "en";
   const link = "hover:text-[#E8E6E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] rounded";
-  const storeUrl = process.env.NEXT_PUBLIC_APP_STORE_URL; // build-time: boşsa rozet çıkmaz
+  const storeUrl = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "https://apps.apple.com/app/id6840294898";
   return (
     <footer className={`border-t border-white/10 shrink-0 ${compact ? "py-1.5" : "py-6"} ${className}`} data-testid="web-footer">
       <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-[#8A8F9A]">
@@ -34,7 +34,7 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
                 lang={l}
                 aria-pressed={locale === l}
                 onClick={() => setLocale(l)}
-                className={`min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-[32px] md:h-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                className={`min-h-[44px] min-w-[44px] lg:min-h-[32px] lg:min-w-[32px] lg:h-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                   locale === l ? "bg-[#181B22] text-[#D9A441]" : "hover:text-[#E8E6E1]"
                 }`}
               >

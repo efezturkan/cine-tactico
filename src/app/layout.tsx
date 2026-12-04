@@ -33,12 +33,21 @@ const DESCRIPTION = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
   : "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.";
 const OG_TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? `${BRAND_NAME}: Free movie trivia game` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
 
+const WEB_APP_STORE_ID = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
+  ? (process.env.NEXT_PUBLIC_APP_STORE_ID?.trim() || "6840294898")
+  : "";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   applicationName: BRAND_NAME,
-  other: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? { "tdm-reservation": "1" } : undefined,
+  other: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
+    ? {
+        "tdm-reservation": "1",
+        ...(WEB_APP_STORE_ID ? { "apple-itunes-app": `app-id=${WEB_APP_STORE_ID}` } : {}),
+      }
+    : undefined,
   manifest: "/manifest.json",
   alternates: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
     ? { canonical: "/", languages: { en: "/?lang=en", tr: "/?lang=tr", "x-default": "/" } }
