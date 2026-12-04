@@ -74,7 +74,7 @@ const FORBIDDEN: [string, RegExp][] = [
   ["kimlik arayüz bileşenleri", /QuickIdentityCard|IdentityProvider/],
   ["Redis / Upstash izi", /\bupstash\b|\bredis\b/i],
   ["web kabuk / masaüstü / online CTA", /web-footer|mobile-online-btn|Play online, no sign-in|Online oyna, giriş yok|Get the iOS app|crosscut-xover-9f3c|DesktopHome|OnlineGame|OnlineLobby|WebPlayHub|WebTopNav|crosscut_guest_pid|crosscut_active_match/i],
-  ["harici App Store bağlantısı", /apps\.apple\.com/i],
+  ["harici App Store Smart App Banner / web footer bağlantısı", /apple-itunes-app|apps\.apple\.com\/app\/id6840294898/i],
 ];
 
 for (const dir of targets) {

@@ -28,6 +28,7 @@ export interface GlobalModalsProps {
   showDailyShare: boolean;
   dailyCells: (CellAnswer | null)[];
   dailyWinner: PlayerSymbol | "DRAW" | null;
+  dailyReviewable?: boolean;
   /** Web arşivi: oynanan günün numarası (yoksa bugün). */
   dailyEdition?: number;
   showProfile: boolean;
@@ -55,6 +56,7 @@ export interface GlobalModalsProps {
   onQueuePlayWithAiImmediately: () => void;
   onMatchFoundCountdownComplete: () => void;
   onCloseDailyShare: () => void;
+  onReviewDailyKadraj?: () => void;
   onOpenArchive?: () => void;
   onCloseProfile: () => void;
   onUpdateProfile: (updates: Partial<UserProfile>) => void;
@@ -102,12 +104,14 @@ export function GlobalModals(props: GlobalModalsProps) {
       />
 
       <DailyShareModal
-        isOpen={props.showDailyShare || (props.mode === "DAILY_SOLO" && props.winner !== null)}
+        isOpen={props.showDailyShare}
         onClose={props.onCloseDailyShare}
         cells={props.dailyCells}
         winner={props.dailyWinner}
+        streak={props.profile.dailyStreak}
         edition={props.dailyEdition}
         onOpenArchive={props.onOpenArchive}
+        onReviewKadraj={props.dailyReviewable ? props.onReviewDailyKadraj : undefined}
       />
 
       <ProfileModal

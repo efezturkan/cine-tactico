@@ -67,6 +67,8 @@ export interface GameViewProps {
   onCompleteIntro?: () => void;
   shakingCellIndex?: number | null;
   playAgainLabel?: string;
+  externalReviewMode?: boolean;
+  onReturnToDailyShare?: () => void;
 
   onToggleMute: () => void;
   onHeaderReset: () => void;
@@ -127,6 +129,16 @@ export function GameView(props: GameViewProps) {
     }
   }, [props.winner]);
 
+  useEffect(() => {
+    if (props.externalReviewMode) {
+      setIsReviewMode(true);
+      setShowPostGameModal(false);
+      setSelectedReviewCellIndex(null);
+    } else if (props.mode === "DAILY_SOLO") {
+      setIsReviewMode(false);
+    }
+  }, [props.externalReviewMode, props.mode]);
+
   const handleEnterReviewMode = () => {
     setIsReviewMode(true);
     setShowPostGameModal(false);
@@ -134,10 +146,16 @@ export function GameView(props: GameViewProps) {
   };
 
   const handleReturnToResult = useCallback(() => {
+    if (props.mode === "DAILY_SOLO" && props.onReturnToDailyShare) {
+      setIsReviewMode(false);
+      setSelectedReviewCellIndex(null);
+      props.onReturnToDailyShare();
+      return;
+    }
     setIsReviewMode(false);
     setShowPostGameModal(true);
     setSelectedReviewCellIndex(null);
-  }, []);
+  }, [props.mode, props.onReturnToDailyShare]);
 
   // Mod ipuçları (Ters Kadraj: crosscut_ipucu_ters, Sinefil Konsept: crosscut_ipucu_konsept).
   // İpucu klaket kapanınca durum satırında görünür; "görüldü" yalnızca gerçekten gösterilince yazılır

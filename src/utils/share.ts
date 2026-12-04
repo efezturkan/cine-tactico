@@ -66,3 +66,75 @@ export async function copyText(text: string, deps: ShareDeps = defaultDeps()): P
   }
   return false;
 }
+
+export interface ImageShareInput {
+  base64: string;
+  blob?: Blob;
+  filename: string;
+  title: string;
+  text: string;
+}
+
+/**
+ * 35mm PNG bilet kartını paylaşır:
+ * 1) iOS native köprüsü (CrosscutNative.shareImage) -> UIActivityViewController
+ * 2) Web File Share API (navigator.canShare({ files }))
+ * 3) PNG indirme + metni panoya kopyalama
+ */
+export async function shareImageCard(input: ImageShareInput): Promise<ShareOutcome> {
+  try {
+    const cap =
+      typeof window !== "undefined"
+        ? (window as unknown as {
+            Capacitor?: {
+              isNativePlatform?: () => boolean;
+              Plugins?: {
+                CrosscutNative?: {
+                  shareImage?: (opts: { base64: string; filename: string; text: string }) => Promise<{ shared?: boolean }>;
+                };
+              };
+            };
+          }).Capacitor
+        : undefined;
+    if (cap?.isNativePlatform?.() && cap.Plugins?.CrosscutNative?.shareImage) {
+      const res = await cap.Plugins.CrosscutNative.shareImage({
+        base64: input.base64,
+        filename: input.filename,
+        text: input.text,
+      });
+      return res?.shared === false ? "cancelled" : "shared";
+    }
+  } catch (e) {
+    if (isCancel(e)) return "cancelled";
+  }
+
+  try {
+    if (typeof navigator !== "undefined" && input.blob && typeof File !== "undefined") {
+      const file = new File([input.blob], input.filename, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file], title: input.title, text: input.text });
+        return "shared";
+      }
+    }
+  } catch (e) {
+    if (isCancel(e)) return "cancelled";
+  }
+
+  try {
+    if (typeof document !== "undefined" && input.blob) {
+      const url = URL.createObjectURL(input.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = input.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await copyText(input.text);
+      return "copied";
+    }
+  } catch {
+    // ignore
+  }
+  return "failed";
+}

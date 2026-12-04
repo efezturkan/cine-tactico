@@ -11,6 +11,9 @@ export const BRAND_WORDMARK: [string, string] = ["CROSS", "CUT"];
  */
 export const SITE_URL = "https://crosscutgame.vercel.app";
 
+/** Kanonik App Store paylaşım bağlantısı (35mm Günün Kadrajı bilet kartları). */
+export const APP_STORE_SHARE_URL = "https://apps.apple.com/app/crosscut/id6840294898";
+
 /** Varlık tanımı cümlesi: site, mağaza, sosyal profiller ve yapılandırılmış veride AYNEN kullanılır (GEO tutarlılığı). */
 export const ENTITY_SENTENCE =
   "Crosscut is a free iOS movie trivia game where each square of a 3x3 grid is the crossing of two film clues.";

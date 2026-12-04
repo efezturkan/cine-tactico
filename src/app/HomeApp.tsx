@@ -150,6 +150,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // Modallar
   const [showDailyShare, setShowDailyShare] = useState<boolean>(false);
+  const [dailyDelayReady, setDailyDelayReady] = useState<boolean>(false);
+  const [isDailyReviewing, setIsDailyReviewing] = useState<boolean>(false);
   // Bugünkü kadraj zaten oynandıysa: yeni maç yerine kayıtlı sonuç gösterilir (tek şans)
   const [savedDaily, setSavedDaily] = useState<StoredDailyResult | null>(null);
   const [showProfile, setShowProfile] = useState<boolean>(false);
@@ -927,16 +929,22 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     setCurrentView("GAME");
   };
 
-  // Günlük bitince sonucu kaydet: yeniden açılışta ikinci şans verilmez
+  // Günlük bitince 400ms nefes payından sonra sonucu kaydet ve paylaşım kartını aç
   useEffect(() => {
-    if (mode === "DAILY_SOLO" && winner !== null && winner !== "DRAW") {
-      try {
-        saveDailyResult(localStorage, activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey(), winner, cells);
-        clearDailyProgress(localStorage);
-      } catch {
-        // ignore
+    if (mode === "DAILY_SOLO" && winner !== null) {
+      if (winner !== "DRAW") {
+        try {
+          saveDailyResult(localStorage, activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey(), winner, cells);
+          clearDailyProgress(localStorage);
+        } catch {
+          // ignore
+        }
       }
+      const t = setTimeout(() => setDailyDelayReady(true), 400);
+      return () => clearTimeout(t);
     }
+    setDailyDelayReady(false);
+    setIsDailyReviewing(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, winner, cells]);
 
@@ -971,6 +979,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // Sonuç penceresi kapanınca: biten günlük maçtan Gişe'ye dön (aksi halde pencere açık kalırdı)
   const handleCloseDailyShare = () => {
     setShowDailyShare(false);
+    setDailyDelayReady(false);
+    setIsDailyReviewing(false);
     setSavedDaily(null);
     const wasArchive = isArchiveDaily;
     if (mode === "DAILY_SOLO" && winner !== null) {
@@ -984,10 +994,14 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   };
 
   // Ortak Modallar Props
+  const isFinishedDailyLive = mode === "DAILY_SOLO" && winner !== null;
+  const effectiveDailyShareOpen = showDailyShare || (isFinishedDailyLive && dailyDelayReady && !isDailyReviewing);
   const globalModalsProps = {
     showMatchmakingQueue,
     showMatchFound,
-    showDailyShare,
+    showDailyShare: effectiveDailyShareOpen,
+    dailyReviewable: isFinishedDailyLive && !savedDaily,
+    onReviewDailyKadraj: () => setIsDailyReviewing(true),
     showProfile,
     profileInitialTab,
     showHelp,
@@ -1534,6 +1548,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         isIntroActive={isGameIntroActive}
         onCompleteIntro={() => setIsGameIntroActive(false)}
         shakingCellIndex={shakingCellIndex}
+        externalReviewMode={isDailyReviewing}
+        onReturnToDailyShare={() => setIsDailyReviewing(false)}
         onToggleMute={handleToggleMute}
         onHeaderReset={handleHeaderReset}
         onRequestExitGame={handleRequestExitGame}
