@@ -105,7 +105,7 @@ export function storeFromEnv(env: Record<string, string | undefined>): Store {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
   const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) return upstashStore(url, token);
-  if (env.VERCEL_ENV === "production") {
+  if (env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview") {
     throw new Error("missing-redis-store");
   }
   return memoryStore();

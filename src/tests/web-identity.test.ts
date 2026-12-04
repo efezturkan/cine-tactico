@@ -2,7 +2,7 @@ import { validateHandle, generateCuratedHandle, generatePublicCode, HANDLE_COOLD
 import { effectiveWins } from "../web/identity/shared/protocol";
 import { memoryIdentityDb, type IdentityDb } from "../web/identity/server/db";
 import { handleIdentity } from "../web/identity/server/handler";
-import { memoryStore, type Store } from "../web/online/server/store";
+import { memoryStore, storeFromEnv, type Store } from "../web/online/server/store";
 import { handle as handleOnline } from "../web/online/server/handler";
 import { extractRoomCode } from "../web/online/shared/protocol";
 import { encodeQrMatrix } from "../web/online/client/QrSvg";
@@ -217,6 +217,48 @@ async function main() {
     });
     assert(badInput.status === 400, "negatif legacy girdi 400 ile reddedilir");
 
+    const badType = await idCall(db, store, "progress-sync", {
+      ip: "10.4.0.1",
+      cookie: s.cookie,
+      body: { wins: "10", matches: 10, dailyStreak: 1, lastStreakDateUtc: todayUtc },
+      now,
+    });
+    const badDate = await idCall(db, store, "progress-sync", {
+      ip: "10.4.0.1",
+      cookie: s.cookie,
+      body: { wins: 10, matches: 10, dailyStreak: 1, lastStreakDateUtc: "not-a-date" },
+      now,
+    });
+    assert(badType.status === 400 && badDate.status === 400, "bozuk tip veya geçersiz tarih formatı 400 döner");
+
+    // wins > matches kırpması: legacyMatchesClaimed >= legacyWinsClaimed olur
+    const clampSess = await idCall(db, store, "session", { ip: "10.4.0.3", body: { client_nonce: "nonce_leg_clamp_1234" }, now });
+    const clampRes = await idCall(db, store, "progress-sync", {
+      ip: "10.4.0.3",
+      cookie: clampSess.cookie,
+      body: { wins: 25, matches: 10, dailyStreak: 2, lastStreakDateUtc: todayUtc },
+      now,
+    });
+    assert(
+      clampRes.status === 200 &&
+        clampRes.body.player.legacyWinsClaimed === 25 &&
+        clampRes.body.player.legacyMatchesClaimed === 25,
+      "wins > matches gönderildiğinde legacyMatchesClaimed en az wins kadar kırpılır"
+    );
+
+    // Eski tarihli lastStreakDateUtc seri aktarımını sıfırlar
+    const staleSess = await idCall(db, store, "session", { ip: "10.4.0.4", body: { client_nonce: "nonce_leg_stale_1234" }, now });
+    const staleRes = await idCall(db, store, "progress-sync", {
+      ip: "10.4.0.4",
+      cookie: staleSess.cookie,
+      body: { wins: 5, matches: 10, dailyStreak: 12, lastStreakDateUtc: "2026-11-20" },
+      now,
+    });
+    assert(
+      staleRes.status === 200 && staleRes.body.player.dailyStreak === 0,
+      "eski tarihli lastStreakDateUtc seri aktarımında 0 olarak reddedilir"
+    );
+
     const sync1 = await idCall(db, store, "progress-sync", {
       ip: "10.4.0.1",
       cookie: s.cookie,
@@ -336,14 +378,51 @@ async function main() {
     });
     assert(dup.alreadyRecorded === true, "aynı match_id iki kez sayılmaz");
 
-    // Farklı rakiplerle pA'yı günlük 10 tavana ulaştır (3 + 3 + 3 + 3 = 12 deneme -> toplam 10 awarded)
-    await Promise.all([
+    // Eşzamanlı (Promise.all) duplicate match_id idempotency testi
+    const concBefore = (await db.getPlayerById(pA))!.player.careerWins;
+    const concDups = await Promise.all([
+      db.recordMatchProgress({
+        matchId: "m_conc_dup",
+        queueType: "quick",
+        utcDay,
+        winnerId: pA,
+        loserId: pB,
+        validMoves: 4,
+        durationMs: 30_000,
+        endedBy: "line",
+        now,
+      }),
+      db.recordMatchProgress({
+        matchId: "m_conc_dup",
+        queueType: "quick",
+        utcDay,
+        winnerId: pA,
+        loserId: pB,
+        validMoves: 4,
+        durationMs: 30_000,
+        endedBy: "line",
+        now,
+      }),
+    ]);
+    const concAfter = (await db.getPlayerById(pA))!.player.careerWins;
+    assert(
+      concDups.filter((r) => !r.alreadyRecorded).length === 1 &&
+        concDups.filter((r) => r.alreadyRecorded).length === 1 &&
+        concAfter === concBefore + 1,
+      "Promise.all ile eşzamanlı duplicate match_id yalnızca 1 kez sayılır"
+    );
+
+    // Farklı rakiplerle pA'yı günlük 10 tavana ulaştır (1 + 3 + 3 + 3 + 3 = 13 -> maks 10 awarded + daily_cap)
+    const dailyResults = await Promise.all([
       ...[1, 2, 3].map((i) => db.recordMatchProgress({ matchId: `m_c_${i}`, queueType: "room_public", utcDay, winnerId: pA, loserId: pC, validMoves: 4, durationMs: 30_000, endedBy: "line", now })),
       ...[1, 2, 3].map((i) => db.recordMatchProgress({ matchId: `m_d_${i}`, queueType: "room_public", utcDay, winnerId: pA, loserId: pD, validMoves: 4, durationMs: 30_000, endedBy: "line", now })),
       ...[1, 2, 3].map((i) => db.recordMatchProgress({ matchId: `m_e_${i}`, queueType: "room_public", utcDay, winnerId: pA, loserId: pE, validMoves: 4, durationMs: 30_000, endedBy: "line", now })),
     ]);
     const recA = await db.getPlayerById(pA);
-    assert(recA?.player.careerWins === 10, "tek oyuncu özel/açık odalardan UTC günde maks 10 seviye galibiyeti alır");
+    assert(
+      recA?.player.careerWins === 11 && dailyResults.some((r) => !r.awarded && r.reason === "daily_cap"),
+      "günlük oda tavanı (10) dolunca daily_cap döner (hızlı maç dahil toplam 11)"
+    );
   }
 
   // 9. Oturum iptali (revoke) + online 0 DB kuralı vs maç başı token_version kontrolü
@@ -433,7 +512,32 @@ async function main() {
       {},
       { identityDb: spyDb, sessionSecret: SECRET }
     );
-    assert(joinAfter.status === 401, "revoke sonrası eski cc_sid yeni online maç başlatamaz");
+    const roomCreateAfter = await handleOnline(
+      new Request("https://crosscut.test/api/online?op=room-create", {
+        method: "POST",
+        headers: { "x-forwarded-for": "10.6.0.1", cookie: sA.cookie, "content-type": "application/json" },
+        body: JSON.stringify({ mode: "CLASSIC", lane: "SEYIRCI", clock: 12 }),
+      }),
+      store,
+      now + 3000,
+      {},
+      { identityDb: spyDb, sessionSecret: SECRET }
+    );
+    const roomJoinAfter = await handleOnline(
+      new Request("https://crosscut.test/api/online?op=room-join", {
+        method: "POST",
+        headers: { "x-forwarded-for": "10.6.0.1", cookie: sA.cookie, "content-type": "application/json" },
+        body: JSON.stringify({ code: "ABCDEF" }),
+      }),
+      store,
+      now + 3000,
+      {},
+      { identityDb: spyDb, sessionSecret: SECRET }
+    );
+    assert(
+      joinAfter.status === 401 && roomCreateAfter.status === 401 && roomJoinAfter.status === 401,
+      "revoke sonrası eski cc_sid join, room-create ve room-join'de 401 alır"
+    );
   }
 
   // 10. Atomik hesap silme & anonimleştirme
@@ -488,6 +592,15 @@ async function main() {
     };
     const me503 = await idCall(brokenDb, memoryStore(), "me", { cookie: validSess.cookie });
     assert(me503.status === 503 && me503.body.error === "IDENTITY_UNAVAILABLE", "DB kapalıyken sahte oturum yerine 503 IDENTITY_UNAVAILABLE döner");
+
+    let previewThrew = false;
+    try {
+      storeFromEnv({ VERCEL_ENV: "preview" });
+    } catch (err) {
+      previewThrew = err instanceof Error && err.message === "missing-redis-store";
+    }
+    const localOk = storeFromEnv({});
+    assert(previewThrew && typeof localOk.get === "function", "VERCEL_ENV=preview Redis yokken fail-closed, yerelde bellek deposu açar");
   }
 
   // 12. Oda kodu URL ayıklama + QR matris testi
