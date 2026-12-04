@@ -35,6 +35,8 @@ import { haptic } from "@/utils/haptics";
 import { readBotRecords, recordBotResult, BotRecordBook } from "@/utils/botRecord";
 import { getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { applyDailyResultToProfile } from "@/utils/dailyProfile";
+import { countDailyFrames } from "@/core";
+import { requestSmartStoreReview } from "@/utils/storeReview";
 import { parseStoredProfile, serializeProfile, isNewerSchema, generatePlayerTag } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
@@ -429,7 +431,11 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     if (mode === "DAILY_SOLO") {
       if (isArchiveDaily) return; // arşiv günü: seri ve ödül dokunulmaz
       const key = activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey();
+      const frames = countDailyFrames(cells);
       setProfile(prev => applyDailyResultToProfile(prev, winner === "X" ? "X" : "O", cells, key));
+      if (frames >= 1) {
+        requestSmartStoreReview({ event: "DAILY_COMPLETE", totalWins: profile.wins, dailyFrames: frames });
+      }
       return;
     }
 
@@ -481,6 +487,10 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         lastFiveMatches: updatedLast5,
         matchHistory: updatedHistory,
       };
+
+      if (isWin && updated.wins >= 3) {
+        requestSmartStoreReview({ event: "BOT_WIN", totalWins: updated.wins, dailyFrames: 0 });
+      }
 
       return updated;
     });
