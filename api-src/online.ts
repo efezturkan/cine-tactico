@@ -16,18 +16,17 @@ const limits = {
   ...(num(env.ONLINE_DAILY_MATCH_CAP) !== undefined ? { dailyMatches: num(env.ONLINE_DAILY_MATCH_CAP)! } : {}),
   ...(num(env.ONLINE_PUBLIC_ROOM_CAP) !== undefined ? { publicRooms: num(env.ONLINE_PUBLIC_ROOM_CAP)! } : {}),
 };
-// Kimlik katmanı (Neon + oturum sırrı) kurulu değilse online yine çalışır (takma adlı misafir akışı): kimlik yokluğu online'ı düşürmez.
-function identityDeps(): { identityDb?: ReturnType<typeof identityDbFromEnv>; sessionSecret?: string } {
-  try {
-    return { identityDb: identityDbFromEnv(env), sessionSecret: resolveSessionSecret(env) };
-  } catch {
-    return {};
-  }
+// Yerel geliştirmede/testte DB yoksa takma adlı misafir modu açılır; preview/prod veya ortam değişkeni tanımlıyken hata yutulmaz (fail-closed -> 503).
+function resolveOnlineIdentityDeps(): { identityDb?: ReturnType<typeof identityDbFromEnv>; sessionSecret?: string } {
+  const isStrictEnv = env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview";
+  const hasIdentityEnv = Boolean(env.DATABASE_URL?.trim() || env.SESSION_SECRET?.trim());
+  if (!isStrictEnv && !hasIdentityEnv) return {};
+  return { identityDb: identityDbFromEnv(env), sessionSecret: resolveSessionSecret(env) };
 }
 // Depo (Redis) veya kimlik veritabanı erişilemezse çökme değil temiz "yoğun" yanıtı: istemci uyarı gösterir, bot seçeneği kalır.
 const run = async (req: Request) => {
   try {
-    return await handle(req, getStore(), Date.now(), limits, identityDeps());
+    return await handle(req, getStore(), Date.now(), limits, resolveOnlineIdentityDeps());
   } catch {
     return new Response(JSON.stringify({ error: "busy" }), {
       status: 503,

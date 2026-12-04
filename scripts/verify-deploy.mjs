@@ -8,10 +8,35 @@ const check = async (name, fn) => {
   catch (e) { fail++; console.log("  ✗", name, "→", e.message); }
 };
 const get = (p, h = {}) => fetch(site + p, { headers: { "user-agent": UA, ...h }, redirect: "manual" });
+const getJson = async (p, h = {}) => {
+  const res = await get(p, h);
+  let body = null;
+  try { body = await res.json(); } catch {}
+  return { status: res.status, body };
+};
 for (const p of ["/", "/archive", "/stats", "/daily", "/privacy", "/support", "/robots.txt", "/sitemap.xml"])
   await check(`GET ${p} 200`, async () => (await get(p)).status === 200 || `status ${(await get(p)).status}`);
-await check("/api/online fonksiyonu var (404 değil)", async () => { const s = (await get("/api/online?op=rooms-list")).status; return s !== 404 || "404: api/ yayına girmemiş"; });
-await check("/api/identity fonksiyonu var (404 değil)", async () => { const s = (await get("/api/identity?op=me")).status; return s !== 404 || "404: api/ yayına girmemiş"; });
+await check("GET / Smart App Banner ve App Store linki içeriyor", async () => {
+  const html = await (await get("/")).text();
+  const expectedUrl = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "apps.apple.com/app/id6840294898";
+  return (html.includes("apple-itunes-app") && html.includes(expectedUrl)) || "Smart App Banner veya App Store linki eksik";
+});
+await check("/api/online?op=ping 200 ok:true", async () => {
+  const { status, body } = await getJson("/api/online?op=ping");
+  return (status === 200 && body?.ok === true) || `status ${status} body=${JSON.stringify(body)}`;
+});
+await check("/api/online?op=rooms-list 200 rooms[]", async () => {
+  const { status, body } = await getJson("/api/online?op=rooms-list");
+  return (status === 200 && Array.isArray(body?.rooms)) || `status ${status} body=${JSON.stringify(body)}`;
+});
+await check("/api/identity?op=me 200 authenticated:false", async () => {
+  const { status, body } = await getJson("/api/identity?op=me");
+  return (status === 200 && body?.authenticated === false) || `status ${status} body=${JSON.stringify(body)}`;
+});
+await check("/api/identity?op=handle-check&handle=Picture 200 (Neon canlı + pic fix)", async () => {
+  const { status, body } = await getJson("/api/identity?op=handle-check&handle=Picture");
+  return (status === 200 && typeof body?.available === "boolean" && body?.code !== "profanity") || `status ${status} body=${JSON.stringify(body)}`;
+});
 await check("bot UA /api'de 403", async () => (await get("/api/online?op=rooms-list", { "user-agent": "curl/8.0" })).status === 403 || "bot engeli yok");
 await check("güvenlik başlıkları", async () => { const h = (await get("/")).headers; return (h.get("strict-transport-security") && h.get("x-frame-options") === "DENY" && h.get("content-security-policy")) ? true : "başlık eksik"; });
 const sm = await (await get("/sitemap.xml")).text();
