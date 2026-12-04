@@ -107,6 +107,17 @@ export function ArchiveView({
                 </span>
                 <span className="block text-xs text-[#8A8F9A] tabular-nums">{d.dateKey}</span>
               </span>
+              {d.trace && (
+                <span
+                  className="grid grid-cols-3 gap-[2px] shrink-0"
+                  aria-hidden="true"
+                  data-testid={`archive-trace-${d.edition}`}
+                >
+                  {d.trace.split("").map((t, i) => (
+                    <span key={i} className={`w-2 h-2 rounded-[2px] ${t === "X" ? "bg-[#D9A441]" : t === "O" ? "bg-[#5B6B8C]" : t === "N" ? "bg-white/25" : "bg-white/10"}`} />
+                  ))}
+                </span>
+              )}
               <span className="text-right shrink-0">
                 <span
                   className={`block text-sm font-medium ${

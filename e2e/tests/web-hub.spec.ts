@@ -156,3 +156,15 @@ for (const vp of [
     expect(overflow, "mobile horizontal overflow").toBeLessThanOrEqual(1);
   });
 }
+
+test("uygulama içi gezinmede sekme başlığı rotayla eşleşir", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const got = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  await page.getByTestId("desktop-nav-profile").click();
+  await expect(page).toHaveTitle(/Cinephile Card/);
+  await page.getByTestId("desktop-nav-boards").click();
+  await expect(page).toHaveTitle(/boards and modes/i);
+});

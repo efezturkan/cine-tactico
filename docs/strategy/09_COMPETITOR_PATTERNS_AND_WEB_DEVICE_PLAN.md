@@ -41,13 +41,13 @@ Ortak kalıp: günlük numara + paylaşılabilir sonuç + arşiv + istatistik + 
 - game-feel: Cult sayacı 700 ms, flaşsız; düşük hareket tercihinde doğrudan değer.
 - microinteractions: ses simgesi durum gösterir; web ilk ziyarette sessiz, tercih kalıcı.
 
-## 5. Açık işler (reklam / yayın öncesi)
+## 5. Açık işler (reklam / yayın öncesi) — 2026-12-04 durumu
 
-1. Vercel proje ayarı: Build Command `npm run build:web`, Output `out`.
-2. **Günlük sayfalar bugünden +30 güne kadar önceden üretilir:** en geç 30 günde bir yeniden derleme gerekir (öneri: Vercel Schedules ile gece deploy hook).
-3. hreflang yok: tek URL, çalışma zamanında TR/EN. Ayrı `/tr` yolları ayrı karar.
-4. Sayfa başlığı uygulama içi mod değişiminde güncellenmiyor (yalnızca doğrudan açılışta rota başlığı).
-5. Gizlilik dostu ölçüm ve reklam pikseli (Meta/Google) ayrı karar; reklam öncesi gizlilik sayfası güncellenmeli.
+1. ~~Vercel Build Command~~ **Kapandı:** `vercel.json` `buildCommand: npm run build:web`. Yayın prosedürü: `docs/web/DEPLOY_RUNBOOK.md` (`npm run deploy:web`).
+2. ~~30 gün yeniden derleme~~ **Kural ve denetim eklendi:** DEPLOY_RUNBOOK "30 günlük kural"; `npm run verify:deploy` sitemap bayatsa kırmızı verir. Otomatik zamanlayıcı yok (git bağlantısı yok, `api/` derleme çıktısı); haftalık elle yayın.
+3. hreflang yok: tek URL, çalışma zamanında TR/EN. Ayrı `/tr` yolları ayrı karar (kararlı, değişmedi).
+4. ~~Sayfa başlığı~~ **Kapandı:** uygulama içi geçişte `document.title` rotayla eşleşir (e2e: web-hub.spec.ts).
+5. Ölçüm / reklam pikseli ayrı karar; gizlilik sayfası kimlik/çerez/IP-özeti akışı için 2026-12-04'te güncellendi. Piksel eklenirse yeniden güncellenmeli.
 6. Alan adı (crosscutgame.com) ve marka kontrolü Efe kararı.
-7. Playwright/E2E eklenmedi; tarayıcı kontrolleri elle (3 cihaz boyutu) yapıldı.
+7. ~~E2E yok~~ **Kapandı:** `e2e/` Playwright (chromium ve webkit, her biri 209 test; firefox bu turda koşulmadı).
 8. Sosyal hesaplar açılınca footer'a bağlantı eklenir.

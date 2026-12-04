@@ -121,8 +121,14 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
       } else {
         setStatus({ state: "bad", msg: rejectMessage(res.code, isEn) });
       }
-    } catch {
-      setStatus({ state: "bad", msg: isEn ? "Connection error" : "Bağlantı hatası" });
+    } catch (err) {
+      const down = err instanceof Error && err.message === "IDENTITY_UNAVAILABLE";
+      setStatus({
+        state: "bad",
+        msg: down
+          ? isEn ? "Handles are temporarily unavailable. Try again in a minute." : "Kullanıcı adı servisi geçici olarak kapalı. Bir dakika sonra tekrar dene."
+          : isEn ? "Connection error" : "Bağlantı hatası",
+      });
     } finally {
       setSaving(false);
     }

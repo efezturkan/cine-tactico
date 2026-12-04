@@ -19,7 +19,10 @@
     "build:ios": "NEXT_PUBLIC_APP_TARGET=ios-offline NEXT_PUBLIC_APP_STORE_URL= next build && cap sync ios && node -e 'const fs=require(\"fs\");for(const f of [\"robots.txt\",\"sitemap.xml\",\"llms.txt\",\"_headers\",\"og-image.png\",\"ai.txt\",\".well-known\"])fs.rmSync(\"ios/App/App/public/\"+f,{recursive:true,force:true})'",
     "build:web": "NEXT_PUBLIC_APP_TARGET=web next build && node scripts/web-postbuild.mjs && npm run build:api && node -e 'const fs=require(\"fs\"),p=require(\"path\");for(const e of fs.readdirSync(\"api\",{withFileTypes:true})){if(e.name.endsWith(\".map\")){console.error(\"HATA: api/ icinde .map var\");process.exit(1);}}'",
     "dev:web": "NEXT_PUBLIC_APP_TARGET=web next dev -p 3112",
-    "build:api": "esbuild api-src/online.ts --bundle --platform=node --format=esm --minify --tsconfig=tsconfig.json --outfile=api/online.mjs && esbuild api-src/identity.ts --bundle --platform=node --format=esm --minify --tsconfig=tsconfig.json --outfile=api/identity.mjs"
+    "build:api": "esbuild api-src/online.ts --bundle --platform=node --format=esm --minify --tsconfig=tsconfig.json --outfile=api/online.mjs && esbuild api-src/identity.ts --bundle --platform=node --format=esm --minify --tsconfig=tsconfig.json --outfile=api/identity.mjs",
+    "deploy:web": "bash scripts/deploy-web.sh",
+    "deploy:web:dry": "bash scripts/deploy-web.sh --dry-run",
+    "verify:deploy": "node scripts/verify-deploy.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

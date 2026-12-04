@@ -42,6 +42,10 @@ assert(st.completionRate === 38, "tamamlama oranı 3/8 = 38");
 assert(computeWebStats(prof({ totalMatches: 0, wins: 0 }), [], now).winRate === null, "maç yokken oran null");
 assert(computeWebStats(prof({ dailyStreak: 9 }), res, now).longestStreak === 9, "profil serisi daha uzunsa o gösterilir");
 
+const archT = buildArchive(res, null);
+const done = archT.filter((d) => d.status === "completed");
+assert(done.length > 0 && done.every((d) => typeof d.trace === "string" && /^[XONx.]{9}$/i.test(d.trace!)), "arşiv: tamamlanan günlerde 9 karakterlik iz");
+assert(archT.filter((d) => d.status !== "completed").every((d) => d.trace === undefined), "arşiv: oynanmamış günde iz yok");
 const dist = dailyOwnedDistribution(res);
 assert(dist.length === 10 && dist.reduce((a, b) => a + b, 0) === res.length, "dağılım: her gün tek kovaya girer");
 assert(dailyOwnedDistribution([]).every((n) => n === 0), "boş dağılım sıfır");

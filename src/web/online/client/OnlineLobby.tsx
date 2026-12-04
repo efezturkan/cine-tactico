@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Plus, LogIn, Zap, Users, Edit3, Check, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { WebFooter } from "@/web/components/WebFooter";
 import { online } from "./client";
 import { extractRoomCode } from "../shared/protocol";
 import { DEFAULT_ROOM, ROOM_CODE_LEN, POLL_LOBBY_MS } from "../shared/protocol";
@@ -695,6 +696,7 @@ export function OnlineLobby(p: Props) {
           onIdentityUpdated={p.onIdentityUpdated}
         />
       </main>
+      <WebFooter compact className="w-full max-lg:pb-20" />
       {p.mobileBottomNav}
     </div>
   );

@@ -86,7 +86,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-[1040px] min-h-app flex flex-col font-sans bg-[#0B0D12] select-none">
+    <div className={`w-full max-w-[430px] lg:max-w-[1040px] min-h-app ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "lg:min-h-0 lg:flex-1" : ""} flex flex-col font-sans bg-[#0B0D12] select-none`}>
       {/* Başlık: Sinefil Kartı ile aynı serif başlık dili */}
       <header className="relative flex items-center justify-center px-4 pt-8 pb-3">
         <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center">

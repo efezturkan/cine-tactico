@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { HomeScreen, GameSelectScreen, ErrorBoundary, GlobalModals } from "@/components";
 import { startDurableStore } from "@/utils/durableStore";
+import { WebFooter } from "@/web/components/WebFooter";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { GameView, useGameSession } from "@/features/gameplay";
 import { ProfileModal, MatchHistoryModal } from "@/features/profile";
@@ -38,7 +39,7 @@ import { applyDailyResultToProfile } from "@/utils/dailyProfile";
 import { parseStoredProfile, serializeProfile, isNewerSchema } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
-import { parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
+import { getRouteMeta, parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
 import { ArchiveView } from "@/web/components/ArchiveView";
 import { StatsView } from "@/web/components/StatsView";
 import { WebTopNav, type WebNavSection } from "@/web/components/WebTopNav";
@@ -1085,6 +1086,9 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     }
     fromPopRef.current = false;
     lastPathRef.current = next;
+    // Sekme başlığı uygulama içi geçişte de rotayla eşleşsin (arka plandaki "seni bekliyor" başlığına dokunma)
+    const nextRoute = parseRoute(next);
+    if (nextRoute && !document.hidden) document.title = getRouteMeta(nextRoute).title;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentView, mode, inviteRoom, showDailyShare]);
 
@@ -1287,6 +1291,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             setShowHelp(true);
           }}
         />
+        <WebFooter compact className="w-full max-lg:pb-20" />
         <GlobalModals {...globalModalsProps} />
       </div>
     );
@@ -1356,6 +1361,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             }
           />
         </main>
+        <WebFooter compact className="w-full max-lg:pb-20" />
         <BottomNav
           activeTab="PROFILE"
           onSelectTab={(tab) => {

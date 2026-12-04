@@ -2,6 +2,7 @@
  * Web istatistik ve arşiv hesapları (saf, depolamadan bağımsız). Veri: günlük sonuçlar + profil.
  * Yalnızca tarayıcı depolaması; sunucuya gitmez.
  */
+import type { CellAnswer } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { StoredDailyResult } from "@/utils/dailyResult";
 import { computeCultScore } from "./cultScore";
@@ -17,6 +18,17 @@ export interface ArchiveDay {
   won?: boolean;
   /** Yalnızca completed: o günün Cult Skoru. */
   cult?: number;
+  /** Yalnızca completed: 3x3 iz (X = oyuncu, O = rakip/bot, N = kilitli, . = boş). */
+  trace?: string;
+}
+
+export function traceOf(cells: readonly (CellAnswer | null)[]): string {
+  let out = "";
+  for (let i = 0; i < 9; i++) {
+    const c = cells[i];
+    out += !c ? "." : c.isLockedNeutral || c.answeredBy === "NEUTRAL" ? "N" : c.answeredBy === "X" ? "X" : "O";
+  }
+  return out;
 }
 
 /** Bugünden geriye `count` gün (bugün dahil), en yeni başta. Lansmandan önceki numara üretilmez. */
@@ -34,7 +46,7 @@ export function buildArchive(
     const r = byKey.get(dateKey);
     if (r) {
       const cult = computeCultScore(r.cells);
-      out.push({ edition: n, dateKey, status: "completed", won: r.winner === "X", cult: cult.owned > 0 ? cult.score : undefined });
+      out.push({ edition: n, dateKey, status: "completed", won: r.winner === "X", trace: traceOf(r.cells), cult: cult.owned > 0 ? cult.score : undefined });
     } else if (progressDateKey === dateKey) {
       out.push({ edition: n, dateKey, status: "partial" });
     } else {

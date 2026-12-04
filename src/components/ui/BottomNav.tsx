@@ -91,7 +91,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               style={{ color: isActive ? "#D9A441" : "#8A8F9A" }}
             />
             <span
-              className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "text-[10px] tracking-normal leading-tight truncate max-w-full " : "text-[11px] tracking-wide "}font-bold mt-0.5`}
+              className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "text-[10px] max-[359px]:text-[9px] tracking-normal leading-tight truncate max-w-full " : "text-[11px] tracking-wide "}font-bold mt-0.5`}
               style={{ color: isActive ? "#D9A441" : "#8A8F9A" }}
             >
               {tab.label}

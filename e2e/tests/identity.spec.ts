@@ -126,3 +126,33 @@ for (const vp of [
     await ctx.close();
   });
 }
+
+test("kimlik servisi 503 dönerse: ana sayfa, Online girişi ve Profil çökmez, kullanıcıya dürüst mesaj çıkar", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, extraHTTPHeaders: { "x-forwarded-for": nextIp() } });
+  const page = await ctx.newPage();
+  const pageErrors: string[] = [];
+  page.on("pageerror", (e) => pageErrors.push(e.message));
+  await page.route("**/api/identity**", (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "IDENTITY_UNAVAILABLE" }) })
+  );
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  await page.goto("/");
+  const got = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  await expect(page.getByTestId("desktop-nav-online")).toBeVisible();
+
+  await page.getByTestId("desktop-nav-online").click();
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("quick-identity-card")).toBeVisible();
+  await page.getByTestId("quick-identity-continue").click();
+  await expect(page.getByTestId("quick-identity-card")).toContainText(/temporarily unavailable|geçici olarak kapalı/i, { timeout: 5000 });
+  await expect(page.getByTestId("quick-identity-card")).not.toContainText(/Connection error|Bağlantı hatası/);
+  // Uygulama yaşıyor: üst menü hâlâ var, beyaz ekran yok
+  await expect(page.getByTestId("desktop-nav-online")).toBeVisible();
+
+  await page.getByTestId("desktop-nav-profile").click();
+  await page.waitForTimeout(1000);
+  await expect(page.getByTestId("desktop-nav-profile")).toBeVisible();
+  expect(pageErrors).toEqual([]);
+  await ctx.close();
+});
