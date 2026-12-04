@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import type { UserProfile } from "@/types/profile";
 import { useTranslation } from "@/i18n";
 import { listDailyResults } from "@/utils/dailyResult";
-import { computeWebStats } from "../stats";
+import { computeWebStats, dailyOwnedDistribution } from "../stats";
 import { loadOnlineRecord } from "../online/client/onlineRecord";
 import { WebPage } from "./WebPage";
 
@@ -12,10 +12,12 @@ export function StatsView({
   profile,
   onBack,
   desktopNav,
+  onPlayDaily,
 }: {
   profile: UserProfile;
   onBack: () => void;
   desktopNav?: React.ReactNode;
+  onPlayDaily?: () => void;
 }) {
   const { locale } = useTranslation();
   const en = locale === "en";
@@ -26,7 +28,7 @@ export function StatsView({
     } catch {
       /* depolama yok */
     }
-    return computeWebStats(profile, results);
+    return { ...computeWebStats(profile, results), dist: dailyOwnedDistribution(results) };
   }, [profile]);
 
   const online = useMemo(() => loadOnlineRecord(), []);
@@ -48,6 +50,9 @@ export function StatsView({
     );
   }
   const total = stats.modes.reduce((a, m) => a + m.count, 0);
+  const distMax = Math.max(1, ...stats.dist);
+  const hasDaily = stats.dist.some((n) => n > 0);
+  const isEmpty = stats.matches === 0 && total === 0 && !hasDaily;
   const modeName = (m: string) =>
     m === "CLASSIC" ? (en ? "Classic" : "Klasik") : m === "REVERSE_CAST" ? (en ? "Reverse" : "Ters Kadraj") : m === "CINE_CONCEPT" ? (en ? "Concept" : "Konsept") : en ? "Daily Reel" : "Günün Kadrajı";
 
@@ -56,6 +61,20 @@ export function StatsView({
       <p className="mt-1.5 text-sm text-[#8A8F9A]">
         {en ? "Stored only in this browser." : "Yalnızca bu tarayıcıda saklanır."}
       </p>
+      {isEmpty && onPlayDaily && (
+        <div data-testid="stats-empty-cta" className="mt-5 rounded-2xl bg-[#14171D] border border-[#D9A441]/30 p-4 lg:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+          <p className="text-sm text-[#E8E6E1]">
+            {en ? "No matches yet. Today's Daily Reel takes two minutes and fills this page." : "Henüz maç yok. Günün Kadrajı iki dakika sürer ve bu sayfayı doldurur."}
+          </p>
+          <button
+            type="button"
+            onClick={onPlayDaily}
+            className="min-h-[44px] px-5 rounded-xl bg-[#D9A441] text-[#0B0D12] text-sm font-bold hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9A441]"
+          >
+            {en ? "Play today's Daily" : "Günün Kadrajını oyna"}
+          </button>
+        </div>
+      )}
       <dl className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" data-testid="stats-tiles">
         {tiles.map(([id, label, value]) => (
           <div key={id} data-testid={`stat-${id}`} className="rounded-xl bg-[#14171D] border border-white/10 px-3.5 py-3.5">
@@ -83,6 +102,23 @@ export function StatsView({
               </li>
             ))}
           </ul>
+        )}
+      </div>
+
+      <div className="mt-6 rounded-2xl bg-[#14171D] border border-white/10 p-4 lg:p-5">
+        <h2 className="text-base font-serif font-bold text-[#F1EEE7]">{en ? "Daily Reel: squares you won" : "Günün Kadrajı: aldığın kare sayısı"}</h2>
+        {!hasDaily ? (
+          <p className="mt-2.5 text-sm text-[#8A8F9A]">{en ? "Finish a Daily Reel to see your spread." : "Bir Günün Kadrajı bitir, dağılımın burada görünsün."}</p>
+        ) : (
+          <ol className="mt-4 flex items-end gap-1.5 sm:gap-2 h-32" data-testid="stats-daily-dist" aria-label={en ? "Days by squares won, 0 to 9" : "Aldığın kareye göre gün sayısı, 0 ile 9"}>
+            {stats.dist.map((n, i) => (
+              <li key={i} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1" data-testid={`dist-${i}`}>
+                <span className="text-[11px] font-mono tabular-nums text-[#A5A8B0]">{n > 0 ? n : ""}</span>
+                <div className="w-full rounded-t bg-[#D9A441]" style={{ height: `${Math.max(n > 0 ? 6 : 2, Math.round((100 * n) / distMax) * 0.8)}%`, opacity: n > 0 ? 1 : 0.25 }} />
+                <span className="text-[11px] font-mono text-[#8A8F9A]">{i}</span>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
     </WebPage>

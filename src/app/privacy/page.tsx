@@ -74,7 +74,7 @@ export default function PrivacyPage() {
             {lang === "TR" ? "Gizlilik Politikası" : "Privacy Policy"}
           </h1>
           <p className="text-xs text-[#8A8F9A] font-mono">
-            {lang === "TR" ? "Son Güncelleme: 29 Kasım 2026" : "Last Updated: November 29, 2026"} · Crosscut
+            {lang === "TR" ? "Son Güncelleme: 4 Aralık 2026" : "Last Updated: December 4, 2026"} · Crosscut
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_APP_TARGET === "web"
-                  ? <><strong>Crosscut</strong> hesap, kayıt ya da giriş istemez. Ad, e-posta, telefon veya konum toplamaz; tek oyunculu ve günlük modlarda hiçbir veriyi sunucuya göndermez (isteğe bağlı misafir çevrimiçi odalar Bölüm 6&apos;da açıklanır).</>
+                  ? <><strong>Crosscut</strong> e-posta, parola, telefon veya konum istemez; oynamak için hesap gerekmez. Tek oyunculu ve günlük modlarda hiçbir veriyi sunucuya göndermez. Yalnızca isteğe bağlı <em>misafir kimliği</em> ve çevrimiçi odalar sunucu kaydı oluşturur (Bölüm 6).</>
                   : <><strong>Crosscut</strong> hesap, kayıt ya da giriş istemez. Ad, e-posta, telefon, konum veya cihaz kimliği toplamaz; hiçbir veriyi sunucuya göndermez.</>}
               </p>
               <p className="mt-2 text-xs text-[#8A8F9A]">
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
                 <Database className="w-4 h-4 text-[#4FA3C7]" /> 4. Verin Üzerindeki Kontrolün
               </h2>
               <p>
-                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğiyle profilini, günlük serini, Günün Kadrajı kayıtlarını, bot geçmişini ve tercihlerini kalıcı olarak silebilir; uygulamayı kaldırarak cihazdaki tüm kayıtları tamamen temizleyebilirsin. Sunucuda bir hesabın olmadığı için silinecek çevrimiçi kayıt bulunmaz.
+                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğiyle profilini, günlük serini, Günün Kadrajı kayıtlarını, bot geçmişini ve tercihlerini kalıcı olarak silebilir; uygulamayı kaldırarak cihazdaki tüm kayıtları tamamen temizleyebilirsin. Web&apos;de misafir kimliği oluşturduysan sunucudaki kaydını Bölüm 6&apos;daki adımlarla kalıcı olarak silebilirsin; oluşturmadıysan silinecek çevrimiçi kayıt yoktur.
               </p>
             </section>
             <section>
@@ -137,10 +137,19 @@ export default function PrivacyPage() {
             {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
               <section data-testid="privacy-online">
                 <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Çevrimiçi oyun (yalnızca web sürümü)
+                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Çevrimiçi oyun ve misafir kimliği (yalnızca web sürümü)
                 </h2>
                 <p>
-                  Web&apos;de hızlı eşleşme ya da özel/açık oda kullanırsan, yazdığın takma ad, tarayıcında rastgele üretilen anonim bir kimliğin özeti, oda ayarların ve maç hamlelerin maç boyunca sunucuda (Vercel ve Upstash Redis) tutulur. Hesap, e-posta, konum veya reklam kimliği yoktur. Oda en çok 15 dakika, maç kaydı en çok 30 dakika sonra kendiliğinden silinir. Kötüye kullanımı sınırlamak için IP adresin yalnızca sunucu belleğinde 10 saniyelik genel istek ve 60 saniyelik eşleşme/oda açma sayacı anahtarı olarak tutulur. Çevrimiçi oynamazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulaması çevrimdışıdır ve bunların hiçbirini içermez.
+                  <strong>Çevrimiçi maç ve odalar.</strong> Web&apos;de hızlı eşleşme ya da özel/açık oda kullanırsan yazdığın takma ad, tarayıcında rastgele üretilen anonim bir kimliğin özeti, oda ayarların ve maç hamlelerin maç boyunca sunucuda (Vercel ve Upstash Redis) tutulur. Oda en çok 15 dakika, maç kaydı en çok 30 dakika sonra kendiliğinden silinir.
+                </p>
+                <p className="mt-2">
+                  <strong>Misafir kimliği.</strong> İstersen web&apos;de hesapsız bir misafir kimliği oluşturabilirsin. Bu durumda tarayıcına <code className="font-mono">cc_sid</code> adlı, yalnızca oturumu tanımak için kullanılan imzalı bir çerez konur (HttpOnly, Secure, SameSite=Lax, en çok 365 gün; reklam veya takip amacı yoktur). Sunucudaki veritabanında (Neon PostgreSQL) şunlar saklanır: rastgele oyuncu kimliği, paylaşılabilir oyuncu kodu (CC-XXXXXX), seçtiğin @kullanıcı adı, avatar, isteğe bağlı favori yönetmen, profil görünürlüğü (herkese açık/gizli), toplam maç, galibiyet ve günlük seri sayıların ve oluşturulma zamanı. E-posta, ad, telefon veya konum alınmaz.
+                </p>
+                <p className="mt-2">
+                  <strong>IP adresi.</strong> Kötüye kullanımı sınırlamak için IP adresin yalnızca gizli anahtarla karıştırılmış (tuzlanmış) bir özet olarak, kısa ömürlü hız sınırı sayaçlarında ve misafir kimliği oluşturma doğrulamasında kullanılır; düz IP adresi saklanmaz.
+                </p>
+                <p className="mt-2">
+                  <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> çerezi geçersiz kılar; <em>Hesabı Sil</em> misafir kimliğini ve ona bağlı tüm sunucu kayıtlarını kalıcı olarak siler. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulaması çevrimdışıdır ve bunların hiçbirini içermez.
                 </p>
               </section>
             )}
@@ -153,7 +162,7 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_APP_TARGET === "web"
-                  ? <><strong>Crosscut</strong> needs no account, sign-up, or login. It does not collect your name, email, phone number, or location, and solo/daily modes send no data to any server (optional guest online rooms are explained in Section 6).</>
+                  ? <><strong>Crosscut</strong> asks for no email, password, phone number, or location, and you do not need an account to play. Solo and daily modes send no data to any server. Only the optional <em>guest identity</em> and online rooms create server records (Section 6).</>
                   : <><strong>Crosscut</strong> needs no account, sign-up, or login. It does not collect your name, email, phone number, location, or device identifiers, and it does not send your data to any server.</>}
               </p>
               <p className="mt-2 text-xs text-[#8A8F9A]">
@@ -184,7 +193,7 @@ export default function PrivacyPage() {
                 <Trash2 className="w-4 h-4 text-[#EB5258]" /> 4. Your Rights Over Your Data
               </h2>
               <p>
-                All your data lives solely on your device. Use <strong>Cinephile Card &gt; Reset Local</strong> to permanently erase your local profile, streak, Daily Reel records, bot history, and preferences, or uninstall the app to remove everything. Because there is no server-side account, there is no online record to delete.
+                All your data lives solely on your device. Use <strong>Cinephile Card &gt; Reset Local</strong> to permanently erase your local profile, streak, Daily Reel records, bot history, and preferences, or uninstall the app to remove everything. On the web, if you created a guest identity you can permanently delete its server record using the steps in Section 6; if you did not, there is no online record to delete.
               </p>
             </section>
             <section>
@@ -201,10 +210,19 @@ export default function PrivacyPage() {
             {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
               <section data-testid="privacy-online">
                 <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Online play (web version only)
+                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Online play and guest identity (web version only)
                 </h2>
                 <p>
-                  If you use quick match or a private or public room on the web, your nickname, a hash of an anonymous random ID generated in your browser, the room settings and the match moves are kept on a server (Vercel and Upstash Redis) while the match runs. There is no account, email, location or advertising ID. Rooms delete themselves after 15 minutes at most and match records after 30 minutes. To limit abuse your IP address is kept in serverless memory only as a 10-second general rate-limit key and 60-second matchmaking/room-creation counter key. If you do not play online, none of this is sent. The iOS app is offline and contains none of it.
+                  <strong>Online matches and rooms.</strong> If you use quick match or a private or public room on the web, your nickname, a hash of an anonymous random ID generated in your browser, the room settings and the match moves are kept on a server (Vercel and Upstash Redis) while the match runs. Rooms delete themselves after 15 minutes at most and match records after 30 minutes.
+                </p>
+                <p className="mt-2">
+                  <strong>Guest identity.</strong> You may optionally create an account-free guest identity on the web. If you do, a signed cookie named <code className="font-mono">cc_sid</code> is set in your browser solely to recognize your session (HttpOnly, Secure, SameSite=Lax, up to 365 days; no advertising or tracking purpose). The server database (Neon PostgreSQL) stores: a random player ID, a shareable player code (CC-XXXXXX), your chosen @handle, avatar, an optional favorite director, profile visibility (public/private), your total matches, wins and daily streak counts, and the creation time. No email, name, phone number or location is collected.
+                </p>
+                <p className="mt-2">
+                  <strong>IP address.</strong> To limit abuse, your IP address is used only as a salted hash (mixed with a secret key) for short-lived rate-limit counters and for verifying guest-identity creation; the raw IP address is not stored.
+                </p>
+                <p className="mt-2">
+                  <strong>You are in control.</strong> <em>End session</em> invalidates the cookie; <em>Delete account</em> permanently deletes your guest identity and all server records tied to it. If you do not play online and do not create an identity, none of this is sent. The iOS app is offline and contains none of it.
                 </p>
               </section>
             )}

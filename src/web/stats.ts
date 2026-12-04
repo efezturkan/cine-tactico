@@ -99,3 +99,13 @@ export function computeWebStats(profile: UserProfile, results: readonly StoredDa
     modes: (Object.keys(counts) as (keyof typeof counts)[]).map((mode) => ({ mode, count: counts[mode] })),
   };
 }
+
+/** Günlük sonuçlarda oyuncunun aldığı kare sayısı dağılımı: dizin 0-9, değer gün sayısı. */
+export function dailyOwnedDistribution(results: readonly StoredDailyResult[]): number[] {
+  const out = Array<number>(10).fill(0);
+  for (const r of results) {
+    const owned = Math.max(0, Math.min(9, computeCultScore(r.cells).owned));
+    out[owned]++;
+  }
+  return out;
+}

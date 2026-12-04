@@ -1313,6 +1313,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         <StatsView
           profile={profile}
           onBack={() => setCurrentView("HOME")}
+          onPlayDaily={() => handleOpenDailyFromHome()}
           desktopNav={renderDesktopNav("STATS")}
         />
         <GlobalModals {...globalModalsProps} />

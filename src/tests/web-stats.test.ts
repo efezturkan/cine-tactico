@@ -1,4 +1,4 @@
-import { buildArchive, longestWinStreak, computeWebStats } from "../web/stats";
+import { buildArchive, longestWinStreak, computeWebStats, dailyOwnedDistribution } from "../web/stats";
 import { saveDailyResult, listDailyResults } from "../utils/dailyResult";
 import { editionToDateKey, currentEdition } from "../lib/webRoutes";
 import type { UserProfile } from "../types/profile";
@@ -41,6 +41,10 @@ assert(st.longestStreak === 2 && st.currentStreak === 2, "seri değerleri");
 assert(st.completionRate === 38, "tamamlama oranı 3/8 = 38");
 assert(computeWebStats(prof({ totalMatches: 0, wins: 0 }), [], now).winRate === null, "maç yokken oran null");
 assert(computeWebStats(prof({ dailyStreak: 9 }), res, now).longestStreak === 9, "profil serisi daha uzunsa o gösterilir");
+
+const dist = dailyOwnedDistribution(res);
+assert(dist.length === 10 && dist.reduce((a, b) => a + b, 0) === res.length, "dağılım: her gün tek kovaya girer");
+assert(dailyOwnedDistribution([]).every((n) => n === 0), "boş dağılım sıfır");
 
 console.log(`\n${passed} geçti, ${failed} kaldı`);
 if (failed > 0) process.exit(1);
