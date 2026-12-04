@@ -49,3 +49,4 @@ e2e/playwright-report/
 
 # derlenen sunucu işlevi
 api/
+.neon

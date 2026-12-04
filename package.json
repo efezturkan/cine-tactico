@@ -22,7 +22,8 @@
     "build:api": "esbuild api-src/online.ts --bundle --platform=node --format=esm --minify --tsconfig=tsconfig.json --outfile=api/online.mjs && esbuild api-src/identity.ts --bundle --platform=node --format=esm --minify --tsconfig=tsconfig.json --outfile=api/identity.mjs",
     "deploy:web": "bash scripts/deploy-web.sh",
     "deploy:web:dry": "bash scripts/deploy-web.sh --dry-run",
-    "verify:deploy": "node scripts/verify-deploy.mjs"
+    "verify:deploy": "node scripts/verify-deploy.mjs",
+    "db:apply": "node scripts/apply-identity-schema.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
