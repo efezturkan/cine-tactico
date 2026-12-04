@@ -434,7 +434,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       const frames = countDailyFrames(cells);
       setProfile(prev => applyDailyResultToProfile(prev, winner === "X" ? "X" : "O", cells, key));
       if (frames >= 1) {
-        requestSmartStoreReview({ event: "DAILY_COMPLETE", totalWins: profile.wins, dailyFrames: frames });
+        requestSmartStoreReview({ event: "DAILY_COMPLETE", totalWins: 0, dailyFrames: frames });
       }
       return;
     }
@@ -813,7 +813,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         setCurrentView("GAME");
       }
     },
-    [boardIndex, resetGame, showTransientHint]
+    [boardIndex, resetGame, setBoard, showTransientHint]
   );
 
   const handlePickOpponent = (bot: BotOpponentProfile) => {

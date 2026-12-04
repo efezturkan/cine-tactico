@@ -145,17 +145,18 @@ export function GameView(props: GameViewProps) {
     setSelectedReviewCellIndex(null);
   };
 
+  const { mode: gameModeProp, onReturnToDailyShare: returnToDailyShareProp } = props;
   const handleReturnToResult = useCallback(() => {
-    if (props.mode === "DAILY_SOLO" && props.onReturnToDailyShare) {
+    if (gameModeProp === "DAILY_SOLO" && returnToDailyShareProp) {
       setIsReviewMode(false);
       setSelectedReviewCellIndex(null);
-      props.onReturnToDailyShare();
+      returnToDailyShareProp();
       return;
     }
     setIsReviewMode(false);
     setShowPostGameModal(true);
     setSelectedReviewCellIndex(null);
-  }, [props.mode, props.onReturnToDailyShare]);
+  }, [gameModeProp, returnToDailyShareProp]);
 
   // Mod ipuçları (Ters Kadraj: crosscut_ipucu_ters, Sinefil Konsept: crosscut_ipucu_konsept).
   // İpucu klaket kapanınca durum satırında görünür; "görüldü" yalnızca gerçekten gösterilince yazılır
