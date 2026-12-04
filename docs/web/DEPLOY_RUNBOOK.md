@@ -16,7 +16,9 @@ Proje: Vercel `bulveral/cine-tactico`. iOS paketine dokunmaz; web derlemesi `NEX
 
 ## Ortam değişkenleri (Vercel Production)
 - Var: `REDIS_URL`/`KV_*` (Upstash), `ONLINE_DAILY_MATCH_CAP`.
-- **Kimlik özellikleri açılmadan önce şart:** `DATABASE_URL` (Neon Postgres) ve `SESSION_SECRET` (≥32 rastgele bayt). Yoksa `/api/identity` 503 `IDENTITY_UNAVAILABLE` döner; arayüz çökmez, "kullanıcı adı servisi geçici olarak kapalı" der (e2e: identity.spec.ts 503 testi).
+- Kimlik: `DATABASE_URL` (Neon Postgres, proje `crosscut`, `aws-us-east-2`, dal `production`) ve `SESSION_SECRET` Production'da **2026-12-04'te eklendi** (ikisi de gizli/sensitive). Yoksa `/api/identity` 503 `IDENTITY_UNAVAILABLE` döner; arayüz çökmez ama yeni sürümde online'a girmek için kimlik kartı gerekir, bu yüzden bu iki değişken olmadan yeni sürümü yayınlama.
+- Şema: `src/web/identity/server/schema.sql`; Neon'a uygulama `npm run db:apply` (yeniden çalıştırılabilir; `.env.local` içindeki `DATABASE_URL_UNPOOLED` kullanılır: `set -a; . ./.env.local; set +a; npm run db:apply`). Şema değişirse önce bunu çalıştır, sonra deploy et.
+- Hız sınırı: aynı IP'den 10 dakikada en fazla 5 yeni misafir oturumu (kasıtlı). Canlıya karşı e2e çalıştırırken `online.spec.ts` bu sınıra takılabilir; yerelde sınır yok.
 - Kullanılmıyor: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (kodda referans yok; Efe onayıyla silinebilir).
 - App Store sayfası yayılınca: `NEXT_PUBLIC_APP_STORE_URL=https://apps.apple.com/app/id6840294898`, ardından yeniden yayın.
 
