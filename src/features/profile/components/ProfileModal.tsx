@@ -200,6 +200,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 autoFocus
               />
               <button
+                key="profile-name-save"
                 type="button"
                 data-testid="profile-name-save-btn"
                 aria-label={dict.common.save ?? (isEn ? "Save" : "Kaydet")}
@@ -209,6 +210,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <Check className="w-4 h-4" />
               </button>
               <button
+                key="profile-name-cancel"
                 type="button"
                 data-testid="profile-name-cancel-btn"
                 aria-label={dict.common.cancel ?? (isEn ? "Cancel" : "İptal")}
@@ -224,13 +226,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {displayName}
               </h2>
               <button
+                key="profile-name-edit"
                 type="button"
                 data-testid="profile-name-edit-btn"
                 onClick={() => {
                   setTempName(displayName);
                   setIsEditingName(true);
                 }}
-                className="text-[#8A8F9A] hover:text-[#D9A441] transition-colors w-11 h-11 -my-2 flex items-center justify-center"
+                className="bg-transparent text-[#8A8F9A] hover:text-[#D9A441] transition-colors w-11 h-11 -my-2 flex items-center justify-center"
                 title={dict.profile.editName}
                 aria-label={dict.profile.editName}
               >
