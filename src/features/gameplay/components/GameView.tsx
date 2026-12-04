@@ -328,8 +328,13 @@ export function GameView(props: GameViewProps) {
             <span className="font-mono text-[10px] font-bold text-[#8A8F9A] uppercase tracking-wider">REC</span>
           </div>
 
-          {/* Orta: kısa ad. 320 px'te iki satıra iner, çıkış düğmesine binmez */}
-          <h1 className="font-serif font-bold text-[13px] min-[360px]:text-sm sm:text-base md:text-lg text-[#E8E6E1] text-center leading-tight line-clamp-2 px-1">
+          {/* Orta: kısa ad. Klaket sürerken gizlenir; 320 px'te iki satıra iner, çıkış düğmesine binmez */}
+          <h1
+            aria-hidden={isIntro || undefined}
+            className={`font-serif font-bold text-[13px] min-[360px]:text-sm sm:text-base md:text-lg text-[#E8E6E1] text-center leading-tight line-clamp-2 px-1 transition-opacity duration-150 ${
+              isIntro ? "opacity-0" : "opacity-100"
+            }`}
+          >
             {displayTitle}
           </h1>
 

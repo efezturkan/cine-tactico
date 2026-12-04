@@ -19,16 +19,15 @@ export const SalonAtmosphere: React.FC = () => {
   }, []);
 
   return (
-    <div aria-hidden="true" className="salon-atmosphere pointer-events-none fixed inset-0 z-[45] overflow-hidden">
+    <div aria-hidden="true" className="salon-atmosphere pointer-events-none fixed inset-0 z-0 overflow-hidden">
       {/* 1. Salonun ışık rengi */}
       <div className="absolute inset-0" style={{ background: "var(--salon-tint, transparent)" }} />
 
-      {/* 2. Projeksiyon huzması (üstten aşağı). Yalnızca ana sayfada görünür (globals.css): diğer ekranlarda içeriğin üstüne ışık lekesi düşürür. */}
+      {/* 2. Merkeze simetrik yumusak radyal projeksiyon huzmesi (clipPath polygon yerine 60fps radyal) */}
       <div
         className="salon-beam absolute inset-0"
         style={{
-          clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
-          background: "linear-gradient(to bottom, var(--salon-beam, #F2D9A0) 0%, transparent 75%)",
+          background: "radial-gradient(ellipse 74% 52% at 50% 0%, var(--salon-beam, #F2D9A0) 0%, transparent 72%)",
           opacity: "var(--salon-beam-opacity, 0.09)",
         }}
       />

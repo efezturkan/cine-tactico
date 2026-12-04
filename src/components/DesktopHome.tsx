@@ -81,9 +81,11 @@ function DesktopHomeImpl({
   const [onlineAvailable, setOnlineAvailable] = useState(true);
   const [playSource, setPlaySource] = useState<"online" | "offline">("online");
   const [dailyResult, setDailyResult] = useState<StoredDailyResult | null>(null);
+  const [edition, setEdition] = useState<string>("--");
 
   useEffect(() => {
     try {
+      setEdition(getDailyEditionNumber());
       setDailyResult(loadDailyResult(localStorage, getGlobalDailyDateKey()));
     } catch {
       /* depolama kapalıysa sessiz kal */
@@ -196,7 +198,6 @@ function DesktopHomeImpl({
     return () => window.removeEventListener("keydown", onKey);
   }, [modes, onSelectMode, onOpenDaily, onOpenHowToPlay, handlePrimaryAction]);
 
-  const edition = getDailyEditionNumber();
   const cult = dailyResult ? computeCultScore(dailyResult.cells) : null;
   const copy = cultCopy(isEn ? "en" : "tr");
   const dailySolvedCount = dailyResult

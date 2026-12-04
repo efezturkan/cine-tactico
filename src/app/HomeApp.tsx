@@ -32,7 +32,6 @@ import {
 } from "@/types/profile";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
-import { hasSeenGuide } from "@/utils/guideStorage";
 import { readBotRecords, recordBotResult, BotRecordBook } from "@/utils/botRecord";
 import { getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { applyDailyResultToProfile } from "@/utils/dailyProfile";
@@ -401,19 +400,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   const isDailyLive = mode === "DAILY_SOLO" && currentView === "GAME" && !isGameIntroActive;
   const isMatchInProgress = winner === null && (cells.some(c => c !== null) || isDailyLive);
 
-  // İlk Gişe açılışında tek seferlik rehber kartı (web derin bağlantılarda otomatik açılmaz)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
-      if (window.matchMedia && window.matchMedia("(min-width: 1024px)").matches) return;
-      const p = window.location.pathname;
-      const sp = new URLSearchParams(window.location.search);
-      if (p !== "/" || sp.get("oda") || sp.get("room")) return;
-    }
-    if (!hasSeenGuide()) {
-      setShowHelp(true);
-    }
-  }, []);
+  // İlk Gişe açılışında zorunlu rehber duvarı kaldırıldı (oyuncu hemen oynayabilir; Nasıl Oynanır menüden erişilir).
 
   // Lobiye dönüldüğünde sesleri durdur
   useEffect(() => {
@@ -786,6 +773,37 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     setPickerTarget({ kind: "MODE", mode: modeType });
   };
 
+  const launchBotDuelDirect = useCallback(
+    (
+      modeType: "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT" | "SINEFIL",
+      bot: BotOpponentProfile
+    ) => {
+      activeFeaturedBoardIndexRef.current = null;
+      const uiDiff: "EASY" | "NORMAL" | "HARD" = bot.difficulty === "MEDIUM" ? "NORMAL" : bot.difficulty;
+      setQueueMode(modeType);
+      setQueueDifficulty(uiDiff);
+      setBotDifficulty(bot.difficulty);
+      const result = getBoardForMode(modeType, boardIndex, bot.difficulty);
+      setPendingBoardIndex(result.index);
+      setPendingOpponent(bot);
+      setBoardIndex(result.index);
+      setBoard(result.board);
+      showTransientHint(null, 0);
+      resetGame(result.board);
+      setMode("VS_BOT");
+      setCustomShotClock(12);
+      setShowMatchmakingQueue(false);
+      if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+        setShowMatchFound(true);
+      } else {
+        setShowMatchFound(false);
+        setIsGameIntroActive(true);
+        setCurrentView("GAME");
+      }
+    },
+    [boardIndex, resetGame, showTransientHint]
+  );
+
   const handlePickOpponent = (bot: BotOpponentProfile) => {
     const target = pickerTarget;
     setPickerTarget(null);
@@ -796,14 +814,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     setBotDifficulty(bot.difficulty);
 
     if (target.kind === "MODE") {
-      activeFeaturedBoardIndexRef.current = null;
-      setQueueMode(target.mode);
-      setQueueDifficulty(uiDiff);
-      setShowMatchmakingQueue(true);
+      // Offline bot maçında sahte "Seans Hazırlanıyor" kuyruğu açılmaz; doğrudan rakiple maça girilir
+      launchBotDuelDirect(target.mode, bot);
       return;
     }
 
-    // Öne çıkan tahta: eşleşme kuyruğu atlanır, doğrudan "Rakip bulundu"
+    // Öne çıkan tahta: eşleşme kuyruğu atlanır
     activeFeaturedBoardIndexRef.current = target.boardIndex;
     const presetBoard = PRESET_BOARDS[target.boardIndex];
     if (presetBoard?.boardMode) {
@@ -819,7 +835,13 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     setPendingBoardIndex(target.boardIndex);
     setPendingOpponent(bot);
     chosenBotRef.current = null;
-    setShowMatchFound(true);
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+      setShowMatchFound(true);
+    } else {
+      setShowMatchFound(false);
+      setIsGameIntroActive(true);
+      setCurrentView("GAME");
+    }
   };
 
   const handleOpenDailyFromHome = (edition?: number) => {
@@ -1213,6 +1235,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         <HomeScreen
           profile={profile}
           selectedMode={queueMode === "SINEFIL" ? "CINE_CONCEPT" : queueMode}
+          activeOpponent={pendingOpponent}
           onSelectMode={(m) => {
             setQueueMode(m);
             if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && routeAppliedRef.current) {
@@ -1223,6 +1246,14 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           }}
           onStartGame={handleStartFromHome}
           onDirectStartMode={handleDirectStartMode}
+          onInstantStartDuel={(m) => {
+            audio.playSelect();
+            launchBotDuelDirect(m, pendingOpponent);
+          }}
+          onOpenOpponentPicker={() => {
+            audio.playSelect();
+            setPickerTarget({ kind: "MODE", mode: queueMode });
+          }}
           onOpenProfileModal={() => {
             audio.playSelect();
             setProfileInitialTab("CAREER");

@@ -341,6 +341,16 @@ input, textarea {
 
 /* Dokunma geri bildirimi Button / bilet / .tap-scale siniflarinda kontrollu uygulanir (global !important yok) */
 
+@keyframes gpu-sheen-sweep {
+  0%   { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  20%  { opacity: 0.45; }
+  80%  { opacity: 0.45; }
+  100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+}
+.gpu-sheen-once {
+  animation: gpu-sheen-sweep 1100ms cubic-bezier(0.22, 1, 0.36, 1) 180ms 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

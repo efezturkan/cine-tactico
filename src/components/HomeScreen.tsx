@@ -6,11 +6,13 @@ import {
   Clapperboard,
   Users,
   Compass,
+  Shuffle,
   Volume2,
   VolumeX,
   Flame,
   Settings,
   Ticket,
+  CheckCircle2,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { ContentPoolType } from "@/core";
@@ -18,7 +20,9 @@ import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { AvatarIcon } from "./ui/AvatarIcon";
 import { Button } from "./ui/Button";
-import { getDailyEditionNumber } from "@/utils/dateUtils";
+import { getDailyEditionNumber, getGlobalDailyDateKey } from "@/utils/dateUtils";
+import { loadDailyResult, type StoredDailyResult } from "@/utils/dailyResult";
+import type { BotOpponentProfile } from "@/data/boards";
 import { BottomNav } from "./ui/BottomNav";
 import { SettingsModal } from "./SettingsModal";
 import { SalonLightSheet } from "./SalonLightSheet";
@@ -29,10 +33,12 @@ import { DesktopHome } from "./DesktopHome";
 import type { OnlineStartIntent } from "@/web/online/client/OnlineGame";
 
 export type ArenaModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
+export type HomeModeKey = ArenaModeKey | "SURPRISE";
 
 interface HomeScreenProps {
   profile: UserProfile;
   selectedMode?: ArenaModeKey;
+  activeOpponent?: BotOpponentProfile;
   onSelectMode?: (mode: ArenaModeKey) => void;
   onStartGame: (
     modeName: string,
@@ -42,6 +48,8 @@ interface HomeScreenProps {
   onDirectStartMode?: (
     mode: "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT" | "SINEFIL"
   ) => void;
+  onInstantStartDuel?: (mode: ArenaModeKey) => void;
+  onOpenOpponentPicker?: () => void;
   onOpenProfileModal: () => void;
   onOpenDaily: () => void;
   onOpenDna: () => void;
@@ -86,12 +94,24 @@ const SprocketStrip = () => (
   </div>
 );
 
+function formatUtcResetCountdown(nowMs: number): string {
+  const d = new Date(nowMs);
+  const nextMidnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0);
+  const diffMin = Math.max(0, Math.floor((nextMidnight - nowMs) / 60_000));
+  const h = Math.floor(diffMin / 60);
+  const m = diffMin % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   profile,
   selectedMode,
+  activeOpponent,
   onSelectMode,
   onStartGame,
   onDirectStartMode,
+  onInstantStartDuel,
+  onOpenOpponentPicker,
   onOpenProfileModal,
   onOpenDaily,
   onOpenArchive,
@@ -106,20 +126,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showSalonLight, setShowSalonLight] = useState<boolean>(false);
   const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
-  const [internalMode, setInternalMode] = useState<ArenaModeKey>(
+  const [internalMode, setInternalMode] = useState<HomeModeKey>(
     selectedMode || "CLASSIC"
   );
   const [dailyEditionNo, setDailyEditionNo] = useState<string>("--");
+  const [todayDailyResult, setTodayDailyResult] = useState<StoredDailyResult | null>(null);
+  const [utcCountdown, setUtcCountdown] = useState<string>("");
   useEffect(() => {
-    setDailyEditionNo(getDailyEditionNumber());
+    const syncDaily = () => {
+      try {
+        const key = getGlobalDailyDateKey();
+        setDailyEditionNo(getDailyEditionNumber());
+        setTodayDailyResult(loadDailyResult(localStorage, key));
+        setUtcCountdown(formatUtcResetCountdown(Date.now()));
+      } catch {
+        // storage disabled
+      }
+    };
+    syncDaily();
+    const t = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      syncDaily();
+    }, 30_000);
+    return () => clearInterval(t);
   }, []);
 
-  const { dict, locale } = useTranslation();
+  const { dict, locale, tBotName } = useTranslation();
   const isEn = locale === "en";
 
   const dynamicModes = [
     {
-      id: "CLASSIC" as ArenaModeKey,
+      id: "CLASSIC" as HomeModeKey,
       title: dict.home.modes.classicTitle,
       subLabel: dict.home.modes.classicSub,
       heroSummary: dict.home.modes.classicDesc,
@@ -127,7 +164,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       icon: Clapperboard,
     },
     {
-      id: "REVERSE_CAST" as ArenaModeKey,
+      id: "REVERSE_CAST" as HomeModeKey,
       title: dict.home.modes.reverseTitle,
       subLabel: dict.home.modes.reverseSub,
       heroSummary: dict.home.modes.reverseDesc,
@@ -135,41 +172,66 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       icon: Users,
     },
     {
-      id: "CINE_CONCEPT" as ArenaModeKey,
+      id: "CINE_CONCEPT" as HomeModeKey,
       title: dict.home.modes.conceptTitle,
       subLabel: dict.home.modes.conceptSub,
       heroSummary: dict.home.modes.conceptDesc,
       color: "#9A8FD8",
       icon: Compass,
     },
+    {
+      id: "SURPRISE" as HomeModeKey,
+      title: isEn ? "Surprise" : "Karışık",
+      subLabel: isEn ? "Random mode" : "Sürpriz",
+      heroSummary: isEn
+        ? "Randomly selects Classic, Reverse, or Concept for a fresh duel."
+        : "Üç moddan biri rastgele seçilir; her düello sürpriz kurgu.",
+      color: "#D9A441",
+      icon: Shuffle,
+    },
   ];
+  const desktopModes = dynamicModes.slice(0, 3).map((m) => ({
+    ...m,
+    id: m.id as ArenaModeKey,
+  }));
 
   useEffect(() => {
-    if (selectedMode) {
+    if (selectedMode && internalMode !== "SURPRISE") {
       setInternalMode(selectedMode);
     }
-  }, [selectedMode]);
+  }, [selectedMode, internalMode]);
 
-  const activeMode: ArenaModeKey = selectedMode || internalMode;
+  const activeMode: HomeModeKey = internalMode === "SURPRISE" ? "SURPRISE" : (selectedMode || internalMode);
   const activeModeMeta =
     dynamicModes.find((m) => m.id === activeMode) || dynamicModes[0];
 
-  const handleSelectModeCard = (modeKey: ArenaModeKey) => {
+  const handleSelectModeCard = (modeKey: HomeModeKey) => {
     audio.playSelect();
     haptic.light();
     setInternalMode(modeKey);
-    if (onSelectMode) {
+    if (onSelectMode && modeKey !== "SURPRISE") {
       onSelectMode(modeKey);
     }
+  };
+
+  const resolveLaunchMode = (): ArenaModeKey => {
+    if (activeMode === "SURPRISE") {
+      const pool: ArenaModeKey[] = ["CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    return activeMode;
   };
 
   const handleLaunchDuel = () => {
     audio.playSelect();
     haptic.medium();
-    if (onDirectStartMode) {
-      onDirectStartMode(activeMode);
+    const targetMode = resolveLaunchMode();
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web" && onInstantStartDuel) {
+      onInstantStartDuel(targetMode);
+    } else if (onDirectStartMode) {
+      onDirectStartMode(targetMode);
     } else {
-      onStartGame(activeMode, "NORMAL", "FILM");
+      onStartGame(targetMode, "NORMAL", "FILM");
     }
   };
 
@@ -181,8 +243,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (
       <DesktopHome
         profile={profile}
-        modes={dynamicModes}
-        activeMode={activeMode}
+        modes={desktopModes}
+        activeMode={activeMode === "SURPRISE" ? desktopModes[0].id : activeMode}
         onSelectMode={handleSelectModeCard}
         onLaunch={handleLaunchDuel}
         onStartOnline={onStartOnline}
@@ -225,13 +287,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <SprocketStrip />
       </div>
 
-      {/* ── Top Ambient Accent Line ─── */}
-      <div
-        className="absolute top-0 left-4 right-4 h-0.5 pointer-events-none z-10 transition-colors duration-500"
-        style={{
-          background: `linear-gradient(to right, transparent, ${effectiveCornerColor} 30%, ${effectiveCornerColor} 70%, transparent)`,
-        }}
-      />
+      {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 
       {/* ── MAIN LOBBY CONTENT (NO SCROLL ON 390x844 & 430x932) ─── */}
       <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-20 w-full min-w-0 max-w-full">
@@ -342,8 +398,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}
         <div
-          className="w-full pt-5 px-5 pb-7 rounded-2xl relative overflow-hidden transition bg-[#14171D] border border-white/10"
+          className="w-full pt-5 px-5 pb-6 rounded-2xl relative overflow-hidden transition bg-[#14171D] border border-white/10"
         >
+          {/* Tek geçişli GPU sheen yansıması (Reduce Motion destekli) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#D9A441]/10 to-transparent gpu-sheen-once motion-reduce:hidden"
+          />
           {/* Viewfinder Framing Brackets (İmza Öğesi 2: Köşe boşluğu >= 12px) */}
           <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-[#D9A441] pointer-events-none rounded-tl-sm" />
           <div className="absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 border-[#D9A441] pointer-events-none rounded-tr-sm" />
@@ -372,10 +433,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <span>{isEn ? "ENTER DUEL" : "DÜELLOYA GİR"}</span>
               </Button>
             </div>
+
+            {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && activeOpponent && onOpenOpponentPicker && (
+              <button
+                type="button"
+                data-testid="home-rival-picker-btn"
+                onClick={() => {
+                  audio.playSelect();
+                  haptic.light();
+                  onOpenOpponentPicker();
+                }}
+                className="mt-2.5 min-h-[36px] px-3 py-1 rounded-full bg-[#181B22] border border-white/10 hover:border-[#D9A441]/40 text-[11px] font-sans text-[#A5A8B0] inline-flex items-center gap-1.5 transition"
+              >
+                <span>{isEn ? "Rival:" : "Rakip:"}</span>
+                <span className="font-bold text-[#E8E6E1]">{tBotName(activeOpponent.name)}</span>
+                <span className="text-[#D9A441] font-semibold">· {isEn ? "Change" : "Değiştir"}</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* ── 4. YATAY KAYDIRMALI MOD AFİŞLERİ (7A.3: Alt etiketler, nokta yok) ─── */}
+        {/* ── 4. 4'LÜ MOD AFİŞLERİ (Klasik, Ters Kadraj, Konsept + Karışık Sürpriz) ─── */}
         <div className="w-full space-y-1.5">
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
@@ -384,7 +462,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           <div
-            className="flex gap-2.5 overflow-x-auto no-scrollbar py-1 px-0.5 snap-x overscroll-x-contain"
+            className="grid grid-cols-2 min-[360px]:grid-cols-4 gap-2 py-1"
             role="radiogroup"
             aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"}
           >
@@ -400,7 +478,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-checked={isSelected}
                   data-testid={`mode-card-${m.id}`}
                   onClick={() => handleSelectModeCard(m.id)}
-                  className={`flex-1 min-w-[84px] min-[360px]:min-w-[94px] sm:min-w-[115px] p-2.5 min-[360px]:p-3 rounded-2xl flex flex-col items-center justify-between text-center gap-2 transition active:scale-[0.98] relative cursor-pointer snap-start shrink-0 select-none ${
+                  className={`p-2 min-[360px]:p-2.5 min-h-[44px] rounded-2xl flex flex-col items-center justify-between text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
                     isSelected
                       ? "border-[1.5px] border-[#D9A441]"
                       : "border border-white/10 hover:border-white/20"
@@ -412,7 +490,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }}
                 >
                   <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center transition-colors"
+                    className="w-7 h-7 rounded-xl flex items-center justify-center transition-colors"
                     style={{
                       backgroundColor: isSelected
                         ? "rgba(217, 164, 65, 0.15)"
@@ -420,19 +498,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       color: isSelected ? "#D9A441" : "#8A8F9A",
                     }}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-3.5 h-3.5" />
                   </div>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 w-full">
                     <span
-                      className="text-[11px] font-serif font-bold leading-tight block"
+                      className="text-[11px] font-serif font-bold leading-tight block truncate"
                       style={{
                         color: isSelected ? "#F1EEE7" : "#8A8F9A",
                       }}
                     >
                       {m.title}
                     </span>
-                    <span className="text-[11px] font-sans text-[#8A8F9A] block mt-0.5 leading-tight">
+                    <span className="text-[10px] font-sans text-[#8A8F9A] block mt-0.5 leading-tight truncate">
                       {m.subLabel}
                     </span>
                   </div>
@@ -442,60 +520,82 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
 
-        {/* ── 5. GÜNÜN KADRAJI (7A.4: NO.xx tarihten, GÜNLÜK rozet kaldırıldı) ─── */}
-        <button
-          type="button"
-          onClick={() => {
-            audio.playSelect();
-            haptic.light();
-            onOpenDaily();
-          }}
-          className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-[#14171D] border border-dashed border-[#D9A441]/35 hover:border-[#D9A441]/60"
-        >
-          {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
-          <div
-            className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
-            style={{
-              background: "#0B0D12",
-              border: "1px solid rgba(217, 164, 65, 0.35)",
-            }}
-          />
-          <div
-            className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
-            style={{
-              background: "#0B0D12",
-              border: "1px solid rgba(217, 164, 65, 0.35)",
-            }}
-          />
+        {/* ── 5. GÜNÜN KADRAJI (Tek hak bileti, tamamlandı + UTC geri sayım durumu) ─── */}
+        {(() => {
+          const isDailyDone = todayDailyResult !== null;
+          const dailyMineCount = todayDailyResult
+            ? todayDailyResult.cells.filter((c) => c && !c.isLockedNeutral && c.answeredBy === "X").length
+            : 0;
+          return (
+            <button
+              type="button"
+              data-testid="home-daily-ticket-btn"
+              onClick={() => {
+                audio.playSelect();
+                haptic.light();
+                onOpenDaily();
+              }}
+              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-[#14171D] border border-dashed border-[#D9A441]/35 hover:border-[#D9A441]/60"
+            >
+              {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
+              <div
+                className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
+                style={{
+                  background: "#0B0D12",
+                  border: "1px solid rgba(217, 164, 65, 0.35)",
+                }}
+              />
+              <div
+                className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
+                style={{
+                  background: "#0B0D12",
+                  border: "1px solid rgba(217, 164, 65, 0.35)",
+                }}
+              />
 
-          {/* Sol Kupür İkon ve Kod */}
-          <div className="flex items-center gap-3 pl-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex flex-col items-center justify-center shrink-0">
-              <Ticket className="w-4 h-4 text-[#D9A441]" />
-              <span className="text-[9px] font-mono text-[#D9A441] font-bold">
-                NO.{dailyEditionNo}
-              </span>
-            </div>
+              {/* Sol Kupür İkon ve Kod */}
+              <div className="flex items-center gap-3 pl-2 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex flex-col items-center justify-center shrink-0">
+                  {isDailyDone ? (
+                    <CheckCircle2 className="w-4 h-4 text-[#8EBB70]" />
+                  ) : (
+                    <Ticket className="w-4 h-4 text-[#D9A441]" />
+                  )}
+                  <span className="text-[9px] font-mono text-[#D9A441] font-bold">
+                    NO.{dailyEditionNo}
+                  </span>
+                </div>
 
-            {/* Perfore Delikli Ayrım Çizgisi */}
-            <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
+                {/* Perfore Delikli Ayrım Çizgisi */}
+                <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
 
-            <div className="min-w-0">
-              <span className="text-xs sm:text-sm font-serif font-bold text-[#F1EEE7] block">
-                {dict.home.dailyBoardTitle}
-              </span>
-              <p className="text-[11px] sm:text-[11px] text-[#8A8F9A] font-medium mt-0.5 leading-snug">
-                {dict.home.dailyBoardSub}
-              </p>
-            </div>
-          </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-xs sm:text-sm font-serif font-bold text-[#F1EEE7] truncate">
+                      {dict.home.dailyBoardTitle}
+                    </span>
+                    {isDailyDone && (
+                      <span className="text-[10px] font-mono font-bold text-[#8EBB70] bg-[#8EBB70]/10 border border-[#8EBB70]/30 rounded px-1.5 py-0.5 shrink-0">
+                        {dailyMineCount}/9 · {isEn ? "Done" : "Bitti"}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-[#8A8F9A] font-medium mt-0.5 leading-snug truncate">
+                    {isDailyDone && utcCountdown
+                      ? (isEn ? `Next reel in ${utcCountdown}` : `Yeni kadraj ${utcCountdown} sonra`)
+                      : dict.home.dailyBoardSub}
+                  </p>
+                </div>
+              </div>
 
-          <div className="pl-3 pr-2 shrink-0">
-            <span className="text-xs font-bold text-[#D9A441] font-sans flex items-center gap-0.5">
-              {isEn ? "Open Ticket" : "Bileti Aç"}
-            </span>
-          </div>
-        </button>
+              <div className="pl-3 pr-2 shrink-0">
+                <span className="text-xs font-bold text-[#D9A441] font-sans flex items-center gap-0.5">
+                  {isDailyDone ? (isEn ? "View Card" : "Sonucu Gör") : (isEn ? "Open Ticket" : "Bileti Aç")}
+                </span>
+              </div>
+            </button>
+          );
+        })()}
 
         {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
         <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
