@@ -34,7 +34,6 @@ src/utils/       Ses, dokunsal geri bildirim, paylaşım, kalıcı depo
 src/tests/       Test paketi (npm test)
 docs/            Tasarım anayasası ve yayın belgeleri (docs/release)
 ios/             Capacitor iOS projesi
-supabase/        Çevrimiçi katman için şema ve RLS (1.0'da kullanılmıyor)
 ```
 
 Kural belgesi `MASTER_SPECIFICATION_v3.md`, görünüm ve dil kuralları `docs/design/DESIGN.md`'dedir.
