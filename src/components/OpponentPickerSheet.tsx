@@ -110,7 +110,7 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={dict.opponent.title}
-      className="fixed inset-0 z-50 flex items-center justify-center px-3.5 py-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/90 backdrop-blur-sm select-none animate-in fade-in duration-150 motion-reduce:animate-none"
+      className="fixed inset-0 z-50 flex items-center justify-center px-3.5 py-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/90 select-none animate-in fade-in duration-150 motion-reduce:animate-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

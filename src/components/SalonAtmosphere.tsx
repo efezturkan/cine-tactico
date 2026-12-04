@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { applySalonConfigToDom, getSavedSalonConfig } from "@/utils/salonConfig";
 
-const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='2' y='3' width='1' height='1' fill='%23ffffff' fill-opacity='0.35'/%3E%3Crect x='11' y='1' width='1' height='1' fill='%23000000' fill-opacity='0.45'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='14' y='13' width='1' height='1' fill='%23000000' fill-opacity='0.4'/%3E%3Crect x='4' y='14' width='1' height='1' fill='%23ffffff' fill-opacity='0.22'/%3E%3C/svg%3E")`;
 
 /**
  * Salon Işığı'nın tek uygulama noktası. Uygulamanın en üstünde bir kez monte edilir;

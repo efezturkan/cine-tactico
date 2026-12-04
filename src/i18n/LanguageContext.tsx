@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useMemo, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from "react";
 import { Locale, TranslationDictionary } from "./types";
 import { tr } from "./tr";
 import { en } from "./en";
@@ -88,15 +88,12 @@ function lookupKey(dict: TranslationDictionary, keyPath: string): string {
   return typeof current === "string" ? current : keyPath;
 }
 
-// SSR ve static export uyumu için güvenli LayoutEffect
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
-
+// SSR ve static export uyumu için hidrasyon sonrası useEffect kullanılır (#418/#423/#425 önlemi)
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [locale, setLocaleState] = useState<Locale>("tr");
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-  useIsomorphicLayoutEffect(() => {
+  useEffect(() => {
     try {
       const urlLang =
         process.env.NEXT_PUBLIC_APP_TARGET === "web" && typeof window !== "undefined"

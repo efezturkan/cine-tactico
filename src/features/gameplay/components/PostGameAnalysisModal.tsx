@@ -70,9 +70,13 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   const isEn = locale === "en";
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const [lossSubtitleIndex] = React.useState(
-    () => Math.floor(Math.random() * LOSS_SUBTITLES_TR.length)
-  );
+  const lossSubtitleIndex = React.useMemo(() => {
+    let hash = 0;
+    for (let i = 0; i < board.id.length; i++) {
+      hash = (hash * 31 + board.id.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash) % LOSS_SUBTITLES_TR.length;
+  }, [board.id]);
 
   const lossSubtitle = isEn
     ? LOSS_SUBTITLES_EN[lossSubtitleIndex]

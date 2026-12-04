@@ -87,7 +87,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
     <>
       {/* Hafif arka plan tülü */}
       <div
-        className="fixed inset-0 z-30 bg-black/45 backdrop-blur-[1px] animate-in fade-in duration-150"
+        className="fixed inset-0 z-30 bg-black/60 animate-in fade-in duration-150"
         onClick={onClose}
         aria-hidden="true"
       />

@@ -49,6 +49,8 @@ html {
   height: 100%;
   overscroll-behavior: none;
   background-color: #0B0D12;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* Güvenli alan: body bu boşlukları dolgu olarak taşır. Ekranlar `100dvh` alırsa belge dolgu kadar (iPhone'da ~80 pt)
@@ -109,7 +111,7 @@ body {
   min-height: 100dvh;
 }
 
-/* ─── Film Grain Overlay ───────────────────────────────────────── */
+/* ─── Film Grain Overlay (statik hafif doku, feTurbulence filtresi yok) ─── */
 .film-grain::after {
   content: "";
   position: absolute;
@@ -117,9 +119,9 @@ body {
   pointer-events: none;
   z-index: 1;
   opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='2' y='3' width='1' height='1' fill='%23ffffff' fill-opacity='0.35'/%3E%3Crect x='11' y='1' width='1' height='1' fill='%23000000' fill-opacity='0.45'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='14' y='13' width='1' height='1' fill='%23000000' fill-opacity='0.4'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 128px 128px;
+  background-size: 16px 16px;
 }
 
 /* ─── 35mm Film Sprockets Background Pattern (CSS Perforations) ─── */
@@ -337,12 +339,7 @@ input, textarea {
   animation: shake-120 120ms ease-in-out;
 }
 
-/* ─── Tur 10B: Dokunma Geri Bildirimi Tutarlı scale(.97) 100ms ─── */
-button:active:not(:disabled),
-[role="button"]:active {
-  transform: scale(0.97) !important;
-  transition: transform 100ms ease !important;
-}
+/* Dokunma geri bildirimi Button / bilet / .tap-scale siniflarinda kontrollu uygulanir (global !important yok) */
 
 @media (prefers-reduced-motion: reduce) {
   *,

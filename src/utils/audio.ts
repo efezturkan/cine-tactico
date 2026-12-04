@@ -20,6 +20,7 @@ export class AudioService {
   private muted: boolean = false;
   private activeOscillators: OscillatorNode[] = [];
   private activeTimeouts: NodeJS.Timeout[] = [];
+  private idleSuspendTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     try {
@@ -32,6 +33,14 @@ export class AudioService {
           const n = Number(saved);
           if (Number.isFinite(n)) this.volume = Math.min(1, Math.max(0, n));
         }
+      }
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) this.suspendContext();
+        });
+      }
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("pagehide", () => this.suspendContext());
       }
     } catch {
       // Depolama yoksa varsayılan düzey
@@ -89,6 +98,32 @@ export class AudioService {
     if (this.context && this.context.state === "suspended") {
       this.context.resume().catch(() => {});
     }
+    this.scheduleIdleSuspend();
+  }
+
+  private clearIdleSuspend(): void {
+    if (this.idleSuspendTimer) {
+      clearTimeout(this.idleSuspendTimer);
+      this.idleSuspendTimer = null;
+    }
+  }
+
+  private scheduleIdleSuspend(): void {
+    this.clearIdleSuspend();
+    this.idleSuspendTimer = setTimeout(() => {
+      this.idleSuspendTimer = null;
+      if (this.activeOscillators.length === 0 && this.context?.state === "running" && typeof this.context.suspend === "function") {
+        this.context.suspend().catch(() => {});
+      }
+    }, 5000);
+  }
+
+  public suspendContext(): void {
+    this.stopAll();
+    this.clearIdleSuspend();
+    if (this.context && typeof this.context.suspend === "function") {
+      this.context.suspend().catch(() => {});
+    }
   }
 
   private registerOscillator(osc: OscillatorNode): void {
@@ -117,7 +152,7 @@ export class AudioService {
   public toggleMute(): boolean {
     this.muted = !this.muted;
     if (this.muted) {
-      this.stopAll();
+      this.suspendContext();
     }
     try {
       if (typeof window !== "undefined" && window.localStorage) {

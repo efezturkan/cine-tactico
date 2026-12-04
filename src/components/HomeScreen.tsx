@@ -23,7 +23,6 @@ import { BottomNav } from "./ui/BottomNav";
 import { SettingsModal } from "./SettingsModal";
 import { SalonLightSheet } from "./SalonLightSheet";
 import { HowToPlayModal } from "./HowToPlayModal";
-import { OpeningLightLeak } from "./OpeningLightLeak";
 import { useTranslation } from "@/i18n";
 import { BRAND_WORDMARK } from "@/config/brand";
 import { DesktopHome } from "./DesktopHome";
@@ -110,6 +109,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [internalMode, setInternalMode] = useState<ArenaModeKey>(
     selectedMode || "CLASSIC"
   );
+  const [dailyEditionNo, setDailyEditionNo] = useState<string>("--");
+  useEffect(() => {
+    setDailyEditionNo(getDailyEditionNumber());
+  }, []);
 
   const { dict, locale } = useTranslation();
   const isEn = locale === "en";
@@ -253,7 +256,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <div className="min-w-0 flex flex-col">
               <span className="text-xs sm:text-sm font-bold text-[#E8E6E1] truncate max-w-[120px] leading-tight">
-                {profile.username}
+                {profile.guestName || profile.username}
               </span>
               <span className="text-[11px] text-[#8A8F9A] truncate leading-tight mt-0.5">
                 {dict.nav.profile}
@@ -470,7 +473,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="w-9 h-9 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex flex-col items-center justify-center shrink-0">
               <Ticket className="w-4 h-4 text-[#D9A441]" />
               <span className="text-[9px] font-mono text-[#D9A441] font-bold">
-                NO.{getDailyEditionNumber()}
+                NO.{dailyEditionNo}
               </span>
             </div>
 
@@ -518,8 +521,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         }}
       />
 
-      {/* ── 8D. Açılış Işık Sızıntısı ─── */}
-      <OpeningLightLeak />
+      {/* OpeningLightLeak P-4 kapsamında pil/GPU için kaldırıldı */}
     </div>
 
       {/* ── 9B. Ayarlar Alt Sheet ─── */}

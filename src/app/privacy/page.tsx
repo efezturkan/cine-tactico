@@ -120,7 +120,7 @@ export default function PrivacyPage() {
                 <Database className="w-4 h-4 text-[#4FA3C7]" /> 4. Verin Üzerindeki Kontrolün
               </h2>
               <p>
-                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğiyle profilini, günlük serini, Günün Kadrajı kayıtlarını, bot geçmişini ve tercihlerini kalıcı olarak silebilir; uygulamayı kaldırarak cihazdaki tüm kayıtları tamamen temizleyebilirsin. Web&apos;de misafir kimliği oluşturduysan sunucudaki kaydını Bölüm 6&apos;daki adımlarla kalıcı olarak silebilirsin; oluşturmadıysan silinecek çevrimiçi kayıt yoktur.
+                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğiyle profilini, günlük serini, Günün Kadrajı kayıtlarını, bot geçmişini ve tercihlerini kalıcı olarak silebilir; uygulamayı kaldırarak cihazdaki tüm kayıtları tamamen temizleyebilirsin.{process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " Web'de misafir kimliği oluşturduysan sunucudaki kaydını Bölüm 6'daki adımlarla kalıcı olarak silebilirsin; oluşturmadıysan silinecek çevrimiçi kayıt yoktur." : ""}
               </p>
             </section>
             <section>
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
                 <Trash2 className="w-4 h-4 text-[#EB5258]" /> 4. Your Rights Over Your Data
               </h2>
               <p>
-                All your data lives solely on your device. Use <strong>Cinephile Card &gt; Reset Local</strong> to permanently erase your local profile, streak, Daily Reel records, bot history, and preferences, or uninstall the app to remove everything. On the web, if you created a guest identity you can permanently delete its server record using the steps in Section 6; if you did not, there is no online record to delete.
+                All your data lives solely on your device. Use <strong>Cinephile Card &gt; Reset Local</strong> to permanently erase your local profile, streak, Daily Reel records, bot history, and preferences, or uninstall the app to remove everything.{process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " On the web, if you created a guest identity you can permanently delete its server record using the steps in Section 6; if you did not, there is no online record to delete." : ""}
               </p>
             </section>
             <section>

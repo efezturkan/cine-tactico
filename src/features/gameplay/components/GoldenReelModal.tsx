@@ -51,6 +51,19 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
   const onTimeoutRef = useRef(onTimeout);
   onTimeoutRef.current = onTimeout;
   const [vpStyle, setVpStyle] = useState<{ height?: number; top?: number }>({});
+  const [isDocHidden, setIsDocHidden] = useState<boolean>(false);
+
+  // P-1: Arka planda Altın Makara sayacı ve photo-finish zaman aşımı duraklatılır
+  useEffect(() => {
+    if (!isOpen || typeof document === "undefined") return;
+    const syncVis = () => setIsDocHidden(document.hidden);
+    syncVis();
+    document.addEventListener("visibilitychange", syncVis);
+    return () => {
+      document.removeEventListener("visibilitychange", syncVis);
+      setIsDocHidden(false);
+    };
+  }, [isOpen]);
 
   // iOS klavyesi açıldığında modalın üstte kalmasını sağla
   useEffect(() => {
@@ -110,7 +123,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
   const effectiveSeconds = secondsOverride !== undefined ? secondsOverride : seconds;
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isDocHidden) return;
     if (effectiveSeconds > 0 && effectiveSeconds <= 5 && effectiveSeconds !== lastTickSecRef.current) {
       lastTickSecRef.current = effectiveSeconds;
       audio.playTick(500 + (6 - effectiveSeconds) * 100);
@@ -123,14 +136,25 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
       setIsPhotoFinish(true);
       audio.playError();
       haptic.error();
-      photoFinishTimerRef.current = setTimeout(
-        () => {
-          onTimeoutRef.current();
-        },
-        secondsOverride !== undefined ? 400 : 1800
-      );
     }
-  }, [isOpen, effectiveSeconds, isPhotoFinish, secondsOverride]);
+  }, [isOpen, isDocHidden, effectiveSeconds, isPhotoFinish]);
+
+  useEffect(() => {
+    if (!isOpen || !isPhotoFinish || isDocHidden) return;
+    photoFinishTimerRef.current = setTimeout(
+      () => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        onTimeoutRef.current();
+      },
+      secondsOverride !== undefined ? 400 : 1800
+    );
+    return () => {
+      if (photoFinishTimerRef.current) {
+        clearTimeout(photoFinishTimerRef.current);
+        photoFinishTimerRef.current = null;
+      }
+    };
+  }, [isOpen, isPhotoFinish, isDocHidden, secondsOverride]);
 
   const filteredMovies = useMemo(() => {
     const q = query.trim().toLowerCase();
