@@ -435,12 +435,13 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
             </div>
           )}
 
-          {/* Tur 10B: Kazanan Hat (350ms stroke-dashoffset altın çizgi) */}
+          {/* Tur 10B: Kazanan Hat (260ms hizli altin isin + dis parlama) */}
           {winningLine && (
             <div className="absolute inset-0 pointer-events-none z-20 grid grid-cols-4 grid-rows-4 gap-1 sm:gap-2">
               <div className="col-start-2 col-end-5 row-start-2 row-end-5 relative pointer-events-none">
                 <svg
                   viewBox="0 0 300 300"
+                  style={{ filter: "drop-shadow(0 0 8px rgba(217,164,65,0.75))" }}
                   className="absolute inset-0 w-full h-full pointer-events-none"
                 >
                   <line
@@ -448,8 +449,18 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
                     y1={Math.floor(winningLine[0] / 3) * 100 + 50}
                     x2={(winningLine[2] % 3) * 100 + 50}
                     y2={Math.floor(winningLine[2] / 3) * 100 + 50}
-                    stroke="#D9A441"
-                    strokeWidth="5"
+                    stroke="#F0C76E"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    className="winning-line-glow"
+                  />
+                  <line
+                    x1={(winningLine[0] % 3) * 100 + 50}
+                    y1={Math.floor(winningLine[0] / 3) * 100 + 50}
+                    x2={(winningLine[2] % 3) * 100 + 50}
+                    y2={Math.floor(winningLine[2] / 3) * 100 + 50}
+                    stroke="#F7D98C"
+                    strokeWidth="4.5"
                     strokeLinecap="round"
                     className="winning-line-animate"
                   />

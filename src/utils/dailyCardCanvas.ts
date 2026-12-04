@@ -35,98 +35,106 @@ function drawRoundedRect(
 }
 
 /**
- * Criterion / MUBI / NYT Games editorial print language 35mm ticket PNG (`9:16` Story or `1:1` Square).
- * Zero self-explanatory fluff text, zero URL on canvas, zero glowing gradients or cartoon X boxes.
+ * Spoiler içermeyen 35mm sinema bileti PNG kartı üretir (9:16 Story 1080×1920 veya 1:1 Kare 1080×1080).
+ * Hiçbir film/oyuncu adını ifşa etmez; saf Canvas API ile çevrimdışı çalışır.
  */
 export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promise<RenderedDailyCard> {
   const width = 1080;
-  const isStory = opts.aspect === "story";
-  const height = isStory ? 1920 : 1080;
+  const height = opts.aspect === "story" ? 1920 : 1080;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D context unavailable");
 
-  const INK = "#0B0C10";
-  const PAPER = "#F2ECE0";
-  const OCHRE = "#D49B2A";
-  const VERMILION = "#D93829";
-  const COBALT = "#2E6F95";
-
-  // 1. Flat matte outer canvas (no muddy gradient)
-  ctx.fillStyle = "#090A0D";
+  // 1. Zemin + sıcak projektör konisi
+  ctx.fillStyle = "#0B0D12";
+  ctx.fillRect(0, 0, width, height);
+  const beam = ctx.createRadialGradient(width / 2, 0, 40, width / 2, 0, height * 0.65);
+  beam.addColorStop(0, "rgba(217, 164, 65, 0.22)");
+  beam.addColorStop(0.55, "rgba(38, 48, 70, 0.28)");
+  beam.addColorStop(1, "rgba(11, 13, 18, 0)");
+  ctx.fillStyle = beam;
   ctx.fillRect(0, 0, width, height);
 
-  // 2. Centered vertical Archival Paper physical cinema ticket (sharp 4px corners)
-  const cardX = isStory ? 116 : 124;
-  const cardW = width - cardX * 2;
-  const cardY = isStory ? 240 : 76;
+  // 2. Sağ ve sol 35mm film şeridi delikleri
+  ctx.fillStyle = "#07090D";
+  ctx.fillRect(0, 0, 44, height);
+  ctx.fillRect(width - 44, 0, 44, height);
+  ctx.fillStyle = "#1E2433";
+  for (let py = 36; py < height - 36; py += 76) {
+    drawRoundedRect(ctx, 12, py, 20, 38, 5);
+    ctx.fill();
+    drawRoundedRect(ctx, width - 32, py, 20, 38, 5);
+    ctx.fill();
+  }
+
+  // 3. Orta Bilet Kartı (perforasyon çentikli)
+  const isStory = opts.aspect === "story";
+  const cardX = 96;
+  const cardW = width - 192;
+  const cardY = isStory ? 180 : 72;
   const cardH = height - cardY * 2;
 
-  ctx.fillStyle = PAPER;
-  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 4);
+  ctx.fillStyle = "#14171D";
+  ctx.strokeStyle = "rgba(217, 164, 65, 0.35)";
+  ctx.lineWidth = 3;
+  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 40);
   ctx.fill();
-
-  // Inner sharp hairline frame border (6px inset)
-  ctx.strokeStyle = "rgba(11, 12, 16, 0.14)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(cardX + 10, cardY + 10, cardW - 20, cardH - 20);
-
-  const padX = isStory ? 64 : 64;
-  const innerLeft = cardX + padX;
-  const innerRight = cardX + cardW - padX;
-  const innerW = innerRight - innerLeft;
-
-  // 3. Top Strip (`CROSS·CUT` left | `NO. 31` right) + 1px hairline divider
-  const topY = cardY + (isStory ? 92 : 66);
-  ctx.fillStyle = INK;
-  ctx.font = `700 ${isStory ? 28 : 24}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
-  ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left";
-  ctx.fillText("CROSS·CUT", innerLeft, topY);
-
-  ctx.textAlign = "right";
-  ctx.fillText(`NO. ${opts.edition}`, innerRight, topY);
-
-  const ruleY = topY + (isStory ? 34 : 24);
-  ctx.strokeStyle = "rgba(11, 12, 16, 0.18)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(innerLeft, ruleY);
-  ctx.lineTo(innerRight, ruleY);
   ctx.stroke();
 
-  // 4. Physical tear perforation + left/right semicircle notches
-  const notchY = cardY + cardH * (isStory ? 0.775 : 0.77);
-  ctx.fillStyle = "#090A0D";
+  // Sol & sağ bilet çentikleri
+  const notchY = cardY + cardH * (isStory ? 0.74 : 0.78);
+  ctx.fillStyle = "#0B0D12";
   ctx.beginPath();
-  ctx.arc(cardX, notchY, 26, 0, Math.PI * 2);
+  ctx.arc(cardX, notchY, 24, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(cardX + cardW, notchY, 26, 0, Math.PI * 2);
+  ctx.arc(cardX + cardW, notchY, 24, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.setLineDash([12, 12]);
-  ctx.strokeStyle = "rgba(11, 12, 16, 0.24)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cardX + 38, notchY);
-  ctx.lineTo(cardX + cardW - 38, notchY);
+  ctx.moveTo(cardX + 36, notchY);
+  ctx.lineTo(cardX + cardW - 36, notchY);
   ctx.stroke();
   ctx.restore();
 
-  // 5. Architectural 3x3 Cinema Frame Grid (centered cleanly between ruleY and notchY)
-  const zoneTop = ruleY + (isStory ? 64 : 28);
-  const zoneBot = notchY - (isStory ? 64 : 28);
-  const availH = Math.max(240, zoneBot - zoneTop);
-  const gridMax = Math.min(innerW, availH);
-  const gap = isStory ? 20 : 14;
-  const tile = Math.floor((gridMax - gap * 2) / 3);
+  const isEn = opts.locale === "en";
+  const cx = width / 2;
+  const maxTextW = cardW - 80;
+  let y = cardY + (isStory ? 116 : 64);
+
+  // 4. Bilet rozeti + CROSS·CUT başlık
+  ctx.fillStyle = "#D9A441";
+  ctx.font = `700 ${isStory ? 24 : 22}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.textAlign = "center";
+  ctx.fillText(
+    `${isEn ? "DAILY REEL" : "GÜNÜN KADRAJI"} · NO.${opts.edition}`,
+    cx,
+    y,
+    maxTextW
+  );
+
+  y += isStory ? 78 : 56;
+  ctx.fillStyle = "#F1EEE7";
+  ctx.font = `700 ${isStory ? 62 : 54}px Georgia, 'Times New Roman', serif`;
+  ctx.fillText("CROSS · CUT", cx, y, maxTextW);
+
+  y += isStory ? 66 : 48;
+  ctx.fillStyle = "#D9A441";
+  ctx.font = `700 ${isStory ? 42 : 34}px Georgia, 'Times New Roman', serif`;
+  ctx.fillText(opts.headline, cx, y, maxTextW);
+
+  // 5. 3x3 Spoiler-free ızgara
+  const tile = isStory ? 172 : 108;
+  const gap = isStory ? 22 : 14;
   const gridSize = tile * 3 + gap * 2;
-  const gx = cardX + (cardW - gridSize) / 2;
-  const gy = zoneTop + (availH - gridSize) / 2;
+  const gx = cx - gridSize / 2;
+  const gy = y + (isStory ? 88 : 38);
 
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
@@ -138,96 +146,63 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
       const isTheirs = Boolean(cell && !cell.isLockedNeutral && cell.answeredBy === "O");
 
       if (isMine) {
-        // Ink Black square with sharp 4px corners + Projector Ochre viewfinder brackets & center crosshair
-        ctx.fillStyle = INK;
-        drawRoundedRect(ctx, tx, ty, tile, tile, 4);
-        ctx.fill();
-
-        const bInset = Math.round(tile * 0.14);
-        const bLen = Math.round(tile * 0.16);
-        ctx.strokeStyle = OCHRE;
-        ctx.lineWidth = Math.max(3, Math.round(tile * 0.032));
-        ctx.lineCap = "square";
-
-        // 4 crisp corner viewfinder ticks
-        ctx.beginPath();
-        // TL
-        ctx.moveTo(tx + bInset, ty + bInset + bLen);
-        ctx.lineTo(tx + bInset, ty + bInset);
-        ctx.lineTo(tx + bInset + bLen, ty + bInset);
-        // TR
-        ctx.moveTo(tx + tile - bInset - bLen, ty + bInset);
-        ctx.lineTo(tx + tile - bInset, ty + bInset);
-        ctx.lineTo(tx + tile - bInset, ty + bInset + bLen);
-        // BL
-        ctx.moveTo(tx + bInset, ty + tile - bInset - bLen);
-        ctx.lineTo(tx + bInset, ty + tile - bInset);
-        ctx.lineTo(tx + bInset + bLen, ty + tile - bInset);
-        // BR
-        ctx.moveTo(tx + tile - bInset - bLen, ty + tile - bInset);
-        ctx.lineTo(tx + tile - bInset, ty + tile - bInset);
-        ctx.lineTo(tx + tile - bInset, ty + tile - bInset - bLen);
-        ctx.stroke();
-
-        // Crisp centered ochre frame mark
-        const dotSize = Math.max(12, Math.round(tile * 0.14));
-        ctx.fillStyle = OCHRE;
-        ctx.fillRect(
-          tx + (tile - dotSize) / 2,
-          ty + (tile - dotSize) / 2,
-          dotSize,
-          dotSize
-        );
+        const g = ctx.createLinearGradient(tx, ty, tx, ty + tile);
+        g.addColorStop(0, "#F7D074");
+        g.addColorStop(1, "#C99028");
+        ctx.fillStyle = g;
+        ctx.strokeStyle = "rgba(255, 240, 190, 0.6)";
       } else if (isTheirs) {
-        ctx.fillStyle = COBALT;
-        drawRoundedRect(ctx, tx, ty, tile, tile, 4);
-        ctx.fill();
+        ctx.fillStyle = "#4FA3C7";
+        ctx.strokeStyle = "rgba(180, 235, 255, 0.5)";
       } else {
-        // Empty frame: hairline ink outline + tiny centered '+'
-        ctx.strokeStyle = "rgba(11, 12, 16, 0.22)";
-        ctx.lineWidth = 2;
-        drawRoundedRect(ctx, tx, ty, tile, tile, 4);
-        ctx.stroke();
+        ctx.fillStyle = "#191E2A";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+      }
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, tx, ty, tile, tile, Math.round(tile * 0.16));
+      ctx.fill();
+      ctx.stroke();
 
-        const cross = Math.round(tile * 0.09);
-        const mcx = tx + tile / 2;
-        const mcy = ty + tile / 2;
-        ctx.strokeStyle = "rgba(11, 12, 16, 0.25)";
-        ctx.lineWidth = 2;
+      if (isMine) {
+        const pad = tile * 0.3;
+        ctx.strokeStyle = "#10141E";
+        ctx.lineWidth = Math.max(8, tile * 0.11);
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(mcx - cross, mcy);
-        ctx.lineTo(mcx + cross, mcy);
-        ctx.moveTo(mcx, mcy - cross);
-        ctx.lineTo(mcx, mcy + cross);
+        ctx.moveTo(tx + pad, ty + pad);
+        ctx.lineTo(tx + tile - pad, ty + tile - pad);
+        ctx.moveTo(tx + tile - pad, ty + pad);
+        ctx.lineTo(tx + pad, ty + tile - pad);
         ctx.stroke();
       }
     }
   }
 
-  // 6. Bottom Tear Stub (below perforation): Left giant Newsreader/Georgia score | Right mono streak with vermilion mark
-  const stubCenterY = notchY + (cardY + cardH - notchY) / 2;
-  const isEn = opts.locale === "en";
+  // 6. Skor & Seri satırı (ızgara altı ile çentik çizgisi arasında ortalı)
+  const gridBottom = gy + gridSize;
+  const scoreY = Math.round((gridBottom + notchY) / 2) + 12;
+  ctx.fillStyle = "#E8E6E1";
+  ctx.font = `700 ${isStory ? 40 : 34}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.fillText(
+    `${opts.mine}/9 ${isEn ? "FRAMES" : "KARE"}   ·   ${isEn ? "STREAK" : "SERİ"} ${opts.streak}`,
+    cx,
+    scoreY,
+    maxTextW
+  );
 
-  ctx.fillStyle = INK;
-  ctx.font = `700 ${isStory ? 116 : 80}px "Newsreader", Georgia, "Times New Roman", serif`;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-  ctx.fillText(`${opts.mine}/9`, innerLeft, stubCenterY + (isStory ? 4 : 2));
-
-  const streakText = isEn ? `${opts.streak} DAY STREAK` : `${opts.streak} GÜN SERİ`;
-  ctx.font = `700 ${isStory ? 26 : 22}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
-  const textW = ctx.measureText(streakText).width;
-  const dotR = isStory ? 6 : 5;
-  const dotX = innerRight - textW - dotR * 3.2;
-
-  ctx.fillStyle = VERMILION;
-  ctx.beginPath();
-  ctx.arc(dotX, stubCenterY, dotR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = INK;
-  ctx.textAlign = "right";
-  ctx.fillText(streakText, innerRight, stubCenterY + 1);
+  // 7. Alt bilgi & kanonik bağlantı
+  const footY = notchY + (isStory ? 118 : 66);
+  ctx.fillStyle = "#8A8F9A";
+  ctx.font = `600 ${isStory ? 24 : 22}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.fillText(
+    isEn ? "Spoiler-free 35mm cinema reel" : "Spoiler içermeyen 35mm sinema bileti",
+    cx,
+    footY,
+    maxTextW
+  );
+  ctx.fillStyle = "#D9A441";
+  ctx.font = `700 ${isStory ? 22 : 20}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.fillText(opts.shareUrl.replace(/^https?:\/\//, ""), cx, footY + (isStory ? 46 : 40), maxTextW);
 
   const dataUrl = canvas.toDataURL("image/png");
   const base64 = dataUrl.split(",")[1] || "";

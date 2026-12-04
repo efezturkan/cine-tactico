@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { HelpCircle, ArrowRight } from "lucide-react";
+import { HelpCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { PRESET_BOARDS, FEATURED_BOARD_IDS } from "@/data/boards";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
@@ -13,12 +13,12 @@ export type VizyonModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
 const BOARD_PROGRESS_KEY = "crosscut_board_progress_v1";
 
 const MODE_PREFIXES = new Set([
-  "sinefil konsept",
-  "cinephile concept",
-  "ters kadraj",
-  "reverse frame",
   "klasik düello",
   "classic duel",
+  "ters kadraj",
+  "reverse frame",
+  "sinefil konsept",
+  "cinephile concept",
 ]);
 
 interface GameSelectScreenProps {
@@ -31,12 +31,6 @@ interface GameSelectScreenProps {
   onOpenHowToPlay?: () => void;
 }
 
-/**
- * Editorial Cinema Program (`Vizyondakiler`):
- * Criterion/festival-style hairline-divided list (`0-2px` corners, monospace index,
- * unique board title without mode-name repetition, single typographic meta line,
- * and 3x3 completion matrix).
- */
 export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   onBack,
   onSelectBoard,
@@ -57,7 +51,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
         setSolvedIds(parsed.filter((x): x is string => typeof x === "string"));
       }
     } catch {
-      // storage disabled
+      // ignore storage errors
     }
   }, []);
 
@@ -72,10 +66,23 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     fn();
   };
 
-  const diffLabel = (diff?: "EASY" | "MEDIUM" | "HARD") => {
-    if (diff === "EASY") return isEn ? "Easy" : "Kolay";
-    if (diff === "HARD") return isEn ? "Hard" : "Zor";
-    return isEn ? "Medium" : "Orta";
+  const diffMeta = (diff?: "EASY" | "MEDIUM" | "HARD") => {
+    if (diff === "EASY") {
+      return {
+        label: isEn ? "Easy" : "Kolay",
+        cls: "text-[#8EBB70] bg-[#8EBB70]/12 border-[#8EBB70]/30",
+      };
+    }
+    if (diff === "HARD") {
+      return {
+        label: isEn ? "Hard" : "Zor",
+        cls: "text-[#E6A065] bg-[#E6A065]/12 border-[#E6A065]/30",
+      };
+    }
+    return {
+      label: isEn ? "Medium" : "Orta",
+      cls: "text-[#D9A441] bg-[#D9A441]/12 border-[#D9A441]/30",
+    };
   };
 
   const modeLabel = (boardMode?: string) => {
@@ -84,53 +91,26 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     return dict.home.modes.classicTitle;
   };
 
-  const formatProgramEntry = (board: (typeof PRESET_BOARDS)[number]) => {
-    const full = tBoardTitle(board.title);
-    const colonIdx = full.indexOf(":");
-    let title = full;
-    let subtitle = "";
-
-    if (colonIdx !== -1) {
-      const head = full.slice(0, colonIdx).trim();
-      const tail = full.slice(colonIdx + 1).trim();
-      if (MODE_PREFIXES.has(head.toLowerCase()) && tail) {
-        title = tail;
-      } else {
-        title = head;
-        subtitle = tail;
-      }
-    }
-
-    if (!subtitle) {
-      subtitle = board.rows.map((r) => tCriterion(r.label)).slice(0, 3).join(" × ");
-    }
-
-    return {
-      title,
-      meta: `${modeLabel(board.boardMode)} · ${diffLabel(board.difficulty)} · ${subtitle}`,
-    };
-  };
-
   return (
     <div
-      className={`w-full max-w-[430px] lg:max-w-[920px] min-h-app ${
+      className={`w-full max-w-[430px] lg:max-w-[1040px] min-h-app ${
         process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:min-h-0 lg:flex-1" : ""
-      } flex flex-col font-sans bg-[#0B0C10] text-[#F2ECE0] select-none`}
+      } flex flex-col font-sans bg-[#0B0D12] select-none`}
     >
-      <header className="relative px-4 lg:px-8 pt-7 pb-4 border-b border-[#F2ECE0]/15 flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-[#D49B2A] mb-1">
-            {isEn ? `PROGRAM · ${solvedIds.length}/${boards.length} SOLVED` : `PROGRAM · ${solvedIds.length}/${boards.length} ÇÖZÜLDÜ`}
-          </span>
-          <h1 className="text-3xl font-serif font-bold text-[#F2ECE0] tracking-[-0.02em] leading-none">
-            {dict.nav.gameSelect}
-          </h1>
-        </div>
+      <header className="relative flex flex-col items-center justify-center px-4 pt-7 pb-3">
+        <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center">
+          {dict.nav.gameSelect}
+        </h1>
+        <p className="text-xs text-[#8A8F9A] mt-1 text-center">
+          {isEn
+            ? "Curated thematic boards · pick any lineup to duel"
+            : "Özel tematik tahtalar · dilediğin seçkiyle düelloya başla"}
+        </p>
         {onOpenHowToPlay && (
           <button
             type="button"
             onClick={tap(onOpenHowToPlay)}
-            className={`w-11 h-11 flex items-center justify-center text-[#F2ECE0]/60 hover:text-[#F2ECE0] transition-colors shrink-0 ${
+            className={`absolute right-3 top-7 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] transition-colors ${
               process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden" : ""
             }`}
             aria-label={isEn ? "How to play" : "Nasıl oynanır"}
@@ -141,15 +121,40 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
       </header>
 
       <main
-        className={`flex-1 pb-24 ${
+        className={`flex-1 px-4 lg:px-8 pb-28 ${
           process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:pb-10" : ""
-        }`}
+        } space-y-4`}
       >
-        <div className="divide-y divide-[#F2ECE0]/15 border-b border-[#F2ECE0]/15">
-          {boards.map(({ index, board }, rowIdx) => {
-            const { title, meta } = formatProgramEntry(board);
+        <div className="h-px bg-white/10 mx-2" />
+
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8A8F9A]">
+            {isEn ? "Curated Boards" : "Özel Tahtalar"}
+          </span>
+          <span className="text-[11px] font-mono text-[#8A8F9A]">
+            {solvedIds.length}/{boards.length} {isEn ? "solved" : "çözüldü"}
+          </span>
+        </div>
+
+        <div className="space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
+          {boards.map(({ index, board }) => {
+            const full = tBoardTitle(board.title);
+            const colonIdx = full.indexOf(":");
+            let displayTitle = full;
+            let displaySubtitle = "";
+            if (colonIdx !== -1) {
+              const head = full.slice(0, colonIdx).trim();
+              const tail = full.slice(colonIdx + 1).trim();
+              if (MODE_PREFIXES.has(head.toLowerCase()) && tail) {
+                displayTitle = tail;
+                displaySubtitle = board.rows.map((r) => tCriterion(r.label)).slice(0, 3).join(" × ");
+              } else {
+                displayTitle = head;
+                displaySubtitle = tail;
+              }
+            }
+            const diff = diffMeta(board.difficulty);
             const isSolved = solvedIds.includes(board.id);
-            const seq = String(rowIdx + 1).padStart(2, "0");
 
             return (
               <button
@@ -157,57 +162,46 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
                 type="button"
                 data-testid={`vizyon-board-${board.id}`}
                 onClick={tap(() => onSelectBoard(index, "VS_BOT"))}
-                className="w-full px-4 lg:px-8 py-4 flex items-center gap-3.5 text-left hover:bg-[#F2ECE0]/[0.03] active:bg-[#F2ECE0]/[0.06] transition-colors group"
+                className={`w-full p-3.5 rounded-2xl flex items-center gap-3 text-left transition active:scale-[0.99] bg-[#14171D] border ${
+                  isSolved
+                    ? "border-[#8EBB70]/35 hover:border-[#8EBB70]/60"
+                    : featuredSet.has(board.id)
+                    ? "border-[#D9A441]/30 hover:border-[#D9A441]/55"
+                    : "border-white/10 hover:border-[#D9A441]/45"
+                }`}
               >
-                {/* Sol: Mono Sıra Numarası + Mühür Noktası */}
-                <div className="w-9 shrink-0 flex flex-col items-start gap-1">
-                  <span
-                    className={`font-mono text-xs font-bold tabular-nums ${
-                      isSolved ? "text-[#D49B2A]" : "text-[#F2ECE0]/45"
-                    }`}
-                  >
-                    {seq}
-                  </span>
-                  {isSolved && (
-                    <span
-                      data-testid={`vizyon-solved-${board.id}`}
-                      aria-label={isEn ? "Solved" : "Çözüldü"}
-                      className="w-2 h-2 rounded-[1px] bg-[#D49B2A]"
-                    />
-                  )}
-                </div>
-
-                {/* Orta: Özgün Tahta Başlığı + Tek Satır Editoryal Meta */}
-                <div className="min-w-0 flex-1">
-                  <span className="block font-serif font-bold text-[17px] leading-[1.2] text-[#F2ECE0] break-words group-hover:text-[#D49B2A] transition-colors">
-                    {title}
-                  </span>
-                  <span className="block text-[11.5px] font-sans text-[#F2ECE0]/55 mt-1 leading-snug break-words">
-                    {meta}
-                  </span>
-                </div>
-
-                {/* Sağ: 3x3 Nokta Matrisi + Ok */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <div
-                    aria-hidden="true"
-                    className="grid grid-cols-3 gap-[2px]"
-                  >
-                    {Array.from({ length: 9 }).map((_, dotIdx) => (
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-[#A5A8B0]">
+                      {modeLabel(board.boardMode)}
+                    </span>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${diff.cls}`}>
+                      {diff.label}
+                    </span>
+                    {isSolved && (
                       <span
-                        key={dotIdx}
-                        className={`w-[5px] h-[5px] rounded-[1px] ${
-                          isSolved
-                            ? "bg-[#D49B2A]"
-                            : featuredSet.has(board.id) && dotIdx % 4 === 0
-                            ? "bg-[#F2ECE0]/45"
-                            : "bg-[#F2ECE0]/15"
-                        }`}
-                      />
-                    ))}
+                        data-testid={`vizyon-solved-${board.id}`}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#8EBB70]/15 text-[#8EBB70] border border-[#8EBB70]/35"
+                      >
+                        <CheckCircle2 className="w-3 h-3 shrink-0" />
+                        <span>{isEn ? "Solved" : "Çözüldü"}</span>
+                      </span>
+                    )}
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#F2ECE0]/40 group-hover:text-[#D49B2A] transition-colors" />
+
+                  <div>
+                    <span className="block font-serif font-bold text-[15px] leading-snug text-[#F1EEE7] break-words">
+                      {displayTitle}
+                    </span>
+                    {displaySubtitle && (
+                      <span className="block text-[11px] text-[#8A8F9A] mt-0.5 leading-snug break-words">
+                        {displaySubtitle}
+                      </span>
+                    )}
+                  </div>
                 </div>
+
+                <ArrowRight className="w-4 h-4 text-[#D9A441] shrink-0" />
               </button>
             );
           })}
