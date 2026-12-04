@@ -78,12 +78,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const { dict, locale, tBot } = useTranslation();
   const isEn = locale === "en";
 
+  const displayName = profile.guestName || profile.username;
+  const playerTag = profile.playerTag;
+
   useEffect(() => {
     if (isOpen || isPage) {
-      setTempName(profile.username);
+      setTempName(displayName);
       setSelectedAvatar(profile.avatarId);
     }
-  }, [isOpen, isPage, profile.username, profile.avatarId]);
+  }, [isOpen, isPage, displayName, profile.avatarId]);
 
   if (!isOpen && !isPage) return null;
 
@@ -98,14 +101,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const favoriteDirector = profile.favoriteDirector || (isEn ? "Choose" : "Seç");
 
   const handleSaveName = async () => {
-    const cleaned = tempName.trim();
-    if (!cleaned || cleaned === profile.username) {
+    const cleaned = tempName.trim().slice(0, 24);
+    if (!cleaned || cleaned === displayName) {
+      setTempName(displayName);
       setIsEditingName(false);
       return;
     }
 
     audio.playSelect();
-    onUpdateProfile({ username: cleaned });
+    onUpdateProfile({ guestName: cleaned, username: cleaned });
+    setIsEditingName(false);
+  };
+
+  const handleCancelEditName = () => {
+    audio.playSelect();
+    setTempName(displayName);
     setIsEditingName(false);
   };
 
@@ -167,35 +177,59 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </div>
 
-        {/* İsim Satırı & Kalem İkonu */}
-        <div className="flex items-center gap-1.5 mb-1">
+        {/* İsim Satırı & Kalem İkonu + Silinemez Kalıcı Etiket */}
+        <div className="flex flex-col items-center gap-1 mb-1.5">
           {isEditingName ? (
             <div className="flex items-center gap-1.5">
               <input
                 type="text"
+                data-testid="profile-name-input"
                 value={tempName}
                 onChange={(e) => setTempName(e.target.value)}
-                maxLength={16}
-                className="px-2.5 py-1 bg-[#0F1115] border border-[#D9A441] rounded-lg text-sm font-bold text-[#E8E6E1] text-center focus:outline-none"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void handleSaveName();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    handleCancelEditName();
+                  }
+                }}
+                maxLength={24}
+                className="px-2.5 min-h-[44px] bg-[#0F1115] border border-[#D9A441] rounded-lg text-sm font-bold text-[#E8E6E1] text-center focus:outline-none w-[160px]"
                 autoFocus
               />
               <button
                 type="button"
+                data-testid="profile-name-save-btn"
                 aria-label={dict.common.save ?? (isEn ? "Save" : "Kaydet")}
                 onClick={handleSaveName}
-                className="min-w-[44px] min-h-[44px] p-2 rounded-lg bg-[#D9A441] text-[#0B0D12] font-black disabled:opacity-50 inline-flex items-center justify-center"
+                className="min-w-[44px] min-h-[44px] p-2 rounded-lg bg-[#D9A441] text-[#0B0D12] font-black disabled:opacity-50 inline-flex items-center justify-center shrink-0"
               >
                 <Check className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                data-testid="profile-name-cancel-btn"
+                aria-label={dict.common.cancel ?? (isEn ? "Cancel" : "İptal")}
+                onClick={handleCancelEditName}
+                className="min-w-[44px] min-h-[44px] p-2 rounded-lg bg-[#181B22] border border-white/15 text-[#8A8F9A] hover:text-[#E8E6E1] inline-flex items-center justify-center shrink-0"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
-              <h2 className="text-lg font-serif font-bold text-[#E8E6E1]">
-                {profile.username}
+              <h2 data-testid="profile-display-name" className="text-lg font-serif font-bold text-[#E8E6E1]">
+                {displayName}
               </h2>
               <button
                 type="button"
-                onClick={() => setIsEditingName(true)}
+                data-testid="profile-name-edit-btn"
+                onClick={() => {
+                  setTempName(displayName);
+                  setIsEditingName(true);
+                }}
                 className="text-[#8A8F9A] hover:text-[#D9A441] transition-colors w-11 h-11 -my-2 flex items-center justify-center"
                 title={dict.profile.editName}
                 aria-label={dict.profile.editName}
@@ -203,6 +237,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
             </div>
+          )}
+          {playerTag && (
+            <span
+              data-testid="profile-player-tag"
+              title={isEn ? "Permanent player tag" : "Silinemez kalıcı oyuncu etiketi"}
+              className="text-[11px] font-mono font-semibold text-[#8A8F9A] tracking-wider bg-[#14171D] border border-white/10 rounded-md px-2 py-0.5"
+            >
+              #{playerTag}
+            </span>
           )}
         </div>
 

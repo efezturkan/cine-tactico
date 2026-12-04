@@ -30,6 +30,8 @@ export interface MatchRecord {
 
 export interface UserProfile {
   username: string;
+  guestName?: string;
+  playerTag?: string;
   avatarId: string;
   rankTitle: string;
   rankLevel: number;

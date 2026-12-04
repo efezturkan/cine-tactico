@@ -36,7 +36,7 @@ import { hasSeenGuide } from "@/utils/guideStorage";
 import { readBotRecords, recordBotResult, BotRecordBook } from "@/utils/botRecord";
 import { getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { applyDailyResultToProfile } from "@/utils/dailyProfile";
-import { parseStoredProfile, serializeProfile, isNewerSchema } from "@/utils/profileStore";
+import { parseStoredProfile, serializeProfile, isNewerSchema, generatePlayerTag } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
 import { getRouteMeta, parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
@@ -198,7 +198,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // Kullanıcı Profili
   const [profile, setProfile] = useState<UserProfile>({
-    username: "Sinefil #3095",
+    username: "Sinefil",
+    guestName: "Sinefil",
     avatarId: "avatar_director",
     rankTitle: "Bilet Kontrolörü",
     rankLevel: 1,
@@ -278,15 +279,17 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     try {
       const savedProfile = localStorage.getItem("crosscut_player_profile");
       if (savedProfile) {
-        // Bozuk ya da elle değiştirilmiş kayıt oyunu çökertmez; yalnızca doğrulanmış alanlar alınır
+        // Bozuk ya da elle değiştirilmiş kayıt oyunu çökertmez; yalnızca doğrulanmış alanlar alınır (v1->v2 dahil)
         const parsedProfile = parseStoredProfile(savedProfile);
+        const resolvedName = parsedProfile.guestName || parsedProfile.username;
         setProfile(prev => ({
           ...prev,
           ...parsedProfile,
+          ...(resolvedName ? { guestName: resolvedName, username: resolvedName } : {}),
+          playerTag: parsedProfile.playerTag || prev.playerTag || generatePlayerTag(),
         }));
       } else {
-        // İlk açılış: herkes aynı "#3095" adıyla başlamasın; dil tercihine göre adlandırılır
-        const suffix = 1000 + Math.floor(Math.random() * 9000);
+        // İlk açılış: düzenlenebilir ad + silinemeyen kalıcı #CC-XXXXXX etiketi ayrılır
         const initialLang = resolveInitialLocale(
           localStorage.getItem(LOCALE_STORAGE_KEY),
           typeof navigator !== "undefined"
@@ -295,8 +298,13 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
               : navigator.language
             : null
         );
-        const defaultHandle = initialLang === "en" ? `Cinephile #${suffix}` : `Sinefil #${suffix}`;
-        setProfile(prev => ({ ...prev, username: defaultHandle }));
+        const defaultName = initialLang === "en" ? "Cinephile" : "Sinefil";
+        setProfile(prev => ({
+          ...prev,
+          username: defaultName,
+          guestName: defaultName,
+          playerTag: prev.playerTag || generatePlayerTag(),
+        }));
       }
 
 
@@ -727,7 +735,15 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   };
 
   const handleUpdateProfile = (updated: Partial<UserProfile>) => {
-    setProfile(p => ({ ...p, ...updated }));
+    setProfile(p => {
+      const nextName = (updated.guestName ?? updated.username)?.trim().slice(0, 24);
+      return {
+        ...p,
+        ...updated,
+        ...(nextName ? { guestName: nextName, username: nextName } : {}),
+        playerTag: p.playerTag || updated.playerTag,
+      };
+    });
     if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer) {
       if (updated.avatarId !== undefined || updated.favoriteDirector !== undefined) {
         void updateIdentityProfile({

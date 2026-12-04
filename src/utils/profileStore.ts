@@ -5,7 +5,30 @@ import type { UserProfile } from "@/types/profile";
  * Bozuk, eksik ya da elle değiştirilmiş kayıt oyunu çökertmez ve ekranda NaN göstermez:
  * yalnızca bilinen alanlar, doğru türde ve makul aralıkta alınır; gerisi varsayılanda kalır.
  */
-export const PROFILE_SCHEMA_VERSION = 1;
+export const PROFILE_SCHEMA_VERSION = 2;
+
+const TAG_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const PLAYER_TAG_RE = /^CC-[A-Z0-9]{6}$/;
+
+/** Kalıcı, silinemeyen oyuncu etiketi üretir (ör. CC-7F4K2M). */
+export function generatePlayerTag(rand: () => number = Math.random): string {
+  let code = "";
+  for (let i = 0; i < 6; i++) {
+    const idx = Math.min(TAG_ALPHABET.length - 1, Math.floor(Math.max(0, rand()) * TAG_ALPHABET.length));
+    code += TAG_ALPHABET[idx];
+  }
+  return `CC-${code}`;
+}
+
+/** v1 varsayılan `"Sinefil #3095"` / `"Cinephile #4821"` adından `#XXXX` ekini ayırır; özel adları korur. */
+export function splitLegacyUsername(raw: string): { guestName: string; hadSuffix: boolean } {
+  const trimmed = raw.trim();
+  const m = /^(.*?)\s+#\d{4}$/.exec(trimmed);
+  if (m && m[1].trim()) {
+    return { guestName: m[1].trim().slice(0, 24), hadSuffix: true };
+  }
+  return { guestName: trimmed.slice(0, 24), hadSuffix: false };
+}
 
 const NUMBER_KEYS = [
   "rankLevel", "totalMatches", "wins", "losses", "draws", "highestCombo", "dailyStreak",
@@ -33,6 +56,13 @@ export function sanitizeStoredProfile(raw: unknown): Partial<UserProfile> {
     const name = raw.username.trim().slice(0, 24);
     if (name) out.username = name;
   }
+  if (typeof raw.guestName === "string") {
+    const gn = raw.guestName.trim().slice(0, 24);
+    if (gn) out.guestName = gn;
+  }
+  if (typeof raw.playerTag === "string" && PLAYER_TAG_RE.test(raw.playerTag.trim().toUpperCase())) {
+    out.playerTag = raw.playerTag.trim().toUpperCase();
+  }
   if (typeof raw.lastStreakDateUtc === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastStreakDateUtc)) {
     out.lastStreakDateUtc = raw.lastStreakDateUtc;
   }
@@ -47,11 +77,27 @@ export function sanitizeStoredProfile(raw: unknown): Partial<UserProfile> {
 }
 
 /**
- * Eski sürüm kayıtlarını adım adım yeniye taşır. Şu an yalnızca v1 var, zincir boş.
- * İlk şema değişikliğinde `PROFILE_MIGRATIONS[1]` (v1 -> v2) eklenir ve `PROFILE_SCHEMA_VERSION` artırılır.
- * Adım yoksa kayıt olduğu gibi kalır (sanitize varsayılanları doldurur).
+ * Eski sürüm kayıtlarını adım adım yeniye taşır:
+ * - v1 -> v2: görünen ad (`guestName`) ve silinemez kalıcı etiket (`playerTag`: `CC-XXXXXX`) ayrılır.
  */
-export const PROFILE_MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+export const PROFILE_MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (data) => {
+    const rawUser = typeof data.username === "string" ? data.username : "";
+    const rawGuest = typeof data.guestName === "string" ? data.guestName.trim() : "";
+    const { guestName: splitName } = splitLegacyUsername(rawUser);
+    const nextGuestName = (rawGuest || splitName || "Sinefil").slice(0, 24);
+    const existingTag =
+      typeof data.playerTag === "string" && PLAYER_TAG_RE.test(data.playerTag.trim().toUpperCase())
+        ? data.playerTag.trim().toUpperCase()
+        : generatePlayerTag();
+    return {
+      ...data,
+      guestName: nextGuestName,
+      username: nextGuestName,
+      playerTag: existingTag,
+    };
+  },
+};
 
 export function applyProfileMigrations(
   data: Record<string, unknown>,
