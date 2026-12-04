@@ -7,7 +7,7 @@ import { WebFooter } from "@/web/components/WebFooter";
 import { online } from "./client";
 import { extractRoomCode } from "../shared/protocol";
 import { DEFAULT_ROOM, ROOM_CODE_LEN, POLL_LOBBY_MS } from "../shared/protocol";
-import type { ClockSeconds, Lane, PublicRoom, RoomMode, RoomSettings } from "../shared/protocol";
+import type { ClockSeconds, Lane, PublicRoom, QuickQueueMode, RoomMode, RoomSettings } from "../shared/protocol";
 import type { IdentityPlayer } from "../../identity/shared/protocol";
 import { QuickIdentityCard } from "../../identity/client/QuickIdentityCard";
 import { checkHandle, setHandle } from "../../identity/client/identityClient";
@@ -18,6 +18,12 @@ export const LANE_LABEL: Record<Lane, { tr: string; en: string }> = {
   SEYIRCI: { tr: "Festival", en: "Festival" },
   SINEFIL: { tr: "Arşiv", en: "Archive" },
 };
+export const QUICK_MODES: { id: QuickQueueMode; tr: string; en: string }[] = [
+  { id: "RANDOM", tr: "Rastgele (3 Mod)", en: "Random (3 Modes)" },
+  { id: "CLASSIC", tr: "Klasik", en: "Classic" },
+  { id: "REVERSE_CAST", tr: "Ters Kadraj", en: "Reverse Frame" },
+  { id: "CINE_CONCEPT", tr: "Konsept", en: "Concept" },
+];
 export const MODE_LABEL: Record<RoomMode, { tr: string; en: string }> = {
   CLASSIC: { tr: "Klasik", en: "Classic" },
   REVERSE_CAST: { tr: "Ters Kadraj", en: "Reverse Frame" },
@@ -76,7 +82,7 @@ export interface LobbyPanelProps {
   isEn: boolean;
   name: string;
   onName: (n: string) => void;
-  onQuick: (mode: RoomMode) => void;
+  onQuick: (mode: QuickQueueMode) => void;
   onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
   onJoin: (code: string) => void;
   rooms: PublicRoom[];
@@ -108,7 +114,7 @@ export function LobbyPanel({
   identityPlayer,
   onIdentityUpdated,
 }: LobbyPanelProps) {
-  const [quickMode, setQuickMode] = useState<RoomMode>("CLASSIC");
+  const [quickMode, setQuickMode] = useState<QuickQueueMode>("RANDOM");
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
   const [creating, setCreating] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
@@ -179,14 +185,14 @@ export function LobbyPanel({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-serif text-lg font-bold text-[#F1EEE7]">
-                  {t("Hızlı Eşleşme", "Quick Match")}
+                  {t("Sinema Düellosu", "Cinema Duel")}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border border-[#D9A441]/30 bg-[#D9A441]/10 text-[#D9A441]">
-                  {t("Dereceli · 12 sn", "Ranked · 12 s")}
+                  {t("Online · 12 sn", "Online · 12 s")}
                 </span>
               </div>
               <p className="text-xs text-[#8A8F9A] mt-0.5">
-                {t("Hesapsız misafir düellosu", "Guest duel, no sign-in")}
+                {t("Hesapsız misafir düellosu · 3 moddan biri", "Guest duel · all 3 modes supported")}
               </p>
             </div>
             <span
@@ -203,25 +209,25 @@ export function LobbyPanel({
 
           <div
             role="group"
-            aria-label={t("Hızlı eşleşme modu", "Quick match mode")}
+            aria-label={t("Eşleşme modu", "Matchmaking mode")}
             className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D12] border border-white/10"
           >
-            {(["CLASSIC", "REVERSE_CAST"] as RoomMode[]).map((m) => {
-              const selected = quickMode === m;
+            {QUICK_MODES.map((m) => {
+              const selected = quickMode === m.id;
               return (
                 <button
-                  key={m}
+                  key={m.id}
                   type="button"
                   aria-pressed={selected}
-                  data-testid={`lobby-quick-${m}`}
-                  onClick={() => setQuickMode(m)}
+                  data-testid={`lobby-quick-${m.id}`}
+                  onClick={() => setQuickMode(m.id)}
                   className={`min-h-[44px] lg:min-h-[36px] rounded-lg px-2.5 text-xs sm:text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
                     selected
                       ? "bg-[#181B22] text-[#F1EEE7] border border-[#D9A441]/60"
                       : "text-[#8A8F9A] hover:text-[#E8E6E1] border border-transparent"
                   }`}
                 >
-                  {MODE_LABEL[m][isEn ? "en" : "tr"]}
+                  {isEn ? m.en : m.tr}
                 </button>
               );
             })}
@@ -236,7 +242,7 @@ export function LobbyPanel({
             className="gap-2"
           >
             <Zap className="w-4 h-4 fill-current shrink-0" />
-            <span>{t("HIZLI EŞLEŞME", "QUICK MATCH")}</span>
+            <span>{t("RAKİP BUL", "FIND OPPONENT")}</span>
           </Button>
         </section>
 
@@ -605,7 +611,7 @@ interface Props {
   isEn: boolean;
   name: string;
   onName: (n: string) => void;
-  onQuick: (mode: RoomMode) => void;
+  onQuick: (mode: QuickQueueMode) => void;
   onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
   onJoin: (code: string) => void;
   onExit: () => void;
@@ -676,8 +682,7 @@ export function OnlineLobby(p: Props) {
       {p.desktopNav}
       <main className="mx-auto flex flex-1 w-full max-w-[430px] lg:max-w-[1040px] flex-col lg:justify-center px-4 lg:px-8 pt-8 lg:pt-6 pb-28 lg:py-6">
         <h1 className="text-3xl lg:text-2xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center lg:text-left pb-3">
-          <span className="lg:hidden">{p.isEn ? "Online Screening" : "Özel Gösterim"}</span>
-          <span className="hidden lg:inline">{p.isEn ? "Online Rooms" : "Online Odalar"}</span>
+          {p.isEn ? "Rooms & Salons" : "Odalar & Salonlar"}
         </h1>
         <div className="lg:hidden h-px bg-white/10 mx-6 mb-5" />
         <LobbyPanel

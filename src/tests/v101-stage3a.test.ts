@@ -117,6 +117,14 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
     !vizyon.includes("vizyon-mode-") && vizyon.includes("crosscut_board_progress_v1"),
     "Vizyondakiler tekrarsız tematik tahtaları ve yerel çözüldü durumunu gösterir"
   );
+
+  const bottomNav = readSrc("src/components/ui/BottomNav.tsx");
+  assert(
+    homeScreen.includes('process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online"') &&
+      homeScreen.includes("mobile-play-mode-online") &&
+      bottomNav.includes('"Odalar"'),
+    "Mobil web Online-First (RAKİP BUL varsayılan) ve alt sekme Odalar; iOS hedefinde izole"
+  );
 }
 
 console.log(`\nSTAGE 3A RESULT: ${passed}/${passed + failed} PASSED`);

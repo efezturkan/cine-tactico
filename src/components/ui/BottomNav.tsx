@@ -47,7 +47,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
     tabs.splice(2, 0, {
       id: "ONLINE",
-      label: "Online",
+      label: locale === "en" ? "Rooms" : "Odalar",
       icon: Radio,
       testId: "bottom-nav-online",
     });

@@ -88,7 +88,7 @@ function DesktopHomeImpl({
         "Klasik, Ters Kadraj veya Konsept — tahta açılınca rastgele gelir.",
         "Classic, Reverse Frame, or Concept — drawn when the board opens."
       );
-  const onlineSupported = activeMode !== "CINE_CONCEPT" && Boolean(onStartOnline);
+  const onlineSupported = Boolean(onStartOnline);
 
   const [onlineAvailable, setOnlineAvailable] = useState(true);
   const [playSource, setPlaySource] = useState<"online" | "offline">("online");
@@ -168,7 +168,7 @@ function DesktopHomeImpl({
 
   const handlePrimaryAction = React.useCallback(() => {
     audio.playSelect();
-    if (effectiveSource === "online" && onStartOnline && activeMode !== "CINE_CONCEPT") {
+    if (effectiveSource === "online" && onStartOnline) {
       onStartOnline({ kind: "quick", mode: activeMode ?? "RANDOM" });
       return;
     }
@@ -395,11 +395,7 @@ function DesktopHomeImpl({
                 </button>
               </div>
 
-              {activeMode === "CINE_CONCEPT" ? (
-                <p className="text-[11px] text-[#8A8F9A] -mt-1">
-                  {t("Sinefil Konsept botla oynanır.", "Cinephile Concept plays vs bot.")}
-                </p>
-              ) : !onlineAvailable ? (
+              {!onlineAvailable ? (
                 <p className="text-[11px] text-[#8A8F9A] -mt-1" data-testid="offline-fallback-note">
                   {t(
                     "Bağlantı yok — otomatik olarak Botla Oyna seçildi.",

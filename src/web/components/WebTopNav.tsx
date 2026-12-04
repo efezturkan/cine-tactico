@@ -43,7 +43,7 @@ function WebTopNavImpl({
   const links: { id: WebNavSection; label: string; onClick: () => void; testId: string }[] = [
     { id: "HOME", label: en ? "Box Office" : "Gişe", onClick: onHome, testId: "desktop-nav-play" },
     { id: "BOARDS", label: en ? "Now Showing" : "Vizyondakiler", onClick: onBoards, testId: "desktop-nav-boards" },
-    { id: "ONLINE", label: en ? "Online Rooms" : "Online Odalar", onClick: onOnline, testId: "desktop-nav-online" },
+    { id: "ONLINE", label: en ? "Rooms" : "Odalar", onClick: onOnline, testId: "desktop-nav-online" },
     { id: "PROFILE", label: en ? "Cinephile Card" : "Sinefil Kartı", onClick: onProfile, testId: "desktop-nav-profile" },
   ];
 

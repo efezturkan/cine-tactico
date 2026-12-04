@@ -13,6 +13,9 @@ import {
   Ticket,
   CheckCircle2,
   RotateCcw,
+  Globe,
+  Bot,
+  ArrowRight,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { ContentPoolType } from "@/core";
@@ -128,6 +131,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [internalMode, setInternalMode] = useState<ArenaModeKey | null>(
     selectedMode ?? null
   );
+  const [webPlaySource, setWebPlaySource] = useState<"online" | "offline">("online");
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setWebPlaySource("offline");
+    }
+    const onOffline = () => setWebPlaySource("offline");
+    const onOnline = () => setWebPlaySource("online");
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+    };
+  }, []);
   const [dailyEditionNo, setDailyEditionNo] = useState<string>("--");
   const [todayDailyResult, setTodayDailyResult] = useState<StoredDailyResult | null>(null);
   const [utcCountdown, setUtcCountdown] = useState<string>("");
@@ -219,6 +237,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const handleLaunchDuel = () => {
     audio.playSelect();
     haptic.medium();
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online" && onStartOnline) {
+      onStartOnline({ kind: "quick", mode: activeMode ?? "RANDOM" });
+      return;
+    }
     const targetMode = resolveLaunchMode();
     if (process.env.NEXT_PUBLIC_APP_TARGET !== "web" && onInstantStartDuel) {
       onInstantStartDuel(targetMode);
@@ -457,8 +479,52 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 : "Klasik, Ters Kadraj veya Konsept — tahta açılınca rastgele gelir."}
             </p>
 
+            {/* Web: Online (varsayılan) | Botla Oyna seçicisi */}
+            {process.env.NEXT_PUBLIC_APP_TARGET === "web" && Boolean(onStartOnline) && (
+              <div
+                role="group"
+                aria-label={isEn ? "Opponent type" : "Rakip seçimi"}
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0B0D12] border border-white/10 w-full mt-3"
+              >
+                <button
+                  type="button"
+                  data-testid="mobile-play-mode-online"
+                  aria-pressed={webPlaySource === "online"}
+                  onClick={() => {
+                    audio.playSelect();
+                    setWebPlaySource("online");
+                  }}
+                  className={`h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
+                    webPlaySource === "online"
+                      ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
+                      : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                  }`}
+                >
+                  <Globe className="w-3 h-3 text-[#D9A441] shrink-0" />
+                  <span>{isEn ? "Online Match" : "Online Eşleşme"}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="mobile-play-mode-offline"
+                  aria-pressed={webPlaySource === "offline"}
+                  onClick={() => {
+                    audio.playSelect();
+                    setWebPlaySource("offline");
+                  }}
+                  className={`h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
+                    webPlaySource === "offline"
+                      ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
+                      : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                  }`}
+                >
+                  <Bot className="w-3 h-3 text-[#4FA3C7] shrink-0" />
+                  <span>{isEn ? "Play vs Bot" : "Botla Oyna"}</span>
+                </button>
+              </div>
+            )}
+
             {/* 2.3 & 7A.2 Tek Birincil Altın Buton */}
-            <div className="w-full mt-3.5">
+            <div className="w-full mt-3">
               <Button
                 variant="primary"
                 fullWidth
@@ -467,9 +533,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
-                <span>{isEn ? "ENTER DUEL" : "DÜELLOYA GİR"}</span>
+                <span>
+                  {process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online" && Boolean(onStartOnline)
+                    ? isEn
+                      ? "FIND OPPONENT"
+                      : "RAKİP BUL"
+                    : isEn
+                    ? "ENTER DUEL"
+                    : "DÜELLOYA GİR"}
+                </span>
               </Button>
             </div>
+
+            {process.env.NEXT_PUBLIC_APP_TARGET === "web" && onOpenOnline && (
+              <button
+                type="button"
+                data-testid="mobile-open-rooms-link"
+                onClick={() => {
+                  audio.playSelect();
+                  onOpenOnline();
+                }}
+                className="mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#A5A8B0] hover:text-[#D9A441] inline-flex items-center gap-1 transition"
+              >
+                <span>{isEn ? "Private Room / Play a Friend" : "Özel Oda / Arkadaşla Oyna"}</span>
+                <ArrowRight className="w-3 h-3 shrink-0" />
+              </button>
+            )}
 
             {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && activeOpponent && onOpenOpponentPicker && (
               <button

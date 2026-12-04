@@ -70,10 +70,9 @@ test("desktop home: clean cinema stage, 3 modes, WebTopNav, mute persistence, 50
   await expect(page.getByTestId("desktop-nav-online")).toBeVisible();
   await expect(page.getByTestId("desktop-nav-profile")).toBeVisible();
 
-  // Cinephile Concept disables online toggle cleanly
+  // All 3 modes (including Cinephile Concept) support online quick match cleanly
   await page.getByTestId("desktop-mode-CINE_CONCEPT").click();
-  await expect(page.getByTestId("play-mode-online")).toBeDisabled();
-  await expect(page.getByTestId("play-mode-offline")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("play-mode-online")).toBeEnabled();
   await page.getByTestId("desktop-mode-CLASSIC").click();
 
   // Muted by default on web and toggling persists
