@@ -25,7 +25,6 @@ import {
   isSoloMode,
   nextTurnAfter,
   hasPlayerTriedCell,
-  registerFailedAttempt,
   MAX_CONSECUTIVE_MISSES,
   lockExhaustedCells,
   evaluateStalemateOutcome,
@@ -91,6 +90,9 @@ export function useGameSession(
   // Altın Makara (Sudden Death) Durumu
   const [isGoldenReelActive, setIsGoldenReelActive] = useState<boolean>(false);
   const goldenReelQuestion = dict.game.goldenReelPrompt;
+
+  // Option A: Ardisik bos/hatali hamle sayaci (6 olunca erken bitis)
+  const [consecutiveMisses, setConsecutiveMisses] = useState<number>(0);
 
   // Bot Düşünme Durumu & İnsan Benzeri Düşünce Akışı
   const [isBotThinking, setIsBotThinking] = useState<boolean>(false);
@@ -215,8 +217,7 @@ export function useGameSession(
     setCells(next);
   }, []);
 
-  // Option A yalnızca web hedefindedir (docs/product/RULE_DECISIONS.md); iOS klasik Deadlock kuralında kalır.
-  // Option A Düello / Günlük Başarısız Hamle Kaydı:
+  // Option A Düello / Günlük Başarısız Hamle Kaydı (Web & iOS ortak kural):
   // - Günlük (Tek Kişilik): kare anında sahipsiz kilitlenir (9 kare = 9 hak).
   // - Düello (VS_BOT): kare açık kalır, ardışık boş/hatalı tur sayacı artar; 6'da erken bitiş tetiklenir.
   const recordFailedAttempt = useCallback(
@@ -230,17 +231,8 @@ export function useGameSession(
         return applyOutcome(outcomeFor(result.cells));
       }
 
-      if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
-        // iOS (ios-offline): klasik Deadlock kuralı. Hak yanar, iki taraf da yakarsa kare kilitlenir.
-        const legacy = registerFailedAttempt(attemptsRef.current, cellsRef.current, cellIndex, player);
-        attemptsRef.current = legacy.attempts;
-        setAttemptsPerCell(legacy.attempts);
-        if (!legacy.locked) return false;
-        commitCells(legacy.cells);
-        return applyOutcome(outcomeFor(legacy.cells));
-      }
-
       consecutiveMissesRef.current += 1;
+      setConsecutiveMisses(consecutiveMissesRef.current);
       if (player === "O" && cellIndex >= 0) {
         botRecentMissesRef.current.add(cellIndex);
       }
@@ -321,7 +313,7 @@ export function useGameSession(
         clockCellRef.current = null;
         const player = currentTurnRef.current;
         let ended = false;
-        if (isSoloMode(mode) || !(process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
+        if (isSoloMode(mode)) {
           let burn =
             openCell !== null &&
             cellsRef.current[openCell] === null &&
@@ -352,7 +344,10 @@ export function useGameSession(
         }
       }
 
-      setSecondsRemaining(remaining);
+      if (remaining !== secondsRemainingRef.current) {
+        secondsRemainingRef.current = remaining;
+        setSecondsRemaining(remaining);
+      }
     }, 250);
 
     // Arka planda geçen süre turdan düşülmez
@@ -377,7 +372,7 @@ export function useGameSession(
         return { success: false, message: dict.game.msgCellTaken };
       }
       if (cellsRef.current[cellIndex] !== null) return { success: false, message: dict.game.msgCellTaken };
-      if ((isSoloMode(mode) || !(process.env.NEXT_PUBLIC_APP_TARGET === "web")) && hasPlayerTriedCell(attemptsRef.current, cellIndex, player)) {
+      if (isSoloMode(mode) && hasPlayerTriedCell(attemptsRef.current, cellIndex, player)) {
         return { success: false, message: dict.game.msgCellBurned };
       }
       return null;
@@ -409,6 +404,7 @@ export function useGameSession(
       newCombo: number
     ) => {
       consecutiveMissesRef.current = 0;
+      setConsecutiveMisses(0);
       botRecentMissesRef.current.clear();
       setComboStreak(newCombo);
       rarityRef.current = {
@@ -426,7 +422,7 @@ export function useGameSession(
 
       const next = [...cellsRef.current];
       next[cellIndex] = answer;
-      const { cells: settledNext } = isSoloMode(mode) || !(process.env.NEXT_PUBLIC_APP_TARGET === "web")
+      const { cells: settledNext } = isSoloMode(mode)
         ? { cells: next }
         : lockExhaustedCells(board, next, usedMovieIdsRef.current);
       commitCells(settledNext);
@@ -630,7 +626,7 @@ export function useGameSession(
         {},
         botSkill,
         Math.random,
-        process.env.NEXT_PUBLIC_APP_TARGET === "web" ? botRecentMissesRef.current : undefined
+        botRecentMissesRef.current
       );
       const actions = moveActionsRef.current;
 
@@ -661,17 +657,7 @@ export function useGameSession(
     };
   }, [isActive, isPaused, mode, currentTurn, winner, isGoldenReelActive, board, botDifficulty, botSkill, dict, switchTurn]);
 
-  // iOS klasik kuralı: sıradaki oyuncunun açık karelerin hepsinde hakkı bittiyse 12 sn boşuna beklenmez, sıra geçer.
-  useEffect(() => {
-    if (process.env.NEXT_PUBLIC_APP_TARGET === "web") return;
-    if (!isActive || winner !== null || isGoldenReelActive) return;
-    if (mode === "VS_BOT" && currentTurn === "O") return; // bot kendi akışında karar verir
-    const open = cells.map((c, i) => (c === null ? i : -1)).filter(i => i >= 0);
-    if (open.length > 0 && open.every(i => hasPlayerTriedCell(attemptsPerCell, i, currentTurn))) {
-      const t = setTimeout(() => switchTurn(), 700);
-      return () => clearTimeout(t);
-    }
-  }, [isActive, winner, isGoldenReelActive, mode, currentTurn, cells, attemptsPerCell, switchTurn]);
+  // Option A düello kuralında kareler yanmadığı için oyuncu hak-tükenme auto-skip'ine gerek kalmaz (günlük mod tek hak ile anında kilitler).
 
   const resetGame = useCallback(
     (newBoard?: GameBoard) => {
@@ -683,6 +669,7 @@ export function useGameSession(
       cellsRef.current = Array(9).fill(null);
       attemptsRef.current = {};
       consecutiveMissesRef.current = 0;
+      setConsecutiveMisses(0);
       botRecentMissesRef.current.clear();
       rarityRef.current = { x: 0, o: 0 };
       usedMovieIdsRef.current = [];
@@ -720,6 +707,7 @@ export function useGameSession(
     attemptsPerCell,
     scoreRarityX,
     scoreRarityO,
+    consecutiveMisses,
     isGoldenReelActive,
     goldenReelQuestion,
     totalArcadeScore,

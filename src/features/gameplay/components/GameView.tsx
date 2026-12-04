@@ -34,6 +34,8 @@ export interface GameViewProps {
   winner: PlayerSymbol | "DRAW" | null;
   winningLine: [number, number, number] | null;
   decidedByFotoFinish?: boolean;
+  /** Option A: art arda boş/hatalı tur sayısı (4+ olunca uyarı gösterilir) */
+  consecutiveMisses?: number;
   /** Negatif değer = süresiz oda (sayaç ve çubuk gizlenir). */
   secondsRemaining: number;
   customShotClock: number;
@@ -533,6 +535,19 @@ export function GameView(props: GameViewProps) {
                     : "Rakip hamlede"}
                 </p>
               )}
+              {props.mode !== "DAILY_SOLO" &&
+                props.winner === null &&
+                !props.isGoldenReelActive &&
+                (props.consecutiveMisses ?? 0) >= 4 && (
+                  <p
+                    data-testid="stalemate-warning-pill"
+                    className="text-[11px] font-mono text-[#E5484D] bg-[#E5484D]/10 border border-[#E5484D]/30 rounded-full px-2.5 py-0.5 mt-0.5"
+                  >
+                    {isEn
+                      ? `${props.consecutiveMisses} misses in a row · duel ends at 6`
+                      : `Art arda ${props.consecutiveMisses} boş hamle · 6'da biter`}
+                  </p>
+                )}
             </>
           )}
         </div>

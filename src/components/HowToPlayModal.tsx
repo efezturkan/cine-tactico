@@ -144,6 +144,10 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
           {/* d) Diğer modlar: mod başına tek cümle */}
           <ul className="mt-3.5 pt-3.5 border-t border-white/5 space-y-1.5 text-[11px] leading-snug text-[#8A8F9A]">
             <li>
+              <span className="font-bold text-[#E8E6E1]">{isEn ? "Wrong / Timeout: " : "Yanlış / Süre dolumu: "}</span>
+              {isEn ? "turn passes without burning the square. 6 misses in a row ends the duel." : "kare yanmaz, sıra rakibe geçer. Art arda 6 boş hamle düelloyu bitirir."}
+            </li>
+            <li>
               <span className="font-bold text-[#E8E6E1]">{isEn ? "Reverse Frame: " : "Ters Kadraj: "}</span>
               {isEn ? "name the actor in both films. No lines, most squares wins." : "iki filmin ortak oyuncusunu yaz. Çizgi yok, çok kare alan kazanır."}
             </li>

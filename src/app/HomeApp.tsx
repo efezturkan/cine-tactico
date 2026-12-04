@@ -70,6 +70,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // Web arşivi & UTC gece yarısı koruması: oyun başladığı an gün anahtarı sabitlenir (gece yarısı kaymaz).
   const [activeDailyKey, setActiveDailyKey] = useState<string | null>(null);
   const [dailyAnchorTodayKey, setDailyAnchorTodayKey] = useState<string | null>(null);
+  const activeDailyDateKeyRef = useRef<string | null>(null);
   const isArchiveDaily =
     activeDailyKey !== null &&
     activeDailyKey !== (dailyAnchorTodayKey ?? getGlobalDailyDateKey());
@@ -363,6 +364,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     totalArcadeScore,
     comboStreak,
     lastEarnedPoints,
+    consecutiveMisses,
     isBotThinking,
     botStatusMessage,
     resetGame,
@@ -429,7 +431,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     // Günlük Kadraj: rakip yok, maç geçmişine "bot düellosu" yazılmaz; ödül ve seri tek yardımcıda
     if (mode === "DAILY_SOLO") {
       if (isArchiveDaily) return; // arşiv günü: seri ve ödül dokunulmaz
-      const key = activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey();
+      const key = activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey();
       setProfile(prev => applyDailyResultToProfile(prev, winner === "X" ? "X" : "O", cells, key));
       return;
     }
@@ -658,6 +660,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     if (mode === "VS_BOT") {
       setBotRecords(recordBotResult(pendingOpponent.name, "L"));
     }
+    hasRecordedMatchRef.current = true;
     setProfile(prev => {
       const currentLast5 = prev.lastFiveMatches?.length ? prev.lastFiveMatches : [];
       const updatedLast5 = [...currentLast5, "L"].slice(-5) as ("W" | "L" | "D")[];
@@ -810,6 +813,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     const key = (process.env.NEXT_PUBLIC_APP_TARGET === "web") && typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
     setDailyAnchorTodayKey(todayKey);
     setActiveDailyKey(key);
+    activeDailyDateKeyRef.current = key;
     let played: StoredDailyResult | null = null;
     try {
       played = loadDailyResult(localStorage, key);
@@ -889,7 +893,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   useEffect(() => {
     if (mode === "DAILY_SOLO" && winner !== null && winner !== "DRAW") {
       try {
-        saveDailyResult(localStorage, activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey(), winner, cells);
+        saveDailyResult(localStorage, activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey(), winner, cells);
         clearDailyProgress(localStorage);
       } catch {
         // ignore
@@ -901,7 +905,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // Günlük yarıda bitirilir (terk ya da uygulama kapanıp açılınca): kayıtlı kareler sonuç sayılır, tahta yeniden oynanamaz
   const concludeDailyEarly = (finalCells: (CellAnswer | null)[], forKey?: string) => {
     const anchorToday = dailyAnchorTodayKey ?? getGlobalDailyDateKey();
-    const key = forKey ?? activeDailyKey ?? anchorToday;
+    const key = forKey ?? activeDailyDateKeyRef.current ?? activeDailyKey ?? anchorToday;
     const r = finishDailyEarly(finalCells);
     try {
       saveDailyResult(localStorage, key, r.winner, finalCells);
@@ -919,7 +923,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     // Giriş animasyonu sırasında hak tüketilmez; oyun canlı olunca başlar
     if (mode !== "DAILY_SOLO" || currentView !== "GAME" || winner !== null || isGameIntroActive) return;
     try {
-      saveDailyProgress(localStorage, activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey(), cells);
+      saveDailyProgress(localStorage, activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey(), cells);
     } catch {
       // ignore
     }
@@ -938,6 +942,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     }
     setActiveDailyKey(null);
     setDailyAnchorTodayKey(null);
+    activeDailyDateKeyRef.current = null;
   };
 
   // Ortak Modallar Props
@@ -1454,6 +1459,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         winner={winner}
         winningLine={winningLine}
         decidedByFotoFinish={decidedByFotoFinish}
+        consecutiveMisses={consecutiveMisses}
         secondsRemaining={secondsRemaining}
         customShotClock={customShotClock}
         isBotThinking={isBotThinking}
