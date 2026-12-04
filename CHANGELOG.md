@@ -12,7 +12,7 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 - **Web sürümü (`feat/web-desktop-shell`, `NEXT_PUBLIC_APP_TARGET=web`; iOS paketine girmez, `release-bundle` 13/13)**: gerçek URL'ler ve SEO, günlük arşiv, istatistik, Cult Skoru, kriter bilgi kartı, hesapsız misafir online (hızlı eşleşme, özel oda `/room/KOD`, açık odalar; oda ayarı yalnızca mod, zorluk şeridi, hamle süresi), sunucu hakemli hamle doğrulama, 45 sn kopma hükmü, ücretsiz plan korumaları (komut bütçesi, günlük maç ve açık oda tavanı, takılı oda yok), profil adıyla tek kimlik, klaket/rakip tanıtımı dokunarak atlanır, sayfa başına kanonik adres, Playwright e2e (chromium + webkit), büyük monitör ölçekleme, yapay zekâ/kopya karşıtı korumalar. Düzen ve uygulamaya geçiş yolu: `docs/web/WEB_FIRST_LANE.md`; online ayrıntısı: `docs/web/GUEST_ONLINE.md`.
 - Planlananlar yol haritası belgesindedir; burada yalnızca yazılmış ve `main`'e girmiş değişiklikler tutulur.
 
-## [1.0.0] — Build 2 hazır, Apple onayı bekleniyor (Build 1 `d34312a` 2026-11-28'de gönderildi, "Waiting for Review")
+## [1.0.0] — Yayınlandı 2026-12-04 (Build 5, `v1.0.0-b5`, App Store Ready for Distribution)
 İlk sürüm. Tamamen çevrimdışı; hesap, reklam, satın alma ve veri toplama yok. Güncel build `1.0.0 (4)` (Build 2 ve 3 atlandı: ikon ve kanon ağırlığı), Build 1'in yerine gönderilir; Build 1 geri çekilir ve `v1.0.0` etiketi onaydan sonra Build 2'nin commit'ine taşınır.
 
 ### Eklendi

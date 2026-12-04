@@ -2,11 +2,26 @@
 
 Bu dosya projenin tek durum kaydıdır: işe başlamadan önce okunur, iş bitince buraya kayıt düşülür. Amaç: aynı işin iki kez yapılmaması ve dal sahipliğinin bilinmesi.
 
-Son güncelleme: 2026-11-30 (sürüm yeniden adlandırma + son eksikler; Bölüm 8 Cursor notu). Tek durum kaydı bu dosyadır; sürüm notu `CHANGELOG.md`, kural gerekçesi `docs/product/RULE_DECISIONS.md`, ölçüm raporu `docs/release/V1_0_1_AUDIT.md`.
+Son güncelleme: 2026-12-04 (1.0.0 (5) yayında; `main` tek dal; odak iOS). Tek durum kaydı bu dosyadır; sürüm notu `CHANGELOG.md`, kural gerekçesi `docs/product/RULE_DECISIONS.md`, ölçüm raporu `docs/release/V1_0_1_AUDIT.md`.
 
 > **Sürüm adlandırma (karar 2026-11-30, Efe):** Eski "v1.0.1" çalışması **1.0.0**'a katlandı (yeni 1.0.0 = `1.0.0 (4)`, dal `release/v1.0.0`). **Online eşleşme artık 1.0.1** (eski adı v1.1.0). Klasörler eski adıyla kaldı: `docs/updates/v1.0.1/` = 1.0.0 çalışma arşivi, `docs/updates/v1.1.0/` = online arşivi, `docs/release/V1_0_1_AUDIT.md` = 1.0.0 denetimi. Bu dosyada "eski v1.0.1" geçen yer 1.0.0'dır.
 
-## 1. Şu anki durum
+## 1. Şu anki durum (2026-12-04)
+- **iOS 1.0.0 (5) YAYINDA** (App Store, Ready for Distribution, 174 ülke). Yayınlanan kod: `87b8e8e`, etiket `v1.0.0-b5`. Kimlik: App Store ID `6840294898`. Apple 5.6 (gizli özellik) retine yanıt olarak kapalı özellik kodu fiziksel olarak sökülmüştür; App Privacy: Data Not Collected.
+- **`main` = her şey** (`origin/main` ile aynı): yayınlanan iOS kodu + web dalı (`feat/web-desktop-shell`) birleşti. Web yalnızca `NEXT_PUBLIC_APP_TARGET=web` ile derlenir; iOS paketine girmez (`npm run gate`, `release-bundle` 23/23 ile kanıtlı). iOS arşivi bundan sonra `main`'den alınır.
+- Web (crosscutgame.vercel.app) canlı, misafir kimlik + online Neon/Upstash ile çalışıyor; yayın prosedürü `docs/web/DEPLOY_RUNBOOK.md`. iOS odağında web yalnızca bakım (haftalık `deploy:web`, 30 gün kuralı).
+- Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308). GitHub deposu adı hâlâ `cine-tactico` (kozmetik).
+
+### iOS sıradaki iş (öncelik sırasıyla)
+1. **Yayın sonrası izleme (ilk 7 gün):** ASC → App Analytics/Crashes/Ratings günlük bak; çökme ya da 1 yıldız örüntüsü varsa 1.0.1 acil yama. Gerçek cihazda hâlâ ⏳ olan maddeler (`RELEASE_CHECKLIST.md`): uçak modu açılışı, VoiceOver, 20-30 aç/kapa bellek/ısınma, ≥5 geliştirici olmayan kişiyle ilk 30 sn.
+2. **Web mağaza bağlantısı:** App Store sayfası yayılınca (şu an `itunes.apple.com/lookup` boş dönüyor) Vercel `NEXT_PUBLIC_APP_STORE_URL=https://apps.apple.com/app/id6840294898`, ardından `npm run deploy:web`.
+3. **1.0.1 küçük paket (ayrı, kod değil içerik/metin):** "Eden (film, 2024)" / "Formula 1 (film)" başlık parantezleri; lisanslar metnine Wikidata CC0 cümlesi ve açık kaynak bölümü; 05-offline mağaza ekran görüntüsünü yenile (yeni 36 px avatar).
+4. **Bağımlılık turu (tek dal, tam test):** Capacitor 8.6.0 → 8.6.2 (core/cli/ios/android dependabot PR'ları), autoprefixer, postcss, `@types/node`, lucide-react; Next 14.2.35 kararı. Önce `npm run gate`, sonra simülatör, sonra TestFlight. Her birini ayrı değil, birlikte dene.
+5. **1.0.1 ana kapsam kararı (Efe):** iOS'ta online eşleşme (web'de kanıtlandı; iOS için App Privacy/yaş/inceleme notları/mağaza metni değişir, Seçenek A kuralı kararı `RULE_DECISIONS.md` §5) mi, yoksa önce tahta kalitesi (A+ planı, `XoxBoard`/`ShotClock` izinli dokunuş) ve pil paketi (P-1..P-4) mi.
+6. **v1.1 teknik borç** (`docs/v1.1-tech-debt.md`): oyuncular tutarsa ilk iş; şimdi yapılmaz (kullanıcıya getirisi yok).
+
+<details><summary>Önceki durum notları (2026-11-30 / 12-02, tarihî)</summary>
+
 - **2026-12-04: 1.0.0 (5) YAYINDA.** App Review onayladı (gönderim Çarşamba 03:39, "Review Completed"); Efe'nin onayıyla "Release This Version" basıldı, ASC durumu **Ready for Distribution**, 174 ülke (Çin anakarası kapalı), Mac/Vision Pro kapalı. Yayın öncesi bakıldı: EN ve TR mağaza metni, TR ekran görüntüleri (6), App Privacy "Data Not Collected", gizlilik URL'si her iki dilde `https://crosscutgame.vercel.app/privacy`. Mağaza kaydının (apps.apple.com/app/id6840294898) yayılması saatler sürer; canlı olunca web'deki App Store bağlantısı yuvası (`NEXT_PUBLIC_APP_STORE_URL`) doldurulup yeniden deploy edilir. ASC'de "App Review" yanındaki kırmızı işaret reddedilmiş eski beta build'in (1.0.0 (1)) kaydı, engel değil.
 - **v1.0.0 (Build 1)** App Review'da ("Waiting for Review"). Yayın modu manuel. `main` = `d34312a`, `origin/main` ile aynı, **kilitli**.
 - **1.0.0 (Build 2)** = bu dalın içeriği (eski "v1.0.1"). Sürüm numarası 2026-11-30'da `1.0.1`den `1.0.0`a çekildi (`package.json`, `project.pbxproj`, Ayarlar yazısı); build numarası 2. TestFlight'a 2026-11-29 21:57'de yüklenen paket `1.0.1 (2)` etiketli ve bugünkü eksik kapatmalarından önceydi: **`1.0.0 (2)` olarak yeniden arşivlenip yüklenmeli**. Kilit commit'leri (2026-11-30, push yok): `c335e7c` kod+veri+testler, `c8de55e` mağaza görselleri/web, `29102f8` belgeler, ardından cila commit'i (hover, VoiceOver adları, etiket parantezleri, Yerel Sıfırla metni); etiket `v1.0.0-b2` cila commit'ine taşındı (yerel, push yok). Commit'e girmeyenler (bilerek, yerel kalır): `promo/` (118 MB), `docs/release/launch-pack/videos/*.mp4`, `docs/updates/v1.0.1/` altındaki ağır görseller (full-flow-audit, arşiv, asset-pack varlıkları, app-icon paftaları).
@@ -17,10 +32,13 @@ Son güncelleme: 2026-11-30 (sürüm yeniden adlandırma + son eksikler; Bölüm
 - TestFlight: iç grup "Team" (Efe + Yiğit Alp Akdoğan, rol Customer Support, yalnızca Crosscut); dış grup "Friends" beta incelemesinde, halka açık bağlantı onaydan sonra çalışır.
 - Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308 ile yönlendirir). GitHub deposu adı hâlâ `cine-tactico` (kozmetik).
 
+
+</details>
+
 ## 2. Dallar ve sahipleri
 | Dal | İçerik | Durum |
 |---|---|---|
-| `main` | v1.0.0 | Kilitli. Yayın/onay dışında commit yok. |
+| `main` | 1.0.0 (5) yayınlanan iOS + web | Güncel. iOS/web işleri main'e (kısa dallarla) girer; gate yeşil olmadan merge yok. |
 | `feat/v1.0.1-cinema-avatars` (`687b1bf`, `e5ead5c`, `d6ec759`) | `3A` klaket+3×3 App Icon (5 PNG), 12 WebP karakter portresi, 3'lü rakip seçimi, avatar testleri | GitHub'a push edildi. 43/43 test iddiası dış kaynak'den; bağımsız doğrulanmadı. |
 | `release/v1.0.0` (yerel) | main + avatar dalı + chore dalı (v1.1 RLS migration çıkarıldı) + splash/OG/Crosscut meta + hata paketi (Ters Kadraj tekrar yok, varsayılan FİLM havuzu, kalıcı ses kapatma, MatchFound/GoldenReel düzeltmeleri, Dune Oscar) | **Push edilmedi.** Apple v1.0'ı onaylayınca: `npm run gate`, build numarası 2, ikon+splash ile arşiv, TestFlight, gönderim. |
 | `chore/security-and-v1.1-prep` (`d19a609` belgeler, `6df1c63` güvenlik geçişi) | Yol haritası, ASC runbook, changelog; motor/veri sertleştirmesi, CSP/HSTS başlıkları, k6, `fast-check` testi, Android paket adı, v1.1 RLS migration, `npm run gate` | **Push edilmedi.** Birleştirmeden önce Bölüm 4. |
