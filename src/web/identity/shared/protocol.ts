@@ -67,3 +67,28 @@ export interface ProgressSyncResponse {
 export interface RevokeOrDeleteResponse {
   ok: boolean;
 }
+
+export interface EmailStartResponse {
+  ok: boolean;
+  cooldownSec: number;
+}
+
+export interface ClaimSwitchCandidate {
+  handle: string;
+  publicCode: string;
+  careerMatches: number;
+  careerWins: number;
+}
+
+export type ClaimAuthResponse =
+  | {
+      status: "linked" | "signed_in";
+      created?: boolean;
+      player: IdentityPlayer;
+      sessionToken?: string;
+    }
+  | {
+      status: "confirm_switch";
+      switchToken: string;
+      existingPlayer: ClaimSwitchCandidate;
+    };

@@ -1,15 +1,24 @@
 import UIKit
 import Capacitor
 import StoreKit
+import Security
+import AuthenticationServices
 
 @objc(CrosscutNativePlugin)
-class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin {
+class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     public let identifier = "CrosscutNativePlugin"
     public let jsName = "CrosscutNative"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keychainSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keychainGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keychainDelete", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "signInWithApple", returnType: CAPPluginReturnPromise),
     ]
+
+    private let keychainService = "com.crosscutgame.app.identity"
+    private var pendingAppleCall: CAPPluginCall?
 
     @objc func requestReview(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -80,6 +89,108 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             presenter.present(activity, animated: true)
         }
+    }
+
+    @objc func keychainSet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), !key.isEmpty,
+              let value = call.getString("value"),
+              let data = value.data(using: .utf8) else {
+            call.reject("Invalid keychain payload")
+            return
+        }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: key,
+        ]
+        SecItemDelete(query as CFDictionary)
+        var item = query
+        item[kSecValueData as String] = data
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        let status = SecItemAdd(item as CFDictionary, nil)
+        if status == errSecSuccess {
+            call.resolve(["ok": true])
+        } else {
+            call.reject("Keychain save failed: \(status)")
+        }
+    }
+
+    @objc func keychainGet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), !key.isEmpty else {
+            call.resolve(["value": NSNull()])
+            return
+        }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var ref: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &ref)
+        if status == errSecSuccess, let data = ref as? Data, let value = String(data: data, encoding: .utf8) {
+            call.resolve(["value": value])
+        } else {
+            call.resolve(["value": NSNull()])
+        }
+    }
+
+    @objc func keychainDelete(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), !key.isEmpty else {
+            call.resolve(["ok": true])
+            return
+        }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: key,
+        ]
+        SecItemDelete(query as CFDictionary)
+        call.resolve(["ok": true])
+    }
+
+    @objc func signInWithApple(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let prev = self.pendingAppleCall {
+                prev.reject("Superseded by new Apple sign-in request")
+                self.pendingAppleCall = nil
+            }
+            self.pendingAppleCall = call
+            let provider = ASAuthorizationAppleIDProvider()
+            let request = provider.createRequest()
+            request.requestedScopes = [.email]
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            controller.delegate = self
+            controller.presentationContextProvider = self
+            controller.performRequests()
+        }
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        return bridge?.viewController?.view.window ?? UIWindow()
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let call = pendingAppleCall else { return }
+        pendingAppleCall = nil
+        guard let cred = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let tokenData = cred.identityToken,
+              let identityToken = String(data: tokenData, encoding: .utf8),
+              !identityToken.isEmpty else {
+            call.reject("Missing Apple identity token")
+            return
+        }
+        call.resolve([
+            "identityToken": identityToken,
+            "user": cred.user,
+        ])
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        guard let call = pendingAppleCall else { return }
+        pendingAppleCall = nil
+        call.reject(error.localizedDescription)
     }
 }
 

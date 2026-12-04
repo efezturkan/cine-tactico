@@ -117,13 +117,11 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
       opponentName: opponentName ? tBotName(opponentName) : undefined,
       locale,
       siteUrl: publicSiteUrl,
-      extraLine: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
-        ? (() => {
-            const cult = computeCultScore(cells);
-            const copy = cultCopy(locale === "en" ? "en" : "tr");
-            return cult.owned > 0 ? copy.shareLine(cult.score, copy.band(cult.band)) : undefined;
-          })()
-        : undefined,
+      extraLine: (() => {
+        const cult = computeCultScore(cells);
+        const copy = cultCopy(locale === "en" ? "en" : "tr");
+        return cult.owned > 0 ? copy.shareLine(cult.score, copy.band(cult.band)) : undefined;
+      })(),
     });
     const outcome = await shareText(payload.title, payload.text);
     if (outcome === "copied") {
@@ -197,7 +195,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           <MiniKadrajPreview cells={cells} size="md" />
         </div>
 
-        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && <CultPanel cells={cells} />}
+        <CultPanel cells={cells} />
 
         {/* Clean Match Summary Card (2 sütun: SEN | RAKİP) */}
         <div className="w-full my-3 py-3 px-2 rounded-xl bg-[#0F1115] border border-white/5 grid grid-cols-2 divide-x divide-white/5 text-center">

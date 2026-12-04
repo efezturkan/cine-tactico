@@ -50,6 +50,11 @@ export interface RecordMatchProgressResult {
   reason: RecordMatchProgressReason;
 }
 
+export type FindOrBindResult =
+  | { status: "linked"; created: boolean; player: IdentityPlayer; tokenVersion: number }
+  | { status: "signed_in"; player: IdentityPlayer; tokenVersion: number }
+  | { status: "confirm_switch"; existingPlayer: IdentityPlayer };
+
 export interface IdentityDb {
   getPlayerById(id: string): Promise<StoredPlayerRecord | null>;
   isHandleAvailable(canonical: string, excludePlayerId?: string): Promise<boolean>;
@@ -100,6 +105,16 @@ export interface IdentityDb {
   }): Promise<RecordMatchProgressResult>;
   revokeSession(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
   deleteAccount(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
+  findOrBindIdentity(args: {
+    provider: "email" | "apple" | "google";
+    providerSubject: string;
+    currentPlayerId?: string;
+    currentTokenVersion?: number;
+    localMatches: number;
+    confirmSwitch?: boolean;
+    now: number;
+    rnd?: () => number;
+  }): Promise<FindOrBindResult>;
 }
 
 const SEVEN_DAYS_MS = 7 * 86_400_000;
@@ -566,6 +581,136 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
         return true;
       });
     },
+
+    async findOrBindIdentity({
+      provider,
+      providerSubject,
+      currentPlayerId,
+      currentTokenVersion,
+      localMatches,
+      confirmSwitch = false,
+      now,
+      rnd = Math.random,
+    }) {
+      return withTx(() => {
+        const linkedIdent = identities.find(
+          (i) => i.provider === provider && i.providerSubject === providerSubject
+        );
+        if (linkedIdent) {
+          const existing = players.get(linkedIdent.playerId);
+          if (existing && existing.deletedAt === null) {
+            const samePlayer = Boolean(
+              currentPlayerId &&
+                currentTokenVersion !== undefined &&
+                existing.id === currentPlayerId &&
+                existing.tokenVersion === currentTokenVersion
+            );
+            const existingMatches = existing.careerMatches + existing.legacyMatchesClaimed;
+            if (!samePlayer && !confirmSwitch && localMatches > 0 && existingMatches > 0) {
+              return { status: "confirm_switch" as const, existingPlayer: memToPublic(existing) };
+            }
+            if (existing.accountTier !== "verified") {
+              existing.accountTier = "verified";
+              existing.updatedAt = now;
+            }
+            return {
+              status: "signed_in" as const,
+              player: memToPublic(existing),
+              tokenVersion: existing.tokenVersion,
+            };
+          }
+          const idx = identities.indexOf(linkedIdent);
+          if (idx >= 0) identities.splice(idx, 1);
+        }
+
+        const cur =
+          currentPlayerId && currentTokenVersion !== undefined ? players.get(currentPlayerId) : null;
+        if (cur && cur.deletedAt === null && cur.tokenVersion === currentTokenVersion) {
+          cur.accountTier = "verified";
+          cur.updatedAt = now;
+          identities.push({
+            id: uuidV7(now),
+            playerId: cur.id,
+            provider,
+            providerSubject,
+            verifiedAt: now,
+            createdAt: now,
+          });
+          return {
+            status: "linked" as const,
+            created: false,
+            player: memToPublic(cur),
+            tokenVersion: cur.tokenVersion,
+          };
+        }
+
+        const id = uuidV7(now);
+        let handle = generateCuratedHandle(rnd, 0);
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const cand = generateCuratedHandle(rnd, attempt);
+          if (!findByCanonical(cand.toLowerCase())) {
+            handle = cand;
+            break;
+          }
+        }
+        let publicCode = generatePublicCode(rnd);
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const cand = generatePublicCode(rnd);
+          if (!findByPublicCode(cand)) {
+            publicCode = cand;
+            break;
+          }
+        }
+        const player: MemPlayer = {
+          id,
+          publicCode,
+          handle,
+          handleCanonical: handle.toLowerCase(),
+          handleIsCustom: false,
+          handleChangedAt: null,
+          tokenVersion: 1,
+          accountTier: "verified",
+          avatarId: "avatar_director",
+          favoriteDirector: null,
+          profileVisibility: "public",
+          careerMatches: 0,
+          careerWins: 0,
+          legacyMatchesClaimed: 0,
+          legacyWinsClaimed: 0,
+          legacyImportedAt: null,
+          dailyStreak: 0,
+          lastStreakDateUtc: null,
+          deletedAt: null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        players.set(id, player);
+        identities.push({
+          id: uuidV7(now),
+          playerId: id,
+          provider,
+          providerSubject,
+          verifiedAt: now,
+          createdAt: now,
+        });
+        audits.push({
+          id: auditSeq++,
+          playerId: id,
+          oldHandle: null,
+          newHandle: handle,
+          oldCanonical: null,
+          newCanonical: handle.toLowerCase(),
+          reason: "auto_assigned",
+          createdAt: now,
+        });
+        return {
+          status: "linked" as const,
+          created: true,
+          player: memToPublic(player),
+          tokenVersion: player.tokenVersion,
+        };
+      });
+    },
   };
 }
 
@@ -985,6 +1130,128 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
           [playerId, anon, nowIso]
         );
         return true;
+      });
+    },
+
+    async findOrBindIdentity({
+      provider,
+      providerSubject,
+      currentPlayerId,
+      currentTokenVersion,
+      localMatches,
+      confirmSwitch = false,
+      now,
+      rnd = Math.random,
+    }) {
+      const nowIso = new Date(now).toISOString();
+      return withPgTx(async (q) => {
+        await q("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`ident:${provider}:${providerSubject}`]);
+
+        const existingRes = await q(
+          `SELECT p.*
+           FROM player_identities pi
+           JOIN players p ON p.id = pi.player_id
+           WHERE pi.provider = $1 AND pi.provider_subject = $2
+           LIMIT 1`,
+          [provider, providerSubject]
+        );
+        if (existingRes.rows.length > 0) {
+          const r = existingRes.rows[0];
+          if (r.deleted_at === null) {
+            const stored = rowToStored(r);
+            const samePlayer = Boolean(
+              currentPlayerId &&
+                currentTokenVersion !== undefined &&
+                stored.player.id === currentPlayerId &&
+                stored.tokenVersion === currentTokenVersion
+            );
+            const existingMatches = stored.player.careerMatches + stored.player.legacyMatchesClaimed;
+            if (!samePlayer && !confirmSwitch && localMatches > 0 && existingMatches > 0) {
+              return { status: "confirm_switch" as const, existingPlayer: stored.player };
+            }
+            if (stored.player.accountTier !== "verified") {
+              const upd = await q(
+                `UPDATE players SET account_tier = 'verified', updated_at = $2::timestamptz WHERE id = $1::uuid RETURNING *`,
+                [stored.player.id, nowIso]
+              );
+              const refreshed = rowToStored(upd.rows[0]);
+              return { status: "signed_in" as const, player: refreshed.player, tokenVersion: refreshed.tokenVersion };
+            }
+            return { status: "signed_in" as const, player: stored.player, tokenVersion: stored.tokenVersion };
+          }
+          await q("DELETE FROM player_identities WHERE provider = $1 AND provider_subject = $2", [
+            provider,
+            providerSubject,
+          ]);
+        }
+
+        if (currentPlayerId && currentTokenVersion !== undefined) {
+          const curRes = await q("SELECT * FROM players WHERE id = $1::uuid FOR UPDATE", [currentPlayerId]);
+          if (curRes.rows.length > 0) {
+            const cr = curRes.rows[0];
+            if (cr.deleted_at === null && Number(cr.token_version) === currentTokenVersion) {
+              await q(
+                `INSERT INTO player_identities (id, player_id, provider, provider_subject, created_at)
+                 VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz)
+                 ON CONFLICT (provider, provider_subject) DO NOTHING`,
+                [uuidV7(now), currentPlayerId, provider, providerSubject, nowIso]
+              );
+              const upd = await q(
+                `UPDATE players SET account_tier = 'verified', updated_at = $2::timestamptz WHERE id = $1::uuid RETURNING *`,
+                [currentPlayerId, nowIso]
+              );
+              const refreshed = rowToStored(upd.rows[0]);
+              return {
+                status: "linked" as const,
+                created: false,
+                player: refreshed.player,
+                tokenVersion: refreshed.tokenVersion,
+              };
+            }
+          }
+        }
+
+        const id = uuidV7(now);
+        let inserted: StoredPlayerRecord | null = null;
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const handle = generateCuratedHandle(rnd, attempt);
+          const canonical = handle.toLowerCase();
+          const publicCode = generatePublicCode(rnd);
+          await q("SAVEPOINT sp_claim_player_insert");
+          try {
+            const ins = await q(
+              `INSERT INTO players (id, public_code, handle, handle_canonical, account_tier, created_at, updated_at)
+               VALUES ($1::uuid, $2, $3, $4, 'verified', $5::timestamptz, $5::timestamptz)
+               RETURNING *`,
+              [id, publicCode, handle, canonical, nowIso]
+            );
+            inserted = rowToStored(ins.rows[0]);
+            await q("RELEASE SAVEPOINT sp_claim_player_insert");
+            break;
+          } catch (err) {
+            await q("ROLLBACK TO SAVEPOINT sp_claim_player_insert");
+            if (isPgUniqueViolation(err)) continue;
+            throw err;
+          }
+        }
+        if (!inserted) throw new Error("handle-exhausted");
+
+        await q(
+          `INSERT INTO player_identities (id, player_id, provider, provider_subject, created_at)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz)`,
+          [uuidV7(now), id, provider, providerSubject, nowIso]
+        );
+        await q(
+          `INSERT INTO handle_audit_log (player_id, old_handle, new_handle, old_canonical, new_canonical, reason, created_at)
+           VALUES ($1::uuid, NULL, $2, NULL, $3, 'auto_assigned', $4::timestamptz)`,
+          [id, inserted.player.handle, inserted.player.handleCanonical, nowIso]
+        );
+        return {
+          status: "linked" as const,
+          created: true,
+          player: inserted.player,
+          tokenVersion: inserted.tokenVersion,
+        };
       });
     },
   };

@@ -1,5 +1,7 @@
 "use client";
 import type {
+  ClaimAuthResponse,
+  EmailStartResponse,
   HandleCheckResponse,
   HandleSetResponse,
   MeResponse,
@@ -8,9 +10,20 @@ import type {
   RevokeOrDeleteResponse,
   SessionResponse,
 } from "../shared/protocol";
+import {
+  clearSessionToken,
+  getNativeBridge,
+  getSessionToken,
+  isNativeApp,
+  setSessionToken,
+} from "./secureStorage";
 
-const API = "/api/identity";
+const NATIVE_IDENTITY_ORIGIN = "https://crosscutgame.vercel.app";
 let inFlightSession: Promise<SessionResponse> | null = null;
+
+function apiBase(): string {
+  return isNativeApp() ? `${NATIVE_IDENTITY_ORIGIN}/api/identity` : "/api/identity";
+}
 
 function randomNonce(): string {
   try {
@@ -21,6 +34,26 @@ function randomNonce(): string {
   } catch {
     return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}_${Math.random().toString(36).slice(2)}`;
   }
+}
+
+async function apiFetch(query: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  const native = isNativeApp();
+  if (native) {
+    headers.set("x-client-platform", "native");
+    const token = await getSessionToken();
+    if (token) headers.set("authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(`${apiBase()}${query}`, {
+    ...init,
+    headers,
+    credentials: native ? "omit" : "same-origin",
+    cache: "no-store",
+  });
+  if (native && res.status === 401) {
+    await clearSessionToken();
+  }
+  return res;
 }
 
 async function parseErr(res: Response): Promise<never> {
@@ -36,32 +69,28 @@ async function parseErr(res: Response): Promise<never> {
 }
 
 export async function getMe(): Promise<MeResponse> {
-  const res = await fetch(`${API}?op=me`, {
-    method: "GET",
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  const res = await apiFetch("?op=me", { method: "GET" });
   if (res.status === 401) return { authenticated: false };
   if (!res.ok) await parseErr(res);
-  return (await res.json()) as MeResponse;
+  const data = (await res.json()) as MeResponse & { sessionToken?: string };
+  if (data.authenticated && data.sessionToken) {
+    await setSessionToken(data.sessionToken);
+  }
+  return data;
 }
 
 async function postSessionWithNonce(clientNonce: string): Promise<SessionResponse> {
-  const res = await fetch(`${API}?op=session`, {
+  const res = await apiFetch("?op=session", {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ client_nonce: clientNonce }),
-    cache: "no-store",
   });
   if (!res.ok) await parseErr(res);
-  return (await res.json()) as SessionResponse;
+  const data = (await res.json()) as SessionResponse & { sessionToken?: string };
+  if (data.sessionToken) await setSessionToken(data.sessionToken);
+  return data;
 }
 
-/**
- * Aynı tarayıcıda eşzamanlı çağrılarda tek misafir kaydı garantiler
- * (navigator.locks + tek in-flight promise + tek kullanımlık client_nonce).
- */
 export async function ensureSession(): Promise<SessionResponse> {
   if (inFlightSession) return inFlightSession;
   const nonce = randomNonce();
@@ -84,24 +113,80 @@ export async function ensureSession(): Promise<SessionResponse> {
   return inFlightSession;
 }
 
+export async function startEmailOtp(email: string, locale: "tr" | "en"): Promise<EmailStartResponse> {
+  const res = await apiFetch("?op=email-start", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, locale }),
+  });
+  if (!res.ok) await parseErr(res);
+  return (await res.json()) as EmailStartResponse;
+}
+
+export async function verifyEmailOtp(
+  email: string,
+  code: string,
+  localMatches: number
+): Promise<ClaimAuthResponse> {
+  const res = await apiFetch("?op=email-verify", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, code, localMatches }),
+  });
+  if (!res.ok) await parseErr(res);
+  const data = (await res.json()) as ClaimAuthResponse;
+  if (data.status !== "confirm_switch" && data.sessionToken) {
+    await setSessionToken(data.sessionToken);
+  }
+  return data;
+}
+
+export async function confirmAccountSwitch(
+  provider: "email" | "apple",
+  switchToken: string
+): Promise<ClaimAuthResponse> {
+  const op = provider === "apple" ? "apple-auth" : "email-verify";
+  const res = await apiFetch(`?op=${op}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ switchToken, confirmSwitch: true }),
+  });
+  if (!res.ok) await parseErr(res);
+  const data = (await res.json()) as ClaimAuthResponse;
+  if (data.status !== "confirm_switch" && data.sessionToken) {
+    await setSessionToken(data.sessionToken);
+  }
+  return data;
+}
+
+export async function signInWithAppleNative(localMatches: number): Promise<ClaimAuthResponse> {
+  const apple = await getNativeBridge().signInWithApple?.();
+  if (!apple?.identityToken) throw new Error("apple-cancelled");
+  const res = await apiFetch("?op=apple-auth", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ identityToken: apple.identityToken, localMatches }),
+  });
+  if (!res.ok) await parseErr(res);
+  const data = (await res.json()) as ClaimAuthResponse;
+  if (data.status !== "confirm_switch" && data.sessionToken) {
+    await setSessionToken(data.sessionToken);
+  }
+  return data;
+}
+
 export async function checkHandle(handle: string): Promise<HandleCheckResponse> {
   const q = new URLSearchParams({ op: "handle-check", handle });
-  const res = await fetch(`${API}?${q.toString()}`, {
-    method: "GET",
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  const res = await apiFetch(`?${q.toString()}`, { method: "GET" });
   if (!res.ok) await parseErr(res);
   return (await res.json()) as HandleCheckResponse;
 }
 
 export async function setHandle(handle: string): Promise<HandleSetResponse> {
-  const res = await fetch(`${API}?op=handle-set`, {
+  const res = await apiFetch("?op=handle-set", {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ handle }),
-    cache: "no-store",
   });
   const body = (await res.json().catch(() => ({}))) as HandleSetResponse & { error?: string };
   if (!res.ok && !body.code) {
@@ -115,12 +200,10 @@ export async function updateIdentityProfile(patch: {
   favoriteDirector?: string | null;
   profileVisibility?: ProfileVisibility;
 }): Promise<{ ok: boolean; player: SessionResponse["player"] }> {
-  const res = await fetch(`${API}?op=profile-update`, {
+  const res = await apiFetch("?op=profile-update", {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(patch),
-    cache: "no-store",
   });
   if (!res.ok) await parseErr(res);
   return (await res.json()) as { ok: boolean; player: SessionResponse["player"] };
@@ -132,37 +215,33 @@ export async function syncLegacyProgress(args: {
   dailyStreak: number;
   lastStreakDateUtc: string | null;
 }): Promise<ProgressSyncResponse> {
-  const res = await fetch(`${API}?op=progress-sync`, {
+  const res = await apiFetch("?op=progress-sync", {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(args),
-    cache: "no-store",
   });
   if (!res.ok) await parseErr(res);
   return (await res.json()) as ProgressSyncResponse;
 }
 
 export async function revokeIdentitySession(): Promise<RevokeOrDeleteResponse> {
-  const res = await fetch(`${API}?op=revoke`, {
+  const res = await apiFetch("?op=revoke", {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: "{}",
-    cache: "no-store",
   });
+  await clearSessionToken();
   if (!res.ok) await parseErr(res);
   return (await res.json()) as RevokeOrDeleteResponse;
 }
 
 export async function deleteIdentityAccount(): Promise<RevokeOrDeleteResponse> {
-  const res = await fetch(`${API}?op=delete`, {
+  const res = await apiFetch("?op=delete", {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: "{}",
-    cache: "no-store",
   });
+  await clearSessionToken();
   if (!res.ok) await parseErr(res);
   return (await res.json()) as RevokeOrDeleteResponse;
 }

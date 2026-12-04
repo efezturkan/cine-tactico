@@ -18,6 +18,7 @@ const run = async (req: Request) => {
       store: getStore(),
       secret: resolveSessionSecret(env),
       now: Date.now(),
+      env,
     });
   } catch {
     return new Response(JSON.stringify({ error: "IDENTITY_UNAVAILABLE" }), {
@@ -36,3 +37,4 @@ const run = async (req: Request) => {
 export const maxDuration = 10;
 export const GET = run;
 export const POST = run;
+export const OPTIONS = run;

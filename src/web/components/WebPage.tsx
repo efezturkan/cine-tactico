@@ -49,7 +49,7 @@ export function WebPage({
         <h1 className="text-2xl lg:text-3xl font-serif font-bold text-[#F1EEE7] text-balance">{title}</h1>
         {children}
       </main>
-      <WebFooter compact />
+      {process.env.NEXT_PUBLIC_APP_TARGET === "web" && <WebFooter compact />}
     </div>
   );
 }

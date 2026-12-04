@@ -485,14 +485,14 @@ export function GameView(props: GameViewProps) {
                   }
                 : props.onCellSelect
             }
-            onCriterionInfo={(process.env.NEXT_PUBLIC_APP_TARGET === "web") && !isIntro ? setInfoCrit : undefined}
+            onCriterionInfo={!isIntro ? setInfoCrit : undefined}
             isIntro={isIntro}
             introPhase={isIntro ? introPhase : null}
             shakingCellIndex={props.shakingCellIndex}
             isReviewMode={isReviewMode}
             selectedReviewCellIndex={selectedReviewCellIndex}
           />
-          {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && infoCrit && <CriterionInfoCard crit={infoCrit} onClose={() => setInfoCrit(null)} />}
+          {infoCrit && <CriterionInfoCard crit={infoCrit} onClose={() => setInfoCrit(null)} />}
         </main>
 
         {/* ── 4. ALTA: 12 SANİYE SÜRE ÇUBUĞU + HAMLE SENDE VEYA İNCELEME MODU AKSİYONLARI ─── */}

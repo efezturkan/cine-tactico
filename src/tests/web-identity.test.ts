@@ -632,6 +632,192 @@ async function main() {
     assert(qr.length === 33 && qr[0].length === 33 && qr[0][0] === true && qr[3][3] === true && qr[0][32] === true, "yerel SVG QR üretici geçerli 33×33 matris üretir");
   }
 
+  // 13. Birleşik 6 haneli E-posta OTP, 3 senaryolu hesap sahiplenme, Bearer oturum, Apple JWT & 5 hatalı deneme kilidi
+  {
+    const db = memoryIdentityDb();
+    const now = 1_750_000_000_000;
+    let mockClock = now;
+    const store = memoryStore(() => mockClock);
+    const sentCodes = new Map<string, string>();
+    const sendEmail = async ({ to, code }: { to: string; code: string }) => {
+      sentCodes.set(to, code);
+      return { sent: true as const, provider: "test" as const };
+    };
+    const callClaim = async (
+      op: string,
+      opts: {
+        method?: "GET" | "POST";
+        cookie?: string;
+        bearer?: string;
+        origin?: string;
+        ip?: string;
+        body?: Record<string, unknown>;
+        nowOffsetMs?: number;
+        appleSub?: string;
+      } = {}
+    ) => {
+      mockClock = now + (opts.nowOffsetMs ?? 0);
+      const m = opts.method ?? (op === "me" ? "GET" : "POST");
+      const headers: Record<string, string> = { "x-forwarded-for": opts.ip ?? "10.9.0.1" };
+      if (opts.cookie) headers.cookie = opts.cookie;
+      if (opts.bearer) {
+        headers.authorization = `Bearer ${opts.bearer}`;
+        headers["x-client-platform"] = "native";
+      }
+      if (opts.origin) headers.origin = opts.origin;
+      if (m === "POST") headers["content-type"] = "application/json";
+      const req = new Request(`https://crosscut.test/api/identity?op=${op}`, {
+        method: m,
+        headers,
+        body: m === "POST" ? JSON.stringify(opts.body ?? {}) : undefined,
+      });
+      const res = await handleIdentity(req, {
+        db,
+        store,
+        secret: SECRET,
+        now: now + (opts.nowOffsetMs ?? 0),
+        sendEmail,
+        verifyAppleToken: async () =>
+          opts.appleSub ? { ok: true, sub: opts.appleSub } : { ok: false, reason: "signature" },
+      });
+      return { status: res.status, headers: res.headers, cookie: extractCookie(res), body: (await res.json()) as any };
+    };
+
+    // OPTIONS CORS (Capacitor iOS/Android izinli)
+    const preflight = await handleIdentity(
+      new Request("https://crosscut.test/api/identity?op=me", {
+        method: "OPTIONS",
+        headers: { origin: "capacitor://localhost" },
+      }),
+      { db, store, secret: SECRET, now }
+    );
+    assert(
+      preflight.status === 204 && preflight.headers.get("access-control-allow-origin") === "capacitor://localhost",
+      "Capacitor iOS origin CORS preflight 204 döner"
+    );
+
+    // Senaryo 1: Misafir -> Yeni E-posta OTP -> yerel ilerleme 1 kez aktarılır
+    const guest = await callClaim("session", { body: { client_nonce: "nonce_claim_g1_12345" } });
+    const startOk = await callClaim("email-start", {
+      cookie: guest.cookie,
+      body: { email: "Efe@Example.com", locale: "tr" },
+    });
+    const captured = sentCodes.get("efe@example.com") ?? "";
+    assert(startOk.status === 200 && /^\d{6}$/.test(captured), "6 haneli sayısal e-posta OTP üretilip gönderildi");
+
+    const startCooldown = await callClaim("email-start", {
+      body: { email: "efe@example.com", locale: "tr" },
+      nowOffsetMs: 5_000,
+    });
+    assert(startCooldown.status === 429 && startCooldown.body.error === "cooldown", "60 sn içinde ikinci OTP isteği cooldown ile durdurulur");
+
+    const linkRes = await callClaim("email-verify", {
+      cookie: guest.cookie,
+      body: { email: "efe@example.com", code: captured, localMatches: 4 },
+      nowOffsetMs: 6_000,
+    });
+    assert(
+      linkRes.status === 200 && linkRes.body.status === "linked" && linkRes.body.player.id === guest.body.player.id && linkRes.body.player.accountTier === "verified",
+      "Senaryo 1: Misafir oturumu e-posta OTP ile aynı UUID altında sahiplenildi"
+    );
+
+    const sync1 = await callClaim("progress-sync", {
+      cookie: guest.cookie,
+      body: { wins: 3, matches: 4, dailyStreak: 2, lastStreakDateUtc: "2026-12-04" },
+      nowOffsetMs: 7_000,
+    });
+    assert(sync1.status === 200 && sync1.body.alreadyImported === false && effectiveWins(sync1.body.player) === 3, "Misafir ilerlemesi sahiplenilen hesaba aktarıldı");
+
+    // Senaryo 2: Yeni cihazda (0 yerel maç) doğrudan aynı e-posta OTP ile sessiz giriş
+    const s2Start = await callClaim("email-start", {
+      body: { email: "efe@example.com", locale: "tr" },
+      nowOffsetMs: 65_000,
+    });
+    const code2 = sentCodes.get("efe@example.com") ?? "";
+    assert(s2Start.status === 200 && /^\d{6}$/.test(code2), "60 sn dolunca yeni OTP gönderilebilir");
+    const s2Verify = await callClaim("email-verify", {
+      body: { email: "efe@example.com", code: code2, localMatches: 0 },
+      nowOffsetMs: 66_000,
+    });
+    assert(
+      s2Verify.status === 200 && s2Verify.body.status === "signed_in" && s2Verify.body.player.id === guest.body.player.id,
+      "Senaryo 2: 0 yerel maçlı cihazda mevcut hesaba sessiz geçiş yapılır"
+    );
+
+    // Senaryo 3: Yerel maç (>0) varken mevcut hesaba giriş -> onay kartı (ezme yok) -> onay sonrası geçer + Bearer token
+    await callClaim("email-start", {
+      body: { email: "efe@example.com", locale: "tr" },
+      nowOffsetMs: 130_000,
+    });
+    const code3 = sentCodes.get("efe@example.com") ?? "";
+    const s3Confirm = await callClaim("email-verify", {
+      origin: "capacitor://localhost",
+      body: { email: "efe@example.com", code: code3, localMatches: 5 },
+      nowOffsetMs: 131_000,
+    });
+    assert(
+      s3Confirm.status === 200 &&
+        s3Confirm.body.status === "confirm_switch" &&
+        typeof s3Confirm.body.switchToken === "string" &&
+        s3Confirm.body.existingPlayer.handle === guest.body.player.handle,
+      "Senaryo 3: Cihazda >0 yerel maç varsa otomatik ezme yapılmaz, switchToken ile onay kartı döner"
+    );
+
+    const s3Confirmed = await callClaim("email-verify", {
+      origin: "capacitor://localhost",
+      body: { confirmSwitch: true, switchToken: s3Confirm.body.switchToken },
+      nowOffsetMs: 135_000,
+    });
+    const bearerTok = s3Confirmed.body.sessionToken as string;
+    assert(
+      s3Confirmed.status === 200 && s3Confirmed.body.status === "signed_in" && typeof bearerTok === "string" && bearerTok.startsWith("v1."),
+      "Senaryo 3 onayından sonra Bearer sessionToken ile mevcut hesaba geçilir"
+    );
+
+    // Bearer token GET ?op=me doğrular
+    const meBearer = await callClaim("me", { bearer: bearerTok, origin: "capacitor://localhost", nowOffsetMs: 136_000 });
+    assert(meBearer.status === 200 && meBearer.body.player.id === guest.body.player.id, "iOS Bearer token GET ?op=me doğrular");
+
+    // 5 hatalı OTP denemesinde kilitlenir; süresi dolan OTP reddedilir
+    await callClaim("email-start", { body: { email: "lock@example.com", locale: "tr" }, nowOffsetMs: 200_000 });
+    for (let i = 1; i <= 4; i++) {
+      const bad = await callClaim("email-verify", {
+        body: { email: "lock@example.com", code: "000000", localMatches: 0 },
+        nowOffsetMs: 201_000 + i * 100,
+      });
+      assert(bad.status === 400 && bad.body.error === "bad-code", `Hatalı OTP #${i} 400 bad-code döner`);
+    }
+    const fifth = await callClaim("email-verify", {
+      body: { email: "lock@example.com", code: "000000", localMatches: 0 },
+      nowOffsetMs: 202_000,
+    });
+    const afterLock = await callClaim("email-verify", {
+      body: { email: "lock@example.com", code: sentCodes.get("lock@example.com") ?? "111111", localMatches: 0 },
+      nowOffsetMs: 203_000,
+    });
+    assert(fifth.status === 429 && fifth.body.error === "locked" && afterLock.status === 410, "5. hatalı denemede OTP kilitlenir ve silinir");
+
+    // Apple Sign-In native Bearer bağlantısı ve op=delete sonrası ANINDA 401 iptali
+    const appleAuth = await callClaim("apple-auth", {
+      origin: "capacitor://localhost",
+      appleSub: "apple_user_sub_001",
+      body: { identityToken: "mock.apple.jwt", localMatches: 0 },
+      nowOffsetMs: 210_000,
+    });
+    const appleBearer = appleAuth.body.sessionToken as string;
+    const appleDel = await callClaim("delete", {
+      origin: "capacitor://localhost",
+      bearer: appleBearer,
+      nowOffsetMs: 211_000,
+    });
+    const meAfterDel = await callClaim("me", {
+      origin: "capacitor://localhost",
+      bearer: appleBearer,
+      nowOffsetMs: 212_000,
+    });
+    assert(appleAuth.status === 200 && appleDel.status === 200 && meAfterDel.status === 401, "Apple auth ve delete sonrası eski Bearer token anında 401 döner");
+  }
+
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed > 0) process.exit(1);
 }

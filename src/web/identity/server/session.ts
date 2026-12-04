@@ -162,6 +162,80 @@ export function buildClearCookie(isSecure: boolean): string {
   return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isSecure ? "; Secure" : ""}`;
 }
 
+export function parseBearerHeader(authHeader: string | null): string | null {
+  if (!authHeader) return null;
+  const m = authHeader.match(/^Bearer\s+([A-Za-z0-9_.-]+)$/i);
+  return m ? m[1] : null;
+}
+
+export interface SwitchPayload {
+  targetPid: string;
+  provider: "email" | "apple" | "google";
+  subjectHash: string;
+  exp: number;
+}
+
+export async function signSwitchToken(args: {
+  targetPid: string;
+  provider: "email" | "apple" | "google";
+  subjectHash: string;
+  nowMs: number;
+  secret: string;
+}): Promise<string> {
+  const payload: SwitchPayload = {
+    targetPid: args.targetPid,
+    provider: args.provider,
+    subjectHash: args.subjectHash,
+    exp: Math.floor(args.nowMs / 1000) + 300, // 5 dakika
+  };
+  const body = toBase64Url(te.encode(JSON.stringify(payload)));
+  const unsigned = `sw1.${body}`;
+  const key = await importHmacKey(args.secret);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, te.encode(unsigned)));
+  return `${unsigned}.${toBase64Url(sig)}`;
+}
+
+export async function verifySwitchToken(
+  token: unknown,
+  secret: string,
+  nowMs: number = Date.now()
+): Promise<SwitchPayload | null> {
+  if (typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== "sw1") return null;
+  const unsigned = `${parts[0]}.${parts[1]}`;
+  const sigBytes = fromBase64Url(parts[2]);
+  const bodyBytes = fromBase64Url(parts[1]);
+  if (!sigBytes || !bodyBytes) return null;
+
+  const key = await importHmacKey(secret);
+  const expectedSig = new Uint8Array(await crypto.subtle.sign("HMAC", key, te.encode(unsigned)));
+  if (!constantTimeEqual(sigBytes, expectedSig)) return null;
+
+  try {
+    const p = JSON.parse(td.decode(bodyBytes)) as Record<string, unknown>;
+    if (
+      typeof p.targetPid !== "string" ||
+      !UUID_RE.test(p.targetPid) ||
+      (p.provider !== "email" && p.provider !== "apple" && p.provider !== "google") ||
+      typeof p.subjectHash !== "string" ||
+      !p.subjectHash ||
+      typeof p.exp !== "number"
+    ) {
+      return null;
+    }
+    if (p.exp <= Math.floor(nowMs / 1000)) return null;
+    return {
+      targetPid: p.targetPid,
+      provider: p.provider,
+      subjectHash: p.subjectHash,
+      exp: p.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function resolveSessionSecret(env: Record<string, string | undefined>): string {
   if (env.SESSION_SECRET && env.SESSION_SECRET.length >= 16) return env.SESSION_SECRET;
   if (env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview") {

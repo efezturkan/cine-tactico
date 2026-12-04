@@ -59,13 +59,9 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
 
   const summary = summarizeDailyShare(cells, winner, card);
   const dayStr = edition ? String(edition).padStart(2, "0") : getDailyEditionNumber();
-  // Web: Cult Skoru satırı eklenir (film adı yok, spoiler yok). iOS hedefinde dal ayıklanır.
-  let cultLine = "";
-  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
-    const cult = computeCultScore(cells);
-    const copy = cultCopy(locale === "en" ? "en" : "tr");
-    if (cult.owned > 0) cultLine = `${copy.shareLine(cult.score, copy.band(cult.band))}\n`;
-  }
+  const cult = computeCultScore(cells);
+  const cultLocale = cultCopy(locale === "en" ? "en" : "tr");
+  const cultLine = cult.owned > 0 ? `${cultLocale.shareLine(cult.score, cultLocale.band(cult.band))}\n` : "";
   const shareUrl =
     process.env.NEXT_PUBLIC_APP_TARGET === "web"
       ? edition
@@ -154,7 +150,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
           <MiniKadrajPreview cells={cells} size="md" />
         </div>
 
-        {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && <CultPanel cells={cells} />}
+        <CultPanel cells={cells} />
 
         {/* 35mm PNG Biçim Seçici (9:16 Story / 1:1 Kare) + Aksiyonlar */}
         <div className="flex flex-col gap-2 mt-1">
@@ -238,7 +234,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
             </Button>
           )}
 
-          {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && onOpenArchive && (
+          {onOpenArchive && (
             <button
               type="button"
               data-testid="daily-share-archive-btn"

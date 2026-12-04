@@ -31,7 +31,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) handleDismiss();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 select-none animate-in fade-in duration-150"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#0B0D12]/90 select-none animate-in fade-in duration-150"
     >
       <div className="w-full max-w-sm max-h-[92dvh] rounded-2xl bg-[#14171D] border border-white/10 p-5 sm:p-6 flex flex-col shadow-2xl relative">
         {/* Viewfinder corner brackets */}

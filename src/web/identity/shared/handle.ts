@@ -35,7 +35,6 @@ const RESERVED_HANDLES = new Set([
   "guest",
   "bot",
   "sinefilbot",
-  "leaderboard",
   "profile",
   "room",
   "rooms",

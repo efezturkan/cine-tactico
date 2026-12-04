@@ -89,8 +89,8 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_APP_TARGET === "web"
-                  ? <><strong>Crosscut</strong> e-posta, parola, telefon veya konum istemez; oynamak için hesap gerekmez. Tek oyunculu ve günlük modlarda hiçbir veriyi sunucuya göndermez. Yalnızca isteğe bağlı <em>misafir kimliği</em> ve çevrimiçi odalar sunucu kaydı oluşturur (Bölüm 6).</>
-                  : <><strong>Crosscut</strong> hesap, kayıt ya da giriş istemez. Ad, e-posta, telefon, konum veya cihaz kimliği toplamaz; hiçbir veriyi sunucuya göndermez.</>}
+                  ? <><strong>Crosscut</strong> parola, telefon veya konum istemez; oynamak için hesap gerekmez. Tek oyunculu ve günlük modlar çevrimdışı çalışır. Yalnızca isteğe bağlı <em>hesap sahiplenme</em> (e-posta tek kullanımlık kod) veya çevrimiçi odalar sunucu kaydı oluşturur (Bölüm 6).</>
+                  : <><strong>Crosscut</strong> oynamak için hesap, parola ya da giriş istemez; tüm tek oyunculu modlar internetsiz çalışır. Yalnızca isteğe bağlı olarak <strong>Sinefil Kartı</strong> üzerinden hesabını sahiplenirsen (Sign in with Apple veya 6 haneli e-posta kodu), istatistiklerini ve seçtiğin @handle adını saklamak için kimlik özeti ile seçili profil alanları sunucuda tutulur.</>}
               </p>
               <p className="mt-2 text-xs text-[#8A8F9A]">
                 Yalnızca kendi cihazının yerel belleğinde (web&apos;de <code className="font-mono">localStorage</code>, iOS&apos;ta ayrıca <code className="font-mono">UserDefaults</code> — Apple beyan kodu <code className="font-mono">CA92.1</code>) şunlar tutulur: takma adın, seçtiğin avatar, bot maç geçmişin ve istatistiklerin, Günün Kadrajı sonuçların ve serin, ses/titreşim ve salon ambiyans tercihlerin.
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
               <p>
                 {process.env.NEXT_PUBLIC_APP_TARGET === "web"
                   ? "Klasik Düello, Ters Kadraj, Sinefil Konsept ve Günün Kadrajı tarayıcıda sunucuya veri göndermeden çalışır. Yalnızca isteğe bağlı misafir çevrimiçi eşleşme/özel oda kullandığında geçici maç verileri sunucuyla paylaşılır (bkz. Bölüm 6)."
-                  : "Bu sürümdeki tüm oyun modları (Klasik Düello, Ters Kadraj, Sinefil Konsept, Günün Kadrajı) internet bağlantısı olmadan çalışır. Uygulama oyun sırasında hiçbir sunucuya veri göndermez. Gelecekte çevrimiçi özellik eklenirse bu politika önceden güncellenir."}
+                  : "Bu sürümdeki tüm oyun modları (Klasik Düello, Ters Kadraj, Sinefil Konsept, Günün Kadrajı ve Arşiv) internet bağlantısı olmadan çalışır. Yalnızca isteğe bağlı olarak Sinefil Kartı'nda hesabını bağladığında kimlik ve istatistik eşitlemesi sunucuya gider."}
               </p>
             </section>
             <section>
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
                 <Database className="w-4 h-4 text-[#4FA3C7]" /> 4. Verin Üzerindeki Kontrolün
               </h2>
               <p>
-                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğiyle profilini, günlük serini, Günün Kadrajı kayıtlarını, bot geçmişini ve tercihlerini kalıcı olarak silebilir; uygulamayı kaldırarak cihazdaki tüm kayıtları tamamen temizleyebilirsin.{process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " Web'de misafir kimliği oluşturduysan sunucudaki kaydını Bölüm 6'daki adımlarla kalıcı olarak silebilirsin; oluşturmadıysan silinecek çevrimiçi kayıt yoktur." : ""}
+                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğiyle yerel kayıtları temizleyebilir; isteğe bağlı hesap bağladıysan <strong>Sinefil Kartı &gt; Hesabı Sil</strong> seçeneğiyle sunucudaki tüm kimlik ve istatistik kayıtlarını kalıcı olarak silebilirsin.{process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " Web'de ek çevrimiçi detaylar Bölüm 6'da yer alır." : ""}
               </p>
             </section>
             <section>
@@ -162,8 +162,8 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_APP_TARGET === "web"
-                  ? <><strong>Crosscut</strong> asks for no email, password, phone number, or location, and you do not need an account to play. Solo and daily modes send no data to any server. Only the optional <em>guest identity</em> and online rooms create server records (Section 6).</>
-                  : <><strong>Crosscut</strong> needs no account, sign-up, or login. It does not collect your name, email, phone number, location, or device identifiers, and it does not send your data to any server.</>}
+                  ? <><strong>Crosscut</strong> needs no password, phone number, or location, and requires no account to play. Solo and Daily Reel modes run offline. Only optional <em>account claiming</em> (6-digit email code) or online rooms store records on the server (Section 6).</>
+                  : <><strong>Crosscut</strong> requires no sign-up or login to play; all solo modes run completely offline. Only if you optionally claim your account in <strong>Cinephile Card</strong> (via Sign in with Apple or a 6-digit email code) are your salted identifier hash, chosen @handle, and synced match totals saved on our server strictly for cross-device continuity.</>}
               </p>
               <p className="mt-2 text-xs text-[#8A8F9A]">
                 Only your own device&apos;s local storage (<code className="font-mono">localStorage</code> on web and <code className="font-mono">UserDefaults</code> on iOS — Apple declared reason <code className="font-mono">CA92.1</code>) holds: your nickname, avatar choice, bot match history and stats, Daily Reel results and streak, and sound, haptic, and ambience preferences.
@@ -176,7 +176,7 @@ export default function PrivacyPage() {
               <p>
                 {process.env.NEXT_PUBLIC_APP_TARGET === "web"
                   ? "Classic Duel, Reverse Frame, Cinephile Concept, and Daily Reel run in your browser without sending gameplay data to a server. Only optional guest online matchmaking and rooms send temporary match state to the server (see Section 6)."
-                  : "Every mode in this version (Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel) works fully offline. The app sends no data to any server during play. If online features are added in a future version, this policy will be updated first."}
+                  : "Every solo mode (Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel, Archive) runs offline. Network access is used only when you explicitly claim, sync, or delete your optional account in Cinephile Card."}
               </p>
             </section>
             <section>
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
                 <Trash2 className="w-4 h-4 text-[#EB5258]" /> 4. Your Rights Over Your Data
               </h2>
               <p>
-                All your data lives solely on your device. Use <strong>Cinephile Card &gt; Reset Local</strong> to permanently erase your local profile, streak, Daily Reel records, bot history, and preferences, or uninstall the app to remove everything.{process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " On the web, if you created a guest identity you can permanently delete its server record using the steps in Section 6; if you did not, there is no online record to delete." : ""}
+                All local data lives on your device under <strong>Cinephile Card &gt; Reset Local</strong>. If you claimed an optional account, use <strong>Cinephile Card &gt; Delete account</strong> at any time to permanently erase all cloud identity records.{process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " Web session and room details appear in Section 6." : ""}
               </p>
             </section>
             <section>

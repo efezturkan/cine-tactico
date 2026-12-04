@@ -48,8 +48,9 @@ import { useWebDialogs } from "@/web/useWebDialogs";
 import { useTabPresence } from "@/web/useTabPresence";
 import { OnlineGame, type OnlineStartIntent } from "@/web/online/client/OnlineGame";
 import { activeMatch } from "@/web/online/client/onlineRecord";
-import { getMe, ensureSession, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
-import { WebIdentityCard } from "@/web/identity/client/WebIdentityCard";
+import { getMe, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
+import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorage";
+import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
 import { effectiveWins, type IdentityPlayer } from "@/web/identity/shared/protocol";
 import { wipeAllLocalData } from "@/utils/durableStore";
 import { LanguageProvider, useTranslation } from "@/i18n";
@@ -273,24 +274,27 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     }));
   }, []);
 
-  const refreshIdentity = useCallback(() => {
-    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
-    void getMe()
-      .then((res) => {
-        if (res.authenticated) syncIdentityToProfile(res.player);
-        else setIdentityPlayer(null);
-      })
-      .catch(() => {});
+  const refreshIdentity = useCallback(async () => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") {
+      if (!isNativeApp()) return;
+      const tok = await getSessionToken();
+      if (!tok) return;
+    }
+    try {
+      const res = await getMe();
+      if (res.authenticated) syncIdentityToProfile(res.player);
+      else setIdentityPlayer(null);
+    } catch {
+      // Çevrimdışı durumda yerel önbellekle kesintisiz devam
+    }
   }, [syncIdentityToProfile]);
 
   useEffect(() => {
-    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
-    refreshIdentity();
+    void refreshIdentity();
   }, [refreshIdentity]);
 
   useEffect(() => {
-    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
-    if (!identityPlayer || identityPlayer.legacyImportedAt || !profileHydrated || legacySyncTriedRef.current) return;
+    if (!identityPlayer || !identityPlayer.accountTier || identityPlayer.legacyImportedAt || !profileHydrated || legacySyncTriedRef.current) return;
     if (profile.wins <= 0 && profile.totalMatches <= 0 && profile.dailyStreak <= 0) return;
     legacySyncTriedRef.current = true;
     void syncLegacyProgress({
@@ -775,7 +779,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         playerTag: p.playerTag || updated.playerTag,
       };
     });
-    if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer) {
+    if (identityPlayer) {
       if (updated.avatarId !== undefined || updated.favoriteDirector !== undefined) {
         void updateIdentityProfile({
           ...(updated.avatarId !== undefined ? { avatarId: updated.avatarId } : {}),
@@ -889,9 +893,9 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   const handleOpenDailyFromHome = (edition?: number) => {
     audio.playSelect();
-    // Web: /daily/N ya da arşivden geçmiş bir gün; bugün ya da geçersiz numara bugüne düşer
+    // Bugün, /daily/N veya arşivden geçmiş bir günlük tahta
     const todayKey = getGlobalDailyDateKey();
-    const key = (process.env.NEXT_PUBLIC_APP_TARGET === "web") && typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
+    const key = typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
     setDailyAnchorTodayKey(todayKey);
     setActiveDailyKey(key);
     activeDailyDateKeyRef.current = key;
@@ -1027,7 +1031,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     if (mode === "DAILY_SOLO" && winner !== null) {
       audio.stopAll();
       resetGame();
-      setCurrentView((process.env.NEXT_PUBLIC_APP_TARGET === "web") && wasArchive ? "ARCHIVE" : "HOME");
+      setCurrentView(wasArchive ? "ARCHIVE" : "HOME");
     }
     setActiveDailyKey(null);
     setDailyAnchorTodayKey(null);
@@ -1067,16 +1071,14 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     onMatchFoundCountdownComplete: handleMatchFoundCountdownComplete,
     dailyCells: savedDaily ? savedDaily.cells : cells,
     dailyWinner: savedDaily ? savedDaily.winner : winner,
-    dailyEdition: (process.env.NEXT_PUBLIC_APP_TARGET === "web") && isArchiveDaily && activeDailyKey
+    dailyEdition: isArchiveDaily && activeDailyKey
       ? Math.max(1, currentEdition() - Math.round((Date.parse(`${getGlobalDailyDateKey()}T00:00:00Z`) - Date.parse(`${activeDailyKey}T00:00:00Z`)) / 86_400_000))
       : undefined,
     onCloseDailyShare: handleCloseDailyShare,
-    onOpenArchive: (process.env.NEXT_PUBLIC_APP_TARGET === "web")
-      ? () => {
-          handleCloseDailyShare();
-          setCurrentView("ARCHIVE");
-        }
-      : undefined,
+    onOpenArchive: () => {
+      handleCloseDailyShare();
+      setCurrentView("ARCHIVE");
+    },
     onCloseProfile: () => setShowProfile(false),
     onUpdateProfile: handleUpdateProfile,
     onToggleMute: handleToggleMute,
@@ -1405,8 +1407,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     );
   }
 
-  // 5. WEB: ARŞİV ve İSTATİSTİK (iOS paketinde ölü koddur)
-  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && currentView === "ARCHIVE") {
+  // 5. GÜNLÜK ARŞİV ve İSTATİSTİK (Web + iOS ortak çevrimdışı modül)
+  if (currentView === "ARCHIVE") {
     return (
       <>
         {webEffects}
@@ -1419,7 +1421,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       </>
     );
   }
-  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && currentView === "STATS") {
+  if (currentView === "STATS") {
     return (
       <>
         {webEffects}
@@ -1446,26 +1448,47 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             profile={profile}
             onUpdateProfile={handleUpdateProfile}
             onOpenArchive={() => setShowMatchHistory(true)}
-            onOpenDailyArchive={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => setCurrentView("ARCHIVE") : undefined}
-            onOpenWebStats={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => setCurrentView("STATS") : undefined}
+            onOpenDailyArchive={() => setCurrentView("ARCHIVE")}
+            onOpenWebStats={() => setCurrentView("STATS")}
             isMuted={muted}
             onToggleMute={handleToggleMute}
             initialTab={profileInitialTab}
-            effectiveWinsOverride={(process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer ? effectiveWins(identityPlayer) : undefined}
+            effectiveWinsOverride={identityPlayer ? effectiveWins(identityPlayer) : undefined}
             webIdentitySlot={
-              (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (
-                <WebIdentityCard
-                  isEn={locale === "en"}
-                  player={identityPlayer}
-                  onPlayerUpdated={syncIdentityToProfile}
-                  onEnsureSession={async () => {
-                    const res = await ensureSession();
-                    syncIdentityToProfile(res.player);
-                    return res.player;
-                  }}
-                  onAccountWiped={wipeAllLocalData}
-                />
-              ) : undefined
+              <AccountClaimCard
+                isEn={locale === "en"}
+                player={identityPlayer}
+                localMatches={profile.totalMatches}
+                onPlayerLinked={(p, claimMode) => {
+                  if (claimMode === "switched") {
+                    setProfile((prev) => ({
+                      ...prev,
+                      username: p.handle,
+                      guestName: p.handle,
+                      playerTag: p.publicCode,
+                      avatarId: p.avatarId || prev.avatarId,
+                      favoriteDirector: p.favoriteDirector || prev.favoriteDirector,
+                      totalMatches: p.careerMatches + p.legacyMatchesClaimed,
+                      wins: p.careerWins + p.legacyWinsClaimed,
+                      losses: Math.max(0, (p.careerMatches + p.legacyMatchesClaimed) - (p.careerWins + p.legacyWinsClaimed)),
+                      dailyStreak: p.dailyStreak || 0,
+                      lastStreakDateUtc: p.lastStreakDateUtc || undefined,
+                      lastFiveMatches: [],
+                    }));
+                  } else {
+                    syncIdentityToProfile(p);
+                  }
+                  setIdentityPlayer(p);
+                }}
+                onSignedOut={() => {
+                  setIdentityPlayer(null);
+                  setProfile((prev) => ({
+                    ...prev,
+                    username: prev.guestName || (locale === "en" ? "Cinephile" : "Sinefil"),
+                  }));
+                }}
+                onAccountDeleted={wipeAllLocalData}
+              />
             }
           />
         </main>
