@@ -147,7 +147,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
 
   // ── 2. GET ?op=handle-check (Redis 30/dk IP sınırı, fail-closed) ──────────────
   if (op === "handle-check") {
-    const rl = await enforceRedisRate(deps.store, `rl:id:chk:${ipHash}`, 30, 60);
+    const rl = await enforceRedisRate(deps.store, `rl:id:chk:${ipHash}`, 90, 60);
     if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503);
     if (rl === "rate") return json({ error: "rate" }, 429);
 
@@ -171,9 +171,9 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   if (parsed.error) return json({ error: parsed.error }, parsed.status!);
   const body = parsed.body!;
 
-  // ── 3. POST ?op=session (Misafir oluşturma/yeniden kullanma, 5 / 10 dk) ───────
+  // ── 3. POST ?op=session (Misafir oluşturma/yeniden kullanma, IP başı 30 / 10 dk: mobil operatör ve okul/ofis ağları IP paylaşır) ───────
   if (op === "session") {
-    const rl = await enforceRedisRate(deps.store, `rl:id:sess:${ipHash}`, 5, 600);
+    const rl = await enforceRedisRate(deps.store, `rl:id:sess:${ipHash}`, 30, 600);
     if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503);
     if (rl === "rate") return json({ error: "rate" }, 429);
 
@@ -240,13 +240,13 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   }
   const { pid, tv } = tok.payload;
 
-  // ── 4. POST ?op=handle-set (Oyuncu + IP başı 5/saat, fail-closed) ────────────
+  // ── 4. POST ?op=handle-set (Oyuncu başı 5/saat, IP başı 60/saat: paylaşılan IP'li meşru oyuncular engellenmesin; fail-closed) ────────────
   if (op === "handle-set") {
     const rlP = await enforceRedisRate(deps.store, `rl:id:hset:p:${pid}`, 5, 3600);
     if (rlP === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503);
     if (rlP === "rate") return json({ error: "rate" }, 429);
 
-    const rlIp = await enforceRedisRate(deps.store, `rl:id:hset:ip:${ipHash}`, 5, 3600);
+    const rlIp = await enforceRedisRate(deps.store, `rl:id:hset:ip:${ipHash}`, 60, 3600);
     if (rlIp === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503);
     if (rlIp === "rate") return json({ error: "rate" }, 429);
 

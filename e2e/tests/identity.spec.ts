@@ -156,3 +156,21 @@ test("kimlik servisi 503 dönerse: ana sayfa, Online girişi ve Profil çökmez,
   expect(pageErrors).toEqual([]);
   await ctx.close();
 });
+
+test("kimlik servisi 429 (hız sınırı) dönerse kullanıcı 'çok fazla deneme' mesajını görür, 'Bağlantı hatası' değil", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, extraHTTPHeaders: { "x-forwarded-for": nextIp() } });
+  const page = await ctx.newPage();
+  await page.route("**/api/identity?op=session", (route) =>
+    route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "rate" }) })
+  );
+  await page.addInitScript(() => sessionStorage.setItem("crosscut_splash_seen", "1"));
+  await page.goto("/");
+  const got = page.getByRole("button", { name: /got it|anladım/i });
+  if (await got.first().isVisible().catch(() => false)) await got.first().click();
+  await page.getByTestId("desktop-nav-online").click();
+  await expect(page.getByTestId("quick-identity-card")).toBeVisible();
+  await page.getByTestId("quick-identity-continue").click();
+  await expect(page.getByTestId("quick-identity-card")).toContainText(/Too many attempts|çok fazla deneme/i, { timeout: 5000 });
+  await expect(page.getByTestId("quick-identity-card")).not.toContainText(/Connection error|Bağlantı hatası/);
+  await ctx.close();
+});

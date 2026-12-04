@@ -122,10 +122,13 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
         setStatus({ state: "bad", msg: rejectMessage(res.code, isEn) });
       }
     } catch (err) {
-      const down = err instanceof Error && err.message === "IDENTITY_UNAVAILABLE";
+      const code = err instanceof Error ? err.message : "";
+      const down = code === "IDENTITY_UNAVAILABLE";
       setStatus({
         state: "bad",
-        msg: down
+        msg: code === "rate"
+          ? isEn ? "Too many attempts from this network. Wait a few minutes and try again." : "Bu ağdan çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene."
+          : down
           ? isEn ? "Handles are temporarily unavailable. Try again in a minute." : "Kullanıcı adı servisi geçici olarak kapalı. Bir dakika sonra tekrar dene."
           : isEn ? "Connection error" : "Bağlantı hatası",
       });
