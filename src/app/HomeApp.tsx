@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { HomeScreen, GameSelectScreen, ErrorBoundary, GlobalModals } from "@/components";
 import { startDurableStore } from "@/utils/durableStore";
 import { WebFooter } from "@/web/components/WebFooter";
+import { IosLaunchModal } from "@/web/components/IosLaunchModal";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { GameView, useGameSession } from "@/features/gameplay";
 import { ProfileModal, MatchHistoryModal } from "@/features/profile";
@@ -1244,7 +1245,13 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const webEffects = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? <WebEffects en={locale === "en"} /> : null;
+  const webEffects =
+    process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
+      <>
+        <WebEffects en={locale === "en"} />
+        {!showSplash && currentView !== "GAME" ? <IosLaunchModal en={locale === "en"} /> : null}
+      </>
+    ) : null;
   const renderDesktopNav = (active: WebNavSection) =>
     (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (
       <WebTopNav
@@ -1401,7 +1408,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             setShowHelp(true);
           }}
         />
-        <WebFooter compact className="w-full max-lg:pb-20" />
+        <WebFooter compact className="w-full mt-auto shrink-0 max-lg:pb-20" />
         <GlobalModals {...globalModalsProps} />
       </div>
     );
@@ -1442,7 +1449,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       <div className={`relative ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-[#0B0D12] flex flex-col items-center tab-fade-in w-full`}>
         {webEffects}
         {renderDesktopNav("PROFILE")}
-        <main className="w-full flex-1 flex flex-col items-center">
+        <main className="w-full flex-[1_0_auto] flex flex-col items-center">
           <ProfileModal
             isPage={true}
             profile={profile}
@@ -1495,7 +1502,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             }
           />
         </main>
-        <WebFooter compact className="w-full max-lg:pb-20" />
+        <WebFooter compact className="w-full mt-auto shrink-0 max-lg:pb-20" />
         <BottomNav
           activeTab="PROFILE"
           onSelectTab={(tab) => {

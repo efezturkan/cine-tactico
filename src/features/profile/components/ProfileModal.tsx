@@ -636,7 +636,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (isPage) {
     return (
-      <div className={`w-full max-w-[430px] lg:max-w-[920px] min-h-app ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "lg:min-h-0" : ""} bg-[#0B0D12] flex flex-col pt-4 pb-28 lg:pb-10`}>
+      <div className={`w-full max-w-[430px] lg:max-w-[920px] ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "min-h-0 shrink-0" : "min-h-app"} bg-[#0B0D12] flex flex-col pt-4 pb-28 lg:pb-10`}>
         {content}
       </div>
     );

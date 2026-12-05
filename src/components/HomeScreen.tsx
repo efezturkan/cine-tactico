@@ -214,7 +214,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       return;
     }
     const targetMode = resolveLaunchMode();
-    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web" && onInstantStartDuel) {
+    if (onInstantStartDuel) {
       onInstantStartDuel(targetMode);
     } else if (onDirectStartMode) {
       onDirectStartMode(targetMode);

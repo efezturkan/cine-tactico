@@ -93,8 +93,8 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
 
   return (
     <div
-      className={`w-full max-w-[430px] lg:max-w-[1040px] min-h-app ${
-        process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:min-h-0 lg:flex-1" : ""
+      className={`w-full max-w-[430px] lg:max-w-[1040px] ${
+        process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "min-h-0 flex-[1_0_auto]" : "min-h-app"
       } flex flex-col font-sans bg-[#0B0D12] select-none`}
     >
       <header className="relative flex flex-col items-center justify-center px-4 pt-7 pb-3">

@@ -680,7 +680,7 @@ export function OnlineLobby(p: Props) {
   return (
     <div className="relative h-app w-full overflow-y-auto overscroll-contain bg-[#0B0D12] text-[#E8E6E1] flex flex-col">
       {p.desktopNav}
-      <main className="mx-auto flex flex-1 w-full max-w-[430px] lg:max-w-[1040px] flex-col lg:justify-center px-4 lg:px-8 pt-8 lg:pt-6 pb-28 lg:py-6">
+      <main className="mx-auto flex flex-[1_0_auto] w-full max-w-[430px] lg:max-w-[1040px] flex-col lg:justify-center px-4 lg:px-8 pt-8 lg:pt-6 pb-28 lg:py-6">
         <h1 className="text-3xl lg:text-2xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center lg:text-left pb-3">
           {p.isEn ? "Rooms & Salons" : "Odalar & Salonlar"}
         </h1>
@@ -701,7 +701,7 @@ export function OnlineLobby(p: Props) {
           onIdentityUpdated={p.onIdentityUpdated}
         />
       </main>
-      <WebFooter compact className="w-full max-lg:pb-20" />
+      <WebFooter compact className="w-full mt-auto shrink-0 max-lg:pb-20" />
       {p.mobileBottomNav}
     </div>
   );

@@ -45,11 +45,11 @@ export function WebPage({
           </button>
         </div>
       </header>
-      <main className="flex-1 w-full max-w-[1160px] mx-auto px-4 lg:px-6 py-6 lg:py-8">
+      <main className="flex-[1_0_auto] w-full max-w-[1160px] mx-auto px-4 lg:px-6 py-6 lg:py-8">
         <h1 className="text-2xl lg:text-3xl font-serif font-bold text-[#F1EEE7] text-balance">{title}</h1>
         {children}
       </main>
-      {process.env.NEXT_PUBLIC_APP_TARGET === "web" && <WebFooter compact />}
+      {process.env.NEXT_PUBLIC_APP_TARGET === "web" && <WebFooter compact className="mt-auto shrink-0" />}
     </div>
   );
 }

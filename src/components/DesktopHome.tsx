@@ -250,7 +250,7 @@ function DesktopHomeImpl({
         onOpenSettings={onOpenSettings}
       />
 
-      <main className="flex-1 w-full max-w-[1060px] mx-auto px-8 py-4 flex flex-col justify-center gap-4 relative z-10">
+      <main className="flex-[1_0_auto] w-full max-w-[1060px] mx-auto px-8 py-4 flex flex-col justify-center gap-4 relative z-10">
         {/* Kompakt Sinema Başlığı */}
         <header className="text-center">
           <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#8A8F9A] mb-1">
@@ -458,9 +458,27 @@ function DesktopHomeImpl({
           {/* SAĞ: Vizyondaki 3 Mod Afişi + Delikli Günün Kadrajı Bilet Kupürü */}
           <div className="flex flex-col justify-between gap-3.5 min-w-0">
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A] px-1">
-                {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
-              </span>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
+                  {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
+                </span>
+                {activeMode === null ? (
+                  <span className="text-[10px] font-mono font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/30 rounded-md px-2 py-0.5 whitespace-nowrap">
+                    {isEn ? "3 Modes Random" : "3 Mod Rastgele"}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audio.playSelect();
+                      onSelectMode(null);
+                    }}
+                    className="text-[10px] font-mono font-semibold text-[#A5A8B0] hover:text-[#D9A441] bg-[#14171D] border border-white/10 hover:border-[#D9A441]/40 rounded-md px-2 py-0.5 whitespace-nowrap transition"
+                  >
+                    {isEn ? "Back to Random" : "Rastgeleye dön"}
+                  </button>
+                )}
+              </div>
 
               <div
                 role="group"
@@ -603,7 +621,7 @@ function DesktopHomeImpl({
         </div>
       </main>
 
-      <WebFooter compact onOpenHowToPlay={onOpenHowToPlay} />
+      <WebFooter compact className="mt-auto shrink-0" onOpenHowToPlay={onOpenHowToPlay} />
     </div>
   );
 }
