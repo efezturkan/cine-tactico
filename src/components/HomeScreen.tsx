@@ -273,7 +273,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 
       {/* ── MAIN LOBBY CONTENT (NO SCROLL ON 390x844 & 430x932) ─── */}
-      <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-20 w-full min-w-0 max-w-full">
+      <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-24 w-full min-w-0 max-w-full">
         {/* ── 1. TOP BAR: AVATAR + İSİM, SERİ SAYISI, SES, AYARLAR ─── */}
         <header className="flex items-center justify-between gap-2">
           {/* Avatar + İsim */}
@@ -548,15 +548,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         {/* ── 4. 3'LÜ İSTEĞE BAĞLI MOD KARTLARI (Başlangıçta nötr, dokununca aktif / tekrar dokununca rastgele) ─── */}
-        <div className="w-full space-y-1">
-          <div className="flex items-center justify-between px-1">
+        <div className="w-full space-y-1.5">
+          <div className="flex items-center justify-between gap-2 px-1">
             <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
               {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
             </span>
+            {activeMode === null ? (
+              <span className="text-[10px] font-mono font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/30 rounded-md px-2 py-0.5 whitespace-nowrap">
+                {isEn ? "3 Modes Random" : "3 Mod Rastgele"}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSelectModeCard(null)}
+                className="text-[10px] font-mono font-semibold text-[#A5A8B0] hover:text-[#D9A441] bg-[#14171D] border border-white/10 rounded-md px-2 py-0.5 whitespace-nowrap transition"
+              >
+                {isEn ? "Back to Random" : "Rastgeleye dön"}
+              </button>
+            )}
           </div>
 
           <div
-            className="flex flex-col gap-1.5 py-0.5"
+            className="grid grid-cols-3 gap-2 py-0.5"
             role="group"
             aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"}
           >
@@ -571,7 +584,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-pressed={isSelected}
                   data-testid={`mode-card-${m.id}`}
                   onClick={() => handleSelectModeCard(m.id)}
-                  className={`px-3 py-2 min-h-[46px] rounded-2xl flex items-center text-left gap-2.5 transition active:scale-[0.99] relative cursor-pointer select-none ${
+                  className={`px-2 py-2.5 min-h-[92px] rounded-2xl flex flex-col items-center justify-center text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
                     isSelected
                       ? "border-[1.5px] border-[#D9A441]"
                       : "border border-white/10 hover:border-white/20"
@@ -594,19 +607,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <Icon className="w-4 h-4" />
                   </div>
 
-                  <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
-                    <span
-                      className="text-xs sm:text-[13px] font-serif font-bold leading-tight truncate"
-                      style={{
-                        color: isSelected ? "#F1EEE7" : "#C9CCD3",
-                      }}
-                    >
-                      {m.title}
-                    </span>
-                    <span className="text-[11px] font-sans text-[#8A8F9A] leading-tight shrink-0">
-                      {m.subLabel}
-                    </span>
-                  </div>
+                  <span
+                    className="text-[11.5px] sm:text-xs font-serif font-bold leading-tight text-balance"
+                    style={{
+                      color: isSelected ? "#F1EEE7" : "#C9CCD3",
+                    }}
+                  >
+                    {m.title}
+                  </span>
+                  <span className="text-[10px] font-sans text-[#8A8F9A] leading-tight">
+                    {m.subLabel}
+                  </span>
                 </button>
               );
             })}
@@ -691,11 +702,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         })()}
 
         {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
-        <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
-          <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#E8E6E1]/30">
-            35MM · 24 FPS
-          </p>
-        </div>
+        {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && (
+          <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
+            <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#E8E6E1]/30">
+              35MM · 24 FPS
+            </p>
+          </div>
+        )}
 
       </div>
 

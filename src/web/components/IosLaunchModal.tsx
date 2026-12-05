@@ -81,7 +81,11 @@ function IosLaunchModalImpl({ en }: { en: boolean }) {
         <img
           src="/apple-touch-icon.png"
           alt="Crosscut App Icon"
-          className="w-16 h-16 rounded-2xl border border-[#D9A441]/50 shadow-lg mb-3 mt-1"
+          width={64}
+          height={64}
+          loading="eager"
+          decoding="sync"
+          className="w-16 h-16 rounded-2xl border border-[#D9A441]/50 bg-[#181B22] shadow-lg mb-3 mt-1"
         />
 
         <span className="inline-flex items-center px-3 py-1 rounded-full border border-[#D9A441]/40 bg-[#D9A441]/10 font-mono text-[10px] font-bold tracking-[0.16em] text-[#F7D98C] uppercase">

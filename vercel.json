@@ -60,6 +60,24 @@
       ]
     },
     {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/((?!_next/static/|api/|og-image\\.png|apple-touch-icon\\.png|favicon\\.ico|avatars/|manifest\\.json|robots\\.txt|sitemap\\.xml|ai\\.txt).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/room",
       "headers": [
         {
