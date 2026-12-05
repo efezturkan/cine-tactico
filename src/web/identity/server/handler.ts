@@ -176,10 +176,11 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   // ── 1. GET ?op=me (0 DB yazma, 0 Redis komutu; çerez yoksa 0 DB sorgusu) ──────
   if (op === "me") {
     const envMap = deps.env ?? (process.env as Record<string, string | undefined>);
+    const emailFrom = envMap.EMAIL_FROM?.trim() || "";
+    const hasCustomFrom = emailFrom.length > 0 && !/onboarding@resend\.dev/i.test(emailFrom);
     const emailOtpEnabled = Boolean(
       deps.sendEmail ||
-        envMap.RESEND_API_KEY?.trim() ||
-        envMap.BREVO_API_KEY?.trim() ||
+        ((envMap.RESEND_API_KEY?.trim() || envMap.BREVO_API_KEY?.trim()) && hasCustomFrom) ||
         (envMap.REVIEW_TEST_EMAIL?.trim() && envMap.REVIEW_TEST_OTP?.trim())
     );
     const v = await verifySessionToken(rawToken, deps.secret, now);

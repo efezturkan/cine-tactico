@@ -929,17 +929,34 @@ async function main() {
       secret: SECRET,
       env: {},
     });
-    const meWithResend = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), {
+    const meSandboxOnly = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), {
       db: dbR,
       store: stR,
       secret: SECRET,
       env: { RESEND_API_KEY: "re_test_key" },
     });
+    const meOnboardingFrom = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), {
+      db: dbR,
+      store: stR,
+      secret: SECRET,
+      env: { RESEND_API_KEY: "re_test_key", EMAIL_FROM: "Crosscut <onboarding@resend.dev>" },
+    });
+    const meWithCustomDomain = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), {
+      db: dbR,
+      store: stR,
+      secret: SECRET,
+      env: { RESEND_API_KEY: "re_test_key", EMAIL_FROM: "Crosscut <noreply@mail.crosscutgame.com>" },
+    });
     const meNoJson = (await meNoEmail.json()) as { emailOtpEnabled?: boolean };
-    const meYesJson = (await meWithResend.json()) as { emailOtpEnabled?: boolean };
+    const meSandboxJson = (await meSandboxOnly.json()) as { emailOtpEnabled?: boolean };
+    const meOnboardingJson = (await meOnboardingFrom.json()) as { emailOtpEnabled?: boolean };
+    const meCustomJson = (await meWithCustomDomain.json()) as { emailOtpEnabled?: boolean };
     assert(
-      meNoJson.emailOtpEnabled === false && meYesJson.emailOtpEnabled === true,
-      "GET ?op=me emailOtpEnabled bayrağını env durumuna göre doğru döner"
+      meNoJson.emailOtpEnabled === false &&
+        meSandboxJson.emailOtpEnabled === false &&
+        meOnboardingJson.emailOtpEnabled === false &&
+        meCustomJson.emailOtpEnabled === true,
+      "GET ?op=me özel EMAIL_FROM domaini yoksa emailOtpEnabled=false, varsa true döner"
     );
   }
 
