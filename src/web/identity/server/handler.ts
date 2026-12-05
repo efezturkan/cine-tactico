@@ -398,7 +398,14 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }
 
-    const code = generateSixDigitOtp(deps.rnd);
+    const envMap = deps.env ?? (process.env as Record<string, string | undefined>);
+    const reviewEmail = normalizeEmail(envMap.REVIEW_TEST_EMAIL);
+    const reviewOtp = typeof envMap.REVIEW_TEST_OTP === "string" && /^\d{6}$/.test(envMap.REVIEW_TEST_OTP.trim())
+      ? envMap.REVIEW_TEST_OTP.trim()
+      : null;
+    const isReviewTestAccount = Boolean(reviewEmail && reviewOtp && email === reviewEmail);
+
+    const code = isReviewTestAccount ? reviewOtp! : generateSixDigitOtp(deps.rnd);
     const codeHash = await sha256Hex(`${code}:${emailHash}:${deps.secret}`);
     const otpKey = `otp:email:${emailHash}`;
     try {
@@ -407,9 +414,14 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }
 
-    const sender = deps.sendEmail ?? createOtpEmailSender(deps.env ?? (process.env as Record<string, string | undefined>));
+    if (isReviewTestAccount) {
+      return json({ ok: true, cooldownSec: 60 }, 200, [], corsOrigin);
+    }
+
+    const sender = deps.sendEmail ?? createOtpEmailSender(envMap);
     const locale = body.locale === "en" ? "en" : "tr";
-    const mailRes = await sender({ to: email, code, locale });
+    const idempotencyKey = `otp-${emailHash.slice(0, 16)}-${Math.floor(now / 1000)}`;
+    const mailRes = await sender({ to: email, code, locale, idempotencyKey });
     if (!mailRes.sent) {
       await deps.store.del(cdKey).catch(() => {});
       await deps.store.del(otpKey).catch(() => {});

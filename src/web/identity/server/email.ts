@@ -1,17 +1,18 @@
 /**
  * $0 Maliyetli Tek Kullanımlık E-posta (OTP) Göndericisi.
- * Brevo (300/gün ücretsiz, doğrulama için domain şartı olmadan gönderici adresi destekler)
- * veya Resend (3.000/ay ücretsiz) REST API'lerini sıfır harici bağımlılıkla `fetch` üzerinden kullanır.
+ * Resend (3.000/ay ücretsiz; test için onboarding@resend.dev veya doğrulanmış özel domain)
+ * ya da Brevo (300/gün ücretsiz) REST API'lerini sıfır harici bağımlılıkla `fetch` üzerinden kullanır.
  */
 
 export interface SendOtpEmailArgs {
   to: string;
   code: string;
   locale: "tr" | "en";
+  idempotencyKey?: string;
 }
 
 export type SendOtpEmailResult =
-  | { sent: true; provider: "brevo" | "resend" | "test" }
+  | { sent: true; provider: "brevo" | "resend" | "test"; id?: string }
   | { sent: false; reason: "not_configured" | "provider_error" };
 
 export type EmailSender = (args: SendOtpEmailArgs) => Promise<SendOtpEmailResult>;
@@ -42,10 +43,14 @@ function buildEmailContent(args: SendOtpEmailArgs) {
   return { subject, text, html };
 }
 
-export function createOtpEmailSender(env: Record<string, string | undefined>): EmailSender {
-  const brevoKey = env.BREVO_API_KEY?.trim();
+export function createOtpEmailSender(
+  env: Record<string, string | undefined>,
+  fetchFn: typeof fetch = fetch,
+  sleepFn: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))
+): EmailSender {
   const resendKey = env.RESEND_API_KEY?.trim();
-  const fromRaw = env.EMAIL_FROM?.trim() || "Crosscut <noreply@crosscutgame.app>";
+  const brevoKey = env.BREVO_API_KEY?.trim();
+  const fromRaw = env.EMAIL_FROM?.trim() || (resendKey ? "Crosscut <onboarding@resend.dev>" : "Crosscut <noreply@crosscutgame.app>");
   const match = fromRaw.match(/^(.*?)<([^>]+)>$/);
   const fromName = match ? match[1].trim() || "Crosscut" : "Crosscut";
   const fromEmail = match ? match[2].trim() : fromRaw;
@@ -53,9 +58,58 @@ export function createOtpEmailSender(env: Record<string, string | undefined>): E
   return async (args) => {
     const content = buildEmailContent(args);
 
+    if (resendKey) {
+      const headers: Record<string, string> = {
+        authorization: `Bearer ${resendKey}`,
+        "content-type": "application/json",
+      };
+      if (args.idempotencyKey) {
+        headers["Idempotency-Key"] = args.idempotencyKey;
+      }
+      const bodyStr = JSON.stringify({
+        from: fromRaw,
+        to: [args.to],
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
+      });
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetchFn("https://api.resend.com/emails", {
+            method: "POST",
+            headers,
+            body: bodyStr,
+            signal: AbortSignal.timeout(5000),
+          });
+          if (res.ok) {
+            let id: string | undefined;
+            try {
+              const j = (await res.json()) as { id?: unknown };
+              if (typeof j?.id === "string") id = j.id;
+            } catch {
+              /* opsiyonel yanıt id */
+            }
+            return { sent: true, provider: "resend", ...(id ? { id } : {}) };
+          }
+          const retryable = res.status >= 500 || res.status === 429;
+          if (!retryable || attempt === 1) {
+            return { sent: false, reason: "provider_error" };
+          }
+          const ra = Number(res.headers.get("retry-after"));
+          const waitMs = Number.isFinite(ra) && ra > 0 ? Math.min(1500, Math.round(ra * 1000)) : 300;
+          await sleepFn(waitMs);
+        } catch {
+          if (attempt === 1) return { sent: false, reason: "provider_error" };
+          await sleepFn(300);
+        }
+      }
+      return { sent: false, reason: "provider_error" };
+    }
+
     if (brevoKey) {
       try {
-        const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        const res = await fetchFn("https://api.brevo.com/v3/smtp/email", {
           method: "POST",
           headers: {
             "api-key": brevoKey,
@@ -72,29 +126,6 @@ export function createOtpEmailSender(env: Record<string, string | undefined>): E
           signal: AbortSignal.timeout(5000),
         });
         return res.ok ? { sent: true, provider: "brevo" } : { sent: false, reason: "provider_error" };
-      } catch {
-        return { sent: false, reason: "provider_error" };
-      }
-    }
-
-    if (resendKey) {
-      try {
-        const res = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${resendKey}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            from: fromRaw,
-            to: [args.to],
-            subject: content.subject,
-            text: content.text,
-            html: content.html,
-          }),
-          signal: AbortSignal.timeout(5000),
-        });
-        return res.ok ? { sent: true, provider: "resend" } : { sent: false, reason: "provider_error" };
       } catch {
         return { sent: false, reason: "provider_error" };
       }

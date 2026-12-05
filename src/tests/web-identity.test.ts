@@ -2,6 +2,7 @@ import { validateHandle, generateCuratedHandle, generatePublicCode, HANDLE_COOLD
 import { effectiveWins } from "../web/identity/shared/protocol";
 import { memoryIdentityDb, type IdentityDb } from "../web/identity/server/db";
 import { handleIdentity } from "../web/identity/server/handler";
+import { createOtpEmailSender } from "../web/identity/server/email";
 import { memoryStore, storeFromEnv, type Store } from "../web/online/server/store";
 import { handle as handleOnline } from "../web/online/server/handler";
 import { extractRoomCode } from "../web/online/shared/protocol";
@@ -816,6 +817,111 @@ async function main() {
       nowOffsetMs: 212_000,
     });
     assert(appleAuth.status === 200 && appleDel.status === 200 && meAfterDel.status === 401, "Apple auth ve delete sonrası eski Bearer token anında 401 döner");
+  }
+
+  // 14. Resend Idempotency-Key + 5xx retry / 4xx no-retry + App Review sabit test OTP
+  console.log("\n14. Resend İdempotency, Retry & App Review Test OTP:");
+  {
+    let reqCalls = 0;
+    let capturedHeaders: Record<string, string> = {};
+    let capturedFrom = "";
+    const senderRetryOk = createOtpEmailSender(
+      { RESEND_API_KEY: "re_test_key" },
+      (async (_url, init) => {
+        reqCalls++;
+        capturedHeaders = (init?.headers ?? {}) as Record<string, string>;
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as { from?: string };
+        capturedFrom = parsed.from ?? "";
+        if (reqCalls === 1) {
+          return new Response("upstream error", { status: 503 });
+        }
+        return new Response(JSON.stringify({ id: "email_resend_123" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }) as typeof fetch,
+      async () => {}
+    );
+    const retryRes = await senderRetryOk({
+      to: "owner@example.com",
+      code: "654321",
+      locale: "tr",
+      idempotencyKey: "otp-abc-123",
+    });
+    assert(
+      retryRes.sent === true &&
+        retryRes.provider === "resend" &&
+        retryRes.id === "email_resend_123" &&
+        reqCalls === 2 &&
+        capturedHeaders["Idempotency-Key"] === "otp-abc-123" &&
+        capturedFrom === "Crosscut <onboarding@resend.dev>",
+      "Resend 503'te 1 kez retry yapar, Idempotency-Key ve varsayılan onboarding@resend.dev gönderir"
+    );
+
+    let err422Calls = 0;
+    const sender4xxStop = createOtpEmailSender(
+      { RESEND_API_KEY: "re_test_key" },
+      (async () => {
+        err422Calls++;
+        return new Response("validation_error", { status: 422 });
+      }) as typeof fetch,
+      async () => {}
+    );
+    const stopRes = await sender4xxStop({
+      to: "bad@example.com",
+      code: "111222",
+      locale: "en",
+      idempotencyKey: "otp-422-1",
+    });
+    assert(
+      stopRes.sent === false && stopRes.reason === "provider_error" && err422Calls === 1,
+      "Resend kalıcı 4xx (422) hatasında tekrar deneme yapmaz"
+    );
+
+    const dbR = memoryIdentityDb();
+    const stR = memoryStore();
+    let externalSendCount = 0;
+    const reviewStartRes = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=email-start", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.77" },
+        body: JSON.stringify({ email: "review@crosscutgame.app", locale: "en" }),
+      }),
+      {
+        db: dbR,
+        store: stR,
+        secret: SECRET,
+        now: 1_764_950_000_000,
+        env: { REVIEW_TEST_EMAIL: "review@crosscutgame.app", REVIEW_TEST_OTP: "246810" },
+        sendEmail: async () => {
+          externalSendCount++;
+          return { sent: true, provider: "test" };
+        },
+      }
+    );
+    const reviewVerifyRes = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=email-verify", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.77" },
+        body: JSON.stringify({ email: "review@crosscutgame.app", code: "246810", localMatches: 0 }),
+      }),
+      {
+        db: dbR,
+        store: stR,
+        secret: SECRET,
+        now: 1_764_950_001_000,
+        env: { REVIEW_TEST_EMAIL: "review@crosscutgame.app", REVIEW_TEST_OTP: "246810" },
+      }
+    );
+    const rvJson = (await reviewVerifyRes.json()) as { status?: string; created?: boolean };
+    assert(
+      reviewStartRes.status === 200 &&
+        externalSendCount === 0 &&
+        reviewVerifyRes.status === 200 &&
+        rvJson.status === "linked" &&
+        rvJson.created === true,
+      "App Review test hesabı harici e-posta atmadan sabit 6 haneli OTP ile doğrulanır"
+    );
   }
 
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);
