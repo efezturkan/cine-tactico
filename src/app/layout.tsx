@@ -1,8 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import dynamic from "next/dynamic";
 import { BRAND_NAME, SITE_URL, ENTITY_SENTENCE } from "@/config/brand";
 import { Inter, Newsreader, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { SalonAtmosphere } from "@/components/SalonAtmosphere";
+
+const WebAnalytics =
+  process.env.NEXT_PUBLIC_APP_TARGET === "web"
+    ? dynamic(() => import("@/web/components/WebAnalytics").then((m) => m.WebAnalytics), { ssr: false })
+    : () => null;
 
 // Yazı tipleri derleme sırasında indirilip uygulamaya gömülür (çevrimdışı çalışır, çalışma anında ağ isteği yok).
 // latin-ext: Türkçe karakterler (ğ, ş, İ, ı) için gerekli.
@@ -116,6 +122,7 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         {children}
         <SalonAtmosphere />
+        {process.env.NEXT_PUBLIC_APP_TARGET === "web" && <WebAnalytics />}
       </body>
     </html>
   );

@@ -14,7 +14,6 @@ import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
 import { OnlineLobby, MODE_LABEL, LANE_LABEL, ROOM_MODES, clockLabel } from "./OnlineLobby";
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
-import { QrSvg } from "./QrSvg";
 import { cleanNick } from "../shared/nicknames";
 import { shareText } from "@/utils/share";
 import type { IdentityPlayer } from "../../identity/shared/protocol";
@@ -73,7 +72,7 @@ const WAIT_ROOM_KEY = "crosscut_waiting_room";
 type Intent =
   | { kind: "choose" }
   | { kind: "resume"; id: string }
-  | { kind: "wait_room"; code: string; cfg: RoomSettings; pub: boolean }
+  | { kind: "wait_room"; code: string; cfg: RoomSettings; pub: boolean; preloadedLobby?: PublicRoomLobby }
   | OnlineStartIntent;
 type ErrKind = "net" | "room-gone" | "room-invalid" | "room-full" | "room-self" | "no-opponent" | "day-full" | "lobby-full" | "busy";
 
@@ -200,15 +199,17 @@ export function OnlineGame(props: Props) {
     let timer: ReturnType<typeof setInterval> | null = null;
     let uiTimer: ReturnType<typeof setInterval> | null = null;
     let handoverTimer: ReturnType<typeof setTimeout> | null = null;
+    let removeVis: (() => void) | null = null;
     let gaveUp = false;
+    const preloadedLobby = intent.kind === "wait_room" ? intent.preloadedLobby : undefined;
     setPhase("searching");
     setWaited(0);
     setBotHandover(false);
     setMatch(null);
-    setRoomCode(null);
-    setRoomTitle(null);
-    setRoomLobby(null);
-    setWaitingSeriesScore(null);
+    setRoomCode(intent.kind === "wait_room" ? intent.code : null);
+    setRoomTitle(preloadedLobby?.title ?? null);
+    setRoomLobby(preloadedLobby ?? null);
+    setWaitingSeriesScore(preloadedLobby?.seriesScore ?? null);
     setReadyBusy(false);
     setConfigBusy(false);
     setRematchBusy(false);
@@ -224,6 +225,7 @@ export function OnlineGame(props: Props) {
       if (timer) clearInterval(timer);
       if (uiTimer) clearInterval(uiTimer);
       if (handoverTimer) clearTimeout(handoverTimer);
+      removeVis?.();
       try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
       activeMatch.set(id);
       void online.match(id).then((m) => {
@@ -295,6 +297,7 @@ export function OnlineGame(props: Props) {
         if (typeof document !== "undefined" && !document.hidden) tickStatus();
       };
       document.addEventListener("visibilitychange", onVisible);
+      removeVis = () => document.removeEventListener("visibilitychange", onVisible);
       uiTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - started) / 1000);
         setWaited(sec);
@@ -370,6 +373,7 @@ export function OnlineGame(props: Props) {
     return () => {
       dead = true;
       window.removeEventListener("pagehide", onHide);
+      removeVis?.();
       if (timer) clearInterval(timer);
       if (uiTimer) clearInterval(uiTimer);
       if (handoverTimer) clearTimeout(handoverTimer);
@@ -616,12 +620,36 @@ export function OnlineGame(props: Props) {
 
   const onMovieChosen = (movie: Movie) => submitAnswer(movie.id);
 
+  const exitCleanly = useCallback(
+    (backToChoose = false) => {
+      try {
+        sessionStorage.removeItem(WAIT_ROOM_KEY);
+      } catch {}
+      activeMatch.clear();
+      const rc = match?.roomCode ?? roomCode;
+      if (rc) {
+        void online.roomLeave(rc).catch(() => {});
+      } else if (!matchIdRef.current) {
+        void online.leave().catch(() => {});
+      }
+      if (backToChoose && !props.initialIntent) {
+        setIntent({ kind: "choose" });
+      } else {
+        props.onExit();
+      }
+    },
+    [match?.roomCode, roomCode, props]
+  );
+
   const leave = () => {
     const rc = match?.roomCode ?? roomCode;
     if (match && match.winner === null) {
       recordOnlineResult(match.id, "LOSS");
     }
     activeMatch.clear();
+    try {
+      sessionStorage.removeItem(WAIT_ROOM_KEY);
+    } catch {}
     if (matchIdRef.current && match && match.winner === null) {
       void online
         .forfeit(matchIdRef.current)
@@ -737,7 +765,7 @@ export function OnlineGame(props: Props) {
         >
           <Button
             variant="inline"
-            onClick={props.onExit}
+            onClick={() => exitCleanly(false)}
             data-testid="online-nav-back"
             className="min-h-[44px] px-3"
           >
@@ -991,20 +1019,13 @@ export function OnlineGame(props: Props) {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center gap-3 w-full rounded-2xl border border-white/10 bg-[#0B0D12]/80 p-3.5">
-                  {inviteUrl && !maskCode && (
-                    <div className="shrink-0" data-testid="online-room-qr">
-                      <QrSvg value={inviteUrl} size={96} label={isEn ? "Room invite QR" : "Oda davet QR kodu"} />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0 flex flex-col items-center sm:items-start gap-2 text-center sm:text-left">
-                    <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
-                      {maskCode ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/●●●●●●` : inviteUrl}
-                    </p>
-                    <Button variant="primary" onClick={copyInvite} data-testid="online-share">
-                      {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}
-                    </Button>
-                  </div>
+                <div className="flex flex-col items-center gap-2.5 w-full rounded-2xl border border-white/10 bg-[#0B0D12]/80 p-3.5 text-center">
+                  <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
+                    {maskCode ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/●●●●●●` : inviteUrl}
+                  </p>
+                  <Button variant="primary" onClick={copyInvite} data-testid="online-share" className="w-full sm:w-auto">
+                    {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}
+                  </Button>
                 </div>
 
                 <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
@@ -1105,12 +1126,7 @@ export function OnlineGame(props: Props) {
               <Button
                 variant="inline"
                 className="min-h-[44px]"
-                onClick={() => {
-                  try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
-                  if (roomCode) void online.roomLeave(roomCode).catch(() => {});
-                  if (props.initialIntent) props.onExit();
-                  else setIntent({ kind: "choose" });
-                }}
+                onClick={() => exitCleanly(true)}
                 data-testid="online-cancel"
               >
                 {roomLobby ? (isEn ? "Leave Room" : "Çık") : (isEn ? "Cancel" : "Vazgeç")}
@@ -1203,10 +1219,20 @@ export function OnlineGame(props: Props) {
                   activeMatch.clear();
                   setMatch(null);
                   setRoomCode(code);
-                  if (res.status === "lobby") setRoomLobby(res.room);
-                  setIntent({ kind: "wait_room", code, cfg: DEFAULT_ROOM, pub: false });
+                  if (res.status === "lobby") {
+                    setRoomLobby(res.room);
+                    setIntent({
+                      kind: "wait_room",
+                      code,
+                      cfg: { mode: res.room.mode, lane: res.room.lane, clock: res.room.clock },
+                      pub: res.room.pub,
+                      preloadedLobby: res.room,
+                    });
+                  } else {
+                    setIntent({ kind: "wait_room", code, cfg: DEFAULT_ROOM, pub: false });
+                  }
                 } catch {
-                  props.onExit();
+                  exitCleanly(false);
                 } finally {
                   setRematchBusy(false);
                 }
@@ -1340,7 +1366,7 @@ export function OnlineGame(props: Props) {
       shakingCellIndex={shaking}
       onToggleMute={props.onToggleMute}
       onHeaderReset={() => setConfirmLeave(true)}
-      onRequestExitGame={() => (match.winner === null ? setConfirmLeave(true) : props.onExit())}
+      onRequestExitGame={() => (match.winner === null ? setConfirmLeave(true) : exitCleanly(false))}
       onOpenProfile={props.onOpenProfile}
       onOpenHelp={props.onOpenHelp}
       onOpenDailyShare={() => {}}
@@ -1353,9 +1379,9 @@ export function OnlineGame(props: Props) {
       onActorChosen={(actor: string) => submitAnswer(actor)}
       onResolveGoldenReelAnswer={resolveGoldenAnswer}
       onResolveGoldenReelTimeout={fetchMatchNow}
-      onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : props.initialIntent ? props.onExit() : setIntent({ kind: "choose" }))}
+      onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : exitCleanly(true))}
       playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Rooms" : "Odalar'a Dön")}
-      onBackToHome={props.onExit}
+      onBackToHome={() => exitCleanly(false)}
       onlinePostMatchSlot={onlinePostMatchSlot}
       onCancelSurrender={() => setConfirmLeave(false)}
       onConfirmSurrender={leave}
