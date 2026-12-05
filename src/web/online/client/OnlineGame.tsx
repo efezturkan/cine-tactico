@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Film, Bot, Clapperboard, Users, Compass, Shuffle } from "lucide-react";
+import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { GameView } from "@/features/gameplay/components/GameView";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
@@ -23,7 +24,6 @@ import {
   POLL_HOST_MS,
   POLL_OWN_TURN_MS,
   POLL_GOLDEN_MS,
-  QUICK_SEARCH_MAX_S,
   DEFAULT_ROOM,
   OnlineMode,
   QuickQueueMode,
@@ -32,6 +32,8 @@ import {
   Side,
   WireCell,
 } from "../shared/protocol";
+
+const QUICK_AUTO_BOT_S = 7;
 
 export type OnlineStartIntent =
   | { kind: "quick"; mode?: QuickQueueMode }
@@ -91,6 +93,7 @@ export function OnlineGame(props: Props) {
   const [copied, setCopied] = useState(false);
   const [phase, setPhase] = useState<"searching" | "playing" | "error">("searching");
   const [waited, setWaited] = useState(0);
+  const [botHandover, setBotHandover] = useState(false);
   const [match, setMatch] = useState<PublicMatch | null>(null);
   const [skew, setSkew] = useState(0);
   const [tick, setTick] = useState(0);
@@ -113,6 +116,8 @@ export function OnlineGame(props: Props) {
   const { onIdentityUpdated } = props;
   const onRefreshIdentityRef = useRef(props.onRefreshIdentity);
   onRefreshIdentityRef.current = props.onRefreshIdentity;
+  const onPlayBotRef = useRef(props.onPlayBot);
+  onPlayBotRef.current = props.onPlayBot;
 
   // Sayfa yenilenince bekleyen oda varsa sunucudan geri yükle
   useEffect(() => {
@@ -174,8 +179,12 @@ export function OnlineGame(props: Props) {
     }
     let dead = false;
     let timer: ReturnType<typeof setInterval> | null = null;
+    let uiTimer: ReturnType<typeof setInterval> | null = null;
+    let handoverTimer: ReturnType<typeof setTimeout> | null = null;
+    let gaveUp = false;
     setPhase("searching");
     setWaited(0);
+    setBotHandover(false);
     setMatch(null);
     setRoomCode(null);
     setErrKind("net");
@@ -184,8 +193,11 @@ export function OnlineGame(props: Props) {
     const started = Date.now();
 
     const matched = (id: string) => {
-      if (dead || matchIdRef.current) return;
+      if (dead || matchIdRef.current || gaveUp) return;
       matchIdRef.current = id;
+      if (timer) clearInterval(timer);
+      if (uiTimer) clearInterval(uiTimer);
+      if (handoverTimer) clearTimeout(handoverTimer);
       try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
       activeMatch.set(id);
       void online.match(id).then((m) => {
@@ -199,6 +211,8 @@ export function OnlineGame(props: Props) {
     };
     const fail = (e: unknown) => {
       if (dead) return;
+      if (timer) clearInterval(timer);
+      if (uiTimer) clearInterval(uiTimer);
       const msg = String((e as Error)?.message ?? "");
       setErrKind(
         msg === "room-gone" || msg === "404" ? "room-gone"
@@ -209,15 +223,25 @@ export function OnlineGame(props: Props) {
       );
       setPhase("error");
     };
-    // Bekleme yoklaması: 2 komutluk `status`; rakip bulunamazsa ya da oda süresi dolarsa bırakılır
+    // Bekleme yoklaması: Redis isteği yalnızca everyMs aralığında atılır; arayüz sayacı 1 sn'de bir akar
     const poll = (everyMs: number, maxS: number, onGiveUp: () => void) => {
-      timer = setInterval(() => {
+      const stopAndGiveUp = () => {
+        if (gaveUp || dead || matchIdRef.current) return;
+        gaveUp = true;
+        if (timer) clearInterval(timer);
+        if (uiTimer) clearInterval(uiTimer);
+        void online.leave().catch(() => {});
+        onGiveUp();
+      };
+      uiTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - started) / 1000);
         setWaited(sec);
+        if (sec >= maxS) stopAndGiveUp();
+      }, 1000);
+      timer = setInterval(() => {
+        const sec = Math.floor((Date.now() - started) / 1000);
         if (sec >= maxS) {
-          if (timer) clearInterval(timer);
-          void online.leave().catch(() => {});
-          onGiveUp();
+          stopAndGiveUp();
           return;
         }
         online.status().then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
@@ -229,7 +253,13 @@ export function OnlineGame(props: Props) {
         if (dead) return;
         onRefreshIdentityRef.current?.();
         if (r.status === "matched") return matched(r.matchId);
-        poll(POLL_WAIT_MS, QUICK_SEARCH_MAX_S, () => !dead && (setErrKind("no-opponent"), setPhase("error")));
+        poll(POLL_WAIT_MS, QUICK_AUTO_BOT_S, () => {
+          if (dead) return;
+          setBotHandover(true);
+          handoverTimer = setTimeout(() => {
+            if (!dead) onPlayBotRef.current();
+          }, 700);
+        });
       }).catch(fail);
     } else if (intent.kind === "create") {
       online.roomCreate(playNameRef.current, intent.cfg, intent.pub).then((r) => {
@@ -276,6 +306,8 @@ export function OnlineGame(props: Props) {
       dead = true;
       window.removeEventListener("pagehide", onHide);
       if (timer) clearInterval(timer);
+      if (uiTimer) clearInterval(uiTimer);
+      if (handoverTimer) clearTimeout(handoverTimer);
       if (!matchIdRef.current) void online.leave().catch(() => {});
     };
   }, [props.mode, searchEpoch, intent]);
@@ -536,116 +568,236 @@ export function OnlineGame(props: Props) {
         : (isEn ? "The connection failed. Check your network and try again, or play vs Bot." : "Bağlantı kurulamadı. Ağını kontrol edip yeniden dene ya da botla oyna.")
       : (isEn ? `Playing as ${playName}. No account needed.` : `${playName} olarak oynuyorsun. Hesap gerekmez.`);
 
+    const activeQuickMode = intent.kind === "quick" ? (intent.mode ?? props.mode) : props.mode;
+    const quickModeMeta =
+      activeQuickMode === "RANDOM"
+        ? { label: isEn ? "Random Arena" : "Rastgele Mod", Icon: Shuffle }
+        : activeQuickMode === "REVERSE_CAST"
+        ? { label: MODE_LABEL.REVERSE_CAST[isEn ? "en" : "tr"], Icon: Users }
+        : activeQuickMode === "CINE_CONCEPT"
+        ? { label: isEn ? "Cinephile Concept" : "Sinefil Konsept", Icon: Compass }
+        : { label: MODE_LABEL.CLASSIC[isEn ? "en" : "tr"], Icon: Clapperboard };
+    const QuickModeIcon = quickModeMeta.Icon;
+    const queueStatusCopy = botHandover
+      ? (isEn ? "Opponent found — stepping onto the stage…" : "Rakip sahneye alınıyor…")
+      : waited < 3
+      ? (isEn ? "The hall is dim, scanning for a duelist…" : "Salon loş, rakip taranıyor…")
+      : (isEn ? "Checking active duelists in queue…" : "Aktif oyuncular kontrol ediliyor…");
+
     return (
-      <div className="relative h-app w-full flex flex-col bg-[#0B0D12] text-[#E8E6E1]" data-testid="online-lobby">
-        <nav aria-label={isEn ? "Room navigation" : "Salon gezinmesi"} className="w-full max-w-3xl mx-auto px-4 pt-4 flex items-center justify-between">
+      <div className="relative min-h-app w-full flex flex-col bg-[#0B0D12] text-[#E8E6E1] overflow-x-hidden" data-testid="online-lobby">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(640px 440px at 50% 42%, rgba(217,164,65,0.09) 0%, transparent 72%)" }}
+        />
+        {props.desktopNav}
+        <nav
+          aria-label={isEn ? "Room navigation" : "Salon gezinmesi"}
+          className={`relative z-10 w-full max-w-3xl mx-auto px-4 pt-3 flex items-center justify-between ${props.desktopNav ? "lg:hidden" : ""}`}
+        >
           <Button
             variant="inline"
-            onClick={() => (props.initialIntent ? props.onExit() : props.onExit())}
+            onClick={props.onExit}
             data-testid="online-nav-back"
             className="min-h-[44px] px-3"
           >
             {isEn ? "Back to Home" : "Gişeye dön"}
           </Button>
         </nav>
-        <main className="flex-1 w-full flex flex-col items-center justify-center px-6 text-center">
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance">{heading}</h1>
-          <p className="mt-3 text-sm text-[#A5A8B0] max-w-sm text-pretty">{subcopy}</p>
-          {phase === "searching" && isCreateOrWait && !roomCode && (
-            <p className="mt-6 text-xs font-mono uppercase tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-creating-spinner">
-              {isEn ? "Creating room…" : "Oda hazırlanıyor…"}
-            </p>
-          )}
-          {phase === "searching" && isCreateOrWait && roomCode && (
-            <div className="mt-5 w-full max-w-md flex flex-col items-center gap-3.5" data-testid="online-room">
-              <div className="flex items-center gap-2">
-                <p className="font-mono text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">
-                  {maskCode ? "●●●●●●" : roomCode}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setMaskCode((m) => !m)}
-                  data-testid="online-mask-toggle"
-                  aria-label={maskCode ? (isEn ? "Show room code" : "Oda kodunu göster") : (isEn ? "Hide room code" : "Oda kodunu gizle")}
-                  className="w-9 h-9 rounded-lg border border-white/10 bg-[#14171D] text-[#8A8F9A] hover:text-[#F1EEE7] inline-flex items-center justify-center"
-                >
-                  {maskCode ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                </button>
-              </div>
+        <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-4 py-6 text-center">
+          <div
+            className="w-full max-w-md rounded-2xl bg-[#14171D]/95 border border-[#D9A441]/30 p-5 sm:p-7 flex flex-col items-center relative overflow-hidden shadow-2xl"
+          >
+            {/* Vizör Köşe Çerçeveleri */}
+            <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
+            <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
+            <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
+            <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
 
-              {/* 2 Koltuklu Bekleme Odası Kartı */}
-              <div className="w-full grid grid-cols-2 gap-2 text-left" data-testid="online-room-seats">
-                <div className="rounded-xl border border-[#D9A441]/35 bg-[#14171D] px-3 py-2.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441] block">
-                    {isEn ? "Host · X" : "Kurucu · X"}
-                  </span>
-                  <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block mt-0.5">
-                    @{playName}
-                  </span>
-                </div>
-                <div className="rounded-xl border border-dashed border-white/15 bg-[#14171D]/50 px-3 py-2.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8A8F9A] block">
-                    {isEn ? "Empty Seat · O" : "Boş Koltuk · O"}
-                  </span>
-                  <span className="text-xs text-[#8A8F9A] truncate block mt-0.5">
-                    {isEn ? "Waiting for opponent…" : "Rakip bekleniyor…"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-3 w-full rounded-2xl border border-white/10 bg-[#14171D] p-3.5">
-                {inviteUrl && !maskCode && (
-                  <div className="shrink-0" data-testid="online-room-qr">
-                    <QrSvg value={inviteUrl} size={96} label={isEn ? "Room invite QR" : "Oda davet QR kodu"} />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0 flex flex-col items-center sm:items-start gap-2 text-center sm:text-left">
-                  <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
-                    {maskCode ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/●●●●●●` : inviteUrl}
-                  </p>
-                  <Button variant="primary" onClick={copyInvite} data-testid="online-share">
-                    {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}
-                  </Button>
-                </div>
-              </div>
-
-              <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
-                {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
-                {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
-                {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
-              </p>
-            </div>
-          )}
-          {phase === "searching" && !isCreateOrWait && (
-            <p className="mt-6 font-mono text-lg tabular-nums text-[#D9A441]" aria-live="polite" data-testid="online-waited">
-              {String(Math.floor(waited / 60)).padStart(2, "0")}:{String(waited % 60).padStart(2, "0")}
-            </p>
-          )}
-          <div className="mt-8 w-full max-w-xs flex flex-col gap-3">
-            {phase === "error" && (errKind === "room-gone" || errKind === "room-invalid" || errKind === "room-full" || errKind === "room-self") ? (
-              <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create a new room" : "Yeni oda kur"}</Button>
-            ) : phase === "error" ? (
-              <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
-            ) : null}
-            {(phase === "error" || intent.kind === "quick" || (isCreateOrWait && waited >= 15)) && (
-              <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">
-                {isCreateOrWait ? (isEn ? "Play vs Bot while waiting" : "Beklerken Botla Oyna") : (isEn ? "Play vs Bot" : "Botla Oyna")}
-              </Button>
+            {phase === "searching" && !isCreateOrWait && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#181B22] border border-[#D9A441]/40 text-[#D9A441] mb-3">
+                <QuickModeIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{quickModeMeta.label}</span>
+              </span>
             )}
-            <Button
-              variant="inline"
-              className="min-h-[44px]"
-              onClick={() => {
-                try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
-                if (props.initialIntent) props.onExit();
-                else setIntent({ kind: "choose" });
-              }}
-              data-testid="online-cancel"
-            >
-              {isEn ? "Cancel" : "Vazgeç"}
-            </Button>
+
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance text-[#F1EEE7]">{heading}</h1>
+            <p className="mt-2 text-xs sm:text-sm text-[#A5A8B0] max-w-sm text-pretty">{subcopy}</p>
+
+            {phase === "searching" && isCreateOrWait && !roomCode && (
+              <div className="mt-6 flex flex-col items-center gap-3">
+                <div className="w-12 h-12 rounded-full border-2 border-[#D9A441]/30 border-t-[#D9A441] animate-spin" />
+                <p className="text-xs font-mono uppercase tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-creating-spinner">
+                  {isEn ? "Creating room…" : "Oda hazırlanıyor…"}
+                </p>
+              </div>
+            )}
+
+            {phase === "searching" && isCreateOrWait && roomCode && (
+              <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-room">
+                <div className="flex items-center gap-2">
+                  <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">
+                    {maskCode ? "●●●●●●" : roomCode}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setMaskCode((m) => !m)}
+                    data-testid="online-mask-toggle"
+                    aria-label={maskCode ? (isEn ? "Show room code" : "Oda kodunu göster") : (isEn ? "Hide room code" : "Oda kodunu gizle")}
+                    className="w-9 h-9 rounded-lg border border-white/10 bg-[#0B0D12] text-[#8A8F9A] hover:text-[#F1EEE7] inline-flex items-center justify-center"
+                  >
+                    {maskCode ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                {/* 2 Koltuklu Bekleme Odası Kartı */}
+                <div className="w-full grid grid-cols-2 gap-2 text-left" data-testid="online-room-seats">
+                  <div className="rounded-xl border border-[#D9A441]/35 bg-[#0B0D12]/85 px-3 py-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441] block">
+                      {isEn ? "Host · X" : "Kurucu · X"}
+                    </span>
+                    <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block mt-0.5">
+                      @{playName}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-dashed border-white/15 bg-[#0B0D12]/50 px-3 py-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8A8F9A] block">
+                      {isEn ? "Empty Seat · O" : "Boş Koltuk · O"}
+                    </span>
+                    <span className="text-xs text-[#8A8F9A] truncate block mt-0.5">
+                      {isEn ? "Waiting for opponent…" : "Rakip bekleniyor…"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-3 w-full rounded-2xl border border-white/10 bg-[#0B0D12]/80 p-3.5">
+                  {inviteUrl && !maskCode && (
+                    <div className="shrink-0" data-testid="online-room-qr">
+                      <QrSvg value={inviteUrl} size={96} label={isEn ? "Room invite QR" : "Oda davet QR kodu"} />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0 flex flex-col items-center sm:items-start gap-2 text-center sm:text-left">
+                    <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
+                      {maskCode ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/●●●●●●` : inviteUrl}
+                    </p>
+                    <Button variant="primary" onClick={copyInvite} data-testid="online-share">
+                      {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}
+                    </Button>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
+                  {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
+                  {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
+                  {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
+                </p>
+              </div>
+            )}
+
+            {phase === "searching" && !isCreateOrWait && (
+              <>
+                {/* 35mm Dönen Film Makarası Animasyonu */}
+                <div className="relative my-5 w-36 h-36 flex items-center justify-center shrink-0">
+                  <div
+                    className="absolute w-32 h-32 rounded-full border border-dashed border-[#D9A441]/35 animate-spin"
+                    style={{ animationDuration: "14s" }}
+                  />
+                  <div
+                    className="absolute w-36 h-36 rounded-full border border-white/10 animate-spin"
+                    style={{ animationDuration: "20s", animationDirection: "reverse" }}
+                  />
+                  <div
+                    className="w-24 h-24 rounded-full flex items-center justify-center relative animate-spin"
+                    style={{
+                      animationDuration: "5s",
+                      background: "radial-gradient(circle, #252932 0%, #0F1115 80%)",
+                      border: "2px solid #D9A441",
+                    }}
+                  >
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                      <div
+                        key={deg}
+                        className="absolute w-3 h-3 rounded-full bg-[#0F1115] border border-[#D9A441]/55"
+                        style={{ transform: `rotate(${deg}deg) translate(31px)` }}
+                      />
+                    ))}
+                    <div className="w-10 h-10 rounded-full bg-[#D9A441] flex items-center justify-center border border-white/20">
+                      <Film className="w-5 h-5 text-[#0F1115]" aria-hidden="true" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2 Koltuklu VS Şeridi */}
+                <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-left">
+                  <div className="rounded-xl border border-[#D9A441]/35 bg-[#0B0D12]/85 px-2.5 py-2 flex items-center gap-2 min-w-0">
+                    <AvatarIcon id={props.profile.avatarId} className="w-5 h-5 text-[#D9A441] shrink-0" />
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441] block">X</span>
+                      <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block">@{playName}</span>
+                    </div>
+                  </div>
+                  <span className="px-2 py-1 rounded-md bg-[#181B22] border border-white/10 text-[10px] font-mono font-bold text-[#D9A441]">
+                    VS
+                  </span>
+                  <div
+                    className={`rounded-xl px-2.5 py-2 flex items-center gap-2 min-w-0 transition-colors ${
+                      botHandover
+                        ? "border border-[#4FA3C7]/60 bg-[#4FA3C7]/10"
+                        : "border border-dashed border-white/15 bg-[#0B0D12]/50"
+                    }`}
+                  >
+                    {botHandover ? (
+                      <Bot className="w-5 h-5 text-[#4FA3C7] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <span className="w-5 h-5 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono font-bold text-[#8A8F9A] inline-flex items-center justify-center shrink-0 animate-pulse">
+                        ?
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#4FA3C7] block">O</span>
+                      <span className={`text-xs truncate block ${botHandover ? "font-bold text-[#F1EEE7]" : "text-[#8A8F9A]"}`}>
+                        {botHandover ? "Sinefil Bot" : (isEn ? "Searching…" : "Taranıyor…")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Zaman Sayacı & Sinematik Durum Metni */}
+                <p className="mt-4 font-mono text-2xl font-bold tabular-nums tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-waited">
+                  {String(Math.floor(waited / 60)).padStart(2, "0")}:{String(waited % 60).padStart(2, "0")}
+                </p>
+                <p className="mt-1 text-xs text-[#A5A8B0] min-h-[20px]">{queueStatusCopy}</p>
+              </>
+            )}
+
+            <div className="mt-6 w-full flex flex-col gap-2.5">
+              {phase === "error" && (errKind === "room-gone" || errKind === "room-invalid" || errKind === "room-full" || errKind === "room-self") ? (
+                <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create a new room" : "Yeni oda kur"}</Button>
+              ) : phase === "error" ? (
+                <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
+              ) : null}
+              {(phase === "error" || intent.kind === "quick" || (isCreateOrWait && waited >= 15)) && (
+                <Button variant="secondary" onClick={props.onPlayBot} data-testid="online-play-bot">
+                  {isCreateOrWait ? (isEn ? "Play vs Bot while waiting" : "Beklerken Botla Oyna") : (isEn ? "Play vs Bot Now" : "Hemen Botla Oyna")}
+                </Button>
+              )}
+              <Button
+                variant="inline"
+                className="min-h-[44px]"
+                onClick={() => {
+                  try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+                  if (props.initialIntent) props.onExit();
+                  else setIntent({ kind: "choose" });
+                }}
+                data-testid="online-cancel"
+              >
+                {isEn ? "Cancel" : "Vazgeç"}
+              </Button>
+            </div>
           </div>
         </main>
+        {props.mobileBottomNav}
       </div>
     );
   }
