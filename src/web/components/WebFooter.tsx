@@ -16,7 +16,7 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
   const { locale, setLocale } = useTranslation();
   const en = locale === "en";
   const link = "hover:text-[#E8E6E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] rounded";
-  const storeUrl = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "https://apps.apple.com/tr/app/crosscut-cinema-duel/id6840294898";
+  const storeUrl = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "https://apps.apple.com/app/id6840294898";
   return (
     <footer className={`border-t border-white/10 bg-[#0B0D12] shrink-0 ${compact ? "py-2.5" : "py-6"} ${className}`} data-testid="web-footer">
       <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-3 text-xs text-[#8A8F9A]">

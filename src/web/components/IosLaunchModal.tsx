@@ -47,7 +47,7 @@ function IosLaunchModalImpl({ en }: { en: boolean }) {
 
   const storeUrl =
     process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() ||
-    "https://apps.apple.com/tr/app/crosscut-cinema-duel/id6840294898";
+    "https://apps.apple.com/app/id6840294898";
 
   return (
     <div
