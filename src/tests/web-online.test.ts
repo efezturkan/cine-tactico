@@ -1,7 +1,7 @@
 import { handle } from "../web/online/server/handler";
 import { memoryStore } from "../web/online/server/store";
 import { findMatchingMovies, getSharedActors } from "../core";
-import { SHOT_CLOCK_MS } from "../web/online/shared/protocol";
+import { SHOT_CLOCK_MS, cleanRoomTitle } from "../web/online/shared/protocol";
 import type { PublicMatch } from "../web/online/shared/protocol";
 
 let passed = 0, failed = 0;
@@ -421,6 +421,62 @@ async function main() {
     assert(r2rBody.status === "matched", "RANDOM + RANDOM eşleşir");
     const mR2R = (await (await handle(new Request(`http://x/api/online?op=match&id=${r2rBody.matchId}`, { headers: { "x-forwarded-for": "10.9.0.6", "x-player-id": rP6 } }), poolStore, 12_000_002)).json()) as PublicMatch;
     assert(["CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"].includes(mR2R.mode), "RANDOM + RANDOM geçerli bir modla açılır");
+
+    // Oda adı süzgeci & 2 taraf Hazırım (Ready Check) bekleme salonu
+    assert(cleanRoomTitle("Nolan Gecesi!") === "Nolan Gecesi!", "geçerli oda adı korunur");
+    assert(cleanRoomTitle("https://spam.com gel") === "", "oda adında URL/reklam engellenir");
+    assert(cleanRoomTitle("Siktir Gecesi") === "", "oda adında Türkçe küfür engellenir");
+    assert(cleanRoomTitle("A".repeat(40)).length === 24, "oda adı 24 karaktere kırpılır");
+
+    const rHost = "f1".repeat(16), rGuest = "f2".repeat(16), rExtra = "f3".repeat(16), rWatcher = "f4".repeat(16);
+    const lStore = memoryStore();
+    const lNow = 13_000_000;
+    const rcReady = await handle(new Request("http://x/api/online?op=room-create", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.10.0.1" },
+      body: JSON.stringify({ pid: rHost, name: "Host", mode: "CLASSIC", lane: "SEYIRCI", clock: 30, public: true, readyCheck: true, title: "Nolan Gecesi" }),
+    }), lStore, lNow);
+    const rcReadyBody = (await rcReady.json()) as any;
+    assert(rcReady.status === 200 && rcReadyBody.title === "Nolan Gecesi", "oda kurma filtrelenmiş title döner");
+
+    const listWithTitle = await handle(new Request("http://x/api/online?op=rooms-list", { headers: { "x-forwarded-for": "10.10.0.4", "x-player-id": rWatcher } }), lStore, lNow);
+    assert(((await listWithTitle.json()) as any).rooms?.[0]?.title === "Nolan Gecesi", "açık salonlar listesi oda adını gösterir");
+
+    const gj = await handle(new Request("http://x/api/online?op=room-join", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.10.0.2" },
+      body: JSON.stringify({ pid: rGuest, name: "Guest", code: rcReadyBody.code }),
+    }), lStore, lNow);
+    const gjBody = (await gj.json()) as any;
+    assert(gj.status === 200 && gjBody.status === "lobby" && gjBody.room?.readyX === false && gjBody.room?.readyO === false, "readyCheck odasında katılımcı lobby bekleme salonuna girer");
+
+    const ej = await handle(new Request("http://x/api/online?op=room-join", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.10.0.3" },
+      body: JSON.stringify({ pid: rExtra, name: "Third", code: rcReadyBody.code }),
+    }), lStore, lNow);
+    assert(ej.status === 410, "bekleme salonu doluyken 3. kişi 410 room-full alır");
+
+    const hs = await handle(new Request(`http://x/api/online?op=status`, { headers: { "x-forwarded-for": "10.10.0.1", "x-player-id": rHost } }), lStore, lNow);
+    assert(((await hs.json()) as any).status === "lobby", "kurucu status ile konuğu lobby içinde görür");
+
+    // Konuk ayrılırsa kurucu oda silinmeden waiting'e döner
+    await handle(new Request("http://x/api/online?op=leave", { method: "POST", headers: { "x-forwarded-for": "10.10.0.2" }, body: JSON.stringify({ pid: rGuest }) }), lStore, lNow);
+    const hsAfterLeave = await handle(new Request(`http://x/api/online?op=status`, { headers: { "x-forwarded-for": "10.10.0.1", "x-player-id": rHost } }), lStore, lNow);
+    const hsAfterBody = (await hsAfterLeave.json()) as any;
+    assert(hsAfterBody.status === "waiting" && hsAfterBody.roomCode === rcReadyBody.code, "konuk çıkınca oda açık kalır ve kurucu waiting döner");
+
+    // Tekrar katılıp 2 taraf Hazırım deyince maç başlar
+    await handle(new Request("http://x/api/online?op=room-join", { method: "POST", headers: { "x-forwarded-for": "10.10.0.2" }, body: JSON.stringify({ pid: rGuest, name: "Guest", code: rcReadyBody.code }) }), lStore, lNow);
+    const hr1 = await handle(new Request("http://x/api/online?op=room-ready", { method: "POST", headers: { "x-forwarded-for": "10.10.0.1" }, body: JSON.stringify({ pid: rHost, code: rcReadyBody.code, ready: true }) }), lStore, lNow);
+    const hr1Body = (await hr1.json()) as any;
+    assert(hr1.status === 200 && hr1Body.status === "lobby" && hr1Body.room?.readyX === true && hr1Body.room?.readyO === false, "kurucu Ready verince O beklenir");
+
+    const gr1 = await handle(new Request("http://x/api/online?op=room-ready", { method: "POST", headers: { "x-forwarded-for": "10.10.0.2" }, body: JSON.stringify({ pid: rGuest, code: rcReadyBody.code, ready: true }) }), lStore, lNow);
+    const gr1Body = (await gr1.json()) as any;
+    assert(gr1.status === 200 && gr1Body.status === "matched" && Boolean(gr1Body.matchId), "2 taraf da Ready verince maç başlar");
+    const hsMatched = await handle(new Request(`http://x/api/online?op=status`, { headers: { "x-forwarded-for": "10.10.0.1", "x-player-id": rHost } }), lStore, lNow);
+    assert(((await hsMatched.json()) as any).matchId === gr1Body.matchId, "kurucu status aynı matchId ile eşleşir");
   }
 
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);

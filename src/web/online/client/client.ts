@@ -49,15 +49,20 @@ export const online = {
     return call<JoinResponse>("join", { body: { mode } });
   },
   status: () => call<JoinResponse>("status"),
-  roomCreate: async (_name: string, cfg: RoomSettings, isPublic: boolean) => {
+  roomCreate: async (_name: string, cfg: RoomSettings, isPublic: boolean, title?: string) => {
     await ensureSession();
-    return call<{ status: "waiting"; code: string }>("room-create", { body: { ...cfg, public: isPublic } });
+    const cleanTitle = title?.trim();
+    return call<{ status: "waiting"; code: string; title?: string }>("room-create", {
+      body: { ...cfg, public: isPublic, readyCheck: true, ...(cleanTitle ? { title: cleanTitle } : {}) },
+    });
   },
   roomsList: () => call<{ rooms: PublicRoom[] }>("rooms-list"),
   roomJoin: async (_name: string, code: string) => {
     await ensureSession();
     return call<JoinResponse>("room-join", { body: { code } });
   },
+  roomReady: (code: string, ready = true) =>
+    call<JoinResponse>("room-ready", { body: { code, ready } }),
   leave: () => call<{ ok: boolean }>("leave", { body: {} }),
   /** Sekme kapanırken: oda/sıra anında kapatılır (cc_sid same-origin çerezi otomatik gider). */
   leaveBeacon: () => {

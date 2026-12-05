@@ -85,6 +85,30 @@ const PROFANITY_SUBSTRING_TERMS = [
 // Kısa/belirsiz terimler yalnızca ayrı kelime token'ı olarak yakalanır ("Picture", "EpicFilm", "Aquaman" engellenmez).
 const PROFANITY_TOKEN_TERMS = new Set(["pic", "aq"]);
 
+function foldAscii(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/ç/g, "c")
+    .replace(/ğ/g, "g")
+    .replace(/[ıİ]/g, "i")
+    .replace(/ö/g, "o")
+    .replace(/ş/g, "s")
+    .replace(/ü/g, "u");
+}
+
+/** Handle ve oda başlıklarında ortak küfür/hakaret süzgeci (tek kaynak). */
+export function containsProfanity(raw: string): boolean {
+  const canonical = foldAscii(raw);
+  const stripped = canonical.replace(/[^a-z0-9]/g, "");
+  const tokens = canonical.split(/[^a-z0-9]+/).filter(Boolean);
+  return (
+    PROFANITY_SUBSTRING_TERMS.some((term) => canonical.includes(term) || stripped.includes(term)) ||
+    PROFANITY_TOKEN_TERMS.has(canonical) ||
+    PROFANITY_TOKEN_TERMS.has(stripped) ||
+    tokens.some((tok) => PROFANITY_TOKEN_TERMS.has(tok))
+  );
+}
+
 /**
  * ASCII @handle doğrulama: yalnızca a-z, A-Z, 0-9, _ ve . kabul edilir.
  * Mixed-script, Türkçe harf, Kiril ve homoglyph girişleri reddedilir.
@@ -111,13 +135,7 @@ export function validateHandle(raw: unknown): HandleValidationResult {
   ) {
     return { ok: false, code: "reserved" };
   }
-  const tokens = canonical.split(/[._0-9]+/).filter(Boolean);
-  if (
-    PROFANITY_SUBSTRING_TERMS.some((term) => canonical.includes(term) || stripped.includes(term)) ||
-    PROFANITY_TOKEN_TERMS.has(canonical) ||
-    PROFANITY_TOKEN_TERMS.has(stripped) ||
-    tokens.some((tok) => PROFANITY_TOKEN_TERMS.has(tok))
-  ) {
+  if (containsProfanity(canonical)) {
     return { ok: false, code: "profanity" };
   }
   return { ok: true, handle, canonical };

@@ -13,8 +13,8 @@ import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts, forfeit, toPublic } from "./engine";
 import { cleanNick } from "../shared/nicknames";
 import {
-  MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS,
-  OnlineMode, QuickQueueMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, Limits, Side, JoinResponse, MoveResponse,
+  MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS, cleanRoomTitle,
+  OnlineMode, QuickQueueMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
 import { buildClearCookie, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
@@ -97,10 +97,33 @@ function newRoomCode(): string {
   const b = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LEN));
   return Array.from(b).map((x) => ROOM_ALPHABET[x % ROOM_ALPHABET.length]).join("");
 }
-interface Room extends RoomSettings { host: Ticket; pub: boolean }
+interface Room extends RoomSettings {
+  host: Ticket;
+  pub: boolean;
+  title?: string;
+  readyCheck?: boolean;
+  guest?: Ticket;
+  ready?: { X: boolean; O: boolean };
+}
+
+function toPublicLobby(room: Room, code: string, me: Side): PublicRoomLobby {
+  return {
+    code,
+    ...(room.title ? { title: room.title } : {}),
+    mode: room.mode,
+    lane: room.lane,
+    clock: room.clock,
+    pub: room.pub,
+    me,
+    hostName: room.host.name,
+    guestName: room.guest?.name || "Guest",
+    readyX: Boolean(room.ready?.X),
+    readyO: Boolean(room.ready?.O),
+  };
+}
 
 // ── Açık oda dizini: tek anahtar, özetiyle birlikte (liste 2 komutla okunur: GET + MGET) ──
-interface IndexEntry { code: string; h: string; name: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ts: number }
+interface IndexEntry { code: string; h: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ts: number }
 const readIndex = async (store: Store): Promise<IndexEntry[]> => JSON.parse((await store.get("pub:index")) || "[]") as IndexEntry[];
 const writeIndex = (store: Store, idx: IndexEntry[]) => store.set("pub:index", JSON.stringify(idx), ROOM_TTL_S);
 const listCache = new WeakMap<Store, { at: number; rooms: (PublicRoom & { h: string })[] }>();
@@ -183,7 +206,7 @@ const SCRAPER_UA = new RegExp(`(${[...policy.trainingBots, ...policy.scraperClie
 const MAX_BODY = 2048;
 const QUEUE_LIST_TTL_S = QUEUE_TTL_S * 4;
 const GET_OPS = new Set(["ping", "status", "rooms-list", "match"]);
-const POST_OPS = new Set(["join", "room-create", "room-join", "leave", "move", "golden", "forfeit"]);
+const POST_OPS = new Set(["join", "room-create", "room-join", "room-ready", "leave", "move", "golden", "forfeit"]);
 
 function clientIp(req: Request): string {
   const vff = req.headers.get("x-vercel-forwarded-for");
@@ -343,14 +366,33 @@ export async function handle(
       if ((await store.incr("cap:rooms", ROOM_TTL_S)) > limits.roomsPer15Min) return json({ error: "lobby-full" }, 503);
       const cfg = cleanSettings(body);
       const isPublic = body.public === true;
+      const title = cleanRoomTitle(body.title);
+      const readyCheck = body.readyCheck === true;
       const old = await store.get(`roomOf:${h}`);
       if (old) {
-        await withLock(store, `lock:room:${old}`, async () => { await store.del(`room:${old}`); });
+        await withLock(store, `lock:room:${old}`, async () => {
+          const oldRaw = await store.get(`room:${old}`);
+          if (oldRaw) {
+            const oldRoom = JSON.parse(oldRaw) as Room;
+            if (oldRoom.host.h === h) await store.del(`room:${old}`);
+            else if (oldRoom.guest?.h === h) {
+              delete oldRoom.guest;
+              delete oldRoom.ready;
+              await store.set(`room:${old}`, JSON.stringify(oldRoom), ROOM_TTL_S);
+            }
+          }
+        });
         await dropFromIndex(store, old);
       }
       await store.del(`ticket:${h}`);
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
-      const room: Room = { ...cfg, host: { h, name: resolvedName(), ts: now, playerId }, pub: isPublic };
+      const room: Room = {
+        ...cfg,
+        host: { h, name: resolvedName(), ts: now, playerId },
+        pub: isPublic,
+        ...(title ? { title } : {}),
+        ...(readyCheck ? { readyCheck: true } : {}),
+      };
       const make = async (): Promise<string> => {
         for (let i = 0; i < 6; i++) {
           const c = newRoomCode();
@@ -364,7 +406,7 @@ export async function handle(
           const idx = await livePublic(store, await readIndex(store));
           if (idx.length >= limits.publicRooms) { await writeIndex(store, idx); return "lobby-full" as const; }
           const c = await make();
-          if (c) await writeIndex(store, [...idx, { code: c, h, name: room.host.name, mode: cfg.mode, lane: cfg.lane, clock: cfg.clock, ts: now }]);
+          if (c) await writeIndex(store, [...idx, { code: c, h, name: room.host.name, ...(title ? { title } : {}), mode: cfg.mode, lane: cfg.lane, clock: cfg.clock, ts: now }]);
           return c;
         });
         listCache.delete(store);
@@ -373,7 +415,7 @@ export async function handle(
       } else code = await make();
       if (!code) return json({ error: "busy" }, 503);
       await store.set(`roomOf:${h}`, code, ROOM_TTL_S);
-      return json({ status: "waiting", code });
+      return json({ status: "waiting", code, ...(title ? { title } : {}) });
     }
 
     if (op === "rooms-list") {
@@ -381,11 +423,32 @@ export async function handle(
       if (!c || now - c.at > 4000 || now < c.at) {
         const idx = await readIndex(store);
         const live = await livePublic(store, idx);
-        c = { at: now, rooms: live.slice(-10).reverse().map((e) => ({ code: e.code, h: e.h, name: e.name, mode: e.mode, lane: e.lane, clock: e.clock, ageS: Math.max(0, Math.round((now - e.ts) / 1000)) })) };
+        c = { at: now, rooms: live.slice(-10).reverse().map((e) => ({ code: e.code, h: e.h, name: e.name, ...(e.title ? { title: e.title } : {}), mode: e.mode, lane: e.lane, clock: e.clock, ageS: Math.max(0, Math.round((now - e.ts) / 1000)) })) };
         listCache.set(store, c);
       }
       return json({ rooms: c.rooms.filter((r) => r.h !== h).map(({ h: _h, ...r }) => r) });
     }
+
+    const launchRoomMatch = async (code: string, room: Room, guest: Ticket) => {
+      const { board } = getBoardForMode(room.mode, undefined, LANE_DIFFICULTY[room.lane]);
+      const id = await startMatch(store, limits, now, {
+        mode: room.mode,
+        queueType: room.pub ? "room_public" : "room_private",
+        board,
+        x: { name: room.host.name, authHash: room.host.h, playerId: room.host.playerId },
+        o: { name: guest.name, authHash: guest.h, playerId: guest.playerId },
+        clockMs: room.clock * 1000,
+        lane: room.mode === "CLASSIC" ? room.lane : null,
+      });
+      if (!id) return null;
+      await store.del(`room:${code}`);
+      await store.del(`roomOf:${room.host.h}`);
+      await store.del(`roomOf:${guest.h}`);
+      await store.set(`roomfull:${code}`, "1", ROOM_TTL_S);
+      await store.set(`ticket:${room.host.h}`, id, 120);
+      await store.set(`ticket:${guest.h}`, id, 120);
+      return id;
+    };
 
     if (op === "room-join") {
       const code = normCode(body.code);
@@ -402,22 +465,27 @@ export async function handle(
           await store.del(`roomOf:${room.host.h}`);
           return { error: "room-gone" as const, drop: room.pub };
         }
-        const { board } = getBoardForMode(room.mode, undefined, LANE_DIFFICULTY[room.lane]);
-        const id = await startMatch(store, limits, now, {
-          mode: room.mode,
-          queueType: room.pub ? "room_public" : "room_private",
-          board,
-          x: { name: room.host.name, authHash: room.host.h, playerId: room.host.playerId },
-          o: { name: guest.name, authHash: guest.h, playerId: guest.playerId },
-          clockMs: room.clock * 1000,
-          lane: room.mode === "CLASSIC" ? room.lane : null,
-        });
+        if (room.guest) {
+          if (room.guest.h === h) {
+            await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
+            return { lobby: toPublicLobby(room, code, "O"), drop: false };
+          }
+          if (await store.get(`hb:${room.guest.h}`)) {
+            return { error: "room-full" as const };
+          }
+          delete room.guest;
+          delete room.ready;
+        }
+        if (room.readyCheck) {
+          room.guest = guest;
+          room.ready = { X: false, O: false };
+          await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+          await store.set(`hb:${guest.h}`, "1", QUEUE_TTL_S);
+          await store.set(`roomOf:${guest.h}`, code, ROOM_TTL_S);
+          return { lobby: toPublicLobby(room, code, "O"), drop: room.pub };
+        }
+        const id = await launchRoomMatch(code, room, guest);
         if (!id) return { error: "day-full" as const };
-        await store.del(`room:${code}`);
-        await store.del(`roomOf:${room.host.h}`);
-        await store.set(`roomfull:${code}`, "1", ROOM_TTL_S);
-        await store.set(`ticket:${room.host.h}`, id, 120);
-        await store.set(`ticket:${guest.h}`, id, 120);
         return { id, drop: room.pub };
       });
       if ("drop" in out && out.drop) await dropFromIndex(store, code);
@@ -425,18 +493,93 @@ export async function handle(
         const st = out.error === "room-self" ? 409 : out.error === "room-full" ? 410 : out.error === "day-full" ? 503 : 404;
         return json({ error: out.error }, st);
       }
+      if ("lobby" in out) return json({ status: "lobby", room: out.lobby } as JoinResponse);
       return json({ status: "matched", matchId: out.id } as JoinResponse);
     }
 
+    if (op === "room-ready") {
+      const code = normCode(body.code);
+      if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
+      const wantReady = body.ready !== false;
+      const out = await withLock(store, `lock:room:${code}`, async () => {
+        const raw = await store.get(`room:${code}`);
+        if (!raw) {
+          const t = await store.get(`ticket:${h}`);
+          if (t) return { id: t, drop: false };
+          return { error: "room-gone" as const };
+        }
+        const room = JSON.parse(raw) as Room;
+        const mySide: Side | null = room.host.h === h ? "X" : room.guest?.h === h ? "O" : null;
+        if (!mySide) return { error: "forbidden" as const };
+        await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
+
+        if (mySide === "X") {
+          if (!room.guest || !(await store.get(`hb:${room.guest.h}`))) {
+            delete room.guest;
+            delete room.ready;
+            await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+            return { waiting: code, title: room.title };
+          }
+        } else if (!(await store.get(`hb:${room.host.h}`))) {
+          await store.del(`room:${code}`);
+          await store.del(`roomOf:${h}`);
+          return { error: "room-gone" as const, drop: room.pub };
+        }
+
+        const ready = { X: room.ready?.X ?? false, O: room.ready?.O ?? false, [mySide]: wantReady };
+        room.ready = ready;
+        if (ready.X && ready.O && room.guest) {
+          const id = await launchRoomMatch(code, room, room.guest);
+          if (!id) return { error: "day-full" as const };
+          return { id, drop: room.pub };
+        }
+        await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+        return { lobby: toPublicLobby(room, code, mySide) };
+      });
+      if ("drop" in out && out.drop) await dropFromIndex(store, code);
+      if ("error" in out) {
+        const st = out.error === "forbidden" ? 403 : out.error === "day-full" ? 503 : 404;
+        return json({ error: out.error }, st);
+      }
+      if ("id" in out) return json({ status: "matched", matchId: out.id } as JoinResponse);
+      if ("waiting" in out) return json({ status: "waiting", roomCode: out.waiting, ...(out.title ? { title: out.title } : {}) } as JoinResponse);
+      return json({ status: "lobby", room: out.lobby } as JoinResponse);
+    }
+
     if (op === "status") {
-      // Yalnızca bilet kontrolü: eşleştirme `join`/`room-join` anında yapılır, burada denenmez.
+      // Yalnızca bilet kontrolü: eşleştirme `join`/`room-join`/`room-ready` anında yapılır, burada denenmez.
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       const t = await store.get(`ticket:${h}`);
       if (t) return json({ status: "matched", matchId: t });
       const rc = await store.get(`roomOf:${h}`);
       if (rc) {
-        const exists = await store.get(`room:${rc}`);
-        if (exists) return json({ status: "waiting", roomCode: rc });
+        const raw = await store.get(`room:${rc}`);
+        if (raw) {
+          const room = JSON.parse(raw) as Room;
+          if (room.guest) {
+            if (room.host.h === h) {
+              if (await store.get(`hb:${room.guest.h}`)) {
+                return json({ status: "lobby", room: toPublicLobby(room, rc, "X") } as JoinResponse);
+              }
+              await withLock(store, `lock:room:${rc}`, async () => {
+                const freshRaw = await store.get(`room:${rc}`);
+                if (!freshRaw) return;
+                const fresh = JSON.parse(freshRaw) as Room;
+                delete fresh.guest;
+                delete fresh.ready;
+                await store.set(`room:${rc}`, JSON.stringify(fresh), ROOM_TTL_S);
+              });
+            } else if (room.guest.h === h) {
+              if (await store.get(`hb:${room.host.h}`)) {
+                return json({ status: "lobby", room: toPublicLobby(room, rc, "O") } as JoinResponse);
+              }
+              await store.del(`roomOf:${h}`);
+              return json({ status: "waiting" });
+            }
+          }
+          return json({ status: "waiting", roomCode: rc, ...(room.title ? { title: room.title } : {}) });
+        }
+        await store.del(`roomOf:${h}`);
       }
       return json({ status: "waiting" });
     }
@@ -449,7 +592,15 @@ export async function handle(
         let isPub = false;
         await withLock(store, `lock:room:${rc}`, async () => {
           const raw = await store.get(`room:${rc}`);
-          isPub = !!(raw && (JSON.parse(raw) as Room).pub);
+          if (!raw) return;
+          const room = JSON.parse(raw) as Room;
+          if (room.host.h !== h && room.guest?.h === h) {
+            delete room.guest;
+            delete room.ready;
+            await store.set(`room:${rc}`, JSON.stringify(room), ROOM_TTL_S);
+            return;
+          }
+          isPub = !!room.pub;
           await store.del(`room:${rc}`);
         });
         await store.del(`roomOf:${h}`);

@@ -83,7 +83,7 @@ export interface LobbyPanelProps {
   name: string;
   onName: (n: string) => void;
   onQuick: (mode: QuickQueueMode) => void;
-  onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
+  onCreate: (cfg: RoomSettings, isPublic: boolean, title?: string) => void;
   onJoin: (code: string) => void;
   rooms: PublicRoom[];
   onlineAvailable: boolean;
@@ -116,6 +116,7 @@ export function LobbyPanel({
 }: LobbyPanelProps) {
   const [quickMode, setQuickMode] = useState<QuickQueueMode>("RANDOM");
   const [cfg, setCfg] = useState<RoomSettings>(DEFAULT_ROOM);
+  const [roomTitle, setRoomTitle] = useState("");
   const [creating, setCreating] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
   const [code, setCode] = useState("");
@@ -283,6 +284,22 @@ export function LobbyPanel({
               className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#0B0D12]/70 p-3.5"
               data-testid="online-room-form"
             >
+              <div className="text-left">
+                <label htmlFor="opt-room-title-input" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">
+                  {t("Oda Adı (İsteğe Bağlı)", "Room Name (Optional)")}
+                </label>
+                <input
+                  id="opt-room-title-input"
+                  type="text"
+                  value={roomTitle}
+                  onChange={(e) => setRoomTitle(e.target.value)}
+                  maxLength={24}
+                  autoComplete="off"
+                  data-testid="opt-room-title"
+                  placeholder={t("Örn. Nolan Gecesi (küfür & link engelli)", "e.g. Nolan Night (profanity filtered)")}
+                  className="w-full h-10 rounded-lg border border-white/15 bg-[#0B0D12] px-3 text-base sm:text-sm text-[#E8E6E1] placeholder:text-[#8A8F9A]/60 focus:border-[#D9A441] focus:outline-none"
+                />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Segment
                   label={t("Mod", "Mode")}
@@ -327,7 +344,7 @@ export function LobbyPanel({
                 </label>
                 <button
                   type="button"
-                  onClick={() => onCreate(cfg, isPublic)}
+                  onClick={() => onCreate(cfg, isPublic, roomTitle)}
                   data-testid="online-room-create-go"
                   className="min-h-[44px] lg:h-9 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-semibold text-sm transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
                 >
@@ -561,7 +578,9 @@ export function LobbyPanel({
                       className="w-full min-h-[44px] px-3.5 py-2 text-left hover:bg-white/[0.04] transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-[#F1EEE7]">{r.name}</span>
+                        <span className="block truncate text-sm font-medium text-[#F1EEE7]">
+                          {r.title ? `${r.title} · @${r.name}` : `@${r.name}`}
+                        </span>
                         <span className="sm:hidden block truncate text-xs text-[#8A8F9A]">
                           {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
                           {r.mode === "CLASSIC" ? ` · ${LANE_LABEL[r.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(r.clock, isEn)}
@@ -612,7 +631,7 @@ interface Props {
   name: string;
   onName: (n: string) => void;
   onQuick: (mode: QuickQueueMode) => void;
-  onCreate: (cfg: RoomSettings, isPublic: boolean) => void;
+  onCreate: (cfg: RoomSettings, isPublic: boolean, title?: string) => void;
   onJoin: (code: string) => void;
   onExit: () => void;
   onPlayBot?: () => void;

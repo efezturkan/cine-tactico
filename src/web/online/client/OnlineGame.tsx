@@ -28,16 +28,18 @@ import {
   OnlineMode,
   QuickQueueMode,
   PublicMatch,
+  PublicRoomLobby,
   RoomSettings,
   Side,
   WireCell,
 } from "../shared/protocol";
 
 const QUICK_AUTO_BOT_S = 7;
+const ROOM_LOBBY_POLL_MS = 2000;
 
 export type OnlineStartIntent =
   | { kind: "quick"; mode?: QuickQueueMode }
-  | { kind: "create"; cfg: RoomSettings; pub: boolean }
+  | { kind: "create"; cfg: RoomSettings; pub: boolean; title?: string }
   | { kind: "join"; code: string };
 
 interface Props {
@@ -88,6 +90,9 @@ export function OnlineGame(props: Props) {
     return { kind: "choose" };
   });
   const [roomCode, setRoomCode] = useState<string | null>(null);
+  const [roomTitle, setRoomTitle] = useState<string | null>(null);
+  const [roomLobby, setRoomLobby] = useState<PublicRoomLobby | null>(null);
+  const [readyBusy, setReadyBusy] = useState(false);
   const [maskCode, setMaskCode] = useState(false);
   const [errKind, setErrKind] = useState<ErrKind>("net");
   const [copied, setCopied] = useState(false);
@@ -137,7 +142,15 @@ export function OnlineGame(props: Props) {
         if (s.status === "matched") {
           sessionStorage.removeItem(WAIT_ROOM_KEY);
           setIntent({ kind: "resume", id: s.matchId });
-        } else if (s.roomCode) {
+        } else if (s.status === "lobby") {
+          setRoomLobby(s.room);
+          setIntent({
+            kind: "wait_room",
+            code: s.room.code,
+            cfg: saved?.cfg ?? DEFAULT_ROOM,
+            pub: Boolean(saved?.pub),
+          });
+        } else if (s.status === "waiting" && s.roomCode) {
           setIntent({
             kind: "wait_room",
             code: s.roomCode,
@@ -187,6 +200,9 @@ export function OnlineGame(props: Props) {
     setBotHandover(false);
     setMatch(null);
     setRoomCode(null);
+    setRoomTitle(null);
+    setRoomLobby(null);
+    setReadyBusy(false);
     setErrKind("net");
     matchIdRef.current = null;
     setIntro(true);
@@ -195,6 +211,7 @@ export function OnlineGame(props: Props) {
     const matched = (id: string) => {
       if (dead || matchIdRef.current || gaveUp) return;
       matchIdRef.current = id;
+      setRoomLobby(null);
       if (timer) clearInterval(timer);
       if (uiTimer) clearInterval(uiTimer);
       if (handoverTimer) clearTimeout(handoverTimer);
@@ -211,6 +228,7 @@ export function OnlineGame(props: Props) {
     };
     const fail = (e: unknown) => {
       if (dead) return;
+      setRoomLobby(null);
       if (timer) clearInterval(timer);
       if (uiTimer) clearInterval(uiTimer);
       const msg = String((e as Error)?.message ?? "");
@@ -244,7 +262,24 @@ export function OnlineGame(props: Props) {
           stopAndGiveUp();
           return;
         }
-        online.status().then((s) => s.status === "matched" && matched(s.matchId)).catch(() => {});
+        online.status().then((s) => {
+          if (dead) return;
+          if (s.status === "matched") {
+            matched(s.matchId);
+          } else if (s.status === "lobby") {
+            setRoomLobby(s.room);
+            setRoomCode(s.room.code);
+            if (s.room.title) setRoomTitle(s.room.title);
+          } else if (s.status === "waiting") {
+            setRoomLobby((prev) => {
+              if (prev && prev.me === "O" && !s.roomCode) {
+                setErrKind("room-gone");
+                setPhase("error");
+              }
+              return null;
+            });
+          }
+        }).catch(() => {});
       }, everyMs);
     };
 
@@ -262,19 +297,20 @@ export function OnlineGame(props: Props) {
         });
       }).catch(fail);
     } else if (intent.kind === "create") {
-      online.roomCreate(playNameRef.current, intent.cfg, intent.pub).then((r) => {
+      online.roomCreate(playNameRef.current, intent.cfg, intent.pub, intent.title).then((r) => {
         if (dead) return;
         onRefreshIdentityRef.current?.();
         setRoomCode(r.code);
+        if (r.title) setRoomTitle(r.title);
         try { sessionStorage.setItem(WAIT_ROOM_KEY, JSON.stringify({ code: r.code, cfg: intent.cfg, pub: intent.pub })); } catch {}
-        poll(POLL_HOST_MS, 900, () => {
+        poll(ROOM_LOBBY_POLL_MS, 900, () => {
           try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
           if (!dead) { setErrKind("room-gone"); setPhase("error"); }
         });
       }).catch(fail);
     } else if (intent.kind === "wait_room") {
       setRoomCode(intent.code);
-      poll(POLL_HOST_MS, 900, () => {
+      poll(ROOM_LOBBY_POLL_MS, 900, () => {
         try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
         if (!dead) { setErrKind("room-gone"); setPhase("error"); }
       });
@@ -294,6 +330,14 @@ export function OnlineGame(props: Props) {
         if (dead) return;
         onRefreshIdentityRef.current?.();
         if (r.status === "matched") matched(r.matchId);
+        else if (r.status === "lobby") {
+          setRoomLobby(r.room);
+          setRoomCode(r.room.code);
+          if (r.room.title) setRoomTitle(r.room.title);
+          poll(ROOM_LOBBY_POLL_MS, 900, () => {
+            if (!dead) { setErrKind("room-gone"); setPhase("error"); }
+          });
+        }
         else { setErrKind("room-gone"); setPhase("error"); }
       }).catch(fail);
     }
@@ -518,7 +562,7 @@ export function OnlineGame(props: Props) {
         name={name}
         onName={setName}
         onQuick={(mode) => setIntent({ kind: "quick", mode })}
-        onCreate={(cfg, pub) => setIntent({ kind: "create", cfg, pub })}
+        onCreate={(cfg, pub, title) => setIntent({ kind: "create", cfg, pub, title })}
         onJoin={(code) => setIntent({ kind: "join", code })}
         onExit={props.onExit}
         onPlayBot={props.onPlayBot}
@@ -543,6 +587,8 @@ export function OnlineGame(props: Props) {
       : errKind === "busy" ? (isEn ? "Salon is busy right now" : "Salon şu an yoğun")
       : errKind === "no-opponent" ? (isEn ? "No opponent found" : "Uygun rakip bulunamadı")
       : (isEn ? "Can't reach the salon" : "Salona ulaşılamıyor")
+      : roomLobby
+      ? (isEn ? "Ready Check" : "Bekleme Salonu")
       : isCreateOrWait
       ? (roomCode ? (isEn ? "Send this to your friend" : "Arkadaşına gönder") : (isEn ? "Opening your room…" : "Oda açılıyor…"))
       : intent.kind === "join" ? (isEn ? "Joining the room" : "Odaya katılınıyor")
@@ -566,6 +612,8 @@ export function OnlineGame(props: Props) {
         : errKind === "no-opponent"
         ? (isEn ? "No one else matched in time. Try again or play vs Bot." : "Şu an eşleşen kimse çıkmadı. Tekrar dene ya da botla oyna.")
         : (isEn ? "The connection failed. Check your network and try again, or play vs Bot." : "Bağlantı kurulamadı. Ağını kontrol edip yeniden dene ya da botla oyna.")
+      : roomLobby
+      ? (isEn ? "Both duelists ready up to start the clock." : "İki taraf da Hazırım deyince süre başlar.")
       : (isEn ? `Playing as ${playName}. No account needed.` : `${playName} olarak oynuyorsun. Hesap gerekmez.`);
 
     const activeQuickMode = intent.kind === "quick" ? (intent.mode ?? props.mode) : props.mode;
@@ -615,7 +663,7 @@ export function OnlineGame(props: Props) {
             <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
             <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
 
-            {phase === "searching" && !isCreateOrWait && (
+            {phase === "searching" && !roomLobby && !isCreateOrWait && (
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#181B22] border border-[#D9A441]/40 text-[#D9A441] mb-3">
                 <QuickModeIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{quickModeMeta.label}</span>
@@ -625,7 +673,96 @@ export function OnlineGame(props: Props) {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance text-[#F1EEE7]">{heading}</h1>
             <p className="mt-2 text-xs sm:text-sm text-[#A5A8B0] max-w-sm text-pretty">{subcopy}</p>
 
-            {phase === "searching" && isCreateOrWait && !roomCode && (
+            {phase === "searching" && roomLobby && (
+              <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-ready-lobby">
+                {(roomLobby.title || roomTitle) && (
+                  <p className="text-sm font-serif font-bold text-[#F7D98C] px-3 py-1 rounded-full border border-[#D9A441]/30 bg-[#D9A441]/10">
+                    {roomLobby.title || roomTitle}
+                  </p>
+                )}
+
+                <div className="w-full grid grid-cols-2 gap-2.5 text-left" data-testid="online-lobby-seats">
+                  {([
+                    { side: "X" as const, seatName: roomLobby.hostName, ready: roomLobby.readyX, roleLabel: isEn ? "Host · X" : "Kurucu · X" },
+                    { side: "O" as const, seatName: roomLobby.guestName, ready: roomLobby.readyO, roleLabel: isEn ? "Guest · O" : "Konuk · O" },
+                  ]).map((s) => (
+                    <div
+                      key={s.side}
+                      className={`rounded-xl border px-3 py-2.5 transition-colors ${
+                        s.ready
+                          ? "border-emerald-500/50 bg-emerald-500/10"
+                          : "border-white/15 bg-[#0B0D12]/80"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441]">
+                          {s.roleLabel}
+                        </span>
+                        <span
+                          className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                            s.ready ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-[#8A8F9A]"
+                          }`}
+                        >
+                          {s.ready ? (isEn ? "Ready" : "Hazır") : (isEn ? "Waiting" : "Bekliyor")}
+                        </span>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block mt-1">
+                        @{s.seatName}{s.side === roomLobby.me ? (isEn ? " (You)" : " (Sen)") : ""}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="text-xs text-[#A5A8B0]">
+                  {MODE_LABEL[roomLobby.mode][isEn ? "en" : "tr"]}
+                  {roomLobby.mode === "CLASSIC" ? ` · ${LANE_LABEL[roomLobby.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(roomLobby.clock, isEn)}
+                </p>
+
+                {(() => {
+                  const myReady = roomLobby.me === "X" ? roomLobby.readyX : roomLobby.readyO;
+                  return (
+                    <Button
+                      variant="primary"
+                      disabled={readyBusy}
+                      data-testid="online-room-ready"
+                      onClick={async () => {
+                        setReadyBusy(true);
+                        try {
+                          const res = await online.roomReady(roomLobby.code, !myReady);
+                          if (res.status === "matched") {
+                            matchIdRef.current = res.matchId;
+                            setRoomLobby(null);
+                            try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+                            activeMatch.set(res.matchId);
+                            const m = await online.match(res.matchId);
+                            lastFetchRef.current = Date.now();
+                            setSkew(m.serverNow - Date.now());
+                            setMatch(m);
+                            setIntro(m.version === 0);
+                            setPhase("playing");
+                          } else if (res.status === "lobby") {
+                            setRoomLobby(res.room);
+                          } else {
+                            setRoomLobby(null);
+                          }
+                        } catch {
+                          /* Hata durumunda yoklama bir sonraki turda durumu düzeltir */
+                        } finally {
+                          setReadyBusy(false);
+                        }
+                      }}
+                      className="w-full"
+                    >
+                      {myReady
+                        ? (isEn ? "Ready (Tap to Cancel)" : "Hazırsın (Bekleniyor…)")
+                        : (isEn ? "I'm Ready" : "Hazırım")}
+                    </Button>
+                  );
+                })()}
+              </div>
+            )}
+
+            {phase === "searching" && !roomLobby && isCreateOrWait && !roomCode && (
               <div className="mt-6 flex flex-col items-center gap-3">
                 <div className="w-12 h-12 rounded-full border-2 border-[#D9A441]/30 border-t-[#D9A441] animate-spin" />
                 <p className="text-xs font-mono uppercase tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-creating-spinner">
@@ -634,8 +771,13 @@ export function OnlineGame(props: Props) {
               </div>
             )}
 
-            {phase === "searching" && isCreateOrWait && roomCode && (
+            {phase === "searching" && !roomLobby && isCreateOrWait && roomCode && (
               <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-room">
+                {(intent.kind === "create" ? intent.title : roomTitle) && (
+                  <p className="text-sm font-serif font-bold text-[#F7D98C]">
+                    {roomTitle || (intent.kind === "create" ? intent.title : "")}
+                  </p>
+                )}
                 <div className="flex items-center gap-2">
                   <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">
                     {maskCode ? "●●●●●●" : roomCode}
@@ -695,7 +837,7 @@ export function OnlineGame(props: Props) {
               </div>
             )}
 
-            {phase === "searching" && !isCreateOrWait && (
+            {phase === "searching" && !roomLobby && !isCreateOrWait && (
               <>
                 {/* 35mm Dönen Film Makarası Animasyonu */}
                 <div className="relative my-5 w-36 h-36 flex items-center justify-center shrink-0">

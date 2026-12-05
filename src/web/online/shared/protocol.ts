@@ -4,6 +4,7 @@
  * İstemci hiçbir sonucu belirlemez: hamleyi sunucu `src/core` kurallarıyla doğrular, saat sunucunundur.
  */
 import type { GameBoard } from "@/core";
+import { containsProfanity } from "../../identity/shared/handle";
 
 export type OnlineMode = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
 export type QuickQueueMode = OnlineMode | "RANDOM";
@@ -18,7 +19,21 @@ export const DEFAULT_ROOM: RoomSettings = { mode: "CLASSIC", lane: "SEYIRCI", cl
 export const ROOM_CODE_LEN = 6;
 /** Rakip bu kadar süre hiç görünmezse maç hükmen biter. */
 export const DISCONNECT_S = 45;
-export interface PublicRoom { code: string; name: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ageS: number }
+export interface PublicRoom { code: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ageS: number }
+export const ROOM_TITLE_MAX = 24;
+const ROOM_LINK_RE = /(https?:|www\.|\.com|\.net|\.org|\.io|\.tr|t\.me|discord\.gg|insta)/i;
+
+/** İsteğe bağlı oda adı süzgeci: en fazla 24 karakter, URL/reklam ve küfür engelli. */
+export function cleanRoomTitle(raw: unknown): string {
+  const s = String(raw ?? "")
+    .replace(/[^A-Za-z0-9\u00C0-\u024F\u0130\u0131 _.\-&!?']/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, ROOM_TITLE_MAX);
+  if (s.length < 2) return "";
+  if (ROOM_LINK_RE.test(s) || containsProfanity(s)) return "";
+  return s;
+}
 export const SHOT_CLOCK_MS = 12_000;
 /** Ağ gecikmesi payı: bu kadar geç gelen cevap kabul edilir */
 export const CLOCK_GRACE_MS = 800;
@@ -108,9 +123,24 @@ export interface PublicMatch {
   version: number;
 }
 
+export interface PublicRoomLobby {
+  code: string;
+  title?: string;
+  mode: RoomMode;
+  lane: Lane;
+  clock: ClockSeconds;
+  pub: boolean;
+  me: Side;
+  hostName: string;
+  guestName: string;
+  readyX: boolean;
+  readyO: boolean;
+}
+
 export type JoinResponse =
   | { status: "matched"; matchId: string }
-  | { status: "waiting"; roomCode?: string };
+  | { status: "waiting"; roomCode?: string; title?: string }
+  | { status: "lobby"; room: PublicRoomLobby };
 
 export interface MoveResponse {
   ok: boolean;
