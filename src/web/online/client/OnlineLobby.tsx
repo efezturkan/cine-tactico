@@ -360,7 +360,7 @@ export function LobbyPanel({
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 font-mono text-sm uppercase tracking-[0.22em] text-[#E8E6E1] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
+              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 font-mono text-base sm:text-sm uppercase tracking-[0.22em] text-[#E8E6E1] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
               data-testid="online-code-input"
             />
             <button
@@ -409,7 +409,7 @@ export function LobbyPanel({
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={t("ASCII @handle (3-18)", "ASCII @handle (3-18)")}
-                    className="min-w-0 flex-1 h-10 rounded-lg border border-[#D9A441] bg-[#0B0D12] px-3 font-mono text-sm text-[#E8E6E1] focus:outline-none"
+                    className="min-w-0 flex-1 h-10 rounded-lg border border-[#D9A441] bg-[#0B0D12] px-3 font-mono text-base sm:text-sm text-[#E8E6E1] focus:outline-none"
                     data-testid="online-nick"
                   />
                   <button

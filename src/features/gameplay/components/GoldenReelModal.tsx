@@ -284,7 +284,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={isEn ? "Type a film title..." : "Hemen bir film adı yaz..."}
-                className="w-full bg-night border border-white/15 focus:border-gold rounded-xl pl-4 pr-11 py-3 text-sm text-ink placeholder-muted/50 font-semibold outline-none"
+                className="w-full bg-night border border-white/15 focus:border-gold rounded-xl pl-4 pr-11 py-3 text-base sm:text-sm text-ink placeholder-muted/50 font-semibold outline-none"
                 autoComplete="off"
               />
               {query && (

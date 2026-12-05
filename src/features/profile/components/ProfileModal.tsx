@@ -198,7 +198,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   }
                 }}
                 maxLength={24}
-                className="px-2.5 min-h-[44px] bg-[#0F1115] border border-[#D9A441] rounded-lg text-sm font-bold text-[#E8E6E1] text-center focus:outline-none w-[160px]"
+                className="px-2.5 min-h-[44px] bg-[#0F1115] border border-[#D9A441] rounded-lg text-base sm:text-sm font-bold text-[#E8E6E1] text-center focus:outline-none w-[160px]"
                 autoFocus
               />
               <button

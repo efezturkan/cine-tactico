@@ -183,7 +183,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
               spellCheck={false}
               data-testid="quick-identity-input"
               aria-label={isEn ? "Unique handle" : "Benzersiz kullanıcı adı"}
-              className="w-full h-10 rounded-lg border border-white/15 bg-[#0B0D12] pl-7 pr-3 font-mono text-sm text-[#F1EEE7] focus:border-[#D9A441] focus:outline-none"
+              className="w-full h-10 rounded-lg border border-white/15 bg-[#0B0D12] pl-7 pr-3 font-mono text-base sm:text-sm text-[#F1EEE7] focus:border-[#D9A441] focus:outline-none"
             />
           </div>
           <button

@@ -282,7 +282,7 @@ export function AccountClaimCard({
                 value={handleDraft}
                 onChange={(e) => setHandleDraft(e.target.value)}
                 maxLength={18}
-                className="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-xs font-mono text-[#F1EEE7] focus:outline-none"
+                className="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-base sm:text-xs font-mono text-[#F1EEE7] focus:outline-none"
               />
               <button
                 type="button"
@@ -471,7 +471,7 @@ export function AccountClaimCard({
               placeholder={isEn ? "you@example.com" : "ornek@eposta.com"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-white/15 focus:border-[#D9A441] text-xs text-[#F1EEE7] focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-white/15 focus:border-[#D9A441] text-base sm:text-xs text-[#F1EEE7] focus:outline-none"
             />
             <button
               type="submit"
@@ -511,7 +511,7 @@ export function AccountClaimCard({
               placeholder="123456"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-sm font-mono tracking-[0.25em] text-[#F7D98C] focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-base sm:text-sm font-mono tracking-[0.25em] text-[#F7D98C] focus:outline-none"
             />
             <button
               type="submit"
