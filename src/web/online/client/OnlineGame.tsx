@@ -333,12 +333,26 @@ export function OnlineGame(props: Props) {
     onRefreshIdentityRef.current?.();
   }, [matchId, matchWinner, me]);
 
-  // Saat görüntüsü: 250 ms'de bir yeniden çiz
+  // Saat görüntüsü: yalnızca aktif süreli maçta/Altın Makara'da sekme görünürken saniye değiştiğinde güncelle (4Hz -> 1Hz)
+  const lastClockSecRef = useRef<number>(-1);
+  const hasActiveDeadline = Boolean(match?.goldenReel?.active ? match.goldenReel.deadline : match?.deadline);
   useEffect(() => {
-    if (phase !== "playing") return;
-    const t = setInterval(() => setTick((n) => n + 1), 250);
+    if (phase !== "playing" || matchWinner !== null || !hasActiveDeadline) return;
+    const syncClock = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      const m0 = matchRef.current;
+      const dl = m0?.goldenReel?.active ? m0.goldenReel.deadline : m0?.deadline;
+      if (!dl) return;
+      const remSec = Math.max(0, Math.ceil((dl - (Date.now() + skewRef.current)) / 1000));
+      if (remSec !== lastClockSecRef.current) {
+        lastClockSecRef.current = remSec;
+        setTick((n) => n + 1);
+      }
+    };
+    syncClock();
+    const t = setInterval(syncClock, 250);
     return () => clearInterval(t);
-  }, [phase]);
+  }, [phase, matchWinner, hasActiveDeadline]);
   const view = useCallback((s: Side | "NEUTRAL" | "DRAW"): PlayerSymbol | "NEUTRAL" | "DRAW" => (s === "NEUTRAL" || s === "DRAW" ? s : s === me ? "X" : "O"), [me]);
 
   // ── Görünüm: kareler (film nesnesi yerel veritabanından geri kurulur) ──────────────

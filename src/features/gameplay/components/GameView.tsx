@@ -277,6 +277,27 @@ export function GameView(props: GameViewProps) {
   ]);
 
   const isIntro = showClapper;
+  const onCellSelectRef = useRef(onCellSelect);
+  onCellSelectRef.current = onCellSelect;
+  const boardCellsRef = useRef(boardCells);
+  boardCellsRef.current = boardCells;
+  const handleBoardCellClick = useCallback(
+    (index: number) => {
+      if (isIntro) return;
+      if (isReviewMode) {
+        // Review Mode: Dolu karelere dokunulamaz, yalnızca boş kareler seçilir
+        if (!boardCellsRef.current[index]) {
+          setSelectedReviewCellIndex(index);
+        }
+        return;
+      }
+      onCellSelectRef.current(index);
+    },
+    [isIntro, isReviewMode]
+  );
+  const handleOpenCriterionInfo = useCallback((c: Criterion) => {
+    setInfoCrit(c);
+  }, []);
 
   const isPlayerTurn = props.currentTurn === "X";
   const usedActors = useMemo(() => getUsedActors(props.cells), [props.cells]);
@@ -473,19 +494,8 @@ export function GameView(props: GameViewProps) {
             decidedByFotoFinish={props.decidedByFotoFinish}
             currentTurn={props.currentTurn}
             winner={props.winner}
-            onCellClick={
-              isIntro
-                ? () => {}
-                : isReviewMode
-                ? (index) => {
-                    // Review Mode: Dolu karelere dokunulamaz, yalnızca boş kareler seçilir
-                    if (!props.cells[index]) {
-                      setSelectedReviewCellIndex(index);
-                    }
-                  }
-                : props.onCellSelect
-            }
-            onCriterionInfo={!isIntro ? setInfoCrit : undefined}
+            onCellClick={handleBoardCellClick}
+            onCriterionInfo={!isIntro ? handleOpenCriterionInfo : undefined}
             isIntro={isIntro}
             introPhase={isIntro ? introPhase : null}
             shakingCellIndex={props.shakingCellIndex}

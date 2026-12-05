@@ -32,7 +32,7 @@ export function WebPage({
   return (
     <div className="relative w-full h-app overflow-y-auto overscroll-contain bg-[#0B0D12] text-[#E8E6E1] flex flex-col font-sans" data-testid="web-page">
       {desktopNav}
-      <header className="lg:hidden shrink-0 border-b border-white/10 bg-[#0B0D12]/90 backdrop-blur sticky top-0 z-30">
+      <header className="lg:hidden shrink-0 border-b border-white/10 bg-[#0B0D12]/95 sticky top-0 z-30">
         <div className="max-w-[430px] mx-auto h-14 px-3 flex items-center gap-2">
           <button
             type="button"

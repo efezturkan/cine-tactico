@@ -66,10 +66,10 @@ const FORBIDDEN: [string, RegExp][] = [
   ["VIP / jokerler", /\bisPro\b|powerups|streakProtected/i],
   ["'yakında' ya da 'coming soon' ibaresi", /coming soon|yakında/i],
   ["eski marka (CINE·XOX / cinexox / cinetactico)", /cine[·\-.\s]?xox|cinetactico|cine-tactico/i],
-  ["web misafir çevrimiçi API", /\/api\/online|room-create|rooms-list|room-join/i],
+  ["web misafir çevrimiçi API", /\/api\/online|\/api\/identity|room-create|rooms-list|room-join|cc_sid/i],
   ["Neon veritabanı sürücüsü", /@neondatabase|neondatabase/i],
   ["Redis / Upstash izi", /\bupstash\b|\bredis\b/i],
-  ["web kabuk / masaüstü / online CTA", /web-footer|mobile-online-btn|Play online, no sign-in|Online oyna, giriş yok|Get the iOS app|crosscut-xover-9f3c|DesktopHome|OnlineGame|OnlineLobby|WebPlayHub|WebTopNav|crosscut_guest_pid|crosscut_active_match/i],
+  ["web kabuk / masaüstü / online CTA", /web-footer|mobile-online-btn|Play online, no sign-in|Online oyna, giriş yok|Get the iOS app|crosscut-xover-9f3c|DesktopHome|OnlineGame|OnlineLobby|WebPlayHub|WebTopNav|QuickIdentityCard|AccountClaimCard|handle_canonical|crosscut_guest_pid|crosscut_active_match/i],
   ["harici App Store Smart App Banner / web footer bağlantısı", /apple-itunes-app|apps\.apple\.com\/app\/id6840294898/i],
 ];
 

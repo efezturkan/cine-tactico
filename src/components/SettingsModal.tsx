@@ -336,7 +336,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
             <div className="flex items-center gap-2 mb-1">
               <Info className="w-3.5 h-3.5 text-[#8A8F9A]" />
-              <span className="text-[11px] font-bold text-[#E8E6E1]">Crosscut v1.0.0 (35MM)</span>
+              <span className="text-[11px] font-bold text-[#E8E6E1]">Crosscut v1.0.1 (35MM)</span>
             </div>
             <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
               {locale === "tr"

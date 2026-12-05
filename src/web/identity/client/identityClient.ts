@@ -36,7 +36,12 @@ function randomNonce(): string {
   }
 }
 
+const FETCH_TIMEOUT_MS = 9000;
+
 async function apiFetch(query: string, init: RequestInit = {}): Promise<Response> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    throw new Error("OFFLINE");
+  }
   const headers = new Headers(init.headers);
   const native = isNativeApp();
   if (native) {
@@ -44,16 +49,28 @@ async function apiFetch(query: string, init: RequestInit = {}): Promise<Response
     const token = await getSessionToken();
     if (token) headers.set("authorization", `Bearer ${token}`);
   }
-  const res = await fetch(`${apiBase()}${query}`, {
-    ...init,
-    headers,
-    credentials: native ? "omit" : "same-origin",
-    cache: "no-store",
-  });
-  if (native && res.status === 401) {
-    await clearSessionToken();
+  const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS) : null;
+  try {
+    const res = await fetch(`${apiBase()}${query}`, {
+      ...init,
+      headers,
+      signal: init.signal ?? ac?.signal,
+      credentials: native ? "omit" : "same-origin",
+      cache: "no-store",
+    });
+    if (native && res.status === 401) {
+      await clearSessionToken();
+    }
+    return res;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("NETWORK_TIMEOUT");
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return res;
 }
 
 async function parseErr(res: Response): Promise<never> {
@@ -241,7 +258,7 @@ export async function deleteIdentityAccount(): Promise<RevokeOrDeleteResponse> {
     headers: { "content-type": "application/json" },
     body: "{}",
   });
-  await clearSessionToken();
   if (!res.ok) await parseErr(res);
+  await clearSessionToken();
   return (await res.json()) as RevokeOrDeleteResponse;
 }

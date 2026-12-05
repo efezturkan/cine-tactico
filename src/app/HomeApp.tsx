@@ -275,11 +275,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   }, []);
 
   const refreshIdentity = useCallback(async () => {
-    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") {
-      if (!isNativeApp()) return;
-      const tok = await getSessionToken();
-      if (!tok) return;
-    }
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
     try {
       const res = await getMe();
       if (res.authenticated) syncIdentityToProfile(res.player);
@@ -290,10 +286,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   }, [syncIdentityToProfile]);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
     void refreshIdentity();
   }, [refreshIdentity]);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
     if (!identityPlayer || !identityPlayer.accountTier || identityPlayer.legacyImportedAt || !profileHydrated || legacySyncTriedRef.current) return;
     if (profile.wins <= 0 && profile.totalMatches <= 0 && profile.dailyStreak <= 0) return;
     legacySyncTriedRef.current = true;
@@ -779,7 +777,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         playerTag: p.playerTag || updated.playerTag,
       };
     });
-    if (identityPlayer) {
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "web" && identityPlayer) {
       if (updated.avatarId !== undefined || updated.favoriteDirector !== undefined) {
         void updateIdentityProfile({
           ...(updated.avatarId !== undefined ? { avatarId: updated.avatarId } : {}),
@@ -1453,42 +1451,44 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             isMuted={muted}
             onToggleMute={handleToggleMute}
             initialTab={profileInitialTab}
-            effectiveWinsOverride={identityPlayer ? effectiveWins(identityPlayer) : undefined}
+            effectiveWinsOverride={process.env.NEXT_PUBLIC_APP_TARGET === "web" && identityPlayer ? effectiveWins(identityPlayer) : undefined}
             webIdentitySlot={
-              <AccountClaimCard
-                isEn={locale === "en"}
-                player={identityPlayer}
-                localMatches={profile.totalMatches}
-                onPlayerLinked={(p, claimMode) => {
-                  if (claimMode === "switched") {
+              process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
+                <AccountClaimCard
+                  isEn={locale === "en"}
+                  player={identityPlayer}
+                  localMatches={profile.totalMatches}
+                  onPlayerLinked={(p, claimMode) => {
+                    if (claimMode === "switched") {
+                      setProfile((prev) => ({
+                        ...prev,
+                        username: p.handle,
+                        guestName: p.handle,
+                        playerTag: p.publicCode,
+                        avatarId: p.avatarId || prev.avatarId,
+                        favoriteDirector: p.favoriteDirector || prev.favoriteDirector,
+                        totalMatches: p.careerMatches + p.legacyMatchesClaimed,
+                        wins: p.careerWins + p.legacyWinsClaimed,
+                        losses: Math.max(0, (p.careerMatches + p.legacyMatchesClaimed) - (p.careerWins + p.legacyWinsClaimed)),
+                        dailyStreak: p.dailyStreak || 0,
+                        lastStreakDateUtc: p.lastStreakDateUtc || undefined,
+                        lastFiveMatches: [],
+                      }));
+                    } else {
+                      syncIdentityToProfile(p);
+                    }
+                    setIdentityPlayer(p);
+                  }}
+                  onSignedOut={() => {
+                    setIdentityPlayer(null);
                     setProfile((prev) => ({
                       ...prev,
-                      username: p.handle,
-                      guestName: p.handle,
-                      playerTag: p.publicCode,
-                      avatarId: p.avatarId || prev.avatarId,
-                      favoriteDirector: p.favoriteDirector || prev.favoriteDirector,
-                      totalMatches: p.careerMatches + p.legacyMatchesClaimed,
-                      wins: p.careerWins + p.legacyWinsClaimed,
-                      losses: Math.max(0, (p.careerMatches + p.legacyMatchesClaimed) - (p.careerWins + p.legacyWinsClaimed)),
-                      dailyStreak: p.dailyStreak || 0,
-                      lastStreakDateUtc: p.lastStreakDateUtc || undefined,
-                      lastFiveMatches: [],
+                      username: prev.guestName || (locale === "en" ? "Cinephile" : "Sinefil"),
                     }));
-                  } else {
-                    syncIdentityToProfile(p);
-                  }
-                  setIdentityPlayer(p);
-                }}
-                onSignedOut={() => {
-                  setIdentityPlayer(null);
-                  setProfile((prev) => ({
-                    ...prev,
-                    username: prev.guestName || (locale === "en" ? "Cinephile" : "Sinefil"),
-                  }));
-                }}
-                onAccountDeleted={wipeAllLocalData}
-              />
+                  }}
+                  onAccountDeleted={wipeAllLocalData}
+                />
+              ) : undefined
             }
           />
         </main>

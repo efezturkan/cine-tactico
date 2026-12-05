@@ -60,7 +60,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       style={{
         background: "rgba(11, 13, 18, 0.96)",
         borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-        backdropFilter: "blur(12px)",
         paddingTop: "0.45rem",
         paddingBottom: "max(0.55rem, env(safe-area-inset-bottom))",
       }}

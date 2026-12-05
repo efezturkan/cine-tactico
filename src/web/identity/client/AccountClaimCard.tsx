@@ -240,6 +240,7 @@ export function AccountClaimCard({
             {isEn ? "Cancel" : "Vazgeç"}
           </button>
         </div>
+        {errMsg && <p className="text-[11px] text-[#E5484D] mt-2">{errMsg}</p>}
       </div>
     );
   }
@@ -293,6 +294,8 @@ export function AccountClaimCard({
                     } else {
                       setHandleMsg({ ok: false, text: isEn ? "Could not update" : "Güncellenemedi" });
                     }
+                  } catch (err) {
+                    setHandleMsg({ ok: false, text: mapOtpError(err, isEn) });
                   } finally {
                     setBusy(false);
                   }
@@ -360,9 +363,12 @@ export function AccountClaimCard({
                   data-testid="claim-delete-confirm-btn"
                   onClick={async () => {
                     setBusy(true);
+                    setErrMsg(null);
                     try {
                       await deleteIdentityAccount();
                       await onAccountDeleted();
+                    } catch (err) {
+                      setErrMsg(mapOtpError(err, isEn));
                     } finally {
                       setBusy(false);
                     }
@@ -401,7 +407,7 @@ export function AccountClaimCard({
             type="button"
             data-testid="claim-open-email-btn"
             onClick={() => setStep("email")}
-            className="min-h-[36px] px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center gap-1 shrink-0"
+            className="min-h-[44px] px-3.5 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center gap-1 shrink-0"
           >
             <span>{isEn ? "Claim" : "Sahiplen"}</span>
             <ArrowRight className="w-3.5 h-3.5" />

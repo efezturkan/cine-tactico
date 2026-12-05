@@ -95,7 +95,7 @@ export class AudioService {
       }
     }
 
-    if (this.context && this.context.state === "suspended") {
+    if (this.context && this.context.state !== "running" && this.context.state !== "closed") {
       this.context.resume().catch(() => {});
     }
     this.scheduleIdleSuspend();
@@ -126,10 +126,22 @@ export class AudioService {
     }
   }
 
-  private registerOscillator(osc: OscillatorNode): void {
+  private registerOscillator(osc: OscillatorNode, gain?: GainNode): void {
     this.activeOscillators.push(osc);
     const cleanup = () => {
       this.activeOscillators = this.activeOscillators.filter((o) => o !== osc);
+      try {
+        osc.disconnect();
+      } catch {
+        // Zaten bağlantısı kesilmiş
+      }
+      if (gain) {
+        try {
+          gain.disconnect();
+        } catch {
+          // Zaten bağlantısı kesilmiş
+        }
+      }
     };
     osc.addEventListener("ended", cleanup, { once: true });
   }
@@ -187,7 +199,7 @@ export class AudioService {
     osc.connect(gain);
     gain.connect(this.out());
 
-    this.registerOscillator(osc);
+    this.registerOscillator(osc, gain);
     osc.start();
     osc.stop(this.context.currentTime + 0.05);
   }
@@ -211,7 +223,7 @@ export class AudioService {
     woodGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     woodOsc.connect(woodGain);
     woodGain.connect(this.out());
-    this.registerOscillator(woodOsc);
+    this.registerOscillator(woodOsc, woodGain);
     woodOsc.start(now);
     woodOsc.stop(now + 0.055);
 
@@ -225,7 +237,7 @@ export class AudioService {
     snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
     snapOsc.connect(snapGain);
     snapGain.connect(this.out());
-    this.registerOscillator(snapOsc);
+    this.registerOscillator(snapOsc, snapGain);
     snapOsc.start(now);
     snapOsc.stop(now + 0.02);
   }
@@ -249,7 +261,7 @@ export class AudioService {
     bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
     bodyOsc.connect(bodyGain);
     bodyGain.connect(this.out());
-    this.registerOscillator(bodyOsc);
+    this.registerOscillator(bodyOsc, bodyGain);
     bodyOsc.start(now);
     bodyOsc.stop(now + 0.065);
 
@@ -263,7 +275,7 @@ export class AudioService {
     clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
     clickOsc.connect(clickGain);
     clickGain.connect(this.out());
-    this.registerOscillator(clickOsc);
+    this.registerOscillator(clickOsc, clickGain);
     clickOsc.start(now);
     clickOsc.stop(now + 0.022);
   }
@@ -290,7 +302,7 @@ export class AudioService {
       osc.connect(gain);
       gain.connect(this.out());
 
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(now + idx * 0.04);
       osc.stop(now + idx * 0.04 + 0.2);
     });
@@ -320,7 +332,7 @@ export class AudioService {
     osc.connect(gain);
     gain.connect(this.out());
 
-    this.registerOscillator(osc);
+    this.registerOscillator(osc, gain);
     osc.start(now);
     osc.stop(now + 0.25);
   }
@@ -346,7 +358,7 @@ export class AudioService {
       osc.connect(gain);
       gain.connect(this.out());
 
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(now + idx * 0.05);
       osc.stop(now + idx * 0.05 + 0.22);
     });
@@ -372,7 +384,7 @@ export class AudioService {
     osc.connect(gain);
     gain.connect(this.out());
 
-    this.registerOscillator(osc);
+    this.registerOscillator(osc, gain);
     osc.start(now);
     osc.stop(now + 0.2);
   }
@@ -395,7 +407,7 @@ export class AudioService {
     osc.connect(gain);
     gain.connect(this.out());
 
-    this.registerOscillator(osc);
+    this.registerOscillator(osc, gain);
     osc.start(now);
     osc.stop(now + 0.04);
   }
@@ -420,7 +432,7 @@ export class AudioService {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
       osc.connect(gain);
       gain.connect(this.out());
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(t);
       osc.stop(t + 0.095);
     });
@@ -436,7 +448,7 @@ export class AudioService {
     woodGain.gain.exponentialRampToValueAtTime(0.001, hitTime + 0.055);
     woodOsc.connect(woodGain);
     woodGain.connect(this.out());
-    this.registerOscillator(woodOsc);
+    this.registerOscillator(woodOsc, woodGain);
     woodOsc.start(hitTime);
     woodOsc.stop(hitTime + 0.06);
 
@@ -449,7 +461,7 @@ export class AudioService {
     snapGain.gain.exponentialRampToValueAtTime(0.001, hitTime + 0.02);
     snapOsc.connect(snapGain);
     snapGain.connect(this.out());
-    this.registerOscillator(snapOsc);
+    this.registerOscillator(snapOsc, snapGain);
     snapOsc.start(hitTime);
     snapOsc.stop(hitTime + 0.025);
 
@@ -464,7 +476,7 @@ export class AudioService {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
       osc.connect(gain);
       gain.connect(this.out());
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(t);
       osc.stop(t + 0.56);
     });
@@ -490,7 +502,7 @@ export class AudioService {
       clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
       clickOsc.connect(clickGain);
       clickGain.connect(this.out());
-      this.registerOscillator(clickOsc);
+      this.registerOscillator(clickOsc, clickGain);
       clickOsc.start(t);
       clickOsc.stop(t + 0.025);
     });
@@ -505,7 +517,7 @@ export class AudioService {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
       osc.connect(gain);
       gain.connect(this.out());
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(t);
       osc.stop(t + 0.4);
     });
@@ -529,7 +541,7 @@ export class AudioService {
     spoolGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
     spoolOsc.connect(spoolGain);
     spoolGain.connect(this.out());
-    this.registerOscillator(spoolOsc);
+    this.registerOscillator(spoolOsc, spoolGain);
     spoolOsc.start(now);
     spoolOsc.stop(now + 0.25);
 
@@ -544,7 +556,7 @@ export class AudioService {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.connect(gain);
       gain.connect(this.out());
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(t);
       osc.stop(t + 0.23);
     });
@@ -577,7 +589,7 @@ export class AudioService {
       osc.connect(gain);
       gain.connect(this.out());
 
-      this.registerOscillator(osc);
+      this.registerOscillator(osc, gain);
       osc.start(start);
       osc.stop(start + dur + 0.02);
     });

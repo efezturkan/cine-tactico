@@ -66,15 +66,15 @@ if (capConfig.includes('appId: "com.crosscutgame.app"') && gradleConfig.includes
   fail("capacitor.config.ts ve android/app/build.gradle uygulama kimliği (com.crosscutgame.app) uyuşmuyor!");
 }
 
-// 1.0.1 paket: izleme yok, PrivacyInfo yalnızca isteğe bağlı hesap kimliği (AppFunctionality) beyan eder; online oyun katmanı yok
+// 1.0.1 çevrimdışı sürüm: veri toplama veya izleme yok ("Data Not Collected" + Tracking=false)
 const privacyXml = fs.readFileSync(path.join(ROOT, "ios/App/App/PrivacyInfo.xcprivacy"), "utf8");
 if (
-  /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(privacyXml) &&
-  !/<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/.test(privacyXml)
+  /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\s*\/>/.test(privacyXml) &&
+  /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(privacyXml)
 ) {
-  pass("PrivacyInfo.xcprivacy: takip/izleme yok (Tracking=false)");
+  pass("PrivacyInfo.xcprivacy: veri toplama yok (Data Not Collected) ve takip yok (Tracking=false)");
 } else {
-  fail("PrivacyInfo.xcprivacy içinde izleme/tracking açık görünüyor");
+  fail("PrivacyInfo.xcprivacy içinde NSPrivacyCollectedDataTypes boş <array/> değil veya NSPrivacyTracking <false/> değil");
 }
 for (const rel of ["src/backend", "src/config/flags.ts", "src/features/multiplayer/online.ts"]) {
   if (fs.existsSync(path.join(ROOT, rel))) fail(`Çevrimdışı sürümde bulunmaması gereken yol var: ${rel}`);

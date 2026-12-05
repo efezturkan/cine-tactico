@@ -53,7 +53,7 @@ function WebTopNavImpl({
   };
 
   return (
-    <header className="hidden lg:block shrink-0 border-b border-white/10 bg-[#0B0D12]/90 backdrop-blur sticky top-0 z-30 w-full">
+    <header className="hidden lg:block shrink-0 border-b border-white/10 bg-[#0B0D12]/95 sticky top-0 z-30 w-full">
       <div className="max-w-[1160px] mx-auto h-14 px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-6 min-w-0">
           <button

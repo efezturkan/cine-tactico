@@ -69,7 +69,7 @@ const CellMoviePoster: React.FC<{
   );
 };
 
-export const XoxBoard: React.FC<XoxBoardProps> = ({
+export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
   board,
   cells,
   winningLine,
@@ -508,4 +508,5 @@ export const XoxBoard: React.FC<XoxBoardProps> = ({
       </div>
     </div>
   );
-};
+});
+XoxBoard.displayName = "XoxBoard";

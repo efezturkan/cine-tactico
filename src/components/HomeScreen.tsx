@@ -66,35 +66,7 @@ interface HomeScreenProps {
   onToggleMute?: () => void;
 }
 
-// 35mm film edge perforations
-const SprocketStrip = () => (
-  <div className="flex flex-col items-center gap-[8px] py-2 h-full overflow-hidden select-none pointer-events-none">
-    {Array.from({ length: 55 }).map((_, i) => (
-      <React.Fragment key={i}>
-        <div
-          style={{
-            width: 7,
-            height: 5,
-            background: "#050608",
-            borderRadius: 2,
-            border: "1px solid #252932",
-            boxShadow: "inset 0 1px 2px rgba(0,0,0,0.9)",
-            flexShrink: 0,
-          }}
-        />
-        {i % 9 === 4 && (
-          <span
-            aria-hidden="true"
-            className="text-[5px] font-mono font-bold text-[#D9A441]/55 tracking-tighter uppercase -rotate-90 py-1 select-none shrink-0"
-            style={{ transformOrigin: "center center" }}
-          >
-            35MM
-          </span>
-        )}
-      </React.Fragment>
-    ))}
-  </div>
-);
+// 35mm film kenar delikleri artık globals.css (.film-sprockets-left / .film-sprockets-right) ile GPU dostu CSS deseni olarak çizilir.
 
 function formatUtcResetCountdown(nowMs: number): string {
   const d = new Date(nowMs);
@@ -282,25 +254,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     >
       {/* ── 35mm Sprocket Borders ─── */}
       <div
-        className="absolute left-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0"
+        className="absolute left-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-left"
         style={{
           width: 13,
-          background: "linear-gradient(90deg, #06080B 0%, #0C0F15 100%)",
+          backgroundColor: "#080A0E",
           borderRight: "1px solid #1C2028",
         }}
-      >
-        <SprocketStrip />
-      </div>
+      />
       <div
-        className="absolute right-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0"
+        className="absolute right-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-right"
         style={{
           width: 13,
-          background: "linear-gradient(270deg, #06080B 0%, #0C0F15 100%)",
+          backgroundColor: "#080A0E",
           borderLeft: "1px solid #1C2028",
         }}
-      >
-        <SprocketStrip />
-      </div>
+      />
 
       {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 

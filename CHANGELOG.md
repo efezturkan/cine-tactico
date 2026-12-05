@@ -47,6 +47,17 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 - Mağaza metni değişikliği (ASC > 1.0 sürümü > her iki dil): Açıklamadaki katalog satırı "850+ films." / "850'den fazla film." (`APP_STORE_SUBMISSION.md` bölüm C, işlendi). Ekran görüntüleri 6 EN + 6 TR (`1320×2868` + `1206×2622`) olarak `docs/release/store` altında yenilendi.
 - Gönderim: `MARKETING_VERSION 1.0.0`, `CURRENT_PROJECT_VERSION 4` (`package.json` ve `project.pbxproj` yükseltildi). App Review Notes (`3.437/4.000` kr.), canlı `/privacy` (`CA92.1`, 12 portre) ve `/support` Build 2'ye göre güncellendi.
 
-## [1.0.1] — planlandı: online eşleşme (eski adı 1.1.0)
-- Mağaza notu taslağı: EN `Play friends online with a room code.` / TR `Oda koduyla arkadaşlarınla çevrimiçi oyna.`
-- Yayın öncesi zorunlu: App Privacy, yaş derecelendirmesi, inceleme notları (oda kodu/test yolu), `/privacy` metni ve mağaza metnindeki "hesap yok, tamamen çevrimdışı" ifadeleri güncellenir.
+## [1.0.1] — Hazır (Build 6, `feat/v1.0.1-polish`, iOS çevrimdışı güncelleme)
+### Eklendi & İyileştirildi
+- **KESTİK! / CUT! Projektör Oto-Fokus Bitişi:** 3'lü galibiyet hattı ve Berabere / Foto Finiş için GPU dostu anamorfik ışık, odak halkası, obtüratör flaşı ve 35mm sinematik ses/haptic senkronu.
+- **Günlük Arşivi (#1..#30), İstatistikler, Kült Skoru & Kriter Bilgi Kartı:** Web'deki çevrimdışı modlar ve analiz panelleri iOS ile tam eşitlendi (`Data Not Collected` korunur).
+- **Kalıcı Oyuncu Etiketi Kopyalama & Tasarım Cilaları:** `#CC-XXXXXX` kodu Sinefil Kartı'nda düzenlenebilir addan ayrılıp kopyalanabilir hâle getirildi; oyun saati/tahta eksen piksel simetrisi (320–430 px) doğrulandı; `HowToPlayModal` projektör huzmesi sızmasına karşı `z-[70]` koyu zeminle ayrıldı.
+- **Pil, Ses & Hız Sertleştirmesi:** iOS WKWebView çağrı/Siri sonrası `"interrupted"` `AudioContext` kalıcı ses kesilmesi onarıldı, `ended` düğümleri `disconnect()` edildi, %96 opak gezinme çubuğundaki gereksiz GPU `backdrop-blur` ve `HomeScreen` 110+ DOM sprocket düğümleri CSS deseniyle değiştirildi, `XoxBoard` `React.memo` ile 1 Hz tahta yeniden çizimi durduruldu.
+- **Web Kimlik Güvenilirliği (`NEXT_PUBLIC_APP_TARGET=web`):** Şifresiz E-posta 6 haneli OTP + `@handle` sahipliği, 9 sn `AbortController` zaman aşımı, çevrimdışı koruma ve 44 px HIG butonları.
+
+### Mağaza (What's New)
+- EN: `New CUT! projector finish and 35mm sound cues. Daily Archive (#1-#30), Stats, Cult Score, and Criterion Info Cards unlocked. Improved iPhone audio resume, cooler battery performance, and crisp board alignment.`
+- TR: `Yeni KESTİK! projektör bitişi ve 35mm ses efektleri. Günlük Arşivi (#1-#30), İstatistikler, Kült Skoru ve Kriter Bilgi Kartları açıldı. iPhone ses toparlaması, pil/ısınma optimizasyonu ve milimetrik tahta hizalaması iyileştirildi.`
+
+## [1.1.0] — Planlanan: Çevrimiçi Eşleşme & Çoklu Cihaz Bulut Hesabı
+- Oda koduyla çevrimiçi eşleşme, Sign in with Apple (`.p8` `/auth/revoke` uyumuyla) ve özel domainli E-posta OTP (App Privacy & inceleme notları bu sürümde güncellenir).

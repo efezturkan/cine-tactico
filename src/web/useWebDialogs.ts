@@ -100,10 +100,21 @@ export function useWebDialogs(enabled: boolean): void {
       openCount = count;
     };
 
-    const mo = new MutationObserver(sync);
+    let pendingRaf: number | null = null;
+    const scheduleSync = (records?: MutationRecord[]) => {
+      if (records && !records.some((r) => r.addedNodes.length > 0 || r.removedNodes.length > 0)) return;
+      if (pendingRaf !== null) return;
+      pendingRaf = requestAnimationFrame(() => {
+        pendingRaf = null;
+        sync();
+      });
+    };
+
+    const mo = new MutationObserver(scheduleSync);
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("keydown", onKey);
     return () => {
+      if (pendingRaf !== null) cancelAnimationFrame(pendingRaf);
       mo.disconnect();
       window.removeEventListener("keydown", onKey);
     };

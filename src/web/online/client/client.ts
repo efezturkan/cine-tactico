@@ -3,27 +3,43 @@ import type { JoinResponse, MoveResponse, PublicMatch, PublicRoom, QuickQueueMod
 import { ensureSession } from "../../identity/client/identityClient";
 
 const API_BASE = "";
+const ONLINE_TIMEOUT_MS = 9000;
 
 async function call<T>(op: string, init?: { body?: Record<string, unknown>; query?: Record<string, string> }): Promise<T> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    throw new Error("OFFLINE");
+  }
   const q = new URLSearchParams({ op, ...(init?.query ?? {}) });
   const headers: Record<string, string> = {};
   if (init?.body) headers["content-type"] = "application/json";
-  const res = await fetch(`${API_BASE}/api/online?${q.toString()}`, {
-    method: init?.body ? "POST" : "GET",
-    credentials: "same-origin",
-    headers: Object.keys(headers).length ? headers : undefined,
-    body: init?.body ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    let code = String(res.status);
-    try {
-      const j = (await res.json()) as { error?: string };
-      if (j.error) code = j.error === "server" && res.status === 503 ? "busy" : j.error;
-    } catch { /* gövde yok */ }
-    throw new Error(code);
+  const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), ONLINE_TIMEOUT_MS) : null;
+  try {
+    const res = await fetch(`${API_BASE}/api/online?${q.toString()}`, {
+      method: init?.body ? "POST" : "GET",
+      credentials: "same-origin",
+      headers: Object.keys(headers).length ? headers : undefined,
+      body: init?.body ? JSON.stringify(init.body) : undefined,
+      signal: ac?.signal,
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let code = String(res.status);
+      try {
+        const j = (await res.json()) as { error?: string };
+        if (j.error) code = j.error === "server" && res.status === 503 ? "busy" : j.error;
+      } catch { /* gövde yok */ }
+      throw new Error(code);
+    }
+    return (await res.json()) as T;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("NETWORK_TIMEOUT");
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return (await res.json()) as T;
 }
 
 export const online = {
