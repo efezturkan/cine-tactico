@@ -56,8 +56,8 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 - **Web Kimlik Güvenilirliği (`NEXT_PUBLIC_APP_TARGET=web`):** Şifresiz E-posta 6 haneli OTP + `@handle` sahipliği, 9 sn `AbortController` zaman aşımı, çevrimdışı koruma ve 44 px HIG butonları.
 
 ### Mağaza (What's New)
-- EN: `New CUT! projector finish and 35mm sound cues. Daily Archive (#1-#30), Stats, Cult Score, and Criterion Info Cards unlocked. Improved iPhone audio resume, cooler battery performance, and crisp board alignment.`
-- TR: `Yeni KESTİK! projektör bitişi ve 35mm ses efektleri. Günlük Arşivi (#1-#30), İstatistikler, Kült Skoru ve Kriter Bilgi Kartları açıldı. iPhone ses toparlaması, pil/ısınma optimizasyonu ve milimetrik tahta hizalaması iyileştirildi.`
+- EN: `New CUT! projector finish and 35mm sound cues. Daily Archive, Stats, Cult Score, and Criterion Info Cards unlocked. Improved iPhone audio resume, cooler battery performance, and crisp board alignment.`
+- TR: `Yeni KESTİK! projektör bitişi ve 35mm ses efektleri. Geçmiş Günün Kadrajı Arşivi, İstatistikler, Kült Skoru ve Kriter Bilgi Kartları açıldı. iPhone ses toparlaması, pil/ısınma optimizasyonu ve milimetrik tahta hizalaması iyileştirildi.`
 
 ## [1.1.0] — Planlanan: Çevrimiçi Eşleşme & Çoklu Cihaz Bulut Hesabı
 - Oda koduyla çevrimiçi eşleşme, Sign in with Apple (`.p8` `/auth/revoke` uyumuyla) ve özel domainli E-posta OTP (App Privacy & inceleme notları bu sürümde güncellenir).
