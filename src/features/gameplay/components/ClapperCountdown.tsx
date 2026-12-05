@@ -194,7 +194,7 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
         {modeBadge && (
           <div
             data-testid="clapper-mode-banner"
-            className="pointer-events-none absolute top-[max(4.25rem,calc(env(safe-area-inset-top)+3.6rem))] left-4 right-4 mx-auto max-w-sm rounded-2xl border border-[#D9A441]/45 bg-[#14171D]/95 px-4 py-2.5 text-center shadow-2xl"
+            className="pointer-events-none absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-4 right-4 mx-auto max-w-sm rounded-2xl border border-[#D9A441]/45 bg-[#14171D]/95 px-4 py-2 text-center shadow-2xl"
           >
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider text-[#D9A441] bg-[#D9A441]/15 border border-[#D9A441]/30">
               {modeBadge}
