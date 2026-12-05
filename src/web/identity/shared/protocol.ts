@@ -36,8 +36,8 @@ export function effectiveMatches(p: Pick<IdentityPlayer, "careerMatches" | "lega
 }
 
 export type MeResponse =
-  | { authenticated: false }
-  | { authenticated: true; player: IdentityPlayer };
+  | { authenticated: false; emailOtpEnabled?: boolean }
+  | { authenticated: true; player: IdentityPlayer; emailOtpEnabled?: boolean };
 
 export interface SessionResponse {
   authenticated: true;

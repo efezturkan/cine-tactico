@@ -376,7 +376,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       </button>
 
-      {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (onOpenDailyArchive || onOpenWebStats) && (
+      {(onOpenDailyArchive || onOpenWebStats) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
           {onOpenDailyArchive && (
             <button

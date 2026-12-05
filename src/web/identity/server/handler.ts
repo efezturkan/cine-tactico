@@ -175,15 +175,22 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
 
   // ── 1. GET ?op=me (0 DB yazma, 0 Redis komutu; çerez yoksa 0 DB sorgusu) ──────
   if (op === "me") {
+    const envMap = deps.env ?? (process.env as Record<string, string | undefined>);
+    const emailOtpEnabled = Boolean(
+      deps.sendEmail ||
+        envMap.RESEND_API_KEY?.trim() ||
+        envMap.BREVO_API_KEY?.trim() ||
+        (envMap.REVIEW_TEST_EMAIL?.trim() && envMap.REVIEW_TEST_OTP?.trim())
+    );
     const v = await verifySessionToken(rawToken, deps.secret, now);
     if (!v.valid) {
       const clear = v.reason !== "missing" && !bearerToken ? [buildClearCookie(secure)] : [];
-      return json({ authenticated: false }, 200, clear, corsOrigin);
+      return json({ authenticated: false, emailOtpEnabled }, 200, clear, corsOrigin);
     }
     try {
       const rec = await deps.db.getPlayerById(v.payload.pid);
       if (!rec || rec.deletedAt !== null || rec.tokenVersion !== v.payload.tv) {
-        return json({ authenticated: false, error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+        return json({ authenticated: false, emailOtpEnabled, error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
       }
       const cookies: string[] = [];
       let refreshedToken: string | undefined;
@@ -200,6 +207,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         {
           authenticated: true,
           player: rec.player,
+          emailOtpEnabled,
           ...(isNativeClient && refreshedToken ? { sessionToken: refreshedToken } : {}),
         },
         200,

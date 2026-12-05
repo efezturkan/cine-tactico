@@ -922,6 +922,25 @@ async function main() {
         rvJson.created === true,
       "App Review test hesabı harici e-posta atmadan sabit 6 haneli OTP ile doğrulanır"
     );
+
+    const meNoEmail = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), {
+      db: dbR,
+      store: stR,
+      secret: SECRET,
+      env: {},
+    });
+    const meWithResend = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), {
+      db: dbR,
+      store: stR,
+      secret: SECRET,
+      env: { RESEND_API_KEY: "re_test_key" },
+    });
+    const meNoJson = (await meNoEmail.json()) as { emailOtpEnabled?: boolean };
+    const meYesJson = (await meWithResend.json()) as { emailOtpEnabled?: boolean };
+    assert(
+      meNoJson.emailOtpEnabled === false && meYesJson.emailOtpEnabled === true,
+      "GET ?op=me emailOtpEnabled bayrağını env durumuna göre doğru döner"
+    );
   }
 
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);

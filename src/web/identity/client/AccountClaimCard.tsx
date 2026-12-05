@@ -9,6 +9,7 @@ import {
   checkHandle,
   confirmAccountSwitch,
   deleteIdentityAccount,
+  ensureSession,
   revokeIdentitySession,
   setHandle,
   signInWithAppleNative,
@@ -20,6 +21,7 @@ interface AccountClaimCardProps {
   isEn: boolean;
   player: IdentityPlayer | null;
   localMatches: number;
+  emailOtpEnabled?: boolean;
   onPlayerLinked: (p: IdentityPlayer, mode: "linked" | "signed_in" | "switched") => void;
   onSignedOut: () => void;
   onAccountDeleted: () => Promise<void>;
@@ -52,6 +54,7 @@ export function AccountClaimCard({
   isEn,
   player,
   localMatches,
+  emailOtpEnabled = false,
   onPlayerLinked,
   onSignedOut,
   onAccountDeleted,
@@ -245,8 +248,8 @@ export function AccountClaimCard({
     );
   }
 
-  // Sahiplenilmiş Hesap Görünümü
-  if (isVerified && player) {
+  // Sahiplenilmiş Hesap (veya E-posta OTP kapalıyken aktif Neon misafir kimliği) Görünümü
+  if ((isVerified || !emailOtpEnabled) && player) {
     return (
       <div
         data-testid="claimed-identity-card"
@@ -405,12 +408,28 @@ export function AccountClaimCard({
         {step === "idle" && !native && (
           <button
             type="button"
+            disabled={busy}
             data-testid="claim-open-email-btn"
-            onClick={() => setStep("email")}
+            onClick={async () => {
+              if (emailOtpEnabled) {
+                setStep("email");
+                return;
+              }
+              setBusy(true);
+              setErrMsg(null);
+              try {
+                const res = await ensureSession();
+                onPlayerLinked(res.player, "linked");
+              } catch (err) {
+                setErrMsg(mapOtpError(err, isEn));
+              } finally {
+                setBusy(false);
+              }
+            }}
             className="min-h-[44px] px-3.5 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center gap-1 shrink-0"
           >
-            <span>{isEn ? "Claim" : "Sahiplen"}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>{busy ? "..." : isEn ? "Claim" : "Sahiplen"}</span>
+            {!busy && <ArrowRight className="w-3.5 h-3.5" />}
           </button>
         )}
       </div>

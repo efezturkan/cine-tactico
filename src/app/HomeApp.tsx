@@ -261,6 +261,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // Kayıtlı profil okunmadan varsayılan profil diske yazılmaz (ilk render'da kayıtlı veriyi ezmesin)
   const [profileHydrated, setProfileHydrated] = useState<boolean>(false);
   const [identityPlayer, setIdentityPlayer] = useState<IdentityPlayer | null>(null);
+  const [emailOtpEnabled, setEmailOtpEnabled] = useState<boolean>(false);
   const legacySyncTriedRef = useRef(false);
 
   const syncIdentityToProfile = useCallback((p: IdentityPlayer) => {
@@ -278,6 +279,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
     try {
       const res = await getMe();
+      setEmailOtpEnabled(Boolean(res.emailOtpEnabled));
       if (res.authenticated) syncIdentityToProfile(res.player);
       else setIdentityPlayer(null);
     } catch {
@@ -1458,6 +1460,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
                   isEn={locale === "en"}
                   player={identityPlayer}
                   localMatches={profile.totalMatches}
+                  emailOtpEnabled={emailOtpEnabled}
                   onPlayerLinked={(p, claimMode) => {
                     if (claimMode === "switched") {
                       setProfile((prev) => ({
