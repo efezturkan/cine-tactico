@@ -1563,10 +1563,14 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             setOnlineMatchActive(false);
             const rawMode = onlineIntent?.kind === "quick" && onlineIntent.mode ? onlineIntent.mode : onlineMode;
             const m = rawMode === "RANDOM" ? pickRandomArenaMode() : rawMode;
+            const mediumBots = BOT_OPPONENTS.filter((b) => b.difficulty === "MEDIUM");
+            const bot = mediumBots.length > 0
+              ? mediumBots[Math.floor(Math.random() * mediumBots.length)]
+              : pendingOpponent;
             setInviteRoom(undefined);
             setOnlineIntent(undefined);
             setCurrentView("HOME");
-            handleDirectStartMode(m);
+            launchBotDuelDirect(m, bot);
           }}
           onOpenProfile={() => setShowProfile(true)}
           onOpenHelp={() => setShowHelp(true)}
