@@ -13,8 +13,8 @@ import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts, forfeit, toPublic } from "./engine";
 import { cleanNick } from "../shared/nicknames";
 import {
-  MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS, cleanRoomTitle,
-  OnlineMode, QuickQueueMode, RoomMode, Lane, ClockSeconds, RoomSettings, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
+  MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS, REMATCH_TIMEOUT_MS, cleanRoomTitle,
+  OnlineMode, QuickQueueMode, RoomMode, RoomPhase, SeriesScore, Lane, ClockSeconds, RoomSettings, PublicMatch, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
 import { buildClearCookie, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
@@ -53,10 +53,20 @@ const RANDOM_POOL_MODES: OnlineMode[] = ["CLASSIC", "REVERSE_CAST", "CINE_CONCEP
 const LANE_DIFFICULTY: Record<Lane, "EASY" | "MEDIUM" | "HARD"> = { CAYLAK: "EASY", SEYIRCI: "MEDIUM", SINEFIL: "HARD" };
 /** Oda ayarı beyaz liste: bilinmeyen değer varsayılana düşer, istemciye güvenilmez. */
 function cleanSettings(b: Record<string, unknown>): RoomSettings {
-  const mode: RoomMode = b.mode === "REVERSE_CAST" ? "REVERSE_CAST" : "CLASSIC";
+  const mode: RoomMode =
+    b.mode === "REVERSE_CAST" || b.mode === "CINE_CONCEPT" || b.mode === "RANDOM" || b.mode === "CLASSIC"
+      ? b.mode
+      : "CLASSIC";
   const lane: Lane = b.lane === "CAYLAK" || b.lane === "SINEFIL" || b.lane === "SEYIRCI" ? b.lane : DEFAULT_ROOM.lane;
   const clock: ClockSeconds = b.clock === 30 || b.clock === 0 || b.clock === 12 ? b.clock : DEFAULT_ROOM.clock;
   return { mode, lane, clock };
+}
+
+function resolveRoomMode(mode: RoomMode): OnlineMode {
+  if (mode === "RANDOM") {
+    return RANDOM_POOL_MODES[Math.floor(Math.random() * RANDOM_POOL_MODES.length)];
+  }
+  return mode;
 }
 
 async function withLock<T>(store: Store, key: string, fn: () => Promise<T>): Promise<T> {
@@ -102,23 +112,47 @@ interface Room extends RoomSettings {
   pub: boolean;
   title?: string;
   readyCheck?: boolean;
+  phase?: RoomPhase;
   guest?: Ticket;
   ready?: { X: boolean; O: boolean };
+  rematch?: { X: boolean; O: boolean; requestedAt?: number };
+  seriesScore?: SeriesScore;
+  sidesSwapped?: boolean;
+  matchId?: string;
+  scoredMatchId?: string;
+  bothSeatedAt?: number;
 }
 
-function toPublicLobby(room: Room, code: string, me: Side): PublicRoomLobby {
+const emptySeries = (): SeriesScore => ({ X: 0, O: 0, draws: 0 });
+
+function toPublicLobby(room: Room, code: string, me: Side, now?: number): PublicRoomLobby {
+  const rematchExpired = Boolean(
+    room.rematch?.requestedAt && now !== undefined && now - room.rematch.requestedAt > REMATCH_TIMEOUT_MS
+  );
   return {
     code,
     ...(room.title ? { title: room.title } : {}),
+    phase: room.phase ?? "LOBBY",
     mode: room.mode,
     lane: room.lane,
     clock: room.clock,
     pub: room.pub,
     me,
+    isHost: me === "X",
     hostName: room.host.name,
     guestName: room.guest?.name || "Guest",
     readyX: Boolean(room.ready?.X),
     readyO: Boolean(room.ready?.O),
+    seriesScore: room.seriesScore ?? emptySeries(),
+    ...(room.matchId ? { matchId: room.matchId } : {}),
+    ...(room.bothSeatedAt ? { waitingSince: room.bothSeatedAt } : {}),
+    ...(room.rematch && !rematchExpired
+      ? {
+          rematchX: Boolean(room.rematch.X),
+          rematchO: Boolean(room.rematch.O),
+          ...(room.rematch.requestedAt ? { rematchExpiresAt: room.rematch.requestedAt + REMATCH_TIMEOUT_MS } : {}),
+        }
+      : {}),
   };
 }
 
@@ -206,7 +240,21 @@ const SCRAPER_UA = new RegExp(`(${[...policy.trainingBots, ...policy.scraperClie
 const MAX_BODY = 2048;
 const QUEUE_LIST_TTL_S = QUEUE_TTL_S * 4;
 const GET_OPS = new Set(["ping", "status", "rooms-list", "match"]);
-const POST_OPS = new Set(["join", "room-create", "room-join", "room-ready", "leave", "move", "golden", "forfeit"]);
+const POST_OPS = new Set([
+  "join",
+  "room-create",
+  "room-join",
+  "room-config",
+  "room-ready",
+  "room-rematch",
+  "room-lobby",
+  "room-leave",
+  "match-rematch",
+  "leave",
+  "move",
+  "golden",
+  "forfeit",
+]);
 
 function clientIp(req: Request): string {
   const vff = req.headers.get("x-vercel-forwarded-for");
@@ -361,6 +409,136 @@ export async function handle(
       return json(res);
     }
 
+    const upsertPublicIndex = async (code: string, room: Room) => {
+      if (!room.pub) return;
+      await withLock(store, "lock:pub", async () => {
+        const idx = await livePublic(store, await readIndex(store));
+        const entry: IndexEntry = {
+          code,
+          h: room.host.h,
+          name: room.host.name,
+          ...(room.title ? { title: room.title } : {}),
+          mode: room.mode,
+          lane: room.lane,
+          clock: room.clock,
+          ts: room.host.ts,
+        };
+        const rest = idx.filter((e) => e.code !== code);
+        await writeIndex(store, [...rest, entry]);
+      });
+      listCache.delete(store);
+    };
+
+    const leaveRoomInternal = async (leaverHash: string, explicitCode?: string) => {
+      const rc = explicitCode || (await store.get(`roomOf:${leaverHash}`));
+      await store.del(`hb:${leaverHash}`);
+      await store.del(`ticket:${leaverHash}`);
+      if (!rc) return;
+      let shouldDropIndex = false;
+      let reindexRoom: Room | null = null;
+      await withLock(store, `lock:room:${rc}`, async () => {
+        const raw = await store.get(`room:${rc}`);
+        if (!raw) return;
+        const room = JSON.parse(raw) as Room;
+        if (room.guest?.h === leaverHash) {
+          delete room.guest;
+          delete room.ready;
+          delete room.rematch;
+          delete room.bothSeatedAt;
+          delete room.matchId;
+          delete room.scoredMatchId;
+          room.phase = "LOBBY";
+          room.sidesSwapped = false;
+          room.seriesScore = emptySeries();
+          await store.set(`room:${rc}`, JSON.stringify(room), ROOM_TTL_S);
+          if (room.pub) reindexRoom = room;
+          return;
+        }
+        if (room.host.h === leaverHash) {
+          if (room.guest && (await store.get(`hb:${room.guest.h}`))) {
+            // Host Migration: kalan konuk otomatik yeni Host olur, oda LOBBY fazına döner
+            const nextHost = room.guest;
+            room.host = nextHost;
+            delete room.guest;
+            delete room.ready;
+            delete room.rematch;
+            delete room.bothSeatedAt;
+            delete room.matchId;
+            delete room.scoredMatchId;
+            room.phase = "LOBBY";
+            room.sidesSwapped = false;
+            room.seriesScore = emptySeries();
+            await store.set(`room:${rc}`, JSON.stringify(room), ROOM_TTL_S);
+            await store.del(`ticket:${nextHost.h}`);
+            await store.set(`roomOf:${nextHost.h}`, rc, ROOM_TTL_S);
+            if (room.pub) reindexRoom = room;
+            return;
+          }
+          shouldDropIndex = Boolean(room.pub);
+          await store.del(`room:${rc}`);
+        }
+      });
+      await store.del(`roomOf:${leaverHash}`);
+      if (shouldDropIndex) await dropFromIndex(store, rc);
+      else if (reindexRoom) await upsertPublicIndex(rc, reindexRoom);
+    };
+
+    const syncRoomAfterMatchFinish = async (m: MatchState): Promise<Room | null> => {
+      if (!m.roomCode || m.winner === null) return null;
+      return withLock(store, `lock:room:${m.roomCode}`, async () => {
+        const raw = await store.get(`room:${m.roomCode}`);
+        if (!raw) return null;
+        const room = JSON.parse(raw) as Room;
+        if (room.scoredMatchId !== m.id) {
+          const sc = room.seriesScore ? { ...room.seriesScore } : emptySeries();
+          const hostSideInMatch: Side | null = m.auth.X === room.host.h ? "X" : m.auth.O === room.host.h ? "O" : null;
+          if (m.winner === "DRAW") sc.draws += 1;
+          else if (hostSideInMatch && m.winner === hostSideInMatch) sc.X += 1;
+          else sc.O += 1;
+          room.seriesScore = sc;
+          room.scoredMatchId = m.id;
+          if (room.matchId === m.id) {
+            room.phase = "POST_MATCH";
+            room.ready = { X: false, O: false };
+            delete room.rematch;
+          }
+          await store.set(`room:${m.roomCode}`, JSON.stringify(room), ROOM_TTL_S);
+          await store.del(`ticket:${room.host.h}`);
+          if (room.guest) await store.del(`ticket:${room.guest.h}`);
+        }
+        return room;
+      });
+    };
+
+    const enrichMatch = async (m: MatchState, side: Side): Promise<PublicMatch> => {
+      const base = toPublic(m, side, now);
+      if (!m.roomCode) return base;
+      const raw = await store.get(`room:${m.roomCode}`);
+      if (!raw) return base;
+      let room = JSON.parse(raw) as Room;
+      if (m.winner !== null && room.scoredMatchId !== m.id) {
+        room = (await syncRoomAfterMatchFinish(m)) ?? room;
+      }
+      base.seriesScore = room.seriesScore ?? emptySeries();
+      base.roomIsHost = room.host.h === h;
+      if (room.phase === "LOBBY") {
+        base.rematch = { meRequested: false, oppRequested: false, roomReturnedToLobby: true };
+      } else if (room.phase === "PLAYING" && room.matchId && room.matchId !== m.id) {
+        base.rematch = { meRequested: true, oppRequested: true, nextMatchId: room.matchId };
+      } else if (room.phase === "POST_MATCH") {
+        const expired = Boolean(room.rematch?.requestedAt && now - room.rematch.requestedAt > REMATCH_TIMEOUT_MS);
+        const iAmHost = room.host.h === h;
+        const meRequested = !expired && Boolean(iAmHost ? room.rematch?.X : room.rematch?.O);
+        const oppRequested = !expired && Boolean(iAmHost ? room.rematch?.O : room.rematch?.X);
+        base.rematch = {
+          meRequested,
+          oppRequested,
+          ...(!expired && room.rematch?.requestedAt ? { expiresAt: room.rematch.requestedAt + REMATCH_TIMEOUT_MS } : {}),
+        };
+      }
+      return base;
+    };
+
     if (op === "room-create") {
       if (!allow(`room:${ip}`, 8, 60_000, now)) return json({ error: "rate" }, 429);
       if ((await store.incr("cap:rooms", ROOM_TTL_S)) > limits.roomsPer15Min) return json({ error: "lobby-full" }, 503);
@@ -368,26 +546,16 @@ export async function handle(
       const isPublic = body.public === true;
       const title = cleanRoomTitle(body.title);
       const readyCheck = body.readyCheck === true;
-      const old = await store.get(`roomOf:${h}`);
-      if (old) {
-        await withLock(store, `lock:room:${old}`, async () => {
-          const oldRaw = await store.get(`room:${old}`);
-          if (oldRaw) {
-            const oldRoom = JSON.parse(oldRaw) as Room;
-            if (oldRoom.host.h === h) await store.del(`room:${old}`);
-            else if (oldRoom.guest?.h === h) {
-              delete oldRoom.guest;
-              delete oldRoom.ready;
-              await store.set(`room:${old}`, JSON.stringify(oldRoom), ROOM_TTL_S);
-            }
-          }
-        });
-        await dropFromIndex(store, old);
+      if (await store.get(`roomOf:${h}`)) {
+        await leaveRoomInternal(h);
       }
       await store.del(`ticket:${h}`);
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       const room: Room = {
         ...cfg,
+        phase: "LOBBY",
+        seriesScore: emptySeries(),
+        sidesSwapped: false,
         host: { h, name: resolvedName(), ts: now, playerId },
         pub: isPublic,
         ...(title ? { title } : {}),
@@ -430,21 +598,39 @@ export async function handle(
     }
 
     const launchRoomMatch = async (code: string, room: Room, guest: Ticket) => {
-      const { board } = getBoardForMode(room.mode, undefined, LANE_DIFFICULTY[room.lane]);
+      const actualMode = resolveRoomMode(room.mode);
+      const { board } = getBoardForMode(actualMode, undefined, actualMode === "CLASSIC" ? LANE_DIFFICULTY[room.lane] : undefined);
+      const swapped = Boolean(room.sidesSwapped);
+      const xPlayer = swapped ? guest : room.host;
+      const oPlayer = swapped ? room.host : guest;
       const id = await startMatch(store, limits, now, {
-        mode: room.mode,
+        mode: actualMode,
         queueType: room.pub ? "room_public" : "room_private",
+        ...(room.readyCheck ? { roomCode: code, roomHostHash: room.host.h } : {}),
         board,
-        x: { name: room.host.name, authHash: room.host.h, playerId: room.host.playerId },
-        o: { name: guest.name, authHash: guest.h, playerId: guest.playerId },
+        x: { name: xPlayer.name, authHash: xPlayer.h, playerId: xPlayer.playerId },
+        o: { name: oPlayer.name, authHash: oPlayer.h, playerId: oPlayer.playerId },
         clockMs: room.clock * 1000,
-        lane: room.mode === "CLASSIC" ? room.lane : null,
+        lane: actualMode === "CLASSIC" ? room.lane : null,
       });
       if (!id) return null;
-      await store.del(`room:${code}`);
-      await store.del(`roomOf:${room.host.h}`);
-      await store.del(`roomOf:${guest.h}`);
-      await store.set(`roomfull:${code}`, "1", ROOM_TTL_S);
+      if (room.readyCheck) {
+        room.phase = "PLAYING";
+        room.matchId = id;
+        room.ready = { X: false, O: false };
+        delete room.rematch;
+        delete room.bothSeatedAt;
+        await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+        await store.set(`roomOf:${room.host.h}`, code, ROOM_TTL_S);
+        await store.set(`roomOf:${guest.h}`, code, ROOM_TTL_S);
+        await store.set(`hb:${room.host.h}`, "1", ROOM_TTL_S);
+        await store.set(`hb:${guest.h}`, "1", ROOM_TTL_S);
+      } else {
+        await store.del(`room:${code}`);
+        await store.del(`roomOf:${room.host.h}`);
+        await store.del(`roomOf:${guest.h}`);
+        await store.set(`roomfull:${code}`, "1", ROOM_TTL_S);
+      }
       await store.set(`ticket:${room.host.h}`, id, 120);
       await store.set(`ticket:${guest.h}`, id, 120);
       return id;
@@ -459,6 +645,14 @@ export async function handle(
         if (!raw) return { error: ((await store.get(`roomfull:${code}`)) ? "room-full" : "room-gone") as "room-full" | "room-gone" };
         const room = JSON.parse(raw) as Room;
         if (room.host.h === h) return { error: "room-self" as const };
+        if ((room.phase ?? "LOBBY") !== "LOBBY") {
+          if (room.guest?.h === h) {
+            await store.set(`hb:${h}`, "1", ROOM_TTL_S);
+            if (room.phase === "PLAYING" && room.matchId) return { id: room.matchId, drop: false };
+            return { lobby: toPublicLobby(room, code, "O", now), drop: false };
+          }
+          return { error: "room-full" as const };
+        }
         if (!(await store.get(`hb:${room.host.h}`))) {
           // Kurucunun sekmesi kapanmış: oda kapatılır, listeden de düşer
           await store.del(`room:${code}`);
@@ -468,21 +662,25 @@ export async function handle(
         if (room.guest) {
           if (room.guest.h === h) {
             await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
-            return { lobby: toPublicLobby(room, code, "O"), drop: false };
+            return { lobby: toPublicLobby(room, code, "O", now), drop: false };
           }
           if (await store.get(`hb:${room.guest.h}`)) {
             return { error: "room-full" as const };
           }
           delete room.guest;
           delete room.ready;
+          delete room.bothSeatedAt;
         }
         if (room.readyCheck) {
           room.guest = guest;
+          room.phase = "LOBBY";
           room.ready = { X: false, O: false };
+          room.bothSeatedAt = now;
+          room.seriesScore = room.seriesScore ?? emptySeries();
           await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
           await store.set(`hb:${guest.h}`, "1", QUEUE_TTL_S);
           await store.set(`roomOf:${guest.h}`, code, ROOM_TTL_S);
-          return { lobby: toPublicLobby(room, code, "O"), drop: room.pub };
+          return { lobby: toPublicLobby(room, code, "O", now), drop: room.pub };
         }
         const id = await launchRoomMatch(code, room, guest);
         if (!id) return { error: "day-full" as const };
@@ -495,6 +693,42 @@ export async function handle(
       }
       if ("lobby" in out) return json({ status: "lobby", room: out.lobby } as JoinResponse);
       return json({ status: "matched", matchId: out.id } as JoinResponse);
+    }
+
+    if (op === "room-config") {
+      const code = normCode(body.code);
+      if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
+      const cfg = cleanSettings(body);
+      const hasTitle = body.title !== undefined;
+      const nextTitle = hasTitle ? cleanRoomTitle(body.title) : undefined;
+      let reindexRoom: Room | null = null;
+      const out = await withLock(store, `lock:room:${code}`, async () => {
+        const raw = await store.get(`room:${code}`);
+        if (!raw) return { error: "room-gone" as const };
+        const room = JSON.parse(raw) as Room;
+        if (room.host.h !== h) return { error: "forbidden" as const };
+        if ((room.phase ?? "LOBBY") !== "LOBBY") return { error: "not-lobby" as const };
+        room.mode = cfg.mode;
+        room.lane = cfg.lane;
+        room.clock = cfg.clock;
+        if (hasTitle) {
+          if (nextTitle) room.title = nextTitle;
+          else delete room.title;
+        }
+        // Mod/süre değiştiği an iki tarafın ready bayrağı sıfırlanır
+        room.ready = { X: false, O: false };
+        if (room.guest) room.bothSeatedAt = now;
+        await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
+        await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+        if (room.pub && !room.guest) reindexRoom = room;
+        return { lobby: toPublicLobby(room, code, "X", now) };
+      });
+      if (reindexRoom) await upsertPublicIndex(code, reindexRoom);
+      if ("error" in out) {
+        const st = out.error === "forbidden" ? 403 : out.error === "not-lobby" ? 409 : 404;
+        return json({ error: out.error }, st);
+      }
+      return json({ status: "lobby", room: out.lobby } as JoinResponse);
     }
 
     if (op === "room-ready") {
@@ -512,13 +746,17 @@ export async function handle(
         const mySide: Side | null = room.host.h === h ? "X" : room.guest?.h === h ? "O" : null;
         if (!mySide) return { error: "forbidden" as const };
         await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
+        if (room.phase === "PLAYING" && room.matchId) {
+          return { id: room.matchId, drop: false };
+        }
 
         if (mySide === "X") {
           if (!room.guest || !(await store.get(`hb:${room.guest.h}`))) {
             delete room.guest;
             delete room.ready;
+            delete room.bothSeatedAt;
             await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
-            return { waiting: code, title: room.title };
+            return { waiting: code, title: room.title, seriesScore: room.seriesScore ?? emptySeries() };
           }
         } else if (!(await store.get(`hb:${room.host.h}`))) {
           await store.del(`room:${code}`);
@@ -534,7 +772,7 @@ export async function handle(
           return { id, drop: room.pub };
         }
         await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
-        return { lobby: toPublicLobby(room, code, mySide) };
+        return { lobby: toPublicLobby(room, code, mySide, now) };
       });
       if ("drop" in out && out.drop) await dropFromIndex(store, code);
       if ("error" in out) {
@@ -542,8 +780,197 @@ export async function handle(
         return json({ error: out.error }, st);
       }
       if ("id" in out) return json({ status: "matched", matchId: out.id } as JoinResponse);
-      if ("waiting" in out) return json({ status: "waiting", roomCode: out.waiting, ...(out.title ? { title: out.title } : {}) } as JoinResponse);
+      if ("waiting" in out) {
+        return json({
+          status: "waiting",
+          roomCode: out.waiting,
+          isHost: true,
+          seriesScore: out.seriesScore,
+          ...(out.title ? { title: out.title } : {}),
+        } as JoinResponse);
+      }
       return json({ status: "lobby", room: out.lobby } as JoinResponse);
+    }
+
+    if (op === "room-rematch") {
+      const code = normCode(body.code);
+      if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
+      const clientMatchId = typeof body.matchId === "string" ? body.matchId : undefined;
+      const out = await withLock(store, `lock:room:${code}`, async () => {
+        const raw = await store.get(`room:${code}`);
+        if (!raw) return { error: "room-gone" as const };
+        const room = JSON.parse(raw) as Room;
+        const mySide: Side | null = room.host.h === h ? "X" : room.guest?.h === h ? "O" : null;
+        if (!mySide) return { error: "forbidden" as const };
+        await store.set(`hb:${h}`, "1", ROOM_TTL_S);
+
+        if (room.phase === "PLAYING" && room.matchId) {
+          if (clientMatchId && room.matchId !== clientMatchId) {
+            return { id: room.matchId };
+          }
+          const liveM = await loadMatch(store, room.matchId);
+          if (!liveM || liveM.winner === null) return { error: "not-finished" as const };
+          const sc = room.seriesScore ? { ...room.seriesScore } : emptySeries();
+          if (room.scoredMatchId !== liveM.id) {
+            const hostSideInMatch: Side | null = liveM.auth.X === room.host.h ? "X" : liveM.auth.O === room.host.h ? "O" : null;
+            if (liveM.winner === "DRAW") sc.draws += 1;
+            else if (hostSideInMatch && liveM.winner === hostSideInMatch) sc.X += 1;
+            else sc.O += 1;
+            room.seriesScore = sc;
+            room.scoredMatchId = liveM.id;
+          }
+          room.phase = "POST_MATCH";
+          room.ready = { X: false, O: false };
+        }
+
+        if (!room.guest || !(await store.get(`hb:${room.guest.h}`))) {
+          return { error: "room-gone" as const };
+        }
+        if (mySide === "O" && !(await store.get(`hb:${room.host.h}`))) {
+          return { error: "room-gone" as const };
+        }
+        if ((room.phase ?? "LOBBY") !== "POST_MATCH") {
+          return { error: "not-post-match" as const };
+        }
+
+        const expired = Boolean(room.rematch?.requestedAt && now - room.rematch.requestedAt > REMATCH_TIMEOUT_MS);
+        const rematch = expired
+          ? { X: false, O: false, requestedAt: now }
+          : {
+              X: Boolean(room.rematch?.X),
+              O: Boolean(room.rematch?.O),
+              requestedAt: room.rematch?.requestedAt ?? now,
+            };
+        rematch[mySide] = true;
+        room.rematch = rematch;
+
+        if (rematch.X && rematch.O) {
+          room.sidesSwapped = !room.sidesSwapped;
+          const id = await launchRoomMatch(code, room, room.guest);
+          if (!id) return { error: "day-full" as const };
+          return { id };
+        }
+
+        await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+        const oppSide: Side = mySide === "X" ? "O" : "X";
+        return {
+          postMatch: {
+            status: "post_match" as const,
+            rematch: {
+              meRequested: Boolean(rematch[mySide]),
+              oppRequested: Boolean(rematch[oppSide]),
+              expiresAt: rematch.requestedAt + REMATCH_TIMEOUT_MS,
+            },
+            seriesScore: room.seriesScore ?? emptySeries(),
+          },
+        };
+      });
+      if ("error" in out) {
+        const st = out.error === "forbidden" ? 403 : out.error === "day-full" ? 503 : out.error === "room-gone" ? 404 : 409;
+        return json({ error: out.error }, st);
+      }
+      if ("id" in out) return json({ status: "matched", matchId: out.id } as JoinResponse);
+      return json(out.postMatch as JoinResponse);
+    }
+
+    if (op === "room-lobby") {
+      const code = normCode(body.code);
+      if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
+      const out = await withLock(store, `lock:room:${code}`, async () => {
+        const raw = await store.get(`room:${code}`);
+        if (!raw) return { error: "room-gone" as const };
+        const room = JSON.parse(raw) as Room;
+        const mySide: Side | null = room.host.h === h ? "X" : room.guest?.h === h ? "O" : null;
+        if (!mySide) return { error: "forbidden" as const };
+        await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
+        room.phase = "LOBBY";
+        room.ready = { X: false, O: false };
+        delete room.rematch;
+        room.bothSeatedAt = room.guest ? now : undefined;
+        await store.set(`room:${code}`, JSON.stringify(room), ROOM_TTL_S);
+        await store.del(`ticket:${room.host.h}`);
+        if (room.guest) {
+          await store.del(`ticket:${room.guest.h}`);
+          return { lobby: toPublicLobby(room, code, mySide, now) };
+        }
+        return { waiting: code, title: room.title, seriesScore: room.seriesScore ?? emptySeries(), isHost: mySide === "X" };
+      });
+      if ("error" in out) {
+        const st = out.error === "forbidden" ? 403 : 404;
+        return json({ error: out.error }, st);
+      }
+      if ("waiting" in out) {
+        return json({
+          status: "waiting",
+          roomCode: out.waiting,
+          isHost: out.isHost,
+          seriesScore: out.seriesScore,
+          ...(out.title ? { title: out.title } : {}),
+        } as JoinResponse);
+      }
+      return json({ status: "lobby", room: out.lobby } as JoinResponse);
+    }
+
+    if (op === "room-leave") {
+      const code = typeof body.code === "string" && body.code.trim() ? normCode(body.code) : undefined;
+      await leaveRoomInternal(h, code);
+      return json({ ok: true });
+    }
+
+    if (op === "match-rematch") {
+      const id = body.id;
+      if (typeof id !== "string" || !/^[a-f0-9]{16}$/.test(id)) return json({ error: "id" }, 400);
+      const out = await withLock(store, `lock:m:${id}`, async () => {
+        const m0 = await loadMatch(store, id);
+        if (!m0) return { error: "gone" as const };
+        const side: Side | null = m0.auth.X === h ? "X" : m0.auth.O === h ? "O" : null;
+        if (!side) return { error: "forbidden" as const };
+        if (m0.roomCode) return { error: "use-room-rematch" as const };
+        let m = applyTimeouts(m0, now);
+        if (m.winner === null) return { error: "not-finished" as const };
+        if (m.rematch?.nextMatchId) return { id: m.rematch.nextMatchId };
+
+        const expired = Boolean(m.rematch?.requestedAt && now - m.rematch.requestedAt > REMATCH_TIMEOUT_MS);
+        const rematch: NonNullable<MatchState["rematch"]> = expired
+          ? { X: false, O: false, requestedAt: now }
+          : {
+              X: Boolean(m.rematch?.X),
+              O: Boolean(m.rematch?.O),
+              requestedAt: m.rematch?.requestedAt ?? now,
+            };
+        rematch[side] = true;
+
+        if (rematch.X && rematch.O) {
+          const { board } = getBoardForMode(m.mode);
+          const newId = await startMatch(store, limits, now, {
+            mode: m.mode,
+            queueType: m.queueType ?? "quick",
+            board,
+            x: { name: m.names.O, authHash: m.auth.O, playerId: m.playerIds?.O },
+            o: { name: m.names.X, authHash: m.auth.X, playerId: m.playerIds?.X },
+            clockMs: m.clockMs,
+            lane: m.lane,
+          });
+          if (!newId) return { error: "day-full" as const };
+          rematch.nextMatchId = newId;
+          m = { ...m, rematch };
+          await saveMatch(store, m);
+          return { id: newId };
+        }
+        m = { ...m, rematch };
+        await saveMatch(store, m);
+        return { match: toPublic(m, side, now) };
+      });
+      if ("error" in out) {
+        const st = out.error === "forbidden" ? 403 : out.error === "day-full" ? 503 : out.error === "gone" ? 404 : 409;
+        return json({ error: out.error }, st);
+      }
+      if ("id" in out) return json({ status: "matched", matchId: out.id } as JoinResponse);
+      return json({
+        status: "post_match",
+        rematch: out.match.rematch ?? { meRequested: true, oppRequested: false },
+        seriesScore: emptySeries(),
+      } as JoinResponse);
     }
 
     if (op === "status") {
@@ -556,10 +983,13 @@ export async function handle(
         const raw = await store.get(`room:${rc}`);
         if (raw) {
           const room = JSON.parse(raw) as Room;
+          if (room.phase === "PLAYING" && room.matchId) {
+            return json({ status: "matched", matchId: room.matchId });
+          }
           if (room.guest) {
             if (room.host.h === h) {
               if (await store.get(`hb:${room.guest.h}`)) {
-                return json({ status: "lobby", room: toPublicLobby(room, rc, "X") } as JoinResponse);
+                return json({ status: "lobby", room: toPublicLobby(room, rc, "X", now) } as JoinResponse);
               }
               await withLock(store, `lock:room:${rc}`, async () => {
                 const freshRaw = await store.get(`room:${rc}`);
@@ -567,17 +997,27 @@ export async function handle(
                 const fresh = JSON.parse(freshRaw) as Room;
                 delete fresh.guest;
                 delete fresh.ready;
+                delete fresh.rematch;
+                delete fresh.bothSeatedAt;
+                fresh.phase = "LOBBY";
+                fresh.sidesSwapped = false;
                 await store.set(`room:${rc}`, JSON.stringify(fresh), ROOM_TTL_S);
               });
             } else if (room.guest.h === h) {
               if (await store.get(`hb:${room.host.h}`)) {
-                return json({ status: "lobby", room: toPublicLobby(room, rc, "O") } as JoinResponse);
+                return json({ status: "lobby", room: toPublicLobby(room, rc, "O", now) } as JoinResponse);
               }
               await store.del(`roomOf:${h}`);
               return json({ status: "waiting" });
             }
           }
-          return json({ status: "waiting", roomCode: rc, ...(room.title ? { title: room.title } : {}) });
+          return json({
+            status: "waiting",
+            roomCode: rc,
+            isHost: room.host.h === h,
+            seriesScore: room.seriesScore ?? emptySeries(),
+            ...(room.title ? { title: room.title } : {}),
+          } as JoinResponse);
         }
         await store.del(`roomOf:${h}`);
       }
@@ -585,27 +1025,7 @@ export async function handle(
     }
 
     if (op === "leave") {
-      await store.del(`hb:${h}`);
-      await store.del(`ticket:${h}`);
-      const rc = await store.get(`roomOf:${h}`);
-      if (rc) {
-        let isPub = false;
-        await withLock(store, `lock:room:${rc}`, async () => {
-          const raw = await store.get(`room:${rc}`);
-          if (!raw) return;
-          const room = JSON.parse(raw) as Room;
-          if (room.host.h !== h && room.guest?.h === h) {
-            delete room.guest;
-            delete room.ready;
-            await store.set(`room:${rc}`, JSON.stringify(room), ROOM_TTL_S);
-            return;
-          }
-          isPub = !!room.pub;
-          await store.del(`room:${rc}`);
-        });
-        await store.del(`roomOf:${h}`);
-        if (isPub) await dropFromIndex(store, rc);
-      }
+      await leaveRoomInternal(h);
       return json({ ok: true });
     }
 
@@ -628,7 +1048,7 @@ export async function handle(
             needsWrite = !(await store.get(`seen:${id}:${opp}`));
           }
         }
-        if (!needsWrite) return json(toPublic(m0, side, now));
+        if (!needsWrite) return json(await enrichMatch(m0, side));
       }
 
       return await withLock(store, `lock:m:${id}`, async () => {
@@ -661,6 +1081,10 @@ export async function handle(
         }
         if (m !== m0) await saveMatch(store, m);
 
+        if (m0.winner === null && m.winner !== null) {
+          await syncRoomAfterMatchFinish(m);
+        }
+
         if (m0.winner === null && m.winner !== null && deps?.identityDb && m.playerIds && m.winner !== "DRAW") {
           const winSide = m.winner;
           const loseSide: Side = winSide === "X" ? "O" : "X";
@@ -683,8 +1107,9 @@ export async function handle(
             .catch(() => {});
         }
 
-        if (result) return json({ ...result, match: toPublic(m, side, now) });
-        return json(toPublic(m, side, now));
+        const enriched = await enrichMatch(m, side);
+        if (result) return json({ ...result, match: enriched });
+        return json(enriched);
       });
     }
 

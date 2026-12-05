@@ -69,6 +69,7 @@ export interface GameViewProps {
   playAgainLabel?: string;
   externalReviewMode?: boolean;
   onReturnToDailyShare?: () => void;
+  onlinePostMatchSlot?: React.ReactNode;
 
   onToggleMute: () => void;
   onHeaderReset: () => void;
@@ -733,6 +734,7 @@ export function GameView(props: GameViewProps) {
         onNextBoard={props.onNextBoard}
         onBackToHome={props.onBackToHome}
         onReviewKadraj={handleEnterReviewMode}
+        onlinePostMatchSlot={props.onlinePostMatchSlot}
       />
 
       {/* 1.3 & 6C.6 Düelloyu Bırakma Onayı (Orta Kart) */}

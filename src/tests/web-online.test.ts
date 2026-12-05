@@ -477,6 +477,156 @@ async function main() {
     assert(gr1.status === 200 && gr1Body.status === "matched" && Boolean(gr1Body.matchId), "2 taraf da Ready verince maç başlar");
     const hsMatched = await handle(new Request(`http://x/api/online?op=status`, { headers: { "x-forwarded-for": "10.10.0.1", "x-player-id": rHost } }), lStore, lNow);
     assert(((await hsMatched.json()) as any).matchId === gr1Body.matchId, "kurucu status aynı matchId ile eşleşir");
+
+    // Paket 1 Tam State Machine: LOBBY -> room-config (ready sıfırlar) -> PLAYING -> POST_MATCH -> REMATCH (X/O swap + seriesScore) -> LOBBY -> Host Migration -> LEAVE
+    const smHost = "a1".repeat(16), smGuest = "b1".repeat(16), smOther = "c1".repeat(16);
+    const smStore = memoryStore();
+    let smNow = 14_000_000;
+    const smCreate = await handle(new Request("http://x/api/online?op=room-create", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, name: "HostSM", mode: "CLASSIC", lane: "SEYIRCI", clock: 12, public: false, readyCheck: true, title: "Final Kuşağı" }),
+    }), smStore, smNow);
+    const smCode = ((await smCreate.json()) as any).code as string;
+
+    await handle(new Request("http://x/api/online?op=room-join", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, name: "GuestSM", code: smCode }),
+    }), smStore, smNow);
+
+    await handle(new Request("http://x/api/online?op=room-ready", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, code: smCode, ready: true }),
+    }), smStore, smNow);
+
+    const guestCfg = await handle(new Request("http://x/api/online?op=room-config", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, code: smCode, mode: "CINE_CONCEPT", clock: 30 }),
+    }), smStore, smNow);
+    assert(guestCfg.status === 403, "konuk room-config yapamaz (403)");
+
+    const hostCfg = await handle(new Request("http://x/api/online?op=room-config", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, code: smCode, mode: "CINE_CONCEPT", clock: 30 }),
+    }), smStore, smNow);
+    const hostCfgBody = (await hostCfg.json()) as any;
+    assert(
+      hostCfg.status === 200 &&
+        hostCfgBody.room?.mode === "CINE_CONCEPT" &&
+        hostCfgBody.room?.clock === 30 &&
+        hostCfgBody.room?.readyX === false &&
+        hostCfgBody.room?.readyO === false,
+      "Host mod değiştirince iki tarafın ready bayrağı sıfırlanır"
+    );
+
+    await handle(new Request("http://x/api/online?op=room-ready", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, code: smCode, ready: true }),
+    }), smStore, smNow);
+    const start1 = await handle(new Request("http://x/api/online?op=room-ready", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, code: smCode, ready: true }),
+    }), smStore, smNow);
+    const m1Id = ((await start1.json()) as any).matchId as string;
+    const m1Host = (await (await handle(new Request(`http://x/api/online?op=match&id=${m1Id}`, { headers: { "x-forwarded-for": "10.11.0.1", "x-player-id": smHost } }), smStore, smNow)).json()) as PublicMatch;
+    assert(m1Host.me === "X" && m1Host.roomCode === smCode && m1Host.mode === "CINE_CONCEPT", "ilk maçta Host X tarafında ve odası bağlı başlar");
+
+    // 1. maçı Guest bırakır -> Host kazanır -> seriesScore.X = 1
+    await handle(new Request("http://x/api/online?op=forfeit", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, id: m1Id }),
+    }), smStore, smNow);
+    const m1Done = (await (await handle(new Request(`http://x/api/online?op=match&id=${m1Id}`, { headers: { "x-forwarded-for": "10.11.0.1", "x-player-id": smHost } }), smStore, smNow)).json()) as PublicMatch;
+    assert(m1Done.seriesScore?.X === 1 && m1Done.seriesScore?.O === 0, "maç bitince oda silinmez ve seri skoru güncellenir");
+
+    // Rövanş (1 taraf basar -> banner sinyali; 2. taraf basar -> X/O yer değiştirerek yeni maç açılır)
+    const rem1 = await handle(new Request("http://x/api/online?op=room-rematch", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, code: smCode, matchId: m1Id }),
+    }), smStore, smNow);
+    const rem1Body = (await rem1.json()) as any;
+    assert(rem1Body.status === "post_match" && rem1Body.rematch?.meRequested === true, "tek taraf rövanş isterse post_match beklemeye geçer");
+
+    const oppPoll = (await (await handle(new Request(`http://x/api/online?op=match&id=${m1Id}`, { headers: { "x-forwarded-for": "10.11.0.2", "x-player-id": smGuest } }), smStore, smNow)).json()) as PublicMatch;
+    assert(oppPoll.rematch?.oppRequested === true && oppPoll.rematch?.meRequested === false, "rakip rövanş isteğini canlı görür");
+
+    const rem2 = await handle(new Request("http://x/api/online?op=room-rematch", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, code: smCode, matchId: m1Id }),
+    }), smStore, smNow);
+    const m2Id = ((await rem2.json()) as any).matchId as string;
+    assert(Boolean(m2Id) && m2Id !== m1Id, "iki taraf rövanş deyince yeni matchId açılır");
+    const m2Host = (await (await handle(new Request(`http://x/api/online?op=match&id=${m2Id}`, { headers: { "x-forwarded-for": "10.11.0.1", "x-player-id": smHost } }), smStore, smNow)).json()) as PublicMatch;
+    const m2Guest = (await (await handle(new Request(`http://x/api/online?op=match&id=${m2Id}`, { headers: { "x-forwarded-for": "10.11.0.2", "x-player-id": smGuest } }), smStore, smNow)).json()) as PublicMatch;
+    assert(m2Host.me === "O" && m2Guest.me === "X" && m2Host.seriesScore?.X === 1, "rövanşta X/O tarafı yer değiştirir ve seriesScore korunur");
+
+    // 2. maçta Host bırakır -> Guest kazanır -> X:1, O:1 -> Lobiye Dön (ready=false, seriesScore korunur)
+    await handle(new Request("http://x/api/online?op=forfeit", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, id: m2Id }),
+    }), smStore, smNow);
+    const backLobby = await handle(new Request("http://x/api/online?op=room-lobby", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, code: smCode }),
+    }), smStore, smNow);
+    const backLobbyBody = (await backLobby.json()) as any;
+    assert(
+      backLobbyBody.status === "lobby" &&
+        backLobbyBody.room?.readyX === false &&
+        backLobbyBody.room?.readyO === false &&
+        backLobbyBody.room?.seriesScore?.X === 1 &&
+        backLobbyBody.room?.seriesScore?.O === 1,
+      "Lobiye Dön ready bayraklarını sıfırlar ve seri skorunu korur"
+    );
+
+    // Host Migration: Host odadan çıkınca yetki otomatik Guest'e geçer
+    await handle(new Request("http://x/api/online?op=room-leave", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.1" },
+      body: JSON.stringify({ pid: smHost, code: smCode }),
+    }), smStore, smNow);
+    const guestNowHostStatus = await handle(new Request("http://x/api/online?op=status", {
+      headers: { "x-forwarded-for": "10.11.0.2", "x-player-id": smGuest },
+    }), smStore, smNow);
+    const migratedBody = (await guestNowHostStatus.json()) as any;
+    assert(migratedBody.status === "waiting" && migratedBody.roomCode === smCode && migratedBody.isHost === true, "Host çıkınca yetki otomatik konuğa geçer (Host Migration)");
+
+    // Son kalan da çıkınca oda Redis'ten tamamen silinir
+    await handle(new Request("http://x/api/online?op=room-leave", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.2" },
+      body: JSON.stringify({ pid: smGuest, code: smCode }),
+    }), smStore, smNow);
+    const deadJoin = await handle(new Request("http://x/api/online?op=room-join", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.11.0.3" },
+      body: JSON.stringify({ pid: smOther, name: "Late", code: smCode }),
+    }), smStore, smNow);
+    assert(deadJoin.status === 404, "iki oyuncu da çıkınca oda Redis'ten temizlenir");
+
+    // Hızlı Eşleşme Rövanş (match-rematch: X/O swap)
+    const qmA = "e1".repeat(16), qmB = "e2".repeat(16);
+    await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.12.0.1" }, body: JSON.stringify({ pid: qmA, name: "QA", mode: "CLASSIC" }) }), smStore, smNow);
+    const qmJoinB = await handle(new Request("http://x/api/online?op=join", { method: "POST", headers: { "x-forwarded-for": "10.12.0.2" }, body: JSON.stringify({ pid: qmB, name: "QB", mode: "CLASSIC" }) }), smStore, smNow);
+    const qmId = ((await qmJoinB.json()) as any).matchId as string;
+    await handle(new Request("http://x/api/online?op=forfeit", { method: "POST", headers: { "x-forwarded-for": "10.12.0.2" }, body: JSON.stringify({ pid: qmB, id: qmId }) }), smStore, smNow);
+    const qmR1 = await handle(new Request("http://x/api/online?op=match-rematch", { method: "POST", headers: { "x-forwarded-for": "10.12.0.1" }, body: JSON.stringify({ pid: qmA, id: qmId }) }), smStore, smNow);
+    assert(((await qmR1.json()) as any).status === "post_match", "hızlı eşleşme rövanş isteği beklenir");
+    const qmR2 = await handle(new Request("http://x/api/online?op=match-rematch", { method: "POST", headers: { "x-forwarded-for": "10.12.0.2" }, body: JSON.stringify({ pid: qmB, id: qmId }) }), smStore, smNow);
+    const qmNextId = ((await qmR2.json()) as any).matchId as string;
+    const qmNextA = (await (await handle(new Request(`http://x/api/online?op=match&id=${qmNextId}`, { headers: { "x-forwarded-for": "10.12.0.1", "x-player-id": qmA } }), smStore, smNow)).json()) as PublicMatch;
+    assert(Boolean(qmNextId) && qmNextA.me === "O", "hızlı eşleşme rövanşında X/O tarafı yer değiştirir");
   }
 
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);

@@ -236,6 +236,83 @@ export async function verifySwitchToken(
   }
 }
 
+export const GOOGLE_STATE_COOKIE = "cc_gstate";
+
+export interface OAuthStatePayload {
+  state: string;
+  localMatches: number;
+  returnTo: string;
+  exp: number;
+}
+
+export async function signOAuthStateToken(args: {
+  state: string;
+  localMatches: number;
+  returnTo: string;
+  nowMs: number;
+  secret: string;
+}): Promise<string> {
+  const payload: OAuthStatePayload = {
+    state: args.state,
+    localMatches: Math.max(0, Math.floor(args.localMatches)),
+    returnTo: args.returnTo,
+    exp: Math.floor(args.nowMs / 1000) + 600,
+  };
+  const body = toBase64Url(te.encode(JSON.stringify(payload)));
+  const unsigned = `gs1.${body}`;
+  const key = await importHmacKey(args.secret);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, te.encode(unsigned)));
+  return `${unsigned}.${toBase64Url(sig)}`;
+}
+
+export async function verifyOAuthStateToken(
+  token: unknown,
+  secret: string,
+  nowMs: number = Date.now()
+): Promise<OAuthStatePayload | null> {
+  if (typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== "gs1") return null;
+  const unsigned = `${parts[0]}.${parts[1]}`;
+  const sigBytes = fromBase64Url(parts[2]);
+  const bodyBytes = fromBase64Url(parts[1]);
+  if (!sigBytes || !bodyBytes) return null;
+
+  const key = await importHmacKey(secret);
+  const expectedSig = new Uint8Array(await crypto.subtle.sign("HMAC", key, te.encode(unsigned)));
+  if (!constantTimeEqual(sigBytes, expectedSig)) return null;
+
+  try {
+    const p = JSON.parse(td.decode(bodyBytes)) as Record<string, unknown>;
+    if (
+      typeof p.state !== "string" ||
+      p.state.length < 16 ||
+      typeof p.localMatches !== "number" ||
+      typeof p.returnTo !== "string" ||
+      typeof p.exp !== "number"
+    ) {
+      return null;
+    }
+    if (p.exp <= Math.floor(nowMs / 1000)) return null;
+    return {
+      state: p.state,
+      localMatches: Math.max(0, Math.floor(p.localMatches)),
+      returnTo: p.returnTo,
+      exp: p.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function buildOAuthStateSetCookie(token: string, isSecure: boolean): string {
+  return `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(token)}; Path=/api/identity; HttpOnly; SameSite=Lax; Max-Age=600${isSecure ? "; Secure" : ""}`;
+}
+
+export function buildOAuthStateClearCookie(isSecure: boolean): string {
+  return `${GOOGLE_STATE_COOKIE}=; Path=/api/identity; HttpOnly; SameSite=Lax; Max-Age=0${isSecure ? "; Secure" : ""}`;
+}
+
 export function resolveSessionSecret(env: Record<string, string | undefined>): string {
   if (env.SESSION_SECRET && env.SESSION_SECRET.length >= 16) return env.SESSION_SECRET;
   if (env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview") {

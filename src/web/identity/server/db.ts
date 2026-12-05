@@ -4,7 +4,7 @@
  * ve yerel/test için birebir eşdeğer yarış-güvenli `memoryIdentityDb`.
  */
 import { neon, Pool } from "@neondatabase/serverless";
-import type { AccountTier, IdentityPlayer, ProfileVisibility } from "../shared/protocol";
+import type { AccountTier, IdentityPlayer, IdentityProvider, ProfileVisibility } from "../shared/protocol";
 import {
   HANDLE_COOLDOWN_MS,
   generateCuratedHandle,
@@ -57,6 +57,7 @@ export type FindOrBindResult =
 
 export interface IdentityDb {
   getPlayerById(id: string): Promise<StoredPlayerRecord | null>;
+  getLinkedProviders(playerId: string): Promise<IdentityProvider[]>;
   isHandleAvailable(canonical: string, excludePlayerId?: string): Promise<boolean>;
   createOrReuseGuestSession(args: {
     nonceHash: string;
@@ -267,6 +268,14 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
         tokenVersion: p.tokenVersion,
         deletedAt: p.deletedAt ? new Date(p.deletedAt).toISOString() : null,
       };
+    },
+
+    async getLinkedProviders(playerId) {
+      const set = new Set<IdentityProvider>();
+      for (const ident of identities) {
+        if (ident.playerId === playerId) set.add(ident.provider);
+      }
+      return Array.from(set);
     },
 
     async isHandleAvailable(canonical, excludePlayerId) {
@@ -776,6 +785,16 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
     async getPlayerById(id) {
       const rows = (await sql.query("SELECT * FROM players WHERE id = $1 LIMIT 1", [id])) as Record<string, unknown>[];
       return rows.length ? rowToStored(rows[0]) : null;
+    },
+
+    async getLinkedProviders(playerId) {
+      const rows = (await sql.query(
+        "SELECT DISTINCT provider FROM player_identities WHERE player_id = $1::uuid",
+        [playerId]
+      )) as { provider?: string }[];
+      return rows
+        .map((r) => r.provider)
+        .filter((p): p is IdentityProvider => p === "guest" || p === "email" || p === "google" || p === "apple");
     },
 
     async isHandleAvailable(canonical, excludePlayerId) {

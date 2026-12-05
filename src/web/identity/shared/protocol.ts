@@ -5,6 +5,7 @@
 
 export type AccountTier = "guest" | "verified";
 export type ProfileVisibility = "public" | "private";
+export type IdentityProvider = "guest" | "email" | "google" | "apple";
 
 export interface IdentityPlayer {
   id: string;
@@ -14,6 +15,7 @@ export interface IdentityPlayer {
   handleIsCustom: boolean;
   handleChangedAt: string | null;
   accountTier: AccountTier;
+  linkedProviders?: IdentityProvider[];
   avatarId: string;
   favoriteDirector: string | null;
   profileVisibility: ProfileVisibility;
@@ -36,8 +38,19 @@ export function effectiveMatches(p: Pick<IdentityPlayer, "careerMatches" | "lega
 }
 
 export type MeResponse =
-  | { authenticated: false; emailOtpEnabled?: boolean }
-  | { authenticated: true; player: IdentityPlayer; emailOtpEnabled?: boolean };
+  | {
+      authenticated: false;
+      googleAuthEnabled?: boolean;
+      emailOtpEnabled?: boolean;
+      appleAuthEnabled?: boolean;
+    }
+  | {
+      authenticated: true;
+      player: IdentityPlayer;
+      googleAuthEnabled?: boolean;
+      emailOtpEnabled?: boolean;
+      appleAuthEnabled?: boolean;
+    };
 
 export interface SessionResponse {
   authenticated: true;

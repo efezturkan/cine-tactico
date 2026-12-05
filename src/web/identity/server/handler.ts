@@ -13,12 +13,17 @@ import { createAppleTokenVerifier, type AppleTokenVerifier } from "./appleJwt";
 import type { IdentityDb } from "./db";
 import {
   buildClearCookie,
+  buildOAuthStateClearCookie,
+  buildOAuthStateSetCookie,
   buildSetCookie,
+  GOOGLE_STATE_COOKIE,
   parseBearerHeader,
   parseCookieHeader,
   sha256Hex,
+  signOAuthStateToken,
   signSessionCookie,
   signSwitchToken,
+  verifyOAuthStateToken,
   verifySessionToken,
   verifySwitchToken,
 } from "./session";
@@ -67,7 +72,7 @@ const ALLOWED_AVATARS = new Set(AVATAR_OPTIONS.map((a) => a.id));
 const NONCE_TTL_MS = 15_000;
 const CLIENT_NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
-const GET_OPS = new Set(["me", "handle-check"]);
+const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback"]);
 const POST_OPS = new Set([
   "session",
   "handle-set",
@@ -78,6 +83,7 @@ const POST_OPS = new Set([
   "email-start",
   "email-verify",
   "apple-auth",
+  "google-confirm-switch",
 ]);
 
 function clientIp(req: Request): string {
@@ -122,6 +128,62 @@ async function enforceRedisRate(store: Store, key: string, max: number, ttlS: nu
   }
 }
 
+export type GoogleCodeExchanger = (args: {
+  code: string;
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+}) => Promise<{ ok: true; sub: string; emailVerified?: boolean } | { ok: false; reason: string }>;
+
+async function defaultExchangeGoogleCode(args: {
+  code: string;
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+}): Promise<{ ok: true; sub: string; emailVerified?: boolean } | { ok: false; reason: string }> {
+  try {
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code: args.code,
+        client_id: args.clientId,
+        client_secret: args.clientSecret,
+        redirect_uri: args.redirectUri,
+        grant_type: "authorization_code",
+      }).toString(),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!tokenRes.ok) return { ok: false, reason: "token_exchange_failed" };
+    const tokenJson = (await tokenRes.json()) as { access_token?: string };
+    if (!tokenJson.access_token) return { ok: false, reason: "missing_access_token" };
+
+    const userRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { authorization: `Bearer ${tokenJson.access_token}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!userRes.ok) return { ok: false, reason: "userinfo_failed" };
+    const userJson = (await userRes.json()) as { sub?: string; email_verified?: boolean };
+    if (!userJson.sub || typeof userJson.sub !== "string") return { ok: false, reason: "missing_sub" };
+    if (userJson.email_verified === false) return { ok: false, reason: "email_unverified" };
+    return { ok: true, sub: userJson.sub, emailVerified: userJson.email_verified };
+  } catch {
+    return { ok: false, reason: "network" };
+  }
+}
+
+function redirect(location: string, cookies: string[] = []): Response {
+  const h = new Headers({
+    location,
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "x-robots-tag": "noindex, noai, noimageai",
+  });
+  for (const c of cookies) h.append("set-cookie", c);
+  return new Response(null, { status: 302, headers: h });
+}
+
 export interface IdentityHandlerDeps {
   db: IdentityDb;
   store: Store;
@@ -130,6 +192,7 @@ export interface IdentityHandlerDeps {
   rnd?: () => number;
   sendEmail?: EmailSender;
   verifyAppleToken?: AppleTokenVerifier;
+  exchangeGoogleCode?: GoogleCodeExchanger;
   env?: Record<string, string | undefined>;
 }
 
@@ -174,25 +237,36 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const rawToken = bearerToken || parseCookieHeader(req.headers.get("cookie"));
 
   // ── 1. GET ?op=me (0 DB yazma, 0 Redis komutu; çerez yoksa 0 DB sorgusu) ──────
+  const envMap = deps.env ?? (process.env as Record<string, string | undefined>);
+  const emailFrom = envMap.EMAIL_FROM?.trim() || "";
+  const hasCustomFrom = emailFrom.length > 0 && !/onboarding@resend\.dev/i.test(emailFrom);
+  const emailOtpEnabled = Boolean(
+    deps.sendEmail ||
+      ((envMap.RESEND_API_KEY?.trim() || envMap.BREVO_API_KEY?.trim()) && hasCustomFrom) ||
+      (envMap.REVIEW_TEST_EMAIL?.trim() && envMap.REVIEW_TEST_OTP?.trim())
+  );
+  const googleClientId = envMap.GOOGLE_CLIENT_ID?.trim() || "";
+  const googleClientSecret = envMap.GOOGLE_CLIENT_SECRET?.trim() || "";
+  const googleAuthEnabled = Boolean(googleClientId && googleClientSecret);
+  const appleAuthEnabled = false;
+
   if (op === "me") {
-    const envMap = deps.env ?? (process.env as Record<string, string | undefined>);
-    const emailFrom = envMap.EMAIL_FROM?.trim() || "";
-    const hasCustomFrom = emailFrom.length > 0 && !/onboarding@resend\.dev/i.test(emailFrom);
-    const emailOtpEnabled = Boolean(
-      deps.sendEmail ||
-        ((envMap.RESEND_API_KEY?.trim() || envMap.BREVO_API_KEY?.trim()) && hasCustomFrom) ||
-        (envMap.REVIEW_TEST_EMAIL?.trim() && envMap.REVIEW_TEST_OTP?.trim())
-    );
     const v = await verifySessionToken(rawToken, deps.secret, now);
     if (!v.valid) {
       const clear = v.reason !== "missing" && !bearerToken ? [buildClearCookie(secure)] : [];
-      return json({ authenticated: false, emailOtpEnabled }, 200, clear, corsOrigin);
+      return json({ authenticated: false, googleAuthEnabled, emailOtpEnabled, appleAuthEnabled }, 200, clear, corsOrigin);
     }
     try {
       const rec = await deps.db.getPlayerById(v.payload.pid);
       if (!rec || rec.deletedAt !== null || rec.tokenVersion !== v.payload.tv) {
-        return json({ authenticated: false, emailOtpEnabled, error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+        return json(
+          { authenticated: false, googleAuthEnabled, emailOtpEnabled, appleAuthEnabled, error: "unauthorized" },
+          401,
+          bearerToken ? [] : [buildClearCookie(secure)],
+          corsOrigin
+        );
       }
+      const linkedProviders = await deps.db.getLinkedProviders(rec.player.id).catch(() => []);
       const cookies: string[] = [];
       let refreshedToken: string | undefined;
       if (v.needsRefresh) {
@@ -207,8 +281,10 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       return json(
         {
           authenticated: true,
-          player: rec.player,
+          player: { ...rec.player, linkedProviders },
+          googleAuthEnabled,
           emailOtpEnabled,
+          appleAuthEnabled,
           ...(isNativeClient && refreshedToken ? { sessionToken: refreshedToken } : {}),
         },
         200,
@@ -217,6 +293,122 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       );
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 1B. GET ?op=google-start (Web OAuth 2.0 Authorization Code + CSRF state) ─
+  if (op === "google-start") {
+    if (!googleAuthEnabled) {
+      return json({ error: "GOOGLE_NOT_CONFIGURED" }, 503, [], corsOrigin);
+    }
+    const rawLm = Number(url.searchParams.get("localMatches") || "0");
+    const localMatches = Number.isFinite(rawLm) && rawLm > 0 ? Math.min(5000, Math.floor(rawLm)) : 0;
+    const rawRt = url.searchParams.get("returnTo") || "/profile";
+    const returnTo = rawRt === "/" || rawRt === "/profile" ? rawRt : "/profile";
+
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const state = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const stateToken = await signOAuthStateToken({
+      state,
+      localMatches,
+      returnTo,
+      nowMs: now,
+      secret: deps.secret,
+    });
+    const redirectUri = `${url.origin}/api/identity?op=google-callback`;
+    const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    authUrl.searchParams.set("client_id", googleClientId);
+    authUrl.searchParams.set("redirect_uri", redirectUri);
+    authUrl.searchParams.set("response_type", "code");
+    authUrl.searchParams.set("scope", "openid email profile");
+    authUrl.searchParams.set("state", state);
+    authUrl.searchParams.set("prompt", "select_account");
+    return redirect(authUrl.toString(), [buildOAuthStateSetCookie(stateToken, secure)]);
+  }
+
+  // ── 1C. GET ?op=google-callback ───────────────────────────────────────────────
+  if (op === "google-callback") {
+    const clearState = buildOAuthStateClearCookie(secure);
+    const rawStateCookie = parseCookieHeader(req.headers.get("cookie"), GOOGLE_STATE_COOKIE);
+    const statePayload = await verifyOAuthStateToken(rawStateCookie, deps.secret, now);
+    const stateParam = url.searchParams.get("state") || "";
+    if (!statePayload || !stateParam || statePayload.state !== stateParam) {
+      return json({ error: "invalid-oauth-state" }, 403, [clearState], corsOrigin);
+    }
+    const targetPath = statePayload.returnTo === "/" ? "/" : "/profile";
+    const oauthErr = url.searchParams.get("error");
+    if (oauthErr) {
+      return redirect(`${url.origin}${targetPath}#google-error=cancelled`, [clearState]);
+    }
+    if (!googleAuthEnabled) {
+      return json({ error: "GOOGLE_NOT_CONFIGURED" }, 503, [clearState], corsOrigin);
+    }
+    const code = url.searchParams.get("code")?.trim() || "";
+    if (!code) {
+      return redirect(`${url.origin}${targetPath}#google-error=missing-code`, [clearState]);
+    }
+    const exchanger = deps.exchangeGoogleCode ?? defaultExchangeGoogleCode;
+    const claims = await exchanger({
+      code,
+      clientId: googleClientId,
+      clientSecret: googleClientSecret,
+      redirectUri: `${url.origin}/api/identity?op=google-callback`,
+    });
+    if (!claims.ok) {
+      return redirect(`${url.origin}${targetPath}#google-error=${encodeURIComponent(claims.reason)}`, [clearState]);
+    }
+
+    const googleHash = await sha256Hex(`google:${claims.sub}`);
+    const curTok = await verifySessionToken(rawToken, deps.secret, now);
+    const curPid = curTok.valid ? curTok.payload.pid : undefined;
+    const curTv = curTok.valid ? curTok.payload.tv : undefined;
+
+    try {
+      const res = await deps.db.findOrBindIdentity({
+        provider: "google",
+        providerSubject: googleHash,
+        currentPlayerId: curPid,
+        currentTokenVersion: curTv,
+        localMatches: statePayload.localMatches,
+        confirmSwitch: false,
+        now,
+        rnd: deps.rnd,
+      });
+      if (res.status === "confirm_switch") {
+        const switchToken = await signSwitchToken({
+          targetPid: res.existingPlayer.id,
+          provider: "google",
+          subjectHash: googleHash,
+          nowMs: now,
+          secret: deps.secret,
+        });
+        const switchPayload = JSON.stringify({
+          switchToken,
+          existingPlayer: {
+            handle: res.existingPlayer.handle,
+            publicCode: res.existingPlayer.publicCode,
+            careerMatches: res.existingPlayer.careerMatches + res.existingPlayer.legacyMatchesClaimed,
+            careerWins: res.existingPlayer.careerWins + res.existingPlayer.legacyWinsClaimed,
+          },
+          localMatches: statePayload.localMatches,
+        });
+        return redirect(
+          `${url.origin}${targetPath}#google-switch=${encodeURIComponent(switchPayload)}`,
+          [clearState]
+        );
+      }
+      const token = await signSessionCookie({
+        pid: res.player.id,
+        tv: res.tokenVersion,
+        nowMs: now,
+        secret: deps.secret,
+      });
+      return redirect(
+        `${url.origin}${targetPath}#google-status=${res.status}`,
+        [clearState, buildSetCookie(token, secure)]
+      );
+    } catch {
+      return redirect(`${url.origin}${targetPath}#google-error=unavailable`, [clearState]);
     }
   }
 
@@ -370,6 +562,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         corsOrigin
       );
     }
+    const linkedProviders = await deps.db.getLinkedProviders(res.player.id).catch(() => []);
     const token = await signSessionCookie({
       pid: res.player.id,
       tv: res.tokenVersion,
@@ -380,7 +573,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       {
         status: res.status,
         ...(res.status === "linked" ? { created: res.created } : {}),
-        player: res.player,
+        player: { ...res.player, linkedProviders },
         ...(isNativeClient ? { sessionToken: token } : {}),
       },
       200,
@@ -542,6 +735,19 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     const appleHash = await sha256Hex(`apple:${claims.sub}`);
     try {
       return await respondClaimResult("apple", appleHash, localMatches, false, curPid, curTv);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 3E. POST ?op=google-confirm-switch (Senaryo 3 Onayı) ───────────────────
+  if (op === "google-confirm-switch") {
+    const switchToken = typeof body.switchToken === "string" ? body.switchToken : "";
+    if (!switchToken) return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+    const sw = await verifySwitchToken(switchToken, deps.secret, now);
+    if (!sw || sw.provider !== "google") return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+    try {
+      return await respondClaimResult("google", sw.subjectHash, 0, true);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }

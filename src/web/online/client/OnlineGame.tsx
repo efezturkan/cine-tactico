@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Eye, EyeOff, Film, Bot, Clapperboard, Users, Compass, Shuffle } from "lucide-react";
+import { Eye, EyeOff, Film, Bot, Clapperboard, Users, Compass, Shuffle, RotateCcw, Home, LogOut } from "lucide-react";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { GameView } from "@/features/gameplay/components/GameView";
 import { Button } from "@/components/ui/Button";
@@ -12,7 +12,7 @@ import type { CellAnswer, Movie, PlayerSymbol } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
-import { OnlineLobby, MODE_LABEL, LANE_LABEL, clockLabel } from "./OnlineLobby";
+import { OnlineLobby, MODE_LABEL, LANE_LABEL, ROOM_MODES, clockLabel } from "./OnlineLobby";
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
 import { QrSvg } from "./QrSvg";
 import { cleanNick } from "../shared/nicknames";
@@ -21,15 +21,18 @@ import type { IdentityPlayer } from "../../identity/shared/protocol";
 import {
   CLOCK_GRACE_MS,
   POLL_WAIT_MS,
-  POLL_HOST_MS,
   POLL_OWN_TURN_MS,
   POLL_GOLDEN_MS,
+  READY_WAIT_HINT_MS,
   DEFAULT_ROOM,
+  ClockSeconds,
   OnlineMode,
   QuickQueueMode,
   PublicMatch,
   PublicRoomLobby,
+  RoomMode,
   RoomSettings,
+  SeriesScore,
   Side,
   WireCell,
 } from "../shared/protocol";
@@ -92,7 +95,10 @@ export function OnlineGame(props: Props) {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [roomTitle, setRoomTitle] = useState<string | null>(null);
   const [roomLobby, setRoomLobby] = useState<PublicRoomLobby | null>(null);
+  const [waitingSeriesScore, setWaitingSeriesScore] = useState<SeriesScore | null>(null);
   const [readyBusy, setReadyBusy] = useState(false);
+  const [configBusy, setConfigBusy] = useState(false);
+  const [rematchBusy, setRematchBusy] = useState(false);
   const [maskCode, setMaskCode] = useState(false);
   const [errKind, setErrKind] = useState<ErrKind>("net");
   const [copied, setCopied] = useState(false);
@@ -202,14 +208,17 @@ export function OnlineGame(props: Props) {
     setRoomCode(null);
     setRoomTitle(null);
     setRoomLobby(null);
+    setWaitingSeriesScore(null);
     setReadyBusy(false);
+    setConfigBusy(false);
+    setRematchBusy(false);
     setErrKind("net");
     matchIdRef.current = null;
     setIntro(true);
     const started = Date.now();
 
     const matched = (id: string) => {
-      if (dead || matchIdRef.current || gaveUp) return;
+      if (dead || (matchIdRef.current && matchIdRef.current !== "LOBBY_RETURN") || gaveUp) return;
       matchIdRef.current = id;
       setRoomLobby(null);
       if (timer) clearInterval(timer);
@@ -222,6 +231,7 @@ export function OnlineGame(props: Props) {
         lastFetchRef.current = Date.now();
         setSkew(m.serverNow - Date.now());
         setMatch(m);
+        if (m.roomCode) setRoomCode(m.roomCode);
         setIntro(m.version === 0);
         setPhase("playing");
       }).catch(() => { activeMatch.clear(); if (!dead) { setErrKind("busy"); setPhase("error"); } });
@@ -241,22 +251,19 @@ export function OnlineGame(props: Props) {
       );
       setPhase("error");
     };
-    // Bekleme yoklaması: Redis isteği yalnızca everyMs aralığında atılır; arayüz sayacı 1 sn'de bir akar
-    const poll = (everyMs: number, maxS: number, onGiveUp: () => void) => {
+    // Bekleme yoklaması: gizli sekmede Redis isteği durur, dönüşte hemen yenilenir
+    const poll = (everyMs: number, maxS: number, onGiveUp: () => void, runImmediate = false) => {
       const stopAndGiveUp = () => {
         if (gaveUp || dead || matchIdRef.current) return;
         gaveUp = true;
         if (timer) clearInterval(timer);
         if (uiTimer) clearInterval(uiTimer);
+        document.removeEventListener("visibilitychange", onVisible);
         void online.leave().catch(() => {});
         onGiveUp();
       };
-      uiTimer = setInterval(() => {
-        const sec = Math.floor((Date.now() - started) / 1000);
-        setWaited(sec);
-        if (sec >= maxS) stopAndGiveUp();
-      }, 1000);
-      timer = setInterval(() => {
+      const tickStatus = () => {
+        if (dead || (typeof document !== "undefined" && document.hidden)) return;
         const sec = Math.floor((Date.now() - started) / 1000);
         if (sec >= maxS) {
           stopAndGiveUp();
@@ -271,8 +278,11 @@ export function OnlineGame(props: Props) {
             setRoomCode(s.room.code);
             if (s.room.title) setRoomTitle(s.room.title);
           } else if (s.status === "waiting") {
+            if (s.roomCode) setRoomCode(s.roomCode);
+            if (s.title) setRoomTitle(s.title);
+            if (s.seriesScore) setWaitingSeriesScore(s.seriesScore);
             setRoomLobby((prev) => {
-              if (prev && prev.me === "O" && !s.roomCode) {
+              if (prev && !s.roomCode) {
                 setErrKind("room-gone");
                 setPhase("error");
               }
@@ -280,7 +290,18 @@ export function OnlineGame(props: Props) {
             });
           }
         }).catch(() => {});
-      }, everyMs);
+      };
+      const onVisible = () => {
+        if (typeof document !== "undefined" && !document.hidden) tickStatus();
+      };
+      document.addEventListener("visibilitychange", onVisible);
+      uiTimer = setInterval(() => {
+        const sec = Math.floor((Date.now() - started) / 1000);
+        setWaited(sec);
+        if (sec >= maxS) stopAndGiveUp();
+      }, 1000);
+      timer = setInterval(tickStatus, everyMs);
+      if (runImmediate) tickStatus();
     };
 
     if (intent.kind === "quick") {
@@ -313,7 +334,7 @@ export function OnlineGame(props: Props) {
       poll(ROOM_LOBBY_POLL_MS, 900, () => {
         try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
         if (!dead) { setErrKind("room-gone"); setPhase("error"); }
-      });
+      }, true);
     } else if (intent.kind === "resume") {
       online.match(intent.id).then((m) => {
         if (dead) return;
@@ -395,6 +416,66 @@ export function OnlineGame(props: Props) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [phase, matchId, matchWinner, me, fetchMatchNow]);
+
+  const loadMatchById = useCallback((newId: string) => {
+    matchIdRef.current = newId;
+    setRoomLobby(null);
+    activeMatch.set(newId);
+    setRematchBusy(false);
+    void online
+      .match(newId)
+      .then((m) => {
+        lastFetchRef.current = Date.now();
+        setSkew(m.serverNow - Date.now());
+        setMatch(m);
+        if (m.roomCode) setRoomCode(m.roomCode);
+        setIntro(m.version === 0);
+        setPhase("playing");
+      })
+      .catch(() => {
+        activeMatch.clear();
+        setErrKind("busy");
+        setPhase("error");
+      });
+  }, []);
+
+  // Maç sonu yoklaması: rövanş veya lobiye dönüş sinyali gelirse otomatik geçiş yapar (gizli sekmede durur)
+  const rematchNextId = match?.rematch?.nextMatchId;
+  const returnedToLobby = match?.rematch?.roomReturnedToLobby;
+  useEffect(() => {
+    if (phase !== "playing" || !matchId || matchWinner === null || rematchNextId || returnedToLobby) return;
+    const pollPostMatch = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      online
+        .match(matchId)
+        .then((m) => {
+          setSkew(m.serverNow - Date.now());
+          if (m.rematch?.nextMatchId) {
+            loadMatchById(m.rematch.nextMatchId);
+            return;
+          }
+          if (m.rematch?.roomReturnedToLobby && m.roomCode) {
+            matchIdRef.current = "LOBBY_RETURN";
+            activeMatch.clear();
+            setMatch(null);
+            setRoomCode(m.roomCode);
+            setIntent({ kind: "wait_room", code: m.roomCode, cfg: DEFAULT_ROOM, pub: false });
+            return;
+          }
+          setMatch(m);
+        })
+        .catch(() => {});
+    };
+    const t = setInterval(pollPostMatch, 2500);
+    const onVisible = () => {
+      if (!document.hidden) pollPostMatch();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [phase, matchId, matchWinner, rematchNextId, returnedToLobby, loadMatchById]);
 
   // Sıra değişince, Altın Makara açılınca veya maç bitince açık arama modalını kapat
   useEffect(() => {
@@ -536,11 +617,21 @@ export function OnlineGame(props: Props) {
   const onMovieChosen = (movie: Movie) => submitAnswer(movie.id);
 
   const leave = () => {
+    const rc = match?.roomCode ?? roomCode;
     if (match && match.winner === null) {
       recordOnlineResult(match.id, "LOSS");
     }
     activeMatch.clear();
-    if (matchIdRef.current && match && match.winner === null) void online.forfeit(matchIdRef.current).catch(() => {});
+    if (matchIdRef.current && match && match.winner === null) {
+      void online
+        .forfeit(matchIdRef.current)
+        .catch(() => {})
+        .finally(() => {
+          if (rc) void online.roomLeave(rc).catch(() => {});
+        });
+    } else if (rc) {
+      void online.roomLeave(rc).catch(() => {});
+    }
     props.onExit();
   };
 
@@ -675,11 +766,20 @@ export function OnlineGame(props: Props) {
 
             {phase === "searching" && roomLobby && (
               <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-ready-lobby">
-                {(roomLobby.title || roomTitle) && (
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <p className="text-sm font-serif font-bold text-[#F7D98C] px-3 py-1 rounded-full border border-[#D9A441]/30 bg-[#D9A441]/10">
-                    {roomLobby.title || roomTitle}
+                    {roomLobby.title || roomTitle || (isEn ? `@${roomLobby.hostName}'s Salon` : `@${roomLobby.hostName} Salonu`)}
                   </p>
-                )}
+                  {(roomLobby.seriesScore.X + roomLobby.seriesScore.O + roomLobby.seriesScore.draws > 0) && (
+                    <span
+                      data-testid="lobby-series-score"
+                      className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border border-white/15 bg-[#0B0D12] text-[#F1EEE7]"
+                    >
+                      {isEn ? "Series" : "Seri"} {roomLobby.isHost ? roomLobby.seriesScore.X : roomLobby.seriesScore.O} - {roomLobby.isHost ? roomLobby.seriesScore.O : roomLobby.seriesScore.X}
+                      {roomLobby.seriesScore.draws > 0 ? ` (${roomLobby.seriesScore.draws}D)` : ""}
+                    </span>
+                  )}
+                </div>
 
                 <div className="w-full grid grid-cols-2 gap-2.5 text-left" data-testid="online-lobby-seats">
                   {([
@@ -713,10 +813,91 @@ export function OnlineGame(props: Props) {
                   ))}
                 </div>
 
-                <p className="text-xs text-[#A5A8B0]">
-                  {MODE_LABEL[roomLobby.mode][isEn ? "en" : "tr"]}
-                  {roomLobby.mode === "CLASSIC" ? ` · ${LANE_LABEL[roomLobby.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(roomLobby.clock, isEn)}
-                </p>
+                {roomLobby.isHost ? (
+                  <div className="w-full rounded-xl border border-white/10 bg-[#0B0D12]/65 p-3 space-y-2 text-left" data-testid="lobby-host-config">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8A8F9A]">
+                        {isEn ? "Room Mode & Clock" : "Mod & Süre (Hazır sıfırlanır)"}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#D9A441]">
+                        {clockLabel(roomLobby.clock, isEn)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {ROOM_MODES.map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          disabled={configBusy}
+                          data-testid={`lobby-config-mode-${m}`}
+                          onClick={async () => {
+                            if (m === roomLobby.mode || configBusy) return;
+                            setConfigBusy(true);
+                            try {
+                              const r = await online.roomConfig(roomLobby.code, {
+                                mode: m as RoomMode,
+                                lane: roomLobby.lane,
+                                clock: roomLobby.clock,
+                              });
+                              if (r.status === "lobby") setRoomLobby(r.room);
+                            } finally {
+                              setConfigBusy(false);
+                            }
+                          }}
+                          className={`min-h-[34px] px-2 rounded-lg border text-xs font-medium transition ${
+                            roomLobby.mode === m
+                              ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7]"
+                              : "border-white/10 bg-[#14171D] text-[#8A8F9A] hover:text-[#E8E6E1]"
+                          }`}
+                        >
+                          {MODE_LABEL[m][isEn ? "en" : "tr"]}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([12, 30, 0] as ClockSeconds[]).map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          disabled={configBusy}
+                          data-testid={`lobby-config-clock-${c}`}
+                          onClick={async () => {
+                            if (c === roomLobby.clock || configBusy) return;
+                            setConfigBusy(true);
+                            try {
+                              const r = await online.roomConfig(roomLobby.code, {
+                                mode: roomLobby.mode,
+                                lane: roomLobby.lane,
+                                clock: c,
+                              });
+                              if (r.status === "lobby") setRoomLobby(r.room);
+                            } finally {
+                              setConfigBusy(false);
+                            }
+                          }}
+                          className={`min-h-[30px] px-2 rounded-lg border text-[11px] font-mono transition ${
+                            roomLobby.clock === c
+                              ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7]"
+                              : "border-white/10 bg-[#14171D] text-[#8A8F9A] hover:text-[#E8E6E1]"
+                          }`}
+                        >
+                          {clockLabel(c, isEn)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#A5A8B0]">
+                    {MODE_LABEL[roomLobby.mode][isEn ? "en" : "tr"]}
+                    {roomLobby.mode === "CLASSIC" ? ` · ${LANE_LABEL[roomLobby.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(roomLobby.clock, isEn)}
+                  </p>
+                )}
+
+                {roomLobby.waitingSince && Date.now() + skew - roomLobby.waitingSince >= READY_WAIT_HINT_MS && !(roomLobby.readyX && roomLobby.readyO) && (
+                  <p data-testid="lobby-ready-timeout-hint" className="text-[11px] text-[#D9A441]/90 bg-[#D9A441]/10 border border-[#D9A441]/25 rounded-lg px-3 py-1.5">
+                    {isEn ? "Waiting for ready — you can keep waiting or leave anytime." : "Hazır bekleniyor — bekleyebilir veya çıkabilirsin."}
+                  </p>
+                )}
 
                 {(() => {
                   const myReady = roomLobby.me === "X" ? roomLobby.readyX : roomLobby.readyO;
@@ -730,16 +911,7 @@ export function OnlineGame(props: Props) {
                         try {
                           const res = await online.roomReady(roomLobby.code, !myReady);
                           if (res.status === "matched") {
-                            matchIdRef.current = res.matchId;
-                            setRoomLobby(null);
-                            try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
-                            activeMatch.set(res.matchId);
-                            const m = await online.match(res.matchId);
-                            lastFetchRef.current = Date.now();
-                            setSkew(m.serverNow - Date.now());
-                            setMatch(m);
-                            setIntro(m.version === 0);
-                            setPhase("playing");
+                            loadMatchById(res.matchId);
                           } else if (res.status === "lobby") {
                             setRoomLobby(res.room);
                           } else {
@@ -771,12 +943,18 @@ export function OnlineGame(props: Props) {
               </div>
             )}
 
-            {phase === "searching" && !roomLobby && isCreateOrWait && roomCode && (
+              {phase === "searching" && !roomLobby && isCreateOrWait && roomCode && (
               <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-room">
                 {(intent.kind === "create" ? intent.title : roomTitle) && (
                   <p className="text-sm font-serif font-bold text-[#F7D98C]">
                     {roomTitle || (intent.kind === "create" ? intent.title : "")}
                   </p>
+                )}
+                {waitingSeriesScore && (waitingSeriesScore.X + waitingSeriesScore.O + waitingSeriesScore.draws > 0) && (
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border border-white/15 bg-[#0B0D12] text-[#F1EEE7]">
+                    {isEn ? "Series" : "Seri"} {waitingSeriesScore.X} - {waitingSeriesScore.O}
+                    {waitingSeriesScore.draws > 0 ? ` (${waitingSeriesScore.draws}D)` : ""}
+                  </span>
                 )}
                 <div className="flex items-center gap-2">
                   <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">
@@ -929,12 +1107,13 @@ export function OnlineGame(props: Props) {
                 className="min-h-[44px]"
                 onClick={() => {
                   try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+                  if (roomCode) void online.roomLeave(roomCode).catch(() => {});
                   if (props.initialIntent) props.onExit();
                   else setIntent({ kind: "choose" });
                 }}
                 data-testid="online-cancel"
               >
-                {isEn ? "Cancel" : "Vazgeç"}
+                {roomLobby ? (isEn ? "Leave Room" : "Çık") : (isEn ? "Cancel" : "Vazgeç")}
               </Button>
             </div>
           </div>
@@ -958,6 +1137,168 @@ export function OnlineGame(props: Props) {
   const winner = match.winner === null ? null : (view(match.winner) as PlayerSymbol | "DRAW");
   const attempts = Object.fromEntries(Object.entries(match.attempts));
   void attempts;
+
+  const onlinePostMatchSlot = (() => {
+    if (match.winner === null) return undefined;
+    const myRematch = Boolean(match.rematch?.meRequested);
+    const oppRematch = Boolean(match.rematch?.oppRequested);
+    const sc = match.seriesScore;
+    const isHostInRoom = match.roomIsHost !== false;
+    const mySeries = sc ? (isHostInRoom ? sc.X : sc.O) : 0;
+    const oppSeries = sc ? (isHostInRoom ? sc.O : sc.X) : 0;
+
+    if (match.roomCode) {
+      const code = match.roomCode;
+      return (
+        <div className="flex flex-col gap-2" data-testid="room-post-match-actions">
+          {sc && (
+            <div className="text-[11px] font-mono text-[#D9A441] bg-[#0F1115] border border-white/10 rounded-lg py-1.5 px-3 text-center">
+              {isEn ? "Room Series:" : "Oda Serisi:"} {mySeries} — {oppSeries}
+              {sc.draws > 0 ? ` (${sc.draws} ${isEn ? "draw" : "ber."})` : ""}
+            </div>
+          )}
+          {oppRematch && !myRematch && (
+            <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/35 rounded-lg py-1.5 px-3">
+              {isEn ? "Opponent wants a rematch!" : "Rakibin rövanş istiyor!"}
+            </p>
+          )}
+          <Button
+            variant="primary"
+            disabled={rematchBusy || myRematch}
+            data-testid="room-rematch-btn"
+            onClick={async () => {
+              setRematchBusy(true);
+              try {
+                const res = await online.roomRematch(code, match.id);
+                if (res.status === "matched") {
+                  loadMatchById(res.matchId);
+                } else if (res.status === "post_match") {
+                  setMatch((prev) => (prev ? { ...prev, rematch: res.rematch, seriesScore: res.seriesScore } : prev));
+                }
+              } catch {
+                /* Yoklama bir sonraki turda durumu senkronlar */
+              } finally {
+                setRematchBusy(false);
+              }
+            }}
+            className="w-full"
+          >
+            <RotateCcw className="w-4 h-4 stroke-[2.5]" />
+            <span>
+              {myRematch
+                ? (isEn ? "Waiting for opponent…" : "Rakip bekleniyor…")
+                : (isEn ? "Rematch (Swap X/O)" : "Rövanş")}
+            </span>
+          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="secondary"
+              disabled={rematchBusy}
+              data-testid="room-back-lobby-btn"
+              onClick={async () => {
+                setRematchBusy(true);
+                try {
+                  const res = await online.roomLobby(code);
+                  matchIdRef.current = "LOBBY_RETURN";
+                  activeMatch.clear();
+                  setMatch(null);
+                  setRoomCode(code);
+                  if (res.status === "lobby") setRoomLobby(res.room);
+                  setIntent({ kind: "wait_room", code, cfg: DEFAULT_ROOM, pub: false });
+                } catch {
+                  props.onExit();
+                } finally {
+                  setRematchBusy(false);
+                }
+              }}
+              className="w-full text-xs px-2"
+            >
+              <span>{isEn ? "Back to Lobby" : "Lobiye Dön"}</span>
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={rematchBusy}
+              data-testid="room-leave-btn"
+              onClick={async () => {
+                activeMatch.clear();
+                await online.roomLeave(code).catch(() => {});
+                props.onExit();
+              }}
+              className="w-full text-xs px-2 text-[#E5484D]"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>{isEn ? "Leave" : "Çık"}</span>
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex flex-col gap-2" data-testid="quick-post-match-actions">
+        {oppRematch && !myRematch && (
+          <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/35 rounded-lg py-1.5 px-3">
+            {isEn ? "Opponent wants a rematch!" : "Rakibin rövanş istiyor!"}
+          </p>
+        )}
+        <Button
+          variant="primary"
+          disabled={rematchBusy || myRematch}
+          data-testid="quick-rematch-btn"
+          onClick={async () => {
+            setRematchBusy(true);
+            try {
+              const res = await online.matchRematch(match.id);
+              if (res.status === "matched") {
+                loadMatchById(res.matchId);
+              } else if (res.status === "post_match") {
+                setMatch((prev) => (prev ? { ...prev, rematch: res.rematch } : prev));
+              }
+            } catch {
+              /* Zaman aşımı veya bağlantı hatası */
+            } finally {
+              setRematchBusy(false);
+            }
+          }}
+          className="w-full"
+        >
+          <RotateCcw className="w-4 h-4 stroke-[2.5]" />
+          <span>
+            {myRematch
+              ? (isEn ? "Waiting for opponent…" : "Rakip bekleniyor…")
+              : (isEn ? "Request Rematch" : "Rövanş İste")}
+          </span>
+        </Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="secondary"
+            data-testid="quick-new-opponent-btn"
+            onClick={() => {
+              activeMatch.clear();
+              setMatch(null);
+              setIntent({ kind: "quick", mode: props.mode });
+              setSearchEpoch((n) => n + 1);
+            }}
+            className="w-full text-xs px-2"
+          >
+            <span>{isEn ? "Find New Duel" : "Yeni Rakip Bul"}</span>
+          </Button>
+          <Button
+            variant="secondary"
+            data-testid="quick-home-btn"
+            onClick={() => {
+              activeMatch.clear();
+              props.onExit();
+            }}
+            className="w-full text-xs px-2"
+          >
+            <Home className="w-3.5 h-3.5 text-[#8A8F9A]" />
+            <span>{isEn ? "Main Menu" : "Ana Menü"}</span>
+          </Button>
+        </div>
+      </div>
+    );
+  })();
 
   return (
     <GameView
@@ -1015,6 +1356,7 @@ export function OnlineGame(props: Props) {
       onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : props.initialIntent ? props.onExit() : setIntent({ kind: "choose" }))}
       playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Rooms" : "Odalar'a Dön")}
       onBackToHome={props.onExit}
+      onlinePostMatchSlot={onlinePostMatchSlot}
       onCancelSurrender={() => setConfirmLeave(false)}
       onConfirmSurrender={leave}
     />

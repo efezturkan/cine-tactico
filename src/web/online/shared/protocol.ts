@@ -8,15 +8,23 @@ import { containsProfanity } from "../../identity/shared/handle";
 
 export type OnlineMode = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
 export type QuickQueueMode = OnlineMode | "RANDOM";
-/** Oda ayarı: yalnızca üç seçenek (mod, zorluk şeridi, hamle süresi). */
-export type RoomMode = "CLASSIC" | "REVERSE_CAST";
+/** Oda ayarı: rastgele veya sabit 3 moddan biri, zorluk şeridi ve hamle süresi. */
+export type RoomMode = QuickQueueMode;
 /** Zorluk şeridi: Popüler Gişe = CAYLAK, Festival = SEYIRCI, Arşiv = SINEFIL. Ters Kadrajda şerit yoktur. */
 export type Lane = "CAYLAK" | "SEYIRCI" | "SINEFIL";
 /** Hamle süresi saniye; 0 = süresiz. */
 export type ClockSeconds = 12 | 30 | 0;
+export type RoomPhase = "LOBBY" | "PLAYING" | "POST_MATCH";
+export interface SeriesScore {
+  X: number;
+  O: number;
+  draws: number;
+}
 export interface RoomSettings { mode: RoomMode; lane: Lane; clock: ClockSeconds }
 export const DEFAULT_ROOM: RoomSettings = { mode: "CLASSIC", lane: "SEYIRCI", clock: 12 };
 export const ROOM_CODE_LEN = 6;
+export const REMATCH_TIMEOUT_MS = 20_000;
+export const READY_WAIT_HINT_MS = 45_000;
 /** Rakip bu kadar süre hiç görünmezse maç hükmen biter. */
 export const DISCONNECT_S = 45;
 export interface PublicRoom { code: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ageS: number }
@@ -95,10 +103,22 @@ export interface PublicGoldenReel {
   deadline: number;
 }
 
+export interface PublicMatchRematch {
+  meRequested: boolean;
+  oppRequested: boolean;
+  expiresAt?: number;
+  nextMatchId?: string;
+  roomReturnedToLobby?: boolean;
+}
+
 export interface PublicMatch {
   id: string;
   mode: OnlineMode;
   queueType?: QueueType;
+  roomCode?: string;
+  roomIsHost?: boolean;
+  seriesScore?: SeriesScore;
+  rematch?: PublicMatchRematch;
   board: GameBoard;
   me: Side;
   names: { X: string; O: string };
@@ -126,21 +146,30 @@ export interface PublicMatch {
 export interface PublicRoomLobby {
   code: string;
   title?: string;
+  phase: RoomPhase;
   mode: RoomMode;
   lane: Lane;
   clock: ClockSeconds;
   pub: boolean;
   me: Side;
+  isHost: boolean;
   hostName: string;
   guestName: string;
   readyX: boolean;
   readyO: boolean;
+  seriesScore: SeriesScore;
+  matchId?: string;
+  waitingSince?: number;
+  rematchX?: boolean;
+  rematchO?: boolean;
+  rematchExpiresAt?: number;
 }
 
 export type JoinResponse =
   | { status: "matched"; matchId: string }
-  | { status: "waiting"; roomCode?: string; title?: string }
-  | { status: "lobby"; room: PublicRoomLobby };
+  | { status: "waiting"; roomCode?: string; title?: string; isHost?: boolean; seriesScore?: SeriesScore }
+  | { status: "lobby"; room: PublicRoomLobby }
+  | { status: "post_match"; rematch: PublicMatchRematch; seriesScore: SeriesScore };
 
 export interface MoveResponse {
   ok: boolean;

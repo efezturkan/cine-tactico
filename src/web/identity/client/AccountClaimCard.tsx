@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Mail, Check, Copy, LogOut, Trash2, AlertTriangle, ArrowRight } from "lucide-react";
 import { validateHandle } from "../shared/handle";
-import type { ClaimSwitchCandidate, IdentityPlayer } from "../shared/protocol";
+import { effectiveMatches, effectiveWins, type ClaimSwitchCandidate, type IdentityPlayer, type IdentityProvider } from "../shared/protocol";
 import { isNativeApp } from "./secureStorage";
 import {
   checkHandle,
   confirmAccountSwitch,
   deleteIdentityAccount,
   ensureSession,
+  getGoogleSignInUrl,
   revokeIdentitySession,
   setHandle,
   signInWithAppleNative,
@@ -21,10 +22,13 @@ interface AccountClaimCardProps {
   isEn: boolean;
   player: IdentityPlayer | null;
   localMatches: number;
+  googleAuthEnabled?: boolean;
   emailOtpEnabled?: boolean;
+  appleAuthEnabled?: boolean;
   onPlayerLinked: (p: IdentityPlayer, mode: "linked" | "signed_in" | "switched") => void;
   onSignedOut: () => void;
   onAccountDeleted: () => Promise<void>;
+  onRefreshIdentity?: () => void;
 }
 
 function mapOtpError(err: unknown, isEn: boolean): string {
@@ -54,10 +58,13 @@ export function AccountClaimCard({
   isEn,
   player,
   localMatches,
+  googleAuthEnabled = false,
   emailOtpEnabled = false,
+  appleAuthEnabled = false,
   onPlayerLinked,
   onSignedOut,
   onAccountDeleted,
+  onRefreshIdentity,
 }: AccountClaimCardProps) {
   const native = isNativeApp();
   const isVerified = player?.accountTier === "verified";
@@ -71,10 +78,61 @@ export function AccountClaimCard({
 
   // Senaryo 3: Mevcut hesap bulundu + cihazda misafir ilerlemesi var
   const [switchPrompt, setSwitchPrompt] = useState<{
-    provider: "email" | "apple";
+    provider: "email" | "apple" | "google";
     switchToken: string;
     existing: ClaimSwitchCandidate;
+    localMatchCount?: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.location.hash) return;
+    const h = window.location.hash;
+    const cleanHash = () => {
+      try {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch {
+        /* ignore */
+      }
+    };
+    if (h.startsWith("#google-switch=")) {
+      const raw = decodeURIComponent(h.slice("#google-switch=".length));
+      cleanHash();
+      try {
+        const parsed = JSON.parse(raw) as {
+          switchToken?: string;
+          existingPlayer?: ClaimSwitchCandidate;
+          localMatches?: number;
+        };
+        if (parsed.switchToken && parsed.existingPlayer) {
+          setSwitchPrompt({
+            provider: "google",
+            switchToken: parsed.switchToken,
+            existing: parsed.existingPlayer,
+            localMatchCount: parsed.localMatches,
+          });
+        }
+      } catch {
+        setErrMsg(isEn ? "Could not complete Google sign-in." : "Google girişi tamamlanamadı.");
+      }
+      return;
+    }
+    if (h.startsWith("#google-status=")) {
+      cleanHash();
+      onRefreshIdentity?.();
+      return;
+    }
+    if (h.startsWith("#google-error=")) {
+      const reason = decodeURIComponent(h.slice("#google-error=".length));
+      cleanHash();
+      if (reason && reason !== "cancelled") {
+        setErrMsg(
+          isEn
+            ? "Google sign-in could not be completed. Guest play continues."
+            : "Google bağlantısı tamamlanamadı. Misafir hesabınla devam edebilirsin."
+        );
+      }
+    }
+  }, [isEn, onRefreshIdentity]);
 
   // Doğrulanmış hesap görünümü durumları
   const [editingHandle, setEditingHandle] = useState(false);
@@ -201,8 +259,8 @@ export function AccountClaimCard({
             </p>
             <p className="text-[11px] text-[#A5A8B0] mt-1 leading-snug">
               {isEn
-                ? `Loading your cloud account (${switchPrompt.existing.careerMatches} matches) will replace ${localMatches} local guest matches on this device.`
-                : `Bu cihazdaki ${localMatches} misafir maçı yerine kayıtlı hesabın (${switchPrompt.existing.careerMatches} maç) yüklenecek.`}
+                ? `Loading your cloud account (${switchPrompt.existing.careerMatches} matches) will replace ${switchPrompt.localMatchCount ?? localMatches} local guest matches on this device.`
+                : `Bu cihazdaki ${switchPrompt.localMatchCount ?? localMatches} misafir maçı yerine kayıtlı hesabın (${switchPrompt.existing.careerMatches} maç) yüklenecek.`}
             </p>
           </div>
         </div>
@@ -248,8 +306,21 @@ export function AccountClaimCard({
     );
   }
 
-  // Sahiplenilmiş Hesap (veya E-posta OTP kapalıyken aktif Neon misafir kimliği) Görünümü
-  if ((isVerified || !emailOtpEnabled) && player) {
+  const linkedSet = new Set<IdentityProvider>(
+    player?.linkedProviders && player.linkedProviders.length > 0 ? player.linkedProviders : ["guest"]
+  );
+  const canLinkGoogle = !native && googleAuthEnabled && !linkedSet.has("google");
+  const canLinkEmail = emailOtpEnabled && !linkedSet.has("email");
+
+  // Web Profil Merkezi (aktif kimlik kartı + bağlı yöntemler + capability-gated bağlama + çıkış/silme)
+  if ((isVerified || player) && step === "idle" && player) {
+    const providerLabels: { id: IdentityProvider; label: string }[] = [
+      { id: "guest", label: isEn ? "Guest" : "Misafir" },
+      ...(linkedSet.has("google") ? [{ id: "google" as const, label: "Google" }] : []),
+      ...(linkedSet.has("email") ? [{ id: "email" as const, label: isEn ? "Email" : "E-posta" }] : []),
+      ...(linkedSet.has("apple") ? [{ id: "apple" as const, label: "Apple" }] : []),
+    ];
+
     return (
       <div
         data-testid="claimed-identity-card"
@@ -257,11 +328,12 @@ export function AccountClaimCard({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
-            <ShieldCheck className="w-4 h-4 text-[#8EBB70] shrink-0" />
+            <ShieldCheck className={`w-4 h-4 shrink-0 ${isVerified ? "text-[#8EBB70]" : "text-[#D9A441]"}`} />
             <span className="text-xs font-serif font-bold text-[#F1EEE7] truncate">@{player.handle}</span>
           </div>
           <button
             type="button"
+            data-testid="profile-copy-code-btn"
             onClick={() => {
               navigator.clipboard?.writeText(player.publicCode).catch(() => {});
               setCopiedCode(true);
@@ -273,6 +345,54 @@ export function AccountClaimCard({
             {copiedCode ? <Check className="w-3 h-3 text-[#8EBB70]" /> : <Copy className="w-3 h-3" />}
           </button>
         </div>
+
+        {/* Bağlı Giriş Yöntemleri & Özet */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]" data-testid="profile-providers-summary">
+          <div className="flex flex-wrap items-center gap-1">
+            {providerLabels.map((p) => (
+              <span
+                key={p.id}
+                className={`px-2 py-0.5 rounded-full border font-medium ${
+                  p.id === "guest"
+                    ? "border-white/10 bg-[#0B0D12] text-[#A5A8B0]"
+                    : "border-[#8EBB70]/40 bg-[#8EBB70]/10 text-[#8EBB70]"
+                }`}
+              >
+                {p.label}
+              </span>
+            ))}
+          </div>
+          <span className="font-mono text-[#A5A8B0]">
+            {effectiveMatches(player)}M · {effectiveWins(player)}W · {player.dailyStreak || 0}S
+          </span>
+        </div>
+
+        {/* Capability-Flag Korumalı Hesap Bağlama Butonları (yalnızca aktif olanlar gösterilir) */}
+        {(canLinkGoogle || canLinkEmail || (native && appleAuthEnabled)) && (
+          <div className="flex flex-wrap gap-1.5 pt-0.5" data-testid="profile-link-providers">
+            {canLinkGoogle && (
+              <a
+                href={getGoogleSignInUrl(localMatches, "/profile")}
+                data-testid="claim-google-btn"
+                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-[#F1EEE7] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <span>{isEn ? "Link Google" : "Google ile Bağla"}</span>
+              </a>
+            )}
+            {canLinkEmail && (
+              <button
+                type="button"
+                disabled={busy}
+                data-testid="claim-open-email-btn"
+                onClick={() => setStep("email")}
+                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>{isEn ? "Link Email" : "E-posta ile Bağla"}</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {editingHandle ? (
           <div className="space-y-1.5">
@@ -384,11 +504,12 @@ export function AccountClaimCard({
             </div>
           </div>
         )}
+        {errMsg && <p className="text-[11px] text-[#E5484D]">{errMsg}</p>}
       </div>
     );
   }
 
-  // Misafir -> Yumuşak Hesap Sahiplenme Kartı (Sıfır duvar, 10 sn akış)
+  // Misafir / Oturum Açma Kartı (sıfır ölü buton: yalnızca capability flag=true olanlar render edilir)
   return (
     <div
       data-testid="account-claim-card"
@@ -401,20 +522,16 @@ export function AccountClaimCard({
           </p>
           <p className="text-[11px] text-[#8A8F9A] mt-0.5 leading-snug">
             {isEn
-              ? "Claim your account in 10s to sync across Web & iPhone."
-              : "Hesabını 10 saniyede bağla; Web ve iPhone'da aynı kimlikle devam et."}
+              ? "Save your handle and match stats across Web sessions."
+              : "Kimliğini ve maç serilerini tek profilde güvenle sakla."}
           </p>
         </div>
-        {step === "idle" && !native && (
+        {step === "idle" && !native && !googleAuthEnabled && !emailOtpEnabled && (
           <button
             type="button"
             disabled={busy}
-            data-testid="claim-open-email-btn"
+            data-testid="claim-create-session-btn"
             onClick={async () => {
-              if (emailOtpEnabled) {
-                setStep("email");
-                return;
-              }
               setBusy(true);
               setErrMsg(null);
               try {
@@ -428,13 +545,39 @@ export function AccountClaimCard({
             }}
             className="min-h-[44px] px-3.5 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center gap-1 shrink-0"
           >
-            <span>{busy ? "..." : isEn ? "Claim" : "Sahiplen"}</span>
+            <span>{busy ? "..." : isEn ? "Activate Profile" : "Profili Aç"}</span>
             {!busy && <ArrowRight className="w-3.5 h-3.5" />}
           </button>
         )}
       </div>
 
-      {step === "idle" && native && (
+      {step === "idle" && !native && (googleAuthEnabled || emailOtpEnabled) && (
+        <div className="flex flex-col gap-2 pt-0.5">
+          {googleAuthEnabled && (
+            <a
+              href={getGoogleSignInUrl(localMatches, "/profile")}
+              data-testid="claim-google-btn"
+              className="w-full min-h-[42px] px-3 rounded-lg bg-[#F1EEE7] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-2"
+            >
+              <span>{isEn ? "Continue with Google" : "Google ile Devam Et"}</span>
+            </a>
+          )}
+          {emailOtpEnabled && (
+            <button
+              type="button"
+              disabled={busy}
+              data-testid="claim-open-email-btn"
+              onClick={() => setStep("email")}
+              className="w-full min-h-[38px] px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>{isEn ? "Continue with 6-digit Email Code" : "6 Haneli E-posta Kodu ile Devam Et"}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {step === "idle" && native && appleAuthEnabled && (
         <div className="flex flex-col gap-2 pt-0.5">
           <button
             type="button"
@@ -448,16 +591,18 @@ export function AccountClaimCard({
             </svg>
             <span>{isEn ? "Continue with Apple" : "Apple ile Devam Et"}</span>
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            data-testid="claim-open-email-btn"
-            onClick={() => setStep("email")}
-            className="w-full min-h-[38px] px-3 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-[#E8E6E1] inline-flex items-center justify-center gap-1.5"
-          >
-            <Mail className="w-3.5 h-3.5 text-[#D9A441]" />
-            <span>{isEn ? "Continue with 6-digit Email Code" : "6 Haneli E-posta Kodu ile Devam Et"}</span>
-          </button>
+          {emailOtpEnabled && (
+            <button
+              type="button"
+              disabled={busy}
+              data-testid="claim-open-email-btn"
+              onClick={() => setStep("email")}
+              className="w-full min-h-[38px] px-3 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-[#E8E6E1] inline-flex items-center justify-center gap-1.5"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#D9A441]" />
+              <span>{isEn ? "Continue with 6-digit Email Code" : "6 Haneli E-posta Kodu ile Devam Et"}</span>
+            </button>
+          )}
         </div>
       )}
 

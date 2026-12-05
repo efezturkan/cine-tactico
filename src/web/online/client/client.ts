@@ -61,8 +61,20 @@ export const online = {
     await ensureSession();
     return call<JoinResponse>("room-join", { body: { code } });
   },
+  roomConfig: (code: string, cfg: RoomSettings, title?: string) =>
+    call<JoinResponse>("room-config", {
+      body: { code, ...cfg, ...(title !== undefined ? { title } : {}) },
+    }),
   roomReady: (code: string, ready = true) =>
     call<JoinResponse>("room-ready", { body: { code, ready } }),
+  roomRematch: (code: string, matchId?: string) =>
+    call<JoinResponse>("room-rematch", { body: { code, ...(matchId ? { matchId } : {}) } }),
+  roomLobby: (code: string) =>
+    call<JoinResponse>("room-lobby", { body: { code } }),
+  roomLeave: (code?: string) =>
+    call<{ ok: boolean }>("room-leave", { body: code ? { code } : {} }),
+  matchRematch: (id: string) =>
+    call<JoinResponse>("match-rematch", { body: { id } }),
   leave: () => call<{ ok: boolean }>("leave", { body: {} }),
   /** Sekme kapanırken: oda/sıra anında kapatılır (cc_sid same-origin çerezi otomatik gider). */
   leaveBeacon: () => {

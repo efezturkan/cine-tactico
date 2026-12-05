@@ -23,10 +23,12 @@ import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
 import {
   CLOCK_GRACE_MS,
   SHOT_CLOCK_MS,
+  REMATCH_TIMEOUT_MS,
   Side,
   WireCell,
   PublicGoldenReel,
   PublicMatch,
+  PublicMatchRematch,
   OnlineMode,
   Lane,
   QueueType,
@@ -36,6 +38,9 @@ export interface MatchState {
   id: string;
   mode: OnlineMode;
   queueType: QueueType;
+  roomCode?: string;
+  roomHostHash?: string;
+  rematch?: { X: boolean; O: boolean; requestedAt?: number; nextMatchId?: string };
   board: GameBoard;
   /** Gizli anahtarın SHA-256 özeti: yalnızca sunucuda durur, istemciye gitmez */
   auth: { X: string; O: string };
@@ -105,6 +110,8 @@ export function createMatch(args: {
   id: string;
   mode: OnlineMode;
   queueType?: QueueType;
+  roomCode?: string;
+  roomHostHash?: string;
   board: GameBoard;
   x: { name: string; authHash: string; playerId?: string };
   o: { name: string; authHash: string; playerId?: string };
@@ -118,6 +125,8 @@ export function createMatch(args: {
     id: args.id,
     mode: args.mode,
     queueType: args.queueType ?? "quick",
+    ...(args.roomCode ? { roomCode: args.roomCode } : {}),
+    ...(args.roomHostHash ? { roomHostHash: args.roomHostHash } : {}),
     board: args.board,
     auth: { X: args.x.authHash, O: args.o.authHash },
     ...(args.x.playerId && args.o.playerId ? { playerIds: { X: args.x.playerId, O: args.o.playerId } } : {}),
@@ -339,10 +348,27 @@ export function forfeit(state: MatchState, side: Side): MatchState {
 }
 
 export function toPublic(state: MatchState, me: Side, now: number): PublicMatch {
+  const opp: Side = me === "X" ? "O" : "X";
+  let rematch: PublicMatchRematch | undefined;
+  if (state.rematch) {
+    const expired =
+      Boolean(state.rematch.requestedAt && now - state.rematch.requestedAt > REMATCH_TIMEOUT_MS) &&
+      !state.rematch.nextMatchId;
+    if (!expired) {
+      rematch = {
+        meRequested: Boolean(state.rematch[me]),
+        oppRequested: Boolean(state.rematch[opp]),
+        ...(state.rematch.requestedAt ? { expiresAt: state.rematch.requestedAt + REMATCH_TIMEOUT_MS } : {}),
+        ...(state.rematch.nextMatchId ? { nextMatchId: state.rematch.nextMatchId } : {}),
+      };
+    }
+  }
   return {
     id: state.id,
     mode: state.mode,
     queueType: state.queueType ?? "quick",
+    ...(state.roomCode ? { roomCode: state.roomCode } : {}),
+    ...(rematch ? { rematch } : {}),
     board: state.board,
     me,
     names: state.names,

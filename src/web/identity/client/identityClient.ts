@@ -159,10 +159,15 @@ export async function verifyEmailOtp(
 }
 
 export async function confirmAccountSwitch(
-  provider: "email" | "apple",
+  provider: "email" | "apple" | "google",
   switchToken: string
 ): Promise<ClaimAuthResponse> {
-  const op = provider === "apple" ? "apple-auth" : "email-verify";
+  const op =
+    provider === "apple"
+      ? "apple-auth"
+      : provider === "google"
+      ? "google-confirm-switch"
+      : "email-verify";
   const res = await apiFetch(`?op=${op}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -174,6 +179,16 @@ export async function confirmAccountSwitch(
     await setSessionToken(data.sessionToken);
   }
   return data;
+}
+
+export function getGoogleSignInUrl(localMatches: number, returnTo: "/" | "/profile" = "/profile"): string {
+  const lm = Math.max(0, Math.floor(Number.isFinite(localMatches) ? localMatches : 0));
+  const q = new URLSearchParams({
+    op: "google-start",
+    localMatches: String(lm),
+    returnTo,
+  });
+  return `/api/identity?${q.toString()}`;
 }
 
 export async function signInWithAppleNative(localMatches: number): Promise<ClaimAuthResponse> {

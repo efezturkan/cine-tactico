@@ -958,6 +958,188 @@ async function main() {
         meCustomJson.emailOtpEnabled === true,
       "GET ?op=me özel EMAIL_FROM domaini yoksa emailOtpEnabled=false, varsa true döner"
     );
+
+    // Paket 2: Capability flags (googleAuthEnabled, appleAuthEnabled=false) + Google OAuth 2.0 + CSRF state + 3 Senaryo
+    const gDb = memoryIdentityDb();
+    const gSt = memoryStore();
+    const gNow = 1_765_000_000_000;
+    const gEnv = { GOOGLE_CLIENT_ID: "test-google-client.apps.googleusercontent.com", GOOGLE_CLIENT_SECRET: "test-google-secret" };
+
+    const meDisabled = (await (await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), { db: gDb, store: gSt, secret: SECRET, now: gNow, env: {} })).json()) as {
+      googleAuthEnabled?: boolean;
+      appleAuthEnabled?: boolean;
+    };
+    const meEnabled = (await (await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me"), { db: gDb, store: gSt, secret: SECRET, now: gNow, env: gEnv })).json()) as {
+      googleAuthEnabled?: boolean;
+      appleAuthEnabled?: boolean;
+    };
+    assert(
+      meDisabled.googleAuthEnabled === false &&
+        meDisabled.appleAuthEnabled === false &&
+        meEnabled.googleAuthEnabled === true &&
+        meEnabled.appleAuthEnabled === false,
+      "GET ?op=me googleAuthEnabled env varsa true yoksa false, web appleAuthEnabled daima false döner"
+    );
+
+    const gStartOff = await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=google-start"), {
+      db: gDb,
+      store: gSt,
+      secret: SECRET,
+      now: gNow,
+      env: {},
+    });
+    assert(gStartOff.status === 503, "GOOGLE_CLIENT_ID yoksa google-start 503 döner");
+
+    // 1. Misafir oturumu aç + Google OAuth Senaryo 1 (yeni Google hesabı -> mevcut misafire bağlanır)
+    const gSess1 = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=session", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.81" },
+        body: JSON.stringify({ client_nonce: "g_guest_nonce_1234567890" }),
+      }),
+      { db: gDb, store: gSt, secret: SECRET, now: gNow, env: gEnv }
+    );
+    const sid1 = (gSess1.headers.get("set-cookie") || "").split(";")[0];
+
+    const gStartOn = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=google-start&localMatches=0&returnTo=%2Fprofile", {
+        headers: { cookie: sid1 },
+      }),
+      { db: gDb, store: gSt, secret: SECRET, now: gNow, env: gEnv }
+    );
+    const gLoc = gStartOn.headers.get("location") || "";
+    const gStateCookie = (gStartOn.headers.get("set-cookie") || "").split(";")[0];
+    const gStateVal = new URL(gLoc).searchParams.get("state") || "";
+    assert(
+      gStartOn.status === 302 &&
+        gLoc.startsWith("https://accounts.google.com/o/oauth2/v2/auth") &&
+        gStateCookie.startsWith("cc_gstate=") &&
+        gStateVal.length >= 16,
+      "google-start 302 OAuth URL'sine ve HttpOnly cc_gstate CSRF çerezine yönlendirir"
+    );
+
+    // CSRF state uyuşmazlığı reddedilir
+    const csrfBad = await handleIdentity(
+      new Request(`https://crosscutgame.vercel.app/api/identity?op=google-callback&code=abc&state=wrong_state`, {
+        headers: { cookie: `${sid1}; ${gStateCookie}` },
+      }),
+      {
+        db: gDb,
+        store: gSt,
+        secret: SECRET,
+        now: gNow,
+        env: gEnv,
+        exchangeGoogleCode: async () => ({ ok: true, sub: "google-sub-001", emailVerified: true }),
+      }
+    );
+    assert(csrfBad.status === 403, "google-callback CSRF state uyuşmazlığında 403 döner");
+
+    // Senaryo 1 başarı: mevcut misafir oturumuna bağlanır
+    const cb1 = await handleIdentity(
+      new Request(`https://crosscutgame.vercel.app/api/identity?op=google-callback&code=ok1&state=${encodeURIComponent(gStateVal)}`, {
+        headers: { cookie: `${sid1}; ${gStateCookie}` },
+      }),
+      {
+        db: gDb,
+        store: gSt,
+        secret: SECRET,
+        now: gNow,
+        env: gEnv,
+        exchangeGoogleCode: async () => ({ ok: true, sub: "google-sub-001", emailVerified: true }),
+      }
+    );
+    const cb1Loc = cb1.headers.get("location") || "";
+    const cb1Cookies = cb1.headers.getSetCookie();
+    const linkedSid = (cb1Cookies.find((c) => c.startsWith("cc_sid=")) || "").split(";")[0];
+    const linkedPlayer = (await (
+      await handleIdentity(new Request("https://crosscutgame.vercel.app/api/identity?op=me", { headers: { cookie: linkedSid } }), {
+        db: gDb,
+        store: gSt,
+        secret: SECRET,
+        now: gNow,
+        env: gEnv,
+      })
+    ).json()) as { player?: { accountTier?: string; linkedProviders?: string[] } };
+    assert(
+      cb1.status === 302 &&
+        cb1Loc.endsWith("/profile#google-status=linked") &&
+        linkedPlayer.player?.accountTier === "verified" &&
+        Boolean(linkedPlayer.player?.linkedProviders?.includes("google")),
+      "Google Senaryo 1: yeni Google hesabı mevcut misafire bağlanır ve linkedProviders içinde google görünür"
+    );
+
+    // Bağlı hesaba 2 maç işleyelim ki Senaryo 3 existingMatches > 0 test edilebilsin
+    const p1Id = ((await gSess1.json()) as { player: { id: string } }).player.id;
+    const dummyP2 = gDb._debug.players.get(p1Id)!;
+    dummyP2.careerMatches = 2;
+
+    // Senaryo 2: 0 maçlı yeni misafir aynı Google hesabına girerse sessizce geçiş yapar
+    const gStartZero = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=google-start&localMatches=0"),
+      { db: gDb, store: gSt, secret: SECRET, now: gNow, env: gEnv }
+    );
+    const stateZero = new URL(gStartZero.headers.get("location") || "").searchParams.get("state") || "";
+    const cookieZero = (gStartZero.headers.get("set-cookie") || "").split(";")[0];
+    const cbZero = await handleIdentity(
+      new Request(`https://crosscutgame.vercel.app/api/identity?op=google-callback&code=ok2&state=${encodeURIComponent(stateZero)}`, {
+        headers: { cookie: cookieZero },
+      }),
+      {
+        db: gDb,
+        store: gSt,
+        secret: SECRET,
+        now: gNow,
+        env: gEnv,
+        exchangeGoogleCode: async () => ({ ok: true, sub: "google-sub-001", emailVerified: true }),
+      }
+    );
+    assert(cbZero.status === 302 && (cbZero.headers.get("location") || "").endsWith("/profile#google-status=signed_in"), "Google Senaryo 2: 0 maçlı misafir sessizce mevcut Google hesabına geçer");
+
+    // Senaryo 3: Cihazda 3 misafir maçı varken varolan Google hesabına girilirse sessiz ezme YASAK -> confirm_switch + google-confirm-switch
+    const gStartSwitch = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=google-start&localMatches=3"),
+      { db: gDb, store: gSt, secret: SECRET, now: gNow, env: gEnv }
+    );
+    const stateSwitch = new URL(gStartSwitch.headers.get("location") || "").searchParams.get("state") || "";
+    const cookieSwitch = (gStartSwitch.headers.get("set-cookie") || "").split(";")[0];
+    const cbSwitch = await handleIdentity(
+      new Request(`https://crosscutgame.vercel.app/api/identity?op=google-callback&code=ok3&state=${encodeURIComponent(stateSwitch)}`, {
+        headers: { cookie: cookieSwitch },
+      }),
+      {
+        db: gDb,
+        store: gSt,
+        secret: SECRET,
+        now: gNow,
+        env: gEnv,
+        exchangeGoogleCode: async () => ({ ok: true, sub: "google-sub-001", emailVerified: true }),
+      }
+    );
+    const switchLoc = cbSwitch.headers.get("location") || "";
+    const hashIdx = switchLoc.indexOf("#google-switch=");
+    const switchData = hashIdx >= 0 ? (JSON.parse(decodeURIComponent(switchLoc.slice(hashIdx + "#google-switch=".length))) as { switchToken?: string; localMatches?: number }) : {};
+    assert(
+      cbSwitch.status === 302 &&
+        hashIdx > 0 &&
+        Boolean(switchData.switchToken) &&
+        switchData.localMatches === 3 &&
+        !cbSwitch.headers.getSetCookie().some((c) => c.startsWith("cc_sid=")),
+      "Google Senaryo 3: cihazda misafir maçı varken sessiz ezme yapılmaz, onay fragmenti döner"
+    );
+
+    const confirmSw = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=google-confirm-switch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ switchToken: switchData.switchToken }),
+      }),
+      { db: gDb, store: gSt, secret: SECRET, now: gNow, env: gEnv }
+    );
+    const confirmSwBody = (await confirmSw.json()) as { status?: string; player?: { id?: string } };
+    assert(
+      confirmSw.status === 200 && confirmSwBody.status === "signed_in" && confirmSwBody.player?.id === p1Id,
+      "POST ?op=google-confirm-switch geçerli switchToken ile hesaba geçişi tamamlar"
+    );
   }
 
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);

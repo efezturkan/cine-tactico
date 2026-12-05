@@ -31,6 +31,7 @@ interface PostGameAnalysisModalProps {
   onBackToHome?: () => void;
   onDoubleReward?: () => void;
   onReviewKadraj?: () => void;
+  onlinePostMatchSlot?: React.ReactNode;
 }
 
 // 35mm film edge perforations for modal
@@ -65,6 +66,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   playAgainLabel,
   onBackToHome,
   onReviewKadraj,
+  onlinePostMatchSlot,
 }) => {
   const { dict, locale, tBoardTitle, tBotName } = useTranslation();
   const isEn = locale === "en";
@@ -236,71 +238,86 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
         })()}
 
         {/* Actions */}
-        <div className="flex flex-col gap-2 mt-1">
-          <Button
-            variant="primary"
-            data-testid="final-frame-play-again-btn"
-            onClick={() => {
-              audio.playSelect();
-              onPlayAgain();
-            }}
-            className="w-full"
-          >
-            <RotateCcw className="w-4 h-4 stroke-[2.5]" />
-            <span>{playAgainLabel || dict.game.playAgain}</span>
-          </Button>
+        {(() => {
+          const shareReviewButtons = (
+            <div className={onReviewKadraj ? "grid grid-cols-2 gap-2" : "w-full"}>
+              <Button
+                variant="secondary"
+                data-testid="post-game-share-btn"
+                onClick={handleShareDuel}
+                className="w-full gap-1.5 text-xs px-2"
+              >
+                {copiedShare ? (
+                  <>
+                    <Check className="w-4 h-4 text-[#D9A441] shrink-0" />
+                    <span className="text-[#D9A441] truncate">{dict.common.copied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-4 h-4 text-[#D9A441] shrink-0" />
+                    <span className="truncate">{isEn ? "Share" : "Paylaş"}</span>
+                  </>
+                )}
+              </Button>
 
-          <div className={onReviewKadraj ? "grid grid-cols-2 gap-2" : "w-full"}>
-            <Button
-              variant="secondary"
-              data-testid="post-game-share-btn"
-              onClick={handleShareDuel}
-              className="w-full gap-1.5 text-xs px-2"
-            >
-              {copiedShare ? (
+              {onReviewKadraj && (
+                <Button
+                  variant="secondary"
+                  data-testid="post-game-review-kadraj-btn"
+                  onClick={() => {
+                    audio.playSelect();
+                    onReviewKadraj();
+                  }}
+                  className="w-full gap-1.5 text-xs px-2 border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10"
+                >
+                  <Film className="w-4 h-4 text-[#D9A441] shrink-0" />
+                  <span className="truncate">{dict.game.reviewKadraj}</span>
+                </Button>
+              )}
+            </div>
+          );
+
+          return (
+            <div className="flex flex-col gap-2 mt-1">
+              {process.env.NEXT_PUBLIC_APP_TARGET === "web" && onlinePostMatchSlot ? (
                 <>
-                  <Check className="w-4 h-4 text-[#D9A441] shrink-0" />
-                  <span className="text-[#D9A441] truncate">
-                    {dict.common.copied}
-                  </span>
+                  {onlinePostMatchSlot}
+                  {shareReviewButtons}
                 </>
               ) : (
                 <>
-                  <Share2 className="w-4 h-4 text-[#D9A441] shrink-0" />
-                  <span className="truncate">{isEn ? "Share" : "Paylaş"}</span>
+                  <Button
+                    variant="primary"
+                    data-testid="final-frame-play-again-btn"
+                    onClick={() => {
+                      audio.playSelect();
+                      onPlayAgain();
+                    }}
+                    className="w-full"
+                  >
+                    <RotateCcw className="w-4 h-4 stroke-[2.5]" />
+                    <span>{playAgainLabel || dict.game.playAgain}</span>
+                  </Button>
+
+                  {shareReviewButtons}
+
+                  <Button
+                    variant="secondary"
+                    data-dialog-close="true"
+                    onClick={() => {
+                      audio.playSelect();
+                      if (onBackToHome) onBackToHome();
+                    }}
+                    className="w-full"
+                  >
+                    <Home className="w-4 h-4 text-[#8A8F9A]" />
+                    <span>{dict.game.backToHome}</span>
+                  </Button>
                 </>
               )}
-            </Button>
-
-            {onReviewKadraj && (
-              <Button
-                variant="secondary"
-                data-testid="post-game-review-kadraj-btn"
-                onClick={() => {
-                  audio.playSelect();
-                  onReviewKadraj();
-                }}
-                className="w-full gap-1.5 text-xs px-2 border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10"
-              >
-                <Film className="w-4 h-4 text-[#D9A441] shrink-0" />
-                <span className="truncate">{dict.game.reviewKadraj}</span>
-              </Button>
-            )}
-          </div>
-
-          <Button
-            variant="secondary"
-            data-dialog-close="true"
-            onClick={() => {
-              audio.playSelect();
-              if (onBackToHome) onBackToHome();
-            }}
-            className="w-full"
-          >
-            <Home className="w-4 h-4 text-[#8A8F9A]" />
-            <span>{dict.game.backToHome}</span>
-          </Button>
-        </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

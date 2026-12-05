@@ -25,9 +25,12 @@ export const QUICK_MODES: { id: QuickQueueMode; tr: string; en: string }[] = [
   { id: "CINE_CONCEPT", tr: "Konsept", en: "Concept" },
 ];
 export const MODE_LABEL: Record<RoomMode, { tr: string; en: string }> = {
+  RANDOM: { tr: "Rastgele (3 Mod)", en: "Random (3 Modes)" },
   CLASSIC: { tr: "Klasik", en: "Classic" },
   REVERSE_CAST: { tr: "Ters Kadraj", en: "Reverse Frame" },
+  CINE_CONCEPT: { tr: "Konsept", en: "Concept" },
 };
+export const ROOM_MODES: RoomMode[] = ["RANDOM", "CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"];
 export const clockLabel = (c: ClockSeconds, isEn: boolean) =>
   c === 0 ? (isEn ? "Untimed" : "Süresiz") : isEn ? `${c} s` : `${c} sn`;
 
@@ -41,19 +44,21 @@ function Segment<T extends string | number>({
   options,
   onPick,
   testid,
+  cols,
 }: {
   label: string;
   value: T;
   options: { v: T; text: string }[];
   onPick: (v: T) => void;
   testid: string;
+  cols?: number;
 }) {
   return (
     <div className="text-left">
       <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">{label}</p>
       <div
         className="grid gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(0, 1fr))` }}
         role="group"
         aria-label={label}
       >
@@ -300,12 +305,13 @@ export function LobbyPanel({
                   className="w-full h-10 rounded-lg border border-white/15 bg-[#0B0D12] px-3 text-base sm:text-sm text-[#E8E6E1] placeholder:text-[#8A8F9A]/60 focus:border-[#D9A441] focus:outline-none"
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <Segment
                   label={t("Mod", "Mode")}
                   value={cfg.mode}
                   testid="opt-mode"
-                  options={(["CLASSIC", "REVERSE_CAST"] as RoomMode[]).map((v) => ({
+                  cols={2}
+                  options={ROOM_MODES.map((v) => ({
                     v,
                     text: MODE_LABEL[v][isEn ? "en" : "tr"],
                   }))}
