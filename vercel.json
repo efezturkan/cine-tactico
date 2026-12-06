@@ -53,6 +53,19 @@
       ]
     },
     {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -83,7 +96,7 @@
       ]
     },
     {
-      "source": "/((?!_next/static/|api/|og-image\\.png|apple-touch-icon\\.png|favicon\\.ico|avatars/|manifest\\.json|robots\\.txt|sitemap\\.xml|ai\\.txt).*)",
+      "source": "/((?!_next/static/|api/|og-image\\.png|apple-touch-icon\\.png|favicon\\.ico|avatars/|manifest\\.json|robots\\.txt|sitemap\\.xml|ai\\.txt|\\.well-known/|v1/).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -138,6 +151,10 @@
     },
     {
       "source": "/room/:code",
+      "destination": "/room"
+    },
+    {
+      "source": "/r/:code",
       "destination": "/room"
     },
     {

@@ -7,6 +7,9 @@ const config: CapacitorConfig = {
   // İlk karede beyaz parlama olmasın: WebView ve pencere koyu zeminle açılır
   backgroundColor: "#0B0D12",
   ios: { backgroundColor: "#0B0D12" },
+  android: {
+    backgroundColor: "#0B0D12",
+  },
   server: {
     androidScheme: "https",
   },

@@ -215,10 +215,15 @@ async function main() {
   const detail = aasa.applinks?.details?.[0];
   const teamId = (readFileSync("docs/release/ASC_RUNBOOK.md", "utf8").match(/DEVELOPMENT_TEAM=([A-Z0-9]{10})/) ?? [])[1];
   assert(Boolean(teamId) && detail?.appIDs?.[0] === `${teamId}.com.crosscutgame.app`, "AASA appID = Team ID (ASC_RUNBOOK) + paket kimliği");
-  assert(detail?.components?.length === 1 && detail.components[0]["/"] === "/room/*", "AASA yalnızca /room/* yolunu kapsar");
+  assert(detail?.components?.length === 2 && detail.components[0]["/"] === "/room/*" && detail.components[1]["/"] === "/r/*", "AASA /room/* ve /r/* yollarını kapsar");
   const vj = JSON.parse(readFileSync("vercel.json", "utf8"));
   const aasaHdr = (vj.headers as any[]).find((h) => h.source === "/.well-known/apple-app-site-association");
+  const assetLinksHdr = (vj.headers as any[]).find((h) => h.source === "/.well-known/assetlinks.json");
+  const noCacheRule = (vj.headers as any[]).find((h) => Array.isArray(h.headers) && h.headers.some((x: any) => String(x.value).includes("no-cache, no-store")));
   assert(aasaHdr?.headers?.some((h: any) => h.key === "Content-Type" && h.value === "application/json"), "vercel.json AASA'yı application/json olarak sunar");
+  assert(assetLinksHdr?.headers?.some((h: any) => h.key === "Content-Type" && h.value === "application/json"), "vercel.json assetlinks.json'u application/json olarak sunar");
+  assert(Boolean(noCacheRule?.source?.includes("\\.well-known/") && noCacheRule?.source?.includes("v1/")), "no-cache kuralı .well-known ve v1 önbelleğini ezmez");
+  assert((vj.rewrites as any[]).some((r) => r.source === "/room/:code" && r.destination === "/room") && (vj.rewrites as any[]).some((r) => r.source === "/r/:code" && r.destination === "/room"), "vercel.json /room/:code ve /r/:code adreslerini /room'a yönlendirir");
   assert(/\.well-known\//.test(vj.rewrites?.map((r: any) => r.source).join(" ") ?? "") || readFileSync("vercel.json", "utf8").includes("\\.well-known/"), ".well-known istekleri bot yönlendirmesine takılmaz");
   const entOn = readFileSync("ios/entitlements/App.ios-online.entitlements", "utf8");
   const entOff = readFileSync("ios/entitlements/App.ios-offline.entitlements", "utf8");
@@ -236,7 +241,12 @@ async function main() {
   }
   assert(readFileSync("ios/App/App/App.entitlements", "utf8") === entOff && readFileSync("ios/App/App/PrivacyInfo.xcprivacy", "utf8") === offline, "ios-target ios-offline: ikisi de çevrimdışı hâle döner");
   const swift = readFileSync("ios/App/App/SceneDelegate.swift", "utf8");
-  assert(swift.includes(".capacitorOpenUniversalLink") && swift.includes('notifyListeners("universalLink"') && swift.includes("retainUntilConsumed: true"), "native köprü: bağlantıyı JS'e iletir, soğuk açılışta JS geç bağlansa da kaybolmaz");
+  assert(swift.includes(".capacitorOpenUniversalLink") && swift.includes("ApplicationDelegateProxy.shared.lastURL") && swift.includes('notifyListeners("universalLink"') && swift.includes("retainUntilConsumed: true"), "native köprü: soğuk/sıcak açılışta bağlantıyı JS'e iletir, geç bağlansa da kaybolmaz");
+  const plist = readFileSync("ios/App/App/Info.plist", "utf8");
+  assert(/CFBundleLocalizations<\/key>\s*<array>\s*<string>en<\/string>\s*<string>tr<\/string>/.test(plist), "Info.plist EN ve TR yerelleştirmelerini beyan eder");
+  assert(/knownRegions = \([\s\S]*\btr,[\s\S]*\);/.test(pbx), "Xcode project.pbxproj knownRegions tr içerir");
+  const androidManifest = readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
+  assert(androidManifest.includes('android:autoVerify="true"') && androidManifest.includes('android:pathPrefix="/room/"') && androidManifest.includes('android:pathPrefix="/r/"'), "AndroidManifest App Links /room/ ve /r/ için autoVerify içerir");
   const home = readFileSync("src/app/HomeApp.tsx", "utf8");
   const i0 = home.indexOf("subscribeInviteLinks((code)");
   const seg = home.slice(i0, i0 + 700);

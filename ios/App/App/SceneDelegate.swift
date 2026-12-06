@@ -19,13 +19,32 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControll
 
     private let keychainService = "com.crosscutgame.app.identity"
     private var pendingAppleCall: CAPPluginCall?
+    private var universalLinkObserver: NSObjectProtocol?
+    private var deliveredColdStartUrl: String?
 
-    // Universal Link (oda daveti): Capacitor soğuk açılışta bağlantıyı eklenti yüklendikten sonra yeniden gönderir.
-    // retainUntilConsumed: JS dinleyicisi geç bağlanırsa olay kaybolmaz.
+    // Universal Link (oda daveti): hem soguk acilis (lastURL yedegiyle) hem sicak acilis bildirimi dinlenir.
+    // retainUntilConsumed: JS dinleyicisi gec baglanirsa olay kaybolmaz.
     override public func load() {
-        NotificationCenter.default.addObserver(forName: .capacitorOpenUniversalLink, object: nil, queue: .main) { [weak self] note in
-            guard let payload = note.object as? [String: Any], let url = payload["url"] as? URL else { return }
-            self?.notifyListeners("universalLink", data: ["url": url.absoluteString], retainUntilConsumed: true)
+        universalLinkObserver = NotificationCenter.default.addObserver(forName: .capacitorOpenUniversalLink, object: nil, queue: .main) { [weak self] note in
+            guard let self, let payload = note.object as? [String: Any], let url = payload["url"] as? URL else { return }
+            let abs = url.absoluteString
+            if self.deliveredColdStartUrl == abs {
+                self.deliveredColdStartUrl = nil
+                return
+            }
+            self.deliveredColdStartUrl = nil
+            self.notifyListeners("universalLink", data: ["url": abs], retainUntilConsumed: true)
+        }
+        if let launchUrl = ApplicationDelegateProxy.shared.lastURL {
+            let abs = launchUrl.absoluteString
+            deliveredColdStartUrl = abs
+            notifyListeners("universalLink", data: ["url": abs], retainUntilConsumed: true)
+        }
+    }
+
+    deinit {
+        if let obs = universalLinkObserver {
+            NotificationCenter.default.removeObserver(obs)
         }
     }
 

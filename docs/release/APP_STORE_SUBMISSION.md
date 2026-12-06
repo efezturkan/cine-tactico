@@ -91,7 +91,7 @@ Every square is two clues. Name the film that fits both, in twelve seconds, befo
 No ads. No account. No signal needed.
 
 THE RULES
-Nine squares. Three in a row wins. A wrong answer burns your try on that square. The clock does not wait.
+Nine squares. Three in a row wins. A wrong answer passes the turn; the square stays open until both players miss it. The clock does not wait.
 
 THREE WAYS TO PLAY
 • Classic Duel: directors, actors, decades, genres and awards cross on a 3x3 board. Easy, Medium and Hard bots, each with its own style.
@@ -116,7 +116,7 @@ Not affiliated with or endorsed by any studio, film database or the people named
 - **Ad (25/30):** `Crosscut: Sinema Düellosu`
 - **Alt başlık (20/30):** `İki ipucu. Tek film.`
 - **Tanıtım metni (159/170):** `Quiz uygulamaları sana dört şık ve bir reklam verir. Crosscut bir saat verir. İki ipucuna da uyan filmi 12 saniye dolmadan bul. İnternetsiz çalışır. Hesap yok.`
-- **Anahtar kelimeler (94/100 karakter, boşluksuz, ad/alt başlıkla çakışmaz, marka yok):** `oyuncu,yönetmen,günlük,bulmaca,çevrimdışı,internetsiz,xox,3x3,bot,kadraj,sinefil,trivia,tahmin`
+- **Anahtar kelimeler (87 karakter / 94 bayt, boşluksuz, ad/alt başlıkla çakışmaz, marka yok):** `oyuncu,yönetmen,günlük,bulmaca,çevrimdışı,internetsiz,xox,3x3,bot,kadraj,sinefil,trivia`
 - **Sürüm notu (1.0):** `İlk sürüm. Kolay, Orta ve Zor botlarla düello, Ters Kadraj, Günün Kadrajı, Salon Işığı.`
 - **Açıklama (1134/4000; ilk 3 satır "devamı"na basmadan görünür):**
 
@@ -126,7 +126,7 @@ Her kare iki ipucu. İkisine de uyan filmi 12 saniyede bul, bot hattını kesmed
 Reklam yok. Hesap yok. İnternet gerekmez.
 
 KURALLAR
-Dokuz kare. Üç kare yan yana gelen kazanır. Yanlış cevap o karedeki hakkını yakar. Sayaç beklemez.
+Dokuz kare. Üç kare yan yana gelen kazanır. Yanlış cevap sırayı rakibe geçirir; iki taraf da kaçırmadıkça kare açık kalır. Sayaç beklemez.
 
 ÜÇ OYUN BİÇİMİ
 • Klasik Düello: yönetmen, oyuncu, dönem, tür ve ödül 3x3 tahtada kesişir. Kolay, Orta ve Zor botların her birinin kendi tarzı var.
