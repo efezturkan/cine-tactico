@@ -32,3 +32,5 @@ Son bilinen üretim deploy'u: 2026-12-03/04 (en geç 2027-01-02'ye kadar yenile)
 
 ## Git push canlıyı ezmez (2026-12-06)
 `vercel.json` içindeki `"ignoreCommand": "exit 0"` GitHub push'larının otomatik yayın üretmesini kapatır. Sebep: kaynaktan derlenen yayında `api/*.mjs` olmaz, `/api/*` 404 verir ve canlıyı bozar (2026-12-06'da yaşandı). Canlıya yalnızca `npm run deploy:web` yayınlar. Worktree'den yayınlarken `.vercel/project.json` ana klasördeki `cine-tactico` bağlantısıyla aynı olmalı, yoksa Vercel klasör adıyla yeni bir proje açar.
+
+`scripts/deploy-web.sh` `NEXT_PUBLIC_VERCEL_ANALYTICS=1` değerini derlemeden önce kendisi ayarlar (Vercel Web Analytics projede açık; panel: Vercel → cine-tactico → Analytics). Kapatmak için `NEXT_PUBLIC_VERCEL_ANALYTICS=0 npm run deploy:web`.
