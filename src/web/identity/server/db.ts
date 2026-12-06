@@ -506,18 +506,6 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
           return save(false, "player_deleted");
         }
 
-        if (queueType === "quick") {
-          winP.careerMatches += 1;
-          winP.careerWins += 1;
-          winP.updatedAt = now;
-          if (loseP && loseP.deletedAt === null) {
-            loseP.careerMatches += 1;
-            loseP.updatedAt = now;
-          }
-          return save(true, "quick_match");
-        }
-
-        // Özel / Açık Oda ölçülü koruma kuralları
         if (validMoves < 3 || durationMs < 20_000) {
           return save(false, "below_threshold");
         }
@@ -1090,7 +1078,7 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         const pairRes = await q(
           `SELECT COUNT(*)::int AS cnt
            FROM room_progress_awards
-           WHERE utc_day = $1 AND pair_key = $2 AND awarded = true AND queue_type IN ('room_private', 'room_public')`,
+           WHERE utc_day = $1 AND pair_key = $2 AND awarded = true AND queue_type IN ('quick', 'room_private', 'room_public')`,
           [utcDay, pairKey]
         );
         if (Number(pairRes.rows[0]?.cnt ?? 0) >= 3) {
@@ -1100,7 +1088,7 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         const dailyRes = await q(
           `SELECT COUNT(*)::int AS cnt
            FROM room_progress_awards
-           WHERE utc_day = $1 AND winner_id = $2::uuid AND awarded = true AND queue_type IN ('room_private', 'room_public')`,
+           WHERE utc_day = $1 AND winner_id = $2::uuid AND awarded = true AND queue_type IN ('quick', 'room_private', 'room_public')`,
           [utcDay, winnerId]
         );
         if (Number(dailyRes.rows[0]?.cnt ?? 0) >= 10) {

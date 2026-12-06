@@ -366,6 +366,19 @@ async function main() {
     });
     assert(!fastMatch.awarded && fastMatch.reason === "below_threshold", "<20 sn oda maçı 0 ilerleme verir");
 
+    const quickForfeit = await db.recordMatchProgress({
+      matchId: "m_quick_forfeit",
+      queueType: "quick",
+      utcDay,
+      winnerId: pA,
+      loserId: pB,
+      validMoves: 0,
+      durationMs: 500,
+      endedBy: "forfeit",
+      now,
+    });
+    assert(!quickForfeit.awarded && quickForfeit.reason === "below_threshold", "0 hamlelik hızlı maç (forfeit çiftliği) 0 ilerleme verir");
+
     // Paralel 5 aynı çift maçı: yalnızca 3'ü ödül almalı
     const pairResults = await Promise.all(
       [1, 2, 3, 4, 5].map((i) =>
@@ -400,14 +413,14 @@ async function main() {
     assert(dup.alreadyRecorded === true, "aynı match_id iki kez sayılmaz");
 
     // Eşzamanlı (Promise.all) duplicate match_id idempotency testi
-    const concBefore = (await db.getPlayerById(pA))!.player.careerWins;
+    const concBefore = (await db.getPlayerById(pC))!.player.careerWins;
     const concDups = await Promise.all([
       db.recordMatchProgress({
         matchId: "m_conc_dup",
         queueType: "quick",
         utcDay,
-        winnerId: pA,
-        loserId: pB,
+        winnerId: pC,
+        loserId: pD,
         validMoves: 4,
         durationMs: 30_000,
         endedBy: "line",
@@ -417,15 +430,15 @@ async function main() {
         matchId: "m_conc_dup",
         queueType: "quick",
         utcDay,
-        winnerId: pA,
-        loserId: pB,
+        winnerId: pC,
+        loserId: pD,
         validMoves: 4,
         durationMs: 30_000,
         endedBy: "line",
         now,
       }),
     ]);
-    const concAfter = (await db.getPlayerById(pA))!.player.careerWins;
+    const concAfter = (await db.getPlayerById(pC))!.player.careerWins;
     assert(
       concDups.filter((r) => !r.alreadyRecorded).length === 1 &&
         concDups.filter((r) => r.alreadyRecorded).length === 1 &&
@@ -441,8 +454,8 @@ async function main() {
     ]);
     const recA = await db.getPlayerById(pA);
     assert(
-      recA?.player.careerWins === 11 && dailyResults.some((r) => !r.awarded && r.reason === "daily_cap"),
-      "günlük oda tavanı (10) dolunca daily_cap döner (hızlı maç dahil toplam 11)"
+      recA?.player.careerWins === 10 && dailyResults.some((r) => !r.awarded && r.reason === "daily_cap"),
+      "günlük oda tavanı (10) dolunca daily_cap döner (pA için toplam 10)"
     );
   }
 

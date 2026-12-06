@@ -14,6 +14,7 @@ function getStore() {
 const num = (v: string | undefined) => (v && /^\d{1,5}$/.test(v) ? Number(v) : undefined);
 const limits = {
   ...(num(env.ONLINE_DAILY_MATCH_CAP) !== undefined ? { dailyMatches: num(env.ONLINE_DAILY_MATCH_CAP)! } : {}),
+  ...(num(env.ONLINE_DAILY_PER_PLAYER_CAP) !== undefined ? { dailyPerPlayer: num(env.ONLINE_DAILY_PER_PLAYER_CAP)! } : {}),
   ...(num(env.ONLINE_PUBLIC_ROOM_CAP) !== undefined ? { publicRooms: num(env.ONLINE_PUBLIC_ROOM_CAP)! } : {}),
 };
 // Yerel geliştirmede/testte DB yoksa takma adlı misafir modu açılır; preview/prod veya ortam değişkeni tanımlıyken hata yutulmaz (fail-closed -> 503).

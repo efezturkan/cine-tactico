@@ -292,6 +292,11 @@ async function main() {
     const a3 = await c("join", "POST", { pid: P(13), name: "C", mode: "CLASSIC" }, dl);
     const a4 = await c("join", "POST", { pid: P(14), name: "D", mode: "CLASSIC" }, dl);
     assert(a4.status === 503 && a4.body.error === "day-full" || a3.status === 503, "günlük maç tavanı dolunca 'day-full' (503), çökme yok");
+    // Oyuncu başı günlük pay: genel tavan açık olsa bile pay 0 ise maç kurulmaz (tek çift genel kotayı tüketemez)
+    const pp = { dailyMatches: 99, dailyPerPlayer: 0 };
+    await c("join", "POST", { pid: P(51), name: "A", mode: "CLASSIC" }, pp);
+    const pp2 = await c("join", "POST", { pid: P(52), name: "B", mode: "CLASSIC" }, pp);
+    assert(pp2.status === 503 && pp2.body.error === "day-full", "oyuncu başı pay dolunca 'day-full' (503)");
     // Kendi odasına katılma
     const so = await c("room-create", "POST", { pid: P(21), name: "S", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: false }, { dailyMatches: 99 });
     const sj = await c("room-join", "POST", { pid: P(21), name: "S", code: so.body.code }, { dailyMatches: 99 });

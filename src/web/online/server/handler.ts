@@ -182,8 +182,12 @@ async function dropFromIndex(store: Store, code: string): Promise<void> {
 
 /** Maç başlatır; günlük sınır dolduysa null. Sayaç yalnızca maç kurulurken artar (ucuz). */
 async function startMatch(store: Store, limits: Limits, now: number, args: Omit<Parameters<typeof createMatch>[0], "id" | "board" | "now"> & { board: ReturnType<typeof getBoardForMode>["board"] }): Promise<string | null> {
-  const dayKey = `cap:day:${new Date(now).toISOString().slice(0, 10)}`;
-  if ((await store.incr(dayKey, 90_000)) > limits.dailyMatches) return null;
+  const day = new Date(now).toISOString().slice(0, 10);
+  // Önce oyuncu başına pay: tek bir hesap çifti forfeit + rematch ile genel günlük kotayı tüketemez.
+  for (const h of Array.from(new Set([args.x.authHash, args.o.authHash]))) {
+    if ((await store.incr(`cap:dayp:${day}:${h}`, 90_000)) > limits.dailyPerPlayer) return null;
+  }
+  if ((await store.incr(`cap:day:${day}`, 90_000)) > limits.dailyMatches) return null;
   const id = Array.from(crypto.getRandomValues(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
   await saveMatch(store, createMatch({ ...args, id, now }));
   return id;

@@ -10,6 +10,12 @@ import { isNativeApp } from "../../identity/client/secureStorage";
 export const BUILTIN_ORIGIN = "https://crosscutgame.vercel.app";
 export const BOOTSTRAP_CACHE_KEY = "crosscut_bootstrap_v1";
 const FETCH_TIMEOUT_MS = 4000;
+/**
+ * Bootstrap'ın işaret edebileceği güvenilir API host'ları. Oturum Bearer token'ı `apiRoot`'a gider; bu yüzden uzaktan
+ * gelen (ya da önbelleğe yazılmış) bir adres bu listede değilse reddedilir. Sağlayıcı değişirse yeni host'u ÖNCE bu
+ * listeye ekleyip uygulama sürümü yayınlayın, sonra bootstrap.json'u çevirin.
+ */
+export const TRUSTED_API_HOSTS: readonly string[] = [new URL(BUILTIN_ORIGIN).host];
 
 export interface Bootstrap {
   apiRoot: string;
@@ -63,18 +69,22 @@ const isHttps = (u: unknown): u is string => {
   }
 };
 
+const isTrustedHost = (u: string): boolean => {
+  try { return TRUSTED_API_HOSTS.includes(new URL(u).host); } catch { return false; }
+};
+
 /** Dış JSON'u doğrular: yalnızca https adresler ve geçerli SemVer kabul edilir; eksik alan gömülü değerle tamamlanır. */
 export function parseBootstrap(raw: unknown): Bootstrap | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  if (!isHttps(r.api_base_url)) return null;
+  if (!isHttps(r.api_base_url) || !isTrustedHost(r.api_base_url)) return null;
   const legal = (r.legal && typeof r.legal === "object" ? r.legal : {}) as Record<string, unknown>;
   const minIos = (r.min_supported_version as Record<string, unknown> | undefined)?.ios;
   const apiRoot = r.api_base_url.replace(/\/+$/, "");
   const privacyUrl = isHttps(legal.privacy_url) ? legal.privacy_url : BUILTIN_BOOTSTRAP.privacyUrl;
   return {
     apiRoot,
-    shareBase: isHttps(r.share_base_url) ? r.share_base_url.replace(/\/+$/, "") : BUILTIN_BOOTSTRAP.shareBase,
+    shareBase: isHttps(r.share_base_url) && isTrustedHost(r.share_base_url) ? r.share_base_url.replace(/\/+$/, "") : BUILTIN_BOOTSTRAP.shareBase,
     privacyUrl,
     supportUrl: isHttps(legal.support_url) ? legal.support_url : BUILTIN_BOOTSTRAP.supportUrl,
     termsUrl: isHttps(legal.terms_url) ? legal.terms_url : privacyUrl.replace(/\/privacy$/, "/terms"),
