@@ -1253,7 +1253,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
       <>
         <WebEffects en={locale === "en"} />
-        {!showSplash && currentView !== "GAME" ? <IosLaunchModal en={locale === "en"} /> : null}
+        {!showSplash && currentView !== "GAME" ? <IosLaunchModal en={locale === "en"} matchesPlayed={profile.totalMatches} /> : null}
       </>
     ) : null;
   const renderDesktopNav = (active: WebNavSection) =>

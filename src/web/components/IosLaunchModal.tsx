@@ -13,19 +13,32 @@ function AppleLogo({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function IosLaunchModalImpl({ en }: { en: boolean }) {
+/** iPhone/iPad Safari (tarayıcıda). iPadOS "Macintosh" der, dokunmatik ile ayırt edilir. Yüklü PWA'da gösterilmez. */
+function isIosSafariBrowser(): boolean {
+  const ua = navigator.userAgent;
+  const iosDevice =
+    /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const standalone =
+    (navigator as unknown as { standalone?: boolean }).standalone === true ||
+    window.matchMedia?.("(display-mode: standalone)").matches === true;
+  return iosDevice && !standalone;
+}
+
+function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed: number }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     try {
       if (typeof window === "undefined") return;
+      if (matchesPlayed < 1) return;
+      if (!isIosSafariBrowser()) return;
       if (window.location.pathname.startsWith("/room/")) return;
       if (window.localStorage.getItem(SEEN_KEY) === "1") return;
       setOpen(true);
     } catch {
       /* depolama erişimi yoksa sessizce geç */
     }
-  }, []);
+  }, [matchesPlayed]);
 
   const dismiss = () => {
     try {
@@ -133,5 +146,5 @@ function IosLaunchModalImpl({ en }: { en: boolean }) {
 }
 
 /** iOS hedefinde sabit koşul sayesinde modal pakete girmez. */
-export const IosLaunchModal: React.FC<{ en: boolean }> =
+export const IosLaunchModal: React.FC<{ en: boolean; matchesPlayed: number }> =
   process.env.NEXT_PUBLIC_APP_TARGET === "web" ? IosLaunchModalImpl : () => null;
