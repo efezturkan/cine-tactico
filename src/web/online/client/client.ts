@@ -1,23 +1,33 @@
 "use client";
 import type { JoinResponse, MoveResponse, PublicMatch, PublicRoom, QuickQueueMode, RoomSettings } from "../shared/protocol";
 import { ensureSession } from "../../identity/client/identityClient";
+import { getSessionToken, isNativeApp } from "../../identity/client/secureStorage";
+import { apiUrl } from "./bootstrap";
 
-const API_BASE = "";
 const ONLINE_TIMEOUT_MS = 9000;
+
+/** Yerel uygulama: çerez yok, `Authorization: Bearer` + `x-client-platform` (kimlik istemcisiyle aynı sözleşme). */
+async function nativeHeaders(): Promise<Record<string, string>> {
+  if (!isNativeApp()) return {};
+  const h: Record<string, string> = { "x-client-platform": "native" };
+  const token = await getSessionToken();
+  if (token) h.authorization = `Bearer ${token}`;
+  return h;
+}
 
 async function call<T>(op: string, init?: { body?: Record<string, unknown>; query?: Record<string, string> }): Promise<T> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     throw new Error("OFFLINE");
   }
   const q = new URLSearchParams({ op, ...(init?.query ?? {}) });
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = await nativeHeaders();
   if (init?.body) headers["content-type"] = "application/json";
   const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), ONLINE_TIMEOUT_MS) : null;
   try {
-    const res = await fetch(`${API_BASE}/api/online?${q.toString()}`, {
+    const res = await fetch(`${apiUrl("online")}?${q.toString()}`, {
       method: init?.body ? "POST" : "GET",
-      credentials: "same-origin",
+      credentials: isNativeApp() ? "omit" : "same-origin",
       headers: Object.keys(headers).length ? headers : undefined,
       body: init?.body ? JSON.stringify(init.body) : undefined,
       signal: ac?.signal,
@@ -76,10 +86,20 @@ export const online = {
   matchRematch: (id: string) =>
     call<JoinResponse>("match-rematch", { body: { id } }),
   leave: () => call<{ ok: boolean }>("leave", { body: {} }),
-  /** Sekme kapanırken: oda/sıra anında kapatılır (cc_sid same-origin çerezi otomatik gider). */
+  /** Sekme kapanırken: oda/sıra anında kapatılır (web: cc_sid same-origin çerezi sendBeacon ile gider). */
   leaveBeacon: () => {
     try {
-      navigator.sendBeacon?.(`${API_BASE}/api/online?op=leave`, new Blob(["{}"], { type: "application/json" }));
+      if (isNativeApp()) {
+        // sendBeacon başlık gönderemez; yerel istemci Bearer ile keepalive isteği yollar.
+        void nativeHeaders().then((h) =>
+          fetch(`${apiUrl("online")}?op=leave`, {
+            method: "POST", keepalive: true, credentials: "omit", body: "{}",
+            headers: { ...h, "content-type": "application/json" },
+          }).catch(() => {})
+        );
+        return;
+      }
+      navigator.sendBeacon?.(`${apiUrl("online")}?op=leave`, new Blob(["{}"], { type: "application/json" }));
     } catch { /* tarayıcı desteklemiyor: 30 sn sonra kendiliğinden kapanır */ }
   },
   match: (id: string) => call<PublicMatch>("match", { query: { id } }),

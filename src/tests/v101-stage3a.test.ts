@@ -120,10 +120,10 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
 
   const bottomNav = readSrc("src/components/ui/BottomNav.tsx");
   assert(
-    homeScreen.includes('process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online"') &&
+    homeScreen.includes('process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && webPlaySource === "online"') &&
       homeScreen.includes("mobile-play-mode-online") &&
       bottomNav.includes('"Salonlar"'),
-    "Mobil web Online-First (RAKİP BUL varsayılan) ve alt sekme Salonlar; iOS hedefinde izole"
+    "Mobil web Online-First (RAKİP BUL varsayılan) ve alt sekme Salonlar; ios-offline hedefinde izole (HAS_ONLINE literal ile)"
   );
 }
 

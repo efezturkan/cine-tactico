@@ -17,12 +17,12 @@ import {
   isNativeApp,
   setSessionToken,
 } from "./secureStorage";
+import { apiUrl } from "../../online/client/bootstrap";
 
-const NATIVE_IDENTITY_ORIGIN = "https://crosscutgame.vercel.app";
 let inFlightSession: Promise<SessionResponse> | null = null;
 
 function apiBase(): string {
-  return isNativeApp() ? `${NATIVE_IDENTITY_ORIGIN}/api/identity` : "/api/identity";
+  return apiUrl("identity");
 }
 
 function randomNonce(): string {
@@ -192,12 +192,16 @@ export function getGoogleSignInUrl(localMatches: number, returnTo: "/" | "/profi
 }
 
 export async function signInWithAppleNative(localMatches: number): Promise<ClaimAuthResponse> {
-  const apple = await getNativeBridge().signInWithApple?.();
+  const rawBytes = crypto.getRandomValues(new Uint8Array(24));
+  const rawNonce = Array.from(rawBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawNonce));
+  const hashedNonce = Array.from(new Uint8Array(hashBuf), (b) => b.toString(16).padStart(2, "0")).join("");
+  const apple = await getNativeBridge().signInWithApple?.({ nonce: hashedNonce });
   if (!apple?.identityToken) throw new Error("apple-cancelled");
   const res = await apiFetch("?op=apple-auth", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ identityToken: apple.identityToken, localMatches }),
+    body: JSON.stringify({ identityToken: apple.identityToken, nonce: rawNonce, localMatches }),
   });
   if (!res.ok) await parseErr(res);
   const data = (await res.json()) as ClaimAuthResponse;

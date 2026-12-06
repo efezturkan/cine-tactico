@@ -86,6 +86,18 @@ async function main() {
       "GET op=me çerezsizken 0 DB ve 0 Redis çağrısı yapar");
   }
 
+  // 1b. Bozuk %-kodlu cc_sid çerezi 503 vermez: oturumsuz sayılır ve çerez temizlenir (kullanıcı kilitli kalmaz)
+  {
+    const db = memoryIdentityDb();
+    const store = memoryStore();
+    for (const bad of ["cc_sid=%", "cc_sid=%E0%A4%A", "cc_sid=%ZZ"]) {
+      const me = await idCall(db, store, "me", { cookie: bad });
+      assert(me.status === 200 && me.body.authenticated === false, `bozuk çerez (${bad}) op=me'de 503 değil, oturumsuz döner`);
+      const ses = await idCall(db, store, "session", { cookie: bad, body: { client_nonce: "bozukCerezNonce_0123456789" } });
+      assert(ses.status === 200 && ses.body.authenticated === true, `bozuk çerez (${bad}) yeni misafir oturumunu engellemez`);
+    }
+  }
+
   // 2 & 3. Paralel POST op=session aynı nonce -> tek player_id; farklı IP -> 409; süresi dolunca yeni kayıt
   {
     const db = memoryIdentityDb();
@@ -802,7 +814,7 @@ async function main() {
     const appleAuth = await callClaim("apple-auth", {
       origin: "capacitor://localhost",
       appleSub: "apple_user_sub_001",
-      body: { identityToken: "mock.apple.jwt", localMatches: 0 },
+      body: { identityToken: "mock.apple.jwt", nonce: "n".repeat(32), localMatches: 0 },
       nowOffsetMs: 210_000,
     });
     const appleBearer = appleAuth.body.sessionToken as string;
@@ -1140,6 +1152,196 @@ async function main() {
       confirmSw.status === 200 && confirmSwBody.status === "signed_in" && confirmSwBody.player?.id === p1Id,
       "POST ?op=google-confirm-switch geçerli switchToken ile hesaba geçişi tamamlar"
     );
+  }
+
+  // 14. Hesap bağlama güvenlik sertleştirmesi (OTP yarışı, hız sınırları, tek kullanımlık switchToken, Apple nonce, CORS, sunucu tarafı misafir verisi)
+  {
+    const db = memoryIdentityDb();
+    const t0 = 1_760_000_000_000;
+    let clock = t0;
+    const store = memoryStore(() => clock);
+    const sent = new Map<string, string>();
+    const sendEmail = async ({ to, code }: { to: string; code: string }) => {
+      sent.set(to, code);
+      return { sent: true as const, provider: "test" as const };
+    };
+    const c14 = async (
+      op: string,
+      o: {
+        cookie?: string;
+        ip?: string;
+        origin?: string;
+        body?: Record<string, unknown>;
+        at?: number;
+        env?: Record<string, string | undefined>;
+        method?: "GET" | "POST" | "OPTIONS";
+        appleSub?: string;
+      } = {}
+    ) => {
+      clock = t0 + (o.at ?? 0);
+      const m = o.method ?? (op === "me" ? "GET" : "POST");
+      const headers: Record<string, string> = { "x-forwarded-for": o.ip ?? "10.14.0.1" };
+      if (o.cookie) headers.cookie = o.cookie;
+      if (o.origin) headers.origin = o.origin;
+      if (m === "POST") headers["content-type"] = "application/json";
+      const res = await handleIdentity(
+        new Request(`https://crosscut.test/api/identity?op=${op}`, {
+          method: m,
+          headers,
+          body: m === "POST" ? JSON.stringify(o.body ?? {}) : undefined,
+        }),
+        {
+          db,
+          store,
+          secret: SECRET,
+          now: t0 + (o.at ?? 0),
+          sendEmail,
+          env: o.env ?? {},
+          verifyAppleToken: async () => (o.appleSub ? { ok: true, sub: o.appleSub } : { ok: false, reason: "signature" }),
+        }
+      );
+      let body: any = null;
+      try { body = await res.json(); } catch { body = null; }
+      return { status: res.status, headers: res.headers, cookie: extractCookie(res), body };
+    };
+
+    // 14a. Paralel yanlış OTP tahminleri toplamda en fazla 4 kez "bad-code" alır (yarış sayacı aşamaz)
+    await c14("email-start", { body: { email: "race@example.com", locale: "en" } });
+    const raceResults = await Promise.all(
+      Array.from({ length: 25 }, (_, i) =>
+        c14("email-verify", { ip: `10.14.1.${i + 1}`, body: { email: "race@example.com", code: "000000", localMatches: 0 }, at: 1_000 })
+      )
+    );
+    const badCodeCount = raceResults.filter((r) => r.status === 400 && r.body?.error === "bad-code").length;
+    assert(badCodeCount <= 4, `25 paralel yanlış OTP tahmininde en fazla 4'ü bad-code alır (alınan: ${badCodeCount})`);
+
+    // 14b. email-verify IP başı hız sınırı
+    let rateHit = 0;
+    let passedThrough = 0;
+    for (let i = 0; i < 60; i++) {
+      const r = await c14("email-verify", { ip: "10.14.2.2", body: { email: `x${i}@example.com`, code: "123456", localMatches: 0 }, at: 2_000 });
+      if (r.status === 429 && r.body?.error === "rate") rateHit++;
+      else passedThrough++;
+    }
+    assert(rateHit > 0 && passedThrough <= 30, `email-verify tek IP'den 60 denemede hız sınırına çarpar (geçen: ${passedThrough})`);
+
+    // 14c. Yeni kod isteyerek sayaç sıfırlama engellenir: aynı e-postaya toplam 10 yanlış tahminden sonra doğru kod bile kilitlidir
+    const target = "burn@example.com";
+    for (let cycle = 0; cycle < 3; cycle++) {
+      await c14("email-start", { ip: `10.14.3.${cycle + 1}`, body: { email: target, locale: "en" }, at: 10_000 + cycle * 70_000 });
+      for (let g = 0; g < 5; g++) {
+        await c14("email-verify", {
+          ip: `10.14.4.${cycle * 5 + g + 1}`,
+          body: { email: target, code: "000000", localMatches: 0 },
+          at: 10_500 + cycle * 70_000 + g * 100,
+        });
+      }
+    }
+    await c14("email-start", { ip: "10.14.3.9", body: { email: target, locale: "en" }, at: 10_000 + 3 * 70_000 });
+    const goodAfterBurn = await c14("email-verify", {
+      ip: "10.14.4.99",
+      body: { email: target, code: sent.get(target) ?? "111111", localMatches: 0 },
+      at: 10_500 + 3 * 70_000,
+    });
+    assert(goodAfterBurn.status === 429, `10+ yanlış tahminden sonra aynı e-posta saatlik kilitlenir (durum: ${goodAfterBurn.status})`);
+
+    // 14d. Sunucu tarafı misafir verisi ve tek kullanımlık switchToken
+    // Mevcut doğrulanmış hesap E: e-posta ile bağlı, eski ilerleme aktarılmış
+    const gE = await c14("session", { ip: "10.14.5.1", body: { client_nonce: "nonce_e_000000000001" }, at: 300_000 });
+    await c14("email-start", { ip: "10.14.5.1", cookie: gE.cookie, body: { email: "existing@example.com", locale: "en" }, at: 301_000 });
+    await c14("email-verify", { ip: "10.14.5.1", cookie: gE.cookie, body: { email: "existing@example.com", code: sent.get("existing@example.com") ?? "", localMatches: 0 }, at: 302_000 });
+    await c14("progress-sync", { ip: "10.14.5.1", cookie: gE.cookie, body: { wins: 3, matches: 5, dailyStreak: 0, lastStreakDateUtc: null }, at: 303_000 });
+
+    // Misafir A: sunucuda gerçek online maçı var, istemci yerel maç sayısını 0 bildiriyor
+    const gA = await c14("session", { ip: "10.14.5.2", body: { client_nonce: "nonce_a_000000000002" }, at: 310_000 });
+    const gB = await c14("session", { ip: "10.14.5.3", body: { client_nonce: "nonce_b_000000000003" }, at: 311_000 });
+    await db.recordMatchProgress({
+      matchId: "aaaaaaaaaaaaaaaa",
+      queueType: "quick",
+      utcDay: "2025-10-09",
+      winnerId: gA.body.player.id,
+      loserId: gB.body.player.id,
+      validMoves: 6,
+      durationMs: 60_000,
+      endedBy: "line",
+      now: t0 + 312_000,
+    });
+    await c14("email-start", { ip: "10.14.5.2", body: { email: "existing@example.com", locale: "en" }, at: 380_000 });
+    const sw = await c14("email-verify", {
+      ip: "10.14.5.2",
+      cookie: gA.cookie,
+      body: { email: "existing@example.com", code: sent.get("existing@example.com") ?? "", localMatches: 0 },
+      at: 381_000,
+    });
+    assert(sw.status === 200 && sw.body.status === "confirm_switch", `sunucuda maçı olan misafir, istemci 0 dese bile sessizce ezilmez, onay ister (durum: ${sw.body?.status})`);
+
+    if (sw.body?.switchToken) {
+      const first = await c14("email-verify", { ip: "10.14.5.4", origin: "capacitor://localhost", body: { confirmSwitch: true, switchToken: sw.body.switchToken }, at: 382_000 });
+      const replay = await c14("email-verify", { ip: "10.14.5.5", origin: "capacitor://localhost", body: { confirmSwitch: true, switchToken: sw.body.switchToken }, at: 383_000 });
+      assert(first.status === 200 && replay.status === 401, `switchToken tek kullanımlıktır, tekrar oynatma 401 alır (ilk: ${first.status}, tekrar: ${replay.status})`);
+    }
+
+    // 14e. apple-auth: nonce zorunlu, IP başı hız sınırı
+    const noNonce = await c14("apple-auth", { ip: "10.14.6.1", appleSub: "apple_sub_14", body: { identityToken: "mock.apple.jwt", localMatches: 0 }, at: 400_000 });
+    assert(noNonce.status === 400 && noNonce.body?.error === "nonce-required", `apple-auth nonce olmadan 400 nonce-required döner (durum: ${noNonce.status})`);
+    let appleRate = 0;
+    for (let i = 0; i < 40; i++) {
+      const r = await c14("apple-auth", { ip: "10.14.6.2", appleSub: `apple_sub_rl_${i}`, body: { identityToken: "mock.apple.jwt", nonce: "n".repeat(32), localMatches: 0 }, at: 401_000 });
+      if (r.status === 429) appleRate++;
+    }
+    assert(appleRate > 0, "apple-auth tek IP'den 40 denemede hız sınırına çarpar");
+
+    // 14f. CORS: üretimde yalnızca Capacitor/uygulama origin'i; localhost ve 127.0.0.1 yalnızca geliştirmede
+    const prodEnv = { VERCEL_ENV: "production" };
+    const devOrigin = await c14("session", { ip: "10.14.7.1", origin: "http://localhost:3000", env: prodEnv, body: { client_nonce: "nonce_cors_00000000001" }, at: 500_000 });
+    const nativeOrigin = await c14("session", { ip: "10.14.7.2", origin: "capacitor://localhost", env: prodEnv, body: { client_nonce: "nonce_cors_00000000002" }, at: 501_000 });
+    const devOk = await c14("session", { ip: "10.14.7.3", origin: "http://localhost:3000", env: { VERCEL_ENV: "development" }, body: { client_nonce: "nonce_cors_00000000003" }, at: 502_000 });
+    assert(devOrigin.status === 403 && nativeOrigin.status === 200 && devOk.status === 200, `üretimde http://localhost origin reddedilir, Capacitor ve geliştirme izinli (${devOrigin.status}/${nativeOrigin.status}/${devOk.status})`);
+  }
+
+  {
+    console.log("\n15. Apple kimlik jetonu doğrulayıcısı (RS256, JWKS, nonce):");
+    const { createAppleTokenVerifier } = await import("../web/identity/server/appleJwt");
+    const kp = await crypto.subtle.generateKey(
+      { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+      true,
+      ["sign", "verify"]
+    );
+    const pub = (await crypto.subtle.exportKey("jwk", kp.publicKey)) as JsonWebKey;
+    const b64u = (b: ArrayBuffer | Uint8Array) =>
+      Buffer.from(b instanceof Uint8Array ? b : new Uint8Array(b)).toString("base64url");
+    const enc = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const nowS = 1_760_000_000;
+    const mk = async (claims: Record<string, unknown>) => {
+      const head = enc({ alg: "RS256", kid: "k1" });
+      const pl = enc({ iss: "https://appleid.apple.com", aud: "com.crosscutgame.app", sub: "001.abc", exp: nowS + 600, ...claims });
+      const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(`${head}.${pl}`));
+      return `${head}.${pl}.${b64u(sig)}`;
+    };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ keys: [{ ...pub, kid: "k1", alg: "RS256", use: "sig" }] }), { status: 200 })) as typeof fetch;
+    try {
+      const verify = createAppleTokenVerifier();
+      const nonceHash = "a".repeat(64);
+      const okTok = await mk({ nonce: nonceHash });
+      const r1 = await verify(okTok, nowS * 1000, nonceHash);
+      assert(r1.ok === true && r1.ok && r1.sub === "001.abc", "geçerli imza ve eşleşen nonce kabul edilir");
+      const r2 = await verify(okTok, nowS * 1000, "b".repeat(64));
+      assert(!r2.ok && r2.reason === "nonce", "farklı nonce reddedilir");
+      const r3 = await verify(await mk({}), nowS * 1000, nonceHash);
+      assert(!r3.ok && r3.reason === "nonce", "nonce talebi olmayan jeton reddedilir");
+      const r4 = await verify(await mk({ nonce: nonceHash, exp: nowS - 5 }), nowS * 1000, nonceHash);
+      assert(!r4.ok && r4.reason === "expired", "süresi dolmuş jeton reddedilir");
+      const r5 = await verify(await mk({ nonce: nonceHash, aud: "evil.app" }), nowS * 1000, nonceHash);
+      assert(!r5.ok && r5.reason === "audience", "yanlış audience reddedilir");
+      const parts = okTok.split(".");
+      const tampered = `${parts[0]}.${enc({ iss: "https://appleid.apple.com", aud: "com.crosscutgame.app", sub: "attacker", exp: nowS + 600, nonce: nonceHash })}.${parts[2]}`;
+      const r6 = await verify(tampered, nowS * 1000, nonceHash);
+      assert(!r6.ok && r6.reason === "signature", "değiştirilmiş yük imza kontrolünde reddedilir");
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   }
 
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);

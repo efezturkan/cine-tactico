@@ -4,6 +4,7 @@
  */
 import policy from "../../../data/crawlerPolicy.json";
 import { AVATAR_OPTIONS } from "@/types/profile";
+import { applyCorsHeaders, isNativeCorsOrigin, resolveCorsOrigin } from "./cors";
 import { currentEdition } from "@/lib/webRoutes";
 import type { Store } from "../../online/server/store";
 import { validateHandle } from "../shared/handle";
@@ -36,18 +37,6 @@ const SEC_HEADERS: Record<string, string> = {
   "x-robots-tag": "noindex, noai, noimageai",
 };
 
-const ALLOWED_CORS_ORIGIN_RE = /^(capacitor:\/\/localhost|https:\/\/localhost(:\d+)?|http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/i;
-
-function resolveCorsOrigin(origin: string | null, reqOrigin: string): string | null {
-  if (!origin) return null;
-  if (origin === reqOrigin || ALLOWED_CORS_ORIGIN_RE.test(origin)) return origin;
-  return null;
-}
-
-function isNativeCorsOrigin(origin: string | null): boolean {
-  return Boolean(origin && ALLOWED_CORS_ORIGIN_RE.test(origin));
-}
-
 function json(
   body: unknown,
   status = 200,
@@ -55,12 +44,7 @@ function json(
   corsOrigin: string | null = null
 ): Response {
   const h = new Headers(SEC_HEADERS);
-  if (corsOrigin) {
-    h.set("access-control-allow-origin", corsOrigin);
-    h.set("access-control-allow-methods", "GET, POST, OPTIONS");
-    h.set("access-control-allow-headers", "content-type, authorization, x-client-platform");
-    h.set("vary", "Origin");
-  }
+  applyCorsHeaders(h, corsOrigin);
   for (const c of cookies) h.append("set-cookie", c);
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: h });
 }
@@ -211,7 +195,9 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const op = url.searchParams.get("op") || "";
   const secure = isSecureRequest(req, url);
   const reqOriginHdr = req.headers.get("origin");
-  const corsOrigin = resolveCorsOrigin(reqOriginHdr, url.origin);
+  const corsEnv = deps.env ?? (process.env as Record<string, string | undefined>);
+  const isProdEnv = corsEnv.VERCEL_ENV === "production" || corsEnv.NODE_ENV === "production";
+  const corsOrigin = resolveCorsOrigin(reqOriginHdr, url.origin, isProdEnv);
   const isNativeClient =
     isNativeCorsOrigin(reqOriginHdr) || req.headers.get("x-client-platform") === "native";
 
@@ -248,7 +234,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const googleClientId = envMap.GOOGLE_CLIENT_ID?.trim() || "";
   const googleClientSecret = envMap.GOOGLE_CLIENT_SECRET?.trim() || "";
   const googleAuthEnabled = Boolean(googleClientId && googleClientSecret);
-  const appleAuthEnabled = false;
+  const appleAuthEnabled = Boolean(deps.verifyAppleToken || envMap.APPLE_AUTH_ENABLED?.trim() === "1");
 
   if (op === "me") {
     const v = await verifySessionToken(rawToken, deps.secret, now);
@@ -582,6 +568,16 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     );
   };
 
+  // Anahtar yeniden oynatmayı engeller: bir switchToken yalnızca bir kez tüketilebilir (depo hatasında kapalı kalır).
+  const consumeSwitchToken = async (token: string): Promise<boolean> => {
+    try {
+      const h = await sha256Hex(`swuse:${token}`);
+      return await deps.store.setNx(`sw:used:${h}`, "1", 600_000);
+    } catch {
+      return false;
+    }
+  };
+
   // ── 3B. POST ?op=email-start (6 Haneli E-posta OTP Gönderimi) ─────────────────
   if (op === "email-start") {
     const email = normalizeEmail(body.email);
@@ -612,6 +608,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     const otpKey = `otp:email:${emailHash}`;
     try {
       await deps.store.set(otpKey, JSON.stringify({ codeHash, attempts: 0 }), 600);
+      await deps.store.del(`otp:att:${emailHash}`).catch(() => {});
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }
@@ -640,13 +637,18 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
 
   // ── 3C. POST ?op=email-verify (6 Haneli Kod Doğrulama + 3 Senaryolu Bağlama) ──
   if (op === "email-verify") {
+    const rlVerify = await enforceRedisRate(deps.store, `rl:id:otpv:ip:${ipHash}`, 30, 600);
+    if (rlVerify === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rlVerify === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
     const curTok = await verifySessionToken(rawToken, deps.secret, now);
     const curPid = curTok.valid ? curTok.payload.pid : undefined;
     const curTv = curTok.valid ? curTok.payload.tv : undefined;
 
     if (body.confirmSwitch === true && typeof body.switchToken === "string") {
       const sw = await verifySwitchToken(body.switchToken, deps.secret, now);
-      if (!sw || sw.provider !== "email") return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+      if (!sw || sw.provider !== "email" || !(await consumeSwitchToken(body.switchToken))) {
+        return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+      }
       try {
         return await respondClaimResult("email", sw.subjectHash, 0, true);
       } catch {
@@ -672,24 +674,37 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     }
     if (!storedRaw) return json({ error: "expired" }, 410, [], corsOrigin);
 
-    let parsedOtp: { codeHash?: string; attempts?: number };
+    let parsedOtp: { codeHash?: string };
     try {
-      parsedOtp = JSON.parse(storedRaw) as { codeHash?: string; attempts?: number };
+      parsedOtp = JSON.parse(storedRaw) as { codeHash?: string };
     } catch {
       await deps.store.del(otpKey).catch(() => {});
       return json({ error: "expired" }, 410, [], corsOrigin);
     }
 
+    // Yeni kod isteyerek sayaç sıfırlamayı önlemek için e-posta başına saatlik yanlış tahmin bütçesi (10).
+    const failKey = `rl:id:otp:fail:${emailHash}`;
+    try {
+      const failed = Number((await deps.store.get(failKey)) ?? "0");
+      if (Number.isFinite(failed) && failed >= 10) return json({ error: "locked" }, 429, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+
     const expectedHash = await sha256Hex(`${code}:${emailHash}:${deps.secret}`);
     if (parsedOtp.codeHash !== expectedHash) {
-      const nextAttempts = (parsedOtp.attempts ?? 0) + 1;
+      // Atomik sayaç: paralel yanlış tahminler sınırı aşamaz.
+      let nextAttempts: number;
+      try {
+        nextAttempts = await deps.store.incr(`otp:att:${emailHash}`, 600);
+        await deps.store.incr(failKey, 3600);
+      } catch {
+        return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+      }
       if (nextAttempts >= 5) {
         await deps.store.del(otpKey).catch(() => {});
         return json({ error: "locked" }, 429, [], corsOrigin);
       }
-      await deps.store
-        .set(otpKey, JSON.stringify({ codeHash: parsedOtp.codeHash, attempts: nextAttempts }), 600)
-        .catch(() => {});
       return json({ error: "bad-code", attemptsRemaining: 5 - nextAttempts }, 400, [], corsOrigin);
     }
 
@@ -703,13 +718,19 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
 
   // ── 3D. POST ?op=apple-auth (Sign in with Apple Token Doğrulama + 3 Senaryo) ──
   if (op === "apple-auth") {
+    if (!appleAuthEnabled) return json({ error: "apple-disabled" }, 503, [], corsOrigin);
+    const rlApple = await enforceRedisRate(deps.store, `rl:id:apple:ip:${ipHash}`, 20, 600);
+    if (rlApple === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rlApple === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
     const curTok = await verifySessionToken(rawToken, deps.secret, now);
     const curPid = curTok.valid ? curTok.payload.pid : undefined;
     const curTv = curTok.valid ? curTok.payload.tv : undefined;
 
     if (body.confirmSwitch === true && typeof body.switchToken === "string") {
       const sw = await verifySwitchToken(body.switchToken, deps.secret, now);
-      if (!sw || sw.provider !== "apple") return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+      if (!sw || sw.provider !== "apple" || !(await consumeSwitchToken(body.switchToken))) {
+        return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+      }
       try {
         return await respondClaimResult("apple", sw.subjectHash, 0, true);
       } catch {
@@ -723,13 +744,17 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         ? Math.floor(body.localMatches)
         : 0;
     if (!identityToken) return json({ error: "bad-input" }, 400, [], corsOrigin);
+    // Yeniden oynatılmış kimlik jetonlarına karşı: istemci ham nonce gönderir, Apple jetonundaki nonce onun SHA-256 özeti olmalı.
+    const rawNonce = typeof body.nonce === "string" ? body.nonce.trim() : "";
+    if (rawNonce.length < 16 || rawNonce.length > 128) return json({ error: "nonce-required" }, 400, [], corsOrigin);
+    const nonceHash = await sha256Hex(rawNonce);
 
     const extraAud = (deps.env?.APPLE_CLIENT_IDS || "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
     const verifier = deps.verifyAppleToken ?? createAppleTokenVerifier(extraAud);
-    const claims = await verifier(identityToken, now);
+    const claims = await verifier(identityToken, now, nonceHash);
     if (!claims.ok) return json({ error: `apple-${claims.reason}` }, 401, [], corsOrigin);
 
     const appleHash = await sha256Hex(`apple:${claims.sub}`);
@@ -745,7 +770,9 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     const switchToken = typeof body.switchToken === "string" ? body.switchToken : "";
     if (!switchToken) return json({ error: "invalid-switch" }, 401, [], corsOrigin);
     const sw = await verifySwitchToken(switchToken, deps.secret, now);
-    if (!sw || sw.provider !== "google") return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+    if (!sw || sw.provider !== "google" || !(await consumeSwitchToken(switchToken))) {
+      return json({ error: "invalid-switch" }, 401, [], corsOrigin);
+    }
     try {
       return await respondClaimResult("google", sw.subjectHash, 0, true);
     } catch {

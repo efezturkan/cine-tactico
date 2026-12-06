@@ -44,7 +44,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
   ];
 
-  if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+  if (process.env.NEXT_PUBLIC_HAS_ONLINE === "1") {
     tabs.splice(2, 0, {
       id: "ONLINE",
       label: locale === "en" ? "Rooms" : "Salonlar",
@@ -56,7 +56,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       aria-label={locale === "en" ? "Main navigation" : "Ana gezinme çubuğu"}
-      className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden gap-0.5 px-1 sm:px-2 " : "px-2 sm:px-3 "}fixed bottom-0 left-0 right-0 flex items-center justify-around z-40 max-w-[430px] mx-auto w-full`}
+      className={`${process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? "lg:hidden gap-0.5 px-1 sm:px-2 " : "px-2 sm:px-3 "}fixed bottom-0 left-0 right-0 flex items-center justify-around z-40 max-w-[430px] mx-auto w-full`}
       style={{
         background: "rgba(11, 13, 18, 0.96)",
         borderTop: "1px solid rgba(255, 255, 255, 0.08)",
@@ -79,7 +79,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 onSelectTab(tab.id);
               }
             }}
-            className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "flex-1 min-w-0 px-0.5 sm:px-2 " : "min-w-[56px] px-3 "}flex flex-col items-center justify-center min-h-[44px] transition active:scale-95 py-1 rounded-xl ${
+            className={`${process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? "flex-1 min-w-0 px-0.5 sm:px-2 " : "min-w-[56px] px-3 "}flex flex-col items-center justify-center min-h-[44px] transition active:scale-95 py-1 rounded-xl ${
               isActive
                 ? "bg-[#181B22] border border-[#D9A441]/40"
                 : "hover:bg-white/5 border border-transparent"
@@ -90,7 +90,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               style={{ color: isActive ? "#D9A441" : "#8A8F9A" }}
             />
             <span
-              className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "text-[10px] max-[359px]:text-[9px] tracking-normal leading-tight truncate max-w-full " : "text-[11px] tracking-wide "}font-bold mt-0.5`}
+              className={`${process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? "text-[10px] max-[359px]:text-[9px] tracking-normal leading-tight truncate max-w-full " : "text-[11px] tracking-wide "}font-bold mt-0.5`}
               style={{ color: isActive ? "#D9A441" : "#8A8F9A" }}
             >
               {tab.label}

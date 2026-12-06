@@ -38,8 +38,8 @@ export default function SupportPage() {
     ? [
         [
           "Uygulama internet gerektiriyor mu?",
-          process.env.NEXT_PUBLIC_APP_TARGET === "web"
-            ? "Tek oyunculu modlar, Günün Kadrajı ve bot düelloları internet olmadan çalışır. Web'deki isteğe bağlı misafir çevrimiçi odalar için bağlantı gerekir; hesap gerekmez."
+          process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
+            ? "Tek oyunculu modlar, Günün Kadrajı ve bot düelloları internet olmadan çalışır. Çevrimiçi eşleşme ve odalar için bağlantı gerekir; hesap gerekmez."
             : "Hayır. Tüm modlar internetsiz çalışır; hesap ya da giriş yoktur.",
         ],
         ["İlerlemem nerede saklanıyor?", "Yalnızca cihazında. Sinefil Kartı > Yerel Sıfırla ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin."],
@@ -49,8 +49,8 @@ export default function SupportPage() {
     : [
         [
           "Does the app need internet?",
-          process.env.NEXT_PUBLIC_APP_TARGET === "web"
-            ? "Solo modes, Daily Reel, and bot duels work offline. Optional guest online rooms on the web require a connection; no account needed."
+          process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
+            ? "Solo modes, Daily Reel, and bot duels work offline. Online matches and rooms require a connection; no account needed."
             : "No. Every mode works offline; there are no accounts or sign-in.",
         ],
         ["Where is my progress stored?", "Only on your device. Use Cinephile Card > Reset Local, or uninstall the app to remove everything."],

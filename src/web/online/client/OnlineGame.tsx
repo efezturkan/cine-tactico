@@ -12,6 +12,7 @@ import type { CellAnswer, Movie, PlayerSymbol } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
+import { inviteUrl as buildInviteUrl } from "./bootstrap";
 import { ReportOpponent } from "./ReportOpponent";
 import { OnlineLobby, MODE_LABEL, LANE_LABEL, ROOM_MODES, clockLabel } from "./OnlineLobby";
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
@@ -664,7 +665,7 @@ export function OnlineGame(props: Props) {
     props.onExit();
   };
 
-  const inviteUrl = roomCode && typeof window !== "undefined" ? `${window.location.origin}/room/${roomCode}` : "";
+  const inviteUrl = roomCode ? buildInviteUrl(roomCode) : "";
   const copyInvite = async () => {
     if (!inviteUrl) return;
     const outcome = await shareText(isEn ? "Crosscut room invite" : "Crosscut oda daveti", inviteUrl);
@@ -1022,7 +1023,7 @@ export function OnlineGame(props: Props) {
 
                 <div className="flex flex-col items-center gap-2.5 w-full rounded-2xl border border-white/10 bg-[#0B0D12]/80 p-3.5 text-center">
                   <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
-                    {maskCode ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/●●●●●●` : inviteUrl}
+                    {maskCode ? buildInviteUrl("●●●●●●") : inviteUrl}
                   </p>
                   <Button variant="primary" onClick={copyInvite} data-testid="online-share" className="w-full sm:w-auto">
                     {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}

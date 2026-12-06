@@ -43,3 +43,4 @@ const run = async (req: Request) => {
 export const maxDuration = 10;
 export const GET = run;
 export const POST = run;
+export const OPTIONS = run;

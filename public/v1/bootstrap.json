@@ -4,10 +4,16 @@
   "daily_share_base_url": "https://crosscutgame.vercel.app/daily",
   "legal": {
     "privacy_url": "https://crosscutgame.vercel.app/privacy",
-    "support_url": "https://crosscutgame.vercel.app/support"
+    "support_url": "https://crosscutgame.vercel.app/support",
+    "terms_url": "https://crosscutgame.vercel.app/terms"
   },
-  "min_supported_version": { "ios": "1.0.0", "android": "1.0.0" },
-  "store_urls": { "ios": "https://apps.apple.com/app/id6840294898" },
+  "min_supported_version": {
+    "ios": "1.0.0",
+    "android": "1.0.0"
+  },
+  "store_urls": {
+    "ios": "https://apps.apple.com/app/id6840294898"
+  },
   "maintenance": false,
   "maintenance_message": null
 }

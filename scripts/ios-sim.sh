@@ -7,21 +7,32 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 BUNDLE_ID="com.crosscutgame.app"
 SIM_NAME="${SIM_NAME:-iPhone 17}"
+# Hedef: ios-offline (varsayılan, 1.0.x) ya da ios-online (1.1.x). Örnek: IOS_TARGET=ios-online npm run ios:sim
+IOS_TARGET="${IOS_TARGET:-ios-offline}"
+case "$IOS_TARGET" in ios-offline|ios-online) ;; *) echo "IOS_TARGET ios-offline ya da ios-online olmali" >&2; exit 1;; esac
+# Yerel API ile deneme (yalnizca gelistirme): API_ROOT=http://localhost:8787/api
+API_ROOT="${API_ROOT:-}"
 DERIVED="ios/App/build/sim"
 
 # next dev, next build ile aynı .next klasörünü kullanır; çakışmasın diye uyar.
-if pgrep -f "next dev" >/dev/null 2>&1; then
+# Yalnızca BU deponun next dev'i çakışır; başka projelerin sunucuları engellemez.
+REPO_ROOT="$(pwd -P)"
+DEV_CONFLICT=0
+for pid in $(pgrep -f "next dev" 2>/dev/null || true); do
+  if lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | grep -qxF "n$REPO_ROOT"; then DEV_CONFLICT=1; fi
+done
+if [ "$DEV_CONFLICT" = "1" ]; then
   echo "⚠️  'next dev' çalışıyor. Build .next klasörünü bozar; önce durdur (pkill -f 'next dev')." >&2
   exit 1
 fi
 
 echo "1/5 Web build (static export)…"
 # Yayın derlemesiyle aynı: iOS hedefi kilitli, harici/çevrimiçi anahtarlar pakete girmesin
-NEXT_PUBLIC_APP_TARGET=ios-offline NEXT_PUBLIC_APP_STORE_URL= NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build >/dev/null
+NEXT_PUBLIC_APP_TARGET="$IOS_TARGET" NEXT_PUBLIC_API_ROOT="$API_ROOT" NEXT_PUBLIC_APP_STORE_URL= NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build >/dev/null
 
 echo "2/5 Capacitor sync…"
 npx cap sync ios >/dev/null
-for f in robots.txt sitemap.xml llms.txt _headers og-image.png ai.txt .well-known; do
+for f in robots.txt sitemap.xml llms.txt _headers og-image.png ai.txt .well-known v1; do
   rm -rf "ios/App/App/public/$f"
 done
 
@@ -55,4 +66,4 @@ xcrun simctl install "$UDID" "$APP_PATH"
 
 echo "5/5 Açılıyor…"
 xcrun simctl launch "$UDID" "$BUNDLE_ID"
-echo "✅ Simülatör güncel: $(git rev-parse --short HEAD)"
+echo "✅ Simülatör güncel ($IOS_TARGET): $(git rev-parse --short HEAD)"

@@ -1,5 +1,6 @@
 {
   "buildCommand": "npm run build:web",
+  "ignoreCommand": "exit 0",
   "headers": [
     {
       "source": "/(.*)",
@@ -35,6 +36,19 @@
         {
           "key": "TDM-Reservation",
           "value": "1"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     },

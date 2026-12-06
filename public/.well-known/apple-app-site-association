@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["2T8SDVZF4G.com.crosscutgame.app"],
+        "components": [
+          { "/": "/room/*", "comment": "Oda daveti: uygulama kuruluysa Crosscut açılır" }
+        ]
+      }
+    ]
+  }
+}

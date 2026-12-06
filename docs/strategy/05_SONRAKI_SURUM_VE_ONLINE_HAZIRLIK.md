@@ -769,7 +769,9 @@ Kaynak: Apple App Privacy, 5.1.1(v), 1.2, 4.8; Google Play Data safety ve hesap 
 
 **iOS giriş kararı (4.8):** iOS'ta yalnız misafir + e-posta kodu; Google düğmesi iOS'ta gizlenir (Google gösterilirse eşdeğer bir gizlilik dostu seçenek, yani Apple ile giriş şart olur). Web'de Google kalabilir.
 
-**Kalan:** AASA ve `assetlinks.json` (Team ID, Play SHA-256 bekleniyor), `PrivacyInfo.xcprivacy` (çevrimiçi sürümde), Android App Links/şema, iOS'ta misafir hesap silme düğmesinin doğrulanması, destek e-postası, `/terms` ve `/delete-account` metinlerinin avukat incelemesi.
+**Uygulama durumu (7 Aralık 2026):** `PrivacyInfo.ios-online.xcprivacy` yazıldı (OtherUserContent, UserID, EmailAddress, GameplayContent; hepsi Linked=true, Tracking=false, AppFunctionality); `ios-offline` manifesti değişmedi. iOS'ta hesap silme düğmesi simülatörde görüldü (`op=delete` 200, yerel oturum temizlendi). **ASC beyanı (öneri):** App Privacy: Other User Content, User ID, Email Address (isteğe bağlı), Gameplay Content, hepsi "linked to user", izleme yok, amaç App Functionality. Yaş derecesi: sohbet yok; kullanıcı üretimli takma ad/oda adı var (şikâyet+engel ile); kumar yok; web tarama yok.
+
+**Kalan:** `assetlinks.json` (Android, Play SHA-256 bekleniyor), `PrivacyInfo.xcprivacy` (çevrimiçi sürümde), Android App Links/şema, iOS'ta misafir hesap silme düğmesinin doğrulanması, destek e-postası, `/terms` ve `/delete-account` metinlerinin avukat incelemesi.
 
 ## 14. Platform denetimi ve resmî kaynak kontrolü (6 Aralık 2026)
 **Karar değişikliği (Efe, 6 Aralık):** uygulama Vercel'de kalır; §13'teki Cloudflare taşıması bu karar yerine **bekletilir**, silinmez. Gerekçe ve bedeli aşağıda (§14.3).

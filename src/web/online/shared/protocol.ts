@@ -78,7 +78,7 @@ export type QueueType = "quick" | "room_private" | "room_public";
 /** Tam davet URL'si veya ?oda= / ?room= parametresinden 6 haneli oda kodunu ayıklar. */
 export function extractRoomCode(raw: string): string {
   const s = String(raw ?? "").trim();
-  const pathMatch = s.match(/\/room\/([A-Za-z0-9]{6})(?:[/?#]|$)/i);
+  const pathMatch = s.match(/\/(?:room|r)\/([A-Za-z0-9]{6})(?:[/?#]|$)/i);
   if (pathMatch) return pathMatch[1].toUpperCase();
   const queryMatch = s.match(/[?&](?:oda|room)=([A-Za-z0-9]{6})(?:&|$)/i);
   if (queryMatch) return queryMatch[1].toUpperCase();

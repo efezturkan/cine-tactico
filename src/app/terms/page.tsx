@@ -6,7 +6,7 @@ import { LegalShell, LegalSection } from "@/components/LegalShell";
 import { SUPPORT_EMAIL, DEVELOPER_NAME } from "@/config/contact";
 
 /** Kullanım koşulları ve topluluk kuralları (App Store 1.2 / Google Play UGC: kabul edilmez içerik, şikâyet, engelleme). */
-export default function TermsPage() {
+function TermsPage() {
   return (
     <LegalShell
       title={{ tr: "Kullanım Koşulları", en: "Terms of Use" }}
@@ -50,8 +50,8 @@ export default function TermsPage() {
           <LegalSection id="report" heading={tr ? "4. Şikâyet, engelleme ve yaptırım" : "4. Reporting, blocking and enforcement"}>
             <p>
               {tr
-                ? "Maç sonunda rakibi \"Rakibi şikâyet et ve engelle\" ile bildirebilirsin; engellediğin oyuncuyla bir daha eşleşmezsin. Şikâyetler incelenir. Kuralları ihlal eden takma adlar kaldırılabilir; tekrarlanan ihlalde çevrimiçi oyuna erişim kısıtlanabilir. Şikâyet kayıtları en fazla 30 gün tutulur."
-                : "After a match you can use \"Report and block opponent\"; you will not be matched with a blocked player again. Reports are reviewed. Nicknames that break these rules may be removed, and repeat violations may restrict access to online play. Report records are kept for at most 30 days."}
+                ? "Maç sonunda rakibi \"Rakibi şikâyet et ve engelle\" ile bildirebilirsin; engellediğin oyuncuyla bir daha eşleşmezsin ve onun odaları sana görünmez. Şikâyetleri 24 saat içinde inceler, gerekirse aksiyon alırız; ayrıca destek sayfasındaki e-postadan da yazabilirsin. Kuralları ihlal eden takma adlar kaldırılabilir; tekrarlanan ihlalde çevrimiçi oyuna erişim kısıtlanabilir. Şikâyet kayıtları en fazla 30 gün tutulur."
+                : "After a match you can use \"Report and block opponent\"; you will not be matched with a blocked player again and their rooms are hidden from you. We review reports within 24 hours and act where needed; you can also write to the support email on the Support page. Nicknames that break these rules may be removed, and repeat violations may restrict access to online play. Report records are kept for at most 30 days."}
             </p>
           </LegalSection>
 
@@ -81,3 +81,7 @@ export default function TermsPage() {
     </LegalShell>
   );
 }
+
+/** Çevrimdışı iOS paketinde (ios-offline) çevrimiçi hesap/topluluk metni yoktur: sayfa boş kalır, metin derlemeden çıkar. */
+const NotInThisBuild = () => null;
+export default process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? TermsPage : NotInThisBuild;

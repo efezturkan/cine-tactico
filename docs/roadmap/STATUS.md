@@ -2,11 +2,24 @@
 
 Bu dosya projenin tek durum kaydıdır: işe başlamadan önce okunur, iş bitince buraya kayıt düşülür. Amaç: aynı işin iki kez yapılmaması ve dal sahipliğinin bilinmesi.
 
-Son güncelleme: 2026-12-04 (1.0.0 (5) yayında; `main` tek dal; odak iOS). Tek durum kaydı bu dosyadır; sürüm notu `CHANGELOG.md`, kural gerekçesi `docs/product/RULE_DECISIONS.md`, ölçüm raporu `docs/release/V1_0_1_AUDIT.md`.
+Son güncelleme: 2026-12-06 (iOS 1.0.1 yayında; `main` tek dal; web kimlik sertleştirme turu tamam). Tek durum kaydı bu dosyadır; sürüm notu `CHANGELOG.md`, kural gerekçesi `docs/product/RULE_DECISIONS.md`, ölçüm raporu `docs/release/V1_0_1_AUDIT.md`.
 
 > **Sürüm adlandırma (karar 2026-11-30, Efe):** Eski "v1.0.1" çalışması **1.0.0**'a katlandı (yeni 1.0.0 = `1.0.0 (4)`, dal `release/v1.0.0`). **Online eşleşme artık 1.0.1** (eski adı v1.1.0). Klasörler eski adıyla kaldı: `docs/updates/v1.0.1/` = 1.0.0 çalışma arşivi, `docs/updates/v1.1.0/` = online arşivi, `docs/release/V1_0_1_AUDIT.md` = 1.0.0 denetimi. Bu dosyada "eski v1.0.1" geçen yer 1.0.0'dır.
 
-## 1. Şu anki durum (2026-12-04)
+## 0. iOS 1.1.0 çevrimiçi hazırlık (2026-12-07, yerel dal, push yok)
+- Yeni hedef `ios-online` (tek kaynak `src/config/appTarget.js`; sürüm `1.1.0`, build 7). `ios-offline` 1.0.x paketi bit düzeyinde aynı davranır; ikisi ayrı taranır (`release-bundle --strict` ve `--target=ios-online`).
+- Kod: API tabanı `v1/bootstrap.json` (önbellek, canlı, yerleşik varsayılan), yerli kaynak için CORS + Bearer, Google iOS'ta gizli, ilk çevrimiçi girişte kullanım koşulları/topluluk kuralları kapısı, uygulama içi hesap silme (sunucu + yerel oturum), `/r/KOD` davet ayrıştırıcı (alan adından bağımsız), `PrivacyInfo.ios-online.xcprivacy` (`node scripts/ios-target.mjs ios-online|ios-offline`).
+- Doğrulama (2026-12-07): `tsc` 0, `npm test` 0, `npm run build:web` 0, lint 0 hata, `ios-online` paket taraması 50/50, `ios-offline` 46/46, `ios-online.test.ts` 67/67. Simülatörde (iPhone 16e, yerel API) kapı, misafir sırası ve hesap silme görüldü. **Yapılmadı/doğrulanmadı:** üretim API'sinde OPTIONS/CORS dağıtımı, gerçek cihaz, gerçek e-posta kodu, iki oyunculu maç, Keychain'in yeniden açılışta kalıcılığı, avukat incelemesi.
+- **Universal Links (2026-12-07):** `public/.well-known/apple-app-site-association` (`2T8SDVZF4G.com.crosscutgame.app`, `/room/*`, `application/json` başlığı `vercel.json`da), `ios/entitlements/` altında hedefe göre yetki dosyası (`ios-target.mjs` değiştirir; yalnız ios-online `applinks:crosscutgame.vercel.app` taşır), Swift köprüsü + `deepLink.ts` dinleyicisi (soğuk/sıcak açılış, koşul kapısından sonra odaya alır). Gerçek cihazda ve AASA canlıya dağıtılınca doğrulanmalı. Engelleme artık özel oda katılımında ve açık oda listesinde de geçerli; kullanım koşullarında 24 saat inceleme taahhüdü var.
+- **Efe'den beklenen:** `1.1.0 (7)` numarasının onayı, ASC App Privacy / Yaş Derecesi beyanı (doc 05 §13.9), üretim API dağıtımı.
+- `.eslintrc.json`a `root: true` eklendi: iç içe çalışma ağaçlarında lint artık çakışmıyor; `npm run gate` bu ağaçta baştan sona yeşil (çıkış 0).
+
+## 1. Şu anki durum (2026-12-06)
+- **iOS 1.0.1 YAYINDA** (etiket `v1.0.1-b6`). iOS uygulaması hâlâ çevrimdışıdır (`NEXT_PUBLIC_APP_TARGET=ios-offline`); online/PvP iOS'a sonraki yamada girer (1.0.1'e sığdırılmadı, karar: ayrı yama, çünkü App Privacy/yaş/inceleme notları ve Apple 4.8/5.1.1(v) hesap silme/Sign in with Apple gereksinimleri değişir).
+- **Web kimlik (2026-12-06):** üretimde yalnızca misafir oturumu açık (Google/e-posta/Apple kodu hazır ama env yok: `GOOGLE_CLIENT_*`, `EMAIL_FROM`; Apple `APPLE_AUTH_ENABLED=1` ile açılır). Sertleştirme: OTP yanlış denemesi atomik sayaç + e-posta başına saatlik 10 yanlış kilidi + IP hız sınırı; Apple jetonu için nonce zorunlu (ham nonce'un SHA-256'sı) + IP hız sınırı; `switchToken` tek kullanımlık; sunucu tarafı misafir maçı varsa sessiz ezme yok (`confirm_switch`); üretimde `http://localhost` CORS reddi; bozuk %-kodlu çerez artık 500 değil. Testler: `web-identity.test.ts` 111/111.
+- Önceki durum (2026-12-04) aşağıda tarihî olarak kalır.
+
+## 1b. Önceki durum (2026-12-04)
 - **iOS 1.0.0 (5) YAYINDA** (App Store, Ready for Distribution, 174 ülke). Yayınlanan kod: `87b8e8e`, etiket `v1.0.0-b5`. Kimlik: App Store ID `6840294898`. Apple 5.6 (gizli özellik) retine yanıt olarak kapalı özellik kodu fiziksel olarak sökülmüştür; App Privacy: Data Not Collected.
 - **`main` = her şey** (`origin/main` ile aynı): yayınlanan iOS kodu + web dalı (`feat/web-desktop-shell`) birleşti. Web yalnızca `NEXT_PUBLIC_APP_TARGET=web` ile derlenir; iOS paketine girmez (`npm run gate`, `release-bundle` 23/23 ile kanıtlı). iOS arşivi bundan sonra `main`'den alınır.
 - Web (crosscutgame.vercel.app) canlı, misafir kimlik + online Neon/Upstash ile çalışıyor; yayın prosedürü `docs/web/DEPLOY_RUNBOOK.md`. iOS odağında web yalnızca bakım (haftalık `deploy:web`, 30 gün kuralı).
