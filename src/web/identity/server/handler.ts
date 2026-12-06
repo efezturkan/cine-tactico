@@ -199,7 +199,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const isProdEnv = corsEnv.VERCEL_ENV === "production" || corsEnv.NODE_ENV === "production";
   const corsOrigin = resolveCorsOrigin(reqOriginHdr, url.origin, isProdEnv);
   const isNativeClient =
-    isNativeCorsOrigin(reqOriginHdr) || req.headers.get("x-client-platform") === "native";
+    isNativeCorsOrigin(reqOriginHdr) || (!reqOriginHdr && req.headers.get("x-client-platform") === "native");
 
   if (req.method === "OPTIONS") {
     if (reqOriginHdr && !corsOrigin) return json({ error: "origin" }, 403);
@@ -756,6 +756,13 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     const verifier = deps.verifyAppleToken ?? createAppleTokenVerifier(extraAud);
     const claims = await verifier(identityToken, now, nonceHash);
     if (!claims.ok) return json({ error: `apple-${claims.reason}` }, 401, [], corsOrigin);
+
+    try {
+      const nonceFresh = await deps.store.setNx(`apple:nonce:${nonceHash}`, "1", 600_000);
+      if (!nonceFresh) return json({ error: "apple-nonce-reused" }, 401, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
 
     const appleHash = await sha256Hex(`apple:${claims.sub}`);
     try {

@@ -304,14 +304,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {showTerms && (
             <div className="p-3 rounded-xl bg-[#07080B] border border-white/5 text-[11px] text-[#8A8F9A] leading-relaxed">
-              {process.env.NEXT_PUBLIC_APP_TARGET === "web"
+              {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
                 ? locale === "tr"
                   ? "Crosscut, sinemaseverler için geliştirilmiş taktik bir sinema oyunudur. Profilin ve günlük kayıtların kendi tarayıcında saklanır; isteğe bağlı çevrimiçi odalarda yalnızca geçici maç verisi işlenir. Bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
                   : "Crosscut is a tactical cinema game. Your profile and daily records stay in your browser; optional online rooms temporarily process match data only. It is not affiliated with or endorsed by any studio, film, or person named in its puzzles."
                 : locale === "tr"
                 ? "Crosscut, sinemaseverler için geliştirilmiş çevrimdışı bir taktik oyunudur. Profilin ve oyun kayıtların yalnızca kendi cihazında saklanır; bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
                 : "Crosscut is an offline tactical cinema game. Your profile and game records stay solely on your device; it is not affiliated with or endorsed by any studio, film, or person named in its puzzles."}
-              {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+              {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
                 <Link href="/terms" className="block mt-2 text-[#D9A441] underline">
                   {locale === "tr" ? "Tam metin ve topluluk kuralları" : "Full text and community rules"}
                 </Link>
@@ -341,7 +341,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
             <div className="flex items-center gap-2 mb-1">
               <Info className="w-3.5 h-3.5 text-[#8A8F9A]" />
-              <span className="text-[11px] font-bold text-[#E8E6E1]">Crosscut v1.0.1 (35MM)</span>
+              <span className="text-[11px] font-bold text-[#E8E6E1]">Crosscut v1.1.0 (35MM)</span>
             </div>
             <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
               {locale === "tr"

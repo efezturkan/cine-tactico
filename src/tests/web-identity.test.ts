@@ -1296,15 +1296,39 @@ async function main() {
       assert(first.status === 200 && replay.status === 401, `switchToken tek kullanımlıktır, tekrar oynatma 401 alır (ilk: ${first.status}, tekrar: ${replay.status})`);
     }
 
-    // 14e. apple-auth: nonce zorunlu, IP başı hız sınırı
+    // 14e. apple-auth: nonce zorunlu, tek kullanımlık, IP başı hız sınırı
     const noNonce = await c14("apple-auth", { ip: "10.14.6.1", appleSub: "apple_sub_14", body: { identityToken: "mock.apple.jwt", localMatches: 0 }, at: 400_000 });
     assert(noNonce.status === 400 && noNonce.body?.error === "nonce-required", `apple-auth nonce olmadan 400 nonce-required döner (durum: ${noNonce.status})`);
+
+    const singleUseNonce = "single_use_apple_nonce_000000000001";
+    const appleFirst = await c14("apple-auth", { ip: "10.14.6.3", origin: "capacitor://localhost", appleSub: "apple_sub_once", body: { identityToken: "mock.apple.jwt", nonce: singleUseNonce, localMatches: 0 }, at: 400_200 });
+    const appleReplay = await c14("apple-auth", { ip: "10.14.6.4", origin: "capacitor://localhost", appleSub: "apple_sub_once", body: { identityToken: "mock.apple.jwt", nonce: singleUseNonce, localMatches: 0 }, at: 400_400 });
+    assert(appleFirst.status === 200 && appleReplay.status === 401 && appleReplay.body?.error === "apple-nonce-reused", `apple-auth aynı nonce tekrarında 401 apple-nonce-reused döner (${appleFirst.status}/${appleReplay.status})`);
+
     let appleRate = 0;
     for (let i = 0; i < 40; i++) {
-      const r = await c14("apple-auth", { ip: "10.14.6.2", appleSub: `apple_sub_rl_${i}`, body: { identityToken: "mock.apple.jwt", nonce: "n".repeat(32), localMatches: 0 }, at: 401_000 });
+      const r = await c14("apple-auth", { ip: "10.14.6.2", appleSub: `apple_sub_rl_${i}`, body: { identityToken: "mock.apple.jwt", nonce: `rl_nonce_${String(i).padStart(20, "0")}`, localMatches: 0 }, at: 401_000 });
       if (r.status === 429) appleRate++;
     }
     assert(appleRate > 0, "apple-auth tek IP'den 40 denemede hız sınırına çarpar");
+
+    // 14e-2. Web origin'i x-client-platform: native taklidiyle sessionToken sızdıramaz
+    const spoofReq = new Request("https://crosscutgame.vercel.app/api/identity?op=session", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://crosscutgame.vercel.app",
+        "x-client-platform": "native",
+        "x-forwarded-for": "10.14.6.6",
+      },
+      body: JSON.stringify({ client_nonce: "nonce_web_spoof_000002" }),
+    });
+    const spoofRes = await handleIdentity(spoofReq, { db, store, secret: SECRET, now: t0 + 403_000, env: { VERCEL_ENV: "production" } });
+    const spoofBody = (await spoofRes.json()) as { authenticated?: boolean; sessionToken?: string };
+    assert(
+      spoofRes.status === 200 && spoofBody.authenticated === true && spoofBody.sessionToken === undefined,
+      "Web origin x-client-platform: native başlığı gönderse bile JSON gövdesinde sessionToken alamaz"
+    );
 
     // 14f. CORS: üretimde yalnızca Capacitor/uygulama origin'i; localhost ve 127.0.0.1 yalnızca geliştirmede
     const prodEnv = { VERCEL_ENV: "production" };

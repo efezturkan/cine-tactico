@@ -1,7 +1,7 @@
 {
   "name": "Crosscut: Cinema Duel",
   "short_name": "Crosscut",
-  "description": "Free offline movie trivia: name the film where two clues cross.",
+  "description": "Tactical cinema grid duel: live online matches, daily puzzle, and offline bots.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
