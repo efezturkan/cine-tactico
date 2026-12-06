@@ -9,7 +9,7 @@ import { SUPPORT_EMAIL, DEVELOPER_NAME } from "@/config/contact";
  * Hesap silme kaynağı. Google Play: uygulamayı yeniden indirmeden silme isteği, uygulama/geliştirici adı görünür.
  * Apple 5.1.1(v): uygulama içi yol zaten var; bu sayfa web yolunu ve kapsamı anlatır.
  */
-export default function DeleteAccountPage() {
+function DeleteAccountPage() {
   return (
     <LegalShell
       title={{ tr: "Crosscut hesabını sil", en: "Delete your Crosscut account" }}
@@ -47,7 +47,7 @@ export default function DeleteAccountPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>{tr ? "Silinir: misafir/hesap kimliği, takma ad, bağlı e-posta, sunucudaki ilerleme ve maç kayıtları." : "Deleted: guest/account identity, nickname, linked email, server-side progress and match records."}</li>
               <li>{tr ? "Kalır (en fazla 30 gün): başka bir oyuncunun yaptığı şikâyet kayıtları ve kötüye kullanımı sınırlamak için tutulan kısa ömürlü teknik kayıtlar." : "Kept (up to 30 days): reports made by other players and short-lived technical records used to limit abuse."}</li>
-              <li>{tr ? "Cihazında kalan yerel veriler: Sinefil Kartı > Yerel Sıfırla ile ya da uygulamayı kaldırarak silinir." : "Data on your device: removed with Cinephile Card > Reset Local or by uninstalling the app."}</li>
+              <li>{tr ? "Bu cihazdaki yerel veriler: uygulama içinden Hesabı Sil bunları da siler. E-posta isteğiyle silmede cihazdaki veri kalır; Sinefil Kartı > Yerel Sıfırla ile ya da uygulamayı kaldırarak silinir." : "Data on this device: Delete account inside the app removes it too. After an email request it stays on your device; remove it with Cinephile Card > Reset Local or by uninstalling the app."}</li>
             </ul>
             <p>
               <Link href="/privacy" className="text-[#D9A441] underline">
@@ -60,3 +60,7 @@ export default function DeleteAccountPage() {
     </LegalShell>
   );
 }
+
+/** Çevrimdışı iOS paketinde (ios-offline) çevrimiçi hesap/topluluk metni yoktur: sayfa boş kalır, metin derlemeden çıkar. */
+const NotInThisBuild = () => null;
+export default process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? DeleteAccountPage : NotInThisBuild;

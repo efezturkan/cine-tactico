@@ -8,7 +8,6 @@ import { isNativeApp } from "./secureStorage";
 import {
   checkHandle,
   confirmAccountSwitch,
-  deleteIdentityAccount,
   ensureSession,
   getGoogleSignInUrl,
   revokeIdentitySession,
@@ -17,6 +16,7 @@ import {
   startEmailOtp,
   verifyEmailOtp,
 } from "./identityClient";
+import { deleteAccountEverywhere } from "./deleteAccount";
 
 interface AccountClaimCardProps {
   isEn: boolean;
@@ -67,6 +67,8 @@ export function AccountClaimCard({
   onRefreshIdentity,
 }: AccountClaimCardProps) {
   const native = isNativeApp();
+  // Google yalnızca web sürümünde: iOS'ta (Apple 4.8) düğme ve kod derlemeden çıkar.
+  const googleUi = process.env.NEXT_PUBLIC_APP_TARGET === "web" && !native;
   const isVerified = player?.accountTier === "verified";
 
   const [step, setStep] = useState<"idle" | "email" | "code">("idle");
@@ -309,7 +311,7 @@ export function AccountClaimCard({
   const linkedSet = new Set<IdentityProvider>(
     player?.linkedProviders && player.linkedProviders.length > 0 ? player.linkedProviders : ["guest"]
   );
-  const canLinkGoogle = !native && googleAuthEnabled && !linkedSet.has("google");
+  const canLinkGoogle = googleUi && googleAuthEnabled && !linkedSet.has("google");
   const canLinkEmail = emailOtpEnabled && !linkedSet.has("email");
 
   // Web Profil Merkezi (aktif kimlik kartı + bağlı yöntemler + capability-gated bağlama + çıkış/silme)
@@ -488,8 +490,9 @@ export function AccountClaimCard({
                     setBusy(true);
                     setErrMsg(null);
                     try {
-                      await deleteIdentityAccount();
+                      await deleteAccountEverywhere();
                       await onAccountDeleted();
+                      onSignedOut();
                     } catch (err) {
                       setErrMsg(mapOtpError(err, isEn));
                     } finally {
@@ -522,7 +525,7 @@ export function AccountClaimCard({
           </p>
           <p className="text-[11px] text-[#8A8F9A] mt-0.5 leading-snug">
             {isEn
-              ? "Save your handle and match stats across Web sessions."
+              ? "Save your handle and match stats across devices and sessions."
               : "Kimliğini ve maç serilerini tek profilde güvenle sakla."}
           </p>
         </div>
@@ -551,9 +554,9 @@ export function AccountClaimCard({
         )}
       </div>
 
-      {step === "idle" && !native && (googleAuthEnabled || emailOtpEnabled) && (
+      {step === "idle" && !(native && appleAuthEnabled) && ((googleUi && googleAuthEnabled) || emailOtpEnabled) && (
         <div className="flex flex-col gap-2 pt-0.5">
-          {googleAuthEnabled && (
+          {googleUi && googleAuthEnabled && (
             <a
               href={getGoogleSignInUrl(localMatches, "/profile")}
               data-testid="claim-google-btn"

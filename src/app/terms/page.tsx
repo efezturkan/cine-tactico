@@ -6,7 +6,7 @@ import { LegalShell, LegalSection } from "@/components/LegalShell";
 import { SUPPORT_EMAIL, DEVELOPER_NAME } from "@/config/contact";
 
 /** Kullanım koşulları ve topluluk kuralları (App Store 1.2 / Google Play UGC: kabul edilmez içerik, şikâyet, engelleme). */
-export default function TermsPage() {
+function TermsPage() {
   return (
     <LegalShell
       title={{ tr: "Kullanım Koşulları", en: "Terms of Use" }}
@@ -81,3 +81,7 @@ export default function TermsPage() {
     </LegalShell>
   );
 }
+
+/** Çevrimdışı iOS paketinde (ios-offline) çevrimiçi hesap/topluluk metni yoktur: sayfa boş kalır, metin derlemeden çıkar. */
+const NotInThisBuild = () => null;
+export default process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? TermsPage : NotInThisBuild;

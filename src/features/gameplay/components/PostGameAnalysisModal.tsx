@@ -279,7 +279,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
 
           return (
             <div className="flex flex-col gap-2 mt-1">
-              {process.env.NEXT_PUBLIC_APP_TARGET === "web" && onlinePostMatchSlot ? (
+              {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && onlinePostMatchSlot ? (
                 <>
                   {onlinePostMatchSlot}
                   {shareReviewButtons}

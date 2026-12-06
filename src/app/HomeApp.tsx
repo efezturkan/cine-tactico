@@ -49,6 +49,9 @@ import { useWebDialogs } from "@/web/useWebDialogs";
 import { useTabPresence } from "@/web/useTabPresence";
 import { OnlineGame, type OnlineStartIntent } from "@/web/online/client/OnlineGame";
 import { activeMatch } from "@/web/online/client/onlineRecord";
+import { APP_VERSION, loadBootstrap } from "@/web/online/client/bootstrap";
+import { acceptTerms, evaluateGate, type GateResult } from "@/web/online/client/onlineGate";
+import { OnlineEntryGate } from "@/web/online/client/OnlineEntryGate";
 import { getMe, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
 import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorage";
 import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
@@ -279,7 +282,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   }, []);
 
   const refreshIdentity = useCallback(async () => {
-    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+    if (process.env.NEXT_PUBLIC_HAS_ONLINE !== "1") return;
     try {
       const res = await getMe();
       setGoogleAuthEnabled(Boolean(res.googleAuthEnabled));
@@ -293,12 +296,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   }, [syncIdentityToProfile]);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+    if (process.env.NEXT_PUBLIC_HAS_ONLINE !== "1") return;
     void refreshIdentity();
   }, [refreshIdentity]);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+    if (process.env.NEXT_PUBLIC_HAS_ONLINE !== "1") return;
     if (!identityPlayer || !identityPlayer.accountTier || identityPlayer.legacyImportedAt || !profileHydrated || legacySyncTriedRef.current) return;
     if (profile.wins <= 0 && profile.totalMatches <= 0 && profile.dailyStreak <= 0) return;
     legacySyncTriedRef.current = true;
@@ -784,7 +787,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         playerTag: p.playerTag || updated.playerTag,
       };
     });
-    if (process.env.NEXT_PUBLIC_APP_TARGET === "web" && identityPlayer) {
+    if (process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && identityPlayer) {
       if (updated.avatarId !== undefined || updated.favoriteDirector !== undefined) {
         void updateIdentityProfile({
           ...(updated.avatarId !== undefined ? { avatarId: updated.avatarId } : {}),
@@ -797,6 +800,23 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       }
     }
   };
+
+  // iOS çevrimiçi kapısı: bakım, zorunlu güncelleme ve ilk girişte kullanım koşulları. Web'de koşulsuz geçer.
+  const [entryGate, setEntryGate] = useState<{ gate: Exclude<GateResult, { kind: "ok" }>; proceed: () => void } | null>(null);
+  const requestOnline = useCallback((go: () => void) => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "ios-online") {
+      void loadBootstrap().then((bootstrap) => {
+        const gate = evaluateGate({ gated: true, appVersion: APP_VERSION, bootstrap, store: window.localStorage });
+        if (gate.kind === "ok") go();
+        else setEntryGate({ gate, proceed: go });
+      });
+      return;
+    }
+    go();
+  }, []);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET === "ios-online") void loadBootstrap();
+  }, []);
 
   const handleToggleMute = () => {
     const isMuted = audio.toggleMute();
@@ -1118,7 +1138,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 1) İlk yüklemede yolu uygula (profil okunduktan sonra)
   useEffect(() => {
-    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web") || routeAppliedRef.current) return;
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web" || routeAppliedRef.current) return;
     if (!profileHydrated || !durableStoreReady) return;
     routeAppliedRef.current = true;
     const actualPath = window.location.pathname;
@@ -1162,7 +1182,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 2) Ekran değişince adresi güncelle
   useEffect(() => {
-    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web") || !routeAppliedRef.current) return;
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web" || !routeAppliedRef.current) return;
     const cur = window.location.pathname;
     const modePaths = ["/", "/classic", "/reverse", "/concept"];
     let next: string;
@@ -1199,7 +1219,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   // 3) Geri/ileri tuşu
   useEffect(() => {
-    if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return;
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
     const onPop = () => {
       if (latestRef.current.currentView === "GAME") {
         // Maç sürerken geri tuşu: adresi geri koy, çıkış onayını sor
@@ -1249,15 +1269,33 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const webEffects =
-    process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
-      <>
-        <WebEffects en={locale === "en"} />
-        {!showSplash && currentView !== "GAME" ? <IosLaunchModal en={locale === "en"} matchesPlayed={profile.totalMatches} /> : null}
-      </>
-    ) : null;
+  const webEffects = (
+    <>
+      {process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
+        <>
+          <WebEffects en={locale === "en"} />
+          {!showSplash && currentView !== "GAME" ? <IosLaunchModal en={locale === "en"} matchesPlayed={profile.totalMatches} /> : null}
+        </>
+      ) : null}
+      {process.env.NEXT_PUBLIC_APP_TARGET === "ios-online" && entryGate ? (
+        <OnlineEntryGate
+          gate={entryGate.gate}
+          isEn={locale === "en"}
+          termsUrl="/terms"
+          privacyUrl="/privacy"
+          onAccept={() => {
+            if (!acceptTerms(window.localStorage)) return;
+            const { proceed } = entryGate;
+            setEntryGate(null);
+            proceed();
+          }}
+          onClose={() => setEntryGate(null)}
+        />
+      ) : null}
+    </>
+  );
   const renderDesktopNav = (active: WebNavSection) =>
-    (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (
+    process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
       <WebTopNav
         active={active}
         onHome={() => setCurrentView("HOME")}
@@ -1272,7 +1310,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           setCurrentView("PROFILE");
         }}
         profile={profile}
-        displayHandle={(process.env.NEXT_PUBLIC_APP_TARGET === "web") && identityPlayer ? `@${identityPlayer.handle}` : undefined}
+        displayHandle={process.env.NEXT_PUBLIC_APP_TARGET === "web" && identityPlayer ? `@${identityPlayer.handle}` : undefined}
         muted={muted}
         onToggleMute={handleToggleMute}
         onOpenHowToPlay={() => setShowHelp(true)}
@@ -1307,7 +1345,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           activeOpponent={pendingOpponent}
           onSelectMode={(m) => {
             setQueueMode(m);
-            if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && routeAppliedRef.current) {
+            if (process.env.NEXT_PUBLIC_APP_TARGET === "web" && routeAppliedRef.current) {
               const p = m ? routeToPath(modeToRoute(m)) : "/";
               window.history.replaceState(null, "", p);
               lastPathRef.current = p;
@@ -1329,19 +1367,23 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             setCurrentView("PROFILE");
           }}
           onOpenDaily={handleOpenDailyFromHome}
-          onOpenArchive={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => setCurrentView("ARCHIVE") : undefined}
-          onOpenOnline={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => {
+          onOpenArchive={process.env.NEXT_PUBLIC_APP_TARGET === "web" ? () => setCurrentView("ARCHIVE") : undefined}
+          onOpenOnline={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? () => {
             audio.playSelect();
-            setInviteRoom(undefined);
-            setOnlineIntent(undefined);
-            setCurrentView("ONLINE");
+            requestOnline(() => {
+              setInviteRoom(undefined);
+              setOnlineIntent(undefined);
+              setCurrentView("ONLINE");
+            });
           } : undefined}
-          onStartOnline={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? (intent) => {
+          onStartOnline={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (intent) => {
             audio.playSelect();
-            setInviteRoom(undefined);
-            setOnlineIntent(intent);
-            setOnlineMode(intent.kind === "quick" && intent.mode && intent.mode !== "RANDOM" ? intent.mode : "CLASSIC");
-            setCurrentView("ONLINE");
+            requestOnline(() => {
+              setInviteRoom(undefined);
+              setOnlineIntent(intent);
+              setOnlineMode(intent.kind === "quick" && intent.mode && intent.mode !== "RANDOM" ? intent.mode : "CLASSIC");
+              setCurrentView("ONLINE");
+            });
           } : undefined}
           onOpenGameModesHub={() => {
             audio.playSelect();
@@ -1385,7 +1427,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // 2. GAME SELECT SCREEN VIEW
   if (currentView === "GAME_SELECT") {
     return (
-      <div className={`relative ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-night flex flex-col items-center tab-fade-in`}>
+      <div className={`relative ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-night flex flex-col items-center tab-fade-in`}>
         {webEffects}
         {renderDesktopNav("BOARDS")}
         <GameSelectScreen
@@ -1396,11 +1438,13 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             audio.playSelect();
             setPickerTarget({ kind: "BOARD", boardIndex: boardIdx });
           }}
-          onOpenOnline={(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? () => {
+          onOpenOnline={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? () => {
             audio.playSelect();
-            setInviteRoom(undefined);
-            setOnlineIntent(undefined);
-            setCurrentView("ONLINE");
+            requestOnline(() => {
+              setInviteRoom(undefined);
+              setOnlineIntent(undefined);
+              setCurrentView("ONLINE");
+            });
           } : undefined}
           onOpenProfileModal={() => {
             audio.playSelect();
@@ -1450,7 +1494,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // 4. PROFILE (SİNEFİL KARTI) SCREEN VIEW
   if (currentView === "PROFILE") {
     return (
-      <div className={`relative ${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-[#0B0D12] flex flex-col items-center tab-fade-in w-full`}>
+      <div className={`relative ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-[#0B0D12] flex flex-col items-center tab-fade-in w-full`}>
         {webEffects}
         {renderDesktopNav("PROFILE")}
         <main className="w-full flex-[1_0_auto] flex flex-col items-center">
@@ -1464,9 +1508,9 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             isMuted={muted}
             onToggleMute={handleToggleMute}
             initialTab={profileInitialTab}
-            effectiveWinsOverride={process.env.NEXT_PUBLIC_APP_TARGET === "web" && identityPlayer ? effectiveWins(identityPlayer) : undefined}
+            effectiveWinsOverride={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && identityPlayer ? effectiveWins(identityPlayer) : undefined}
             webIdentitySlot={
-              process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
+              process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
                 <AccountClaimCard
                   isEn={locale === "en"}
                   player={identityPlayer}
@@ -1517,10 +1561,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           onSelectTab={(tab) => {
             if (tab === "HOME") setCurrentView("HOME");
             else if (tab === "GAME_SELECT") setCurrentView("GAME_SELECT");
-            else if (tab === "ONLINE" && (process.env.NEXT_PUBLIC_APP_TARGET === "web")) {
-              setInviteRoom(undefined);
-              setOnlineIntent(undefined);
-              setCurrentView("ONLINE");
+            else if (tab === "ONLINE" && process.env.NEXT_PUBLIC_HAS_ONLINE === "1") {
+              requestOnline(() => {
+                setInviteRoom(undefined);
+                setOnlineIntent(undefined);
+                setCurrentView("ONLINE");
+              });
             }
           }}
         />
@@ -1534,7 +1580,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     );
   }
 
-  if ((process.env.NEXT_PUBLIC_APP_TARGET === "web") && currentView === "ONLINE") {
+  if (process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && currentView === "ONLINE") {
     return (
       <>
         {webEffects}

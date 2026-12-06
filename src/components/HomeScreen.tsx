@@ -105,7 +105,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
   const [webPlaySource, setWebPlaySource] = useState<"online" | "offline">("online");
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_APP_TARGET !== "web") return;
+    if (process.env.NEXT_PUBLIC_HAS_ONLINE !== "1") return;
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setWebPlaySource("offline");
     }
@@ -209,7 +209,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const handleLaunchDuel = () => {
     audio.playSelect();
     haptic.medium();
-    if (process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online" && onStartOnline) {
+    if (process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && webPlaySource === "online" && onStartOnline) {
       onStartOnline({ kind: "quick", mode: activeMode ?? "RANDOM" });
       return;
     }
@@ -227,7 +227,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <>
-    {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (
+    {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
       <DesktopHome
         profile={profile}
         modes={desktopModes}
@@ -247,7 +247,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
     )}
     <div
-      className={`${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? "lg:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
+      className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
       style={{
         backgroundColor: "var(--salon-bg, #0B0D12)",
       }}
@@ -448,7 +448,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </p>
 
             {/* Web: Online (varsayılan) | Botla Oyna seçicisi */}
-            {process.env.NEXT_PUBLIC_APP_TARGET === "web" && Boolean(onStartOnline) && (
+            {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && Boolean(onStartOnline) && (
               <div
                 role="group"
                 aria-label={isEn ? "Opponent type" : "Rakip seçimi"}
@@ -502,7 +502,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
                 <span>
-                  {process.env.NEXT_PUBLIC_APP_TARGET === "web" && webPlaySource === "online" && Boolean(onStartOnline)
+                  {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && webPlaySource === "online" && Boolean(onStartOnline)
                     ? isEn
                       ? "FIND OPPONENT"
                       : "RAKİP BUL"
@@ -513,7 +513,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </Button>
             </div>
 
-            {process.env.NEXT_PUBLIC_APP_TARGET === "web" && onOpenOnline && (
+            {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && onOpenOnline && (
               <button
                 type="button"
                 data-testid="mobile-open-rooms-link"
@@ -528,7 +528,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </button>
             )}
 
-            {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && activeOpponent && onOpenOpponentPicker && (
+            {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && !(process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && webPlaySource === "online") && activeOpponent && onOpenOpponentPicker && (
               <button
                 type="button"
                 data-testid="home-rival-picker-btn"

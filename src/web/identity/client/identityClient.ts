@@ -17,12 +17,12 @@ import {
   isNativeApp,
   setSessionToken,
 } from "./secureStorage";
+import { apiUrl } from "../../online/client/bootstrap";
 
-const NATIVE_IDENTITY_ORIGIN = "https://crosscutgame.vercel.app";
 let inFlightSession: Promise<SessionResponse> | null = null;
 
 function apiBase(): string {
-  return isNativeApp() ? `${NATIVE_IDENTITY_ORIGIN}/api/identity` : "/api/identity";
+  return apiUrl("identity");
 }
 
 function randomNonce(): string {

@@ -18,7 +18,8 @@ import {
   OnlineMode, QuickQueueMode, RoomMode, RoomPhase, SeriesScore, Lane, ClockSeconds, RoomSettings, PublicMatch, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
-import { buildClearCookie, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
+import { buildClearCookie, parseBearerHeader, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
+import { applyCorsHeaders, resolveCorsOrigin } from "../../identity/server/cors";
 
 const SEC_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -319,12 +320,41 @@ export interface OnlineHandlerDeps {
   allowLegacyPid?: boolean;
 }
 
+/**
+ * Giriş noktası: yerel (Capacitor) uygulamanın kaynağına CORS verir ve `OPTIONS` ön denetimini yanıtlar.
+ * Yerel istemci çerez yerine `Authorization: Bearer` gönderir; web aynı kaynaktan çerezle çalışmaya devam eder.
+ */
 export async function handle(
   req: Request,
   store: Store,
   now: number = Date.now(),
   limitsIn: Partial<Limits> = {},
   deps?: OnlineHandlerDeps
+): Promise<Response> {
+  const url = new URL(req.url);
+  const origin = req.headers.get("origin");
+  const isProd = process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
+  // Aynı kaynak (web) CORS gerektirmez: başlık yalnızca farklı kaynaktan gelen (yerel uygulama) isteğe eklenir.
+  const crossOrigin = Boolean(origin) && origin !== url.origin;
+  const corsOrigin = crossOrigin ? resolveCorsOrigin(origin, url.origin, isProd) : null;
+  if (req.method === "OPTIONS") {
+    if (crossOrigin && !corsOrigin) return json({ error: "origin" }, 403);
+    const h = new Headers(SEC_HEADERS);
+    applyCorsHeaders(h, corsOrigin);
+    return new Response(null, { status: 204, headers: h });
+  }
+  const res = await handleCore(req, store, now, limitsIn, deps, corsOrigin);
+  applyCorsHeaders(res.headers, corsOrigin);
+  return res;
+}
+
+async function handleCore(
+  req: Request,
+  store: Store,
+  now: number,
+  limitsIn: Partial<Limits>,
+  deps: OnlineHandlerDeps | undefined,
+  corsOrigin: string | null
 ): Promise<Response> {
   const limits: Limits = { ...DEFAULT_LIMITS, ...limitsIn };
   const url = new URL(req.url);
@@ -339,9 +369,9 @@ export async function handle(
 
   if (req.method === "POST") {
     const sfs = req.headers.get("sec-fetch-site");
-    if (sfs === "cross-site") return json({ error: "origin" }, 403);
+    if (sfs === "cross-site" && !corsOrigin) return json({ error: "origin" }, 403);
     const origin = req.headers.get("origin");
-    if (origin && origin !== url.origin) return json({ error: "origin" }, 403);
+    if (origin && origin !== url.origin && !corsOrigin) return json({ error: "origin" }, 403);
   }
 
   let body: Record<string, unknown> = {};
@@ -365,7 +395,8 @@ export async function handle(
   let authoritativeName: string | undefined;
 
   if (useCookieAuth) {
-    const rawCookie = parseCookieHeader(req.headers.get("cookie"));
+    const bearerToken = parseBearerHeader(req.headers.get("authorization"));
+    const rawCookie = bearerToken || parseCookieHeader(req.headers.get("cookie"));
     const v = await verifySessionToken(rawCookie, deps!.sessionSecret!, now);
     if (op === "rooms-list") {
       // Açık oda listesi salt-okunur ve 0 DB maliyetlidir; oturum yoksa da listeler.
@@ -375,7 +406,7 @@ export async function handle(
       }
     } else {
       if (!v.valid) {
-        return json({ error: "unauthorized" }, 401, v.reason !== "missing" ? [buildClearCookie(secure)] : []);
+        return json({ error: "unauthorized" }, 401, v.reason !== "missing" && !bearerToken ? [buildClearCookie(secure)] : []);
       }
       playerId = v.payload.pid;
       h = await sha256(playerId);
@@ -389,7 +420,7 @@ export async function handle(
           return json({ error: "busy" }, 503);
         }
         if (!rec || rec.deletedAt !== null || rec.tokenVersion !== v.payload.tv) {
-          return json({ error: "unauthorized" }, 401, [buildClearCookie(secure)]);
+          return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)]);
         }
         authoritativeName = rec.player.handle;
       }

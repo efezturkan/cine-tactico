@@ -4,6 +4,7 @@
  */
 import policy from "../../../data/crawlerPolicy.json";
 import { AVATAR_OPTIONS } from "@/types/profile";
+import { applyCorsHeaders, isNativeCorsOrigin, resolveCorsOrigin } from "./cors";
 import { currentEdition } from "@/lib/webRoutes";
 import type { Store } from "../../online/server/store";
 import { validateHandle } from "../shared/handle";
@@ -36,21 +37,6 @@ const SEC_HEADERS: Record<string, string> = {
   "x-robots-tag": "noindex, noai, noimageai",
 };
 
-const ALLOWED_CORS_ORIGIN_RE = /^(capacitor:\/\/localhost|https:\/\/localhost(:\d+)?)$/i;
-// Düz http localhost / 127.0.0.1 yalnızca geliştirmede: üretimde başka bir yerel sunucudan kimlik uçlarına erişimi engeller.
-const DEV_CORS_ORIGIN_RE = /^(http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/i;
-
-function resolveCorsOrigin(origin: string | null, reqOrigin: string, isProd: boolean): string | null {
-  if (!origin) return null;
-  if (origin === reqOrigin || ALLOWED_CORS_ORIGIN_RE.test(origin)) return origin;
-  if (!isProd && DEV_CORS_ORIGIN_RE.test(origin)) return origin;
-  return null;
-}
-
-function isNativeCorsOrigin(origin: string | null): boolean {
-  return Boolean(origin && ALLOWED_CORS_ORIGIN_RE.test(origin));
-}
-
 function json(
   body: unknown,
   status = 200,
@@ -58,12 +44,7 @@ function json(
   corsOrigin: string | null = null
 ): Response {
   const h = new Headers(SEC_HEADERS);
-  if (corsOrigin) {
-    h.set("access-control-allow-origin", corsOrigin);
-    h.set("access-control-allow-methods", "GET, POST, OPTIONS");
-    h.set("access-control-allow-headers", "content-type, authorization, x-client-platform");
-    h.set("vary", "Origin");
-  }
+  applyCorsHeaders(h, corsOrigin);
   for (const c of cookies) h.append("set-cookie", c);
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: h });
 }

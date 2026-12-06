@@ -34,7 +34,7 @@ console.log("CROSSCUT RELEASE GATE — SÜRÜM VE GÜVENLİK DİSİPLİN KAPISI"
 console.log("==========================================================\n");
 
 // 1. Kanonik Dosya Şeması Kontrolü
-console.log("▶ [Kapı 1/4] Kanonik Dosya Şeması, Paket Kimliği ve Gizlilik Uyumu");
+console.log("▶ [Kapı 1/6] Kanonik Dosya Şeması, Paket Kimliği ve Gizlilik Uyumu");
 
 const requiredFiles = [
   "MASTER_SPECIFICATION_v3.md",
@@ -125,18 +125,20 @@ function runStep(label, cmd) {
   }
 }
 
-runStep("[Kapı 2/4] TypeScript Tip Kontrolü & ESLint", "npx tsc --noEmit && npm run lint");
+runStep("[Kapı 2/6] TypeScript Tip Kontrolü & ESLint", "npx tsc --noEmit && npm run lint");
 runStep(
-  "[Kapı 3/4] Temiz Oda Telif (IP) Taraması",
+  "[Kapı 3/6] Temiz Oda Telif (IP) Taraması",
   "python3 scripts/ip-scan.py"
 );
 
 if (!isFast) {
-  runStep("[Kapı 4/4] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm test");
+  runStep("[Kapı 4/6] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm test");
   // Gerçek derlenmiş paket: atlanamaz. out/ yoksa derler, sonra ham paketi tarar (--strict: out/ yoksa HATA)
-  runStep("[Kapı 5/5] Derlenmiş Paket Taraması (gizli/kapalı özellik izi yok)", "NEXT_PUBLIC_APP_TARGET=ios-offline NEXT_PUBLIC_APP_STORE_URL= npx next build && npx tsx src/tests/release-bundle.test.ts --strict");
+  // Çevrimiçi iOS (1.1.x): kendi izinli listesi (yalnızca bizim sunucu, Google girişi/web kabuğu yok). Son derleme ios-offline kalır.
+  runStep("[Kapı 5/6] ios-online Paket Taraması (izinli sunucu listesi)", "npm run build:ios-online && npx tsx src/tests/release-bundle.test.ts --strict --target=ios-online");
+  runStep("[Kapı 6/6] ios-offline Paket Taraması (gizli/kapalı özellik ve çevrimiçi iz yok)", "npm run build:ios && npx tsx src/tests/release-bundle.test.ts --strict");
 } else {
-  console.log("\n▶ [Kapı 4/4] --fast bayrağı aktif: yalnızca property-fuzz ve v1-release duman testi çalıştırılıyor");
+  console.log("\n▶ [Kapı 4/6] --fast bayrağı aktif: yalnızca property-fuzz ve v1-release duman testi çalıştırılıyor");
   runStep(
     "[Kapı 4/4 Hızlı] Property-Fuzz & v1-Release Kontrolleri",
     "npx tsx src/tests/property-fuzz.test.ts && npx tsx src/tests/v1-release.test.ts"
