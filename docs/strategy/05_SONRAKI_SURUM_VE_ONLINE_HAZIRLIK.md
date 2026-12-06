@@ -634,3 +634,19 @@ Davet bağlantıları `https://crosscutgame.com/room/KOD`; `capacitor://localhos
 | `TXT` doğrulama | Google Search Console, Apple/Google OAuth gerekirse | Alan adı sahipliği |
 
 **Bütçe özeti (ilk yıl):** alan adı $11,17 + e-posta $0 + Cloudflare Workers/DO $0 + Neon $0 + Vercel Hobby $0 = **≈ $11/yıl**. Apple Developer üyeliği zaten ödenmiş sayılıyor; Google Play tek seferlik kayıt ücreti Android'e geçilince `[D]` tutarı doğrulanacak.
+
+### 12.10 Türk hosting firmaları ve Resend kontrolü (6 Aralık 2026)
+
+**Resend ücretsiz plan `[A]` (resmi fiyat sayfası):** $0, günde 100 e-posta; ikincil kaynaklarda aylık ~3.000 `[C]`. Bu bir **posta kutusu değil, uygulamadan giden e-posta servisi** (tek kullanımlık kod, hesap silme onayı gibi). Gelen kutusu ya da `destek@` yerine geçmez. Ne zaman gerekir: e-posta ile giriş (OTP) eklenirse. 1.1.0'da giriş Misafir + Apple olduğu için **şimdi gerekmez**; alan adı zaten Cloudflare'de olacağından sonradan 10 dakikada bağlanır (SPF/DKIM kaydı eklenir).
+
+**Güzel Hosting `[A]` (guzel.net.tr ana sayfası, 6 Aralık 2026):**
+| Kalem | Fiyat | Not |
+|---|---|---|
+| `.com` / `.net` | 99,90 TL+KDV/yıl | Yalnız yeni müşteri kampanyası (kod `AAKAMPANYA`); **yenileme fiyatı sayfada yazmıyor** |
+| Kurumsal e-posta XS | 11,53 TL/ay/hesap | 500 MB, web posta, "toplu alım ücreti" |
+| Kurumsal e-posta S | 21,42 TL/ay/hesap | 3 GB |
+| Hosting Ekonomi-1 | 323,90 TL/yıl | Sitemiz zaten Vercel'de, **gerek yok** |
+
+**Kontrol edemediklerim `[D]`:** "ucuzhosting" ve "cart curt" adlı firmaları kaynaklarda bulamadım (yazım farklı olabilir); Natro, Turhost, İsimtescil, Hostinger yalnız ikincil kaynaktan (hosting.com.tr e-posta ~$0,39, Hostinger e-posta ~$2,99). Natro için yenilemede 1.200 TL istendiğine dair şikâyet var `[C]`.
+
+**Sonuç:** Türk firmaları **ilk yıl kampanyasıyla** ucuz görünür, asıl maliyet yenilemede ortaya çıkar; ayrıca fiyatlar TL/USD ile oynar. Cloudflare Registrar `.com` fiyatı **maliyetine sabit** (~$11,17/yıl, yenileme aynı) ve DNS/Workers/e-posta yönlendirme aynı panelde olduğu için karar değişmez: **alan adı Cloudflare'den, e-posta A seçeneği, Resend ancak OTP gelince.** Türk firması yalnız "TL ile fatura/`.com.tr`" gibi bir zorunluluk çıkarsa gündeme gelir.
