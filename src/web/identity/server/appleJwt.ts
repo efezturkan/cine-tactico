@@ -12,9 +12,14 @@ export interface VerifiedAppleClaims {
 
 export type AppleTokenVerifyResult =
   | VerifiedAppleClaims
-  | { ok: false; reason: "malformed" | "expired" | "audience" | "issuer" | "key" | "signature" };
+  | { ok: false; reason: "malformed" | "expired" | "audience" | "issuer" | "key" | "signature" | "nonce" };
 
-export type AppleTokenVerifier = (identityToken: string, nowMs?: number) => Promise<AppleTokenVerifyResult>;
+export type AppleTokenVerifier = (
+  identityToken: string,
+  nowMs?: number,
+  /** Beklenen nonce SHA-256 (hex). Verilirse jetondaki `nonce` talebiyle birebir eşleşmelidir. */
+  expectedNonceHash?: string
+) => Promise<AppleTokenVerifyResult>;
 
 interface AppleJwk extends JsonWebKey {
   kid: string;
@@ -64,7 +69,7 @@ export function createAppleTokenVerifier(extraAudiences?: string[]): AppleTokenV
     ...(extraAudiences ?? []),
   ]);
 
-  return async (identityToken: string, nowMs: number = Date.now()): Promise<AppleTokenVerifyResult> => {
+  return async (identityToken: string, nowMs: number = Date.now(), expectedNonceHash?: string): Promise<AppleTokenVerifyResult> => {
     const parts = identityToken.split(".");
     if (parts.length !== 3) return { ok: false, reason: "malformed" };
 
@@ -91,6 +96,9 @@ export function createAppleTokenVerifier(extraAudiences?: string[]): AppleTokenV
     }
     if (typeof payload.sub !== "string" || !payload.sub.trim()) {
       return { ok: false, reason: "malformed" };
+    }
+    if (expectedNonceHash !== undefined && payload.nonce !== expectedNonceHash) {
+      return { ok: false, reason: "nonce" };
     }
     const nowS = Math.floor(nowMs / 1000);
     if (typeof payload.exp !== "number" || payload.exp <= nowS) {

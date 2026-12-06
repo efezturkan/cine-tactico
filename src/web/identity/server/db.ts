@@ -615,7 +615,13 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
                 existing.tokenVersion === currentTokenVersion
             );
             const existingMatches = existing.careerMatches + existing.legacyMatchesClaimed;
-            if (!samePlayer && !confirmSwitch && localMatches > 0 && existingMatches > 0) {
+            // İstemcinin bildirdiği yerel sayıya güvenme: oturumdaki misafirin sunucudaki ilerlemesi de sayılır.
+            const memCur = currentPlayerId ? players.get(currentPlayerId) : undefined;
+            const curMatches =
+              memCur && memCur.deletedAt === null && memCur.tokenVersion === currentTokenVersion
+                ? memCur.careerMatches + memCur.legacyMatchesClaimed
+                : 0;
+            if (!samePlayer && !confirmSwitch && (localMatches > 0 || curMatches > 0) && existingMatches > 0) {
               return { status: "confirm_switch" as const, existingPlayer: memToPublic(existing) };
             }
             if (existing.accountTier !== "verified") {
@@ -1185,7 +1191,17 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
                 stored.tokenVersion === currentTokenVersion
             );
             const existingMatches = stored.player.careerMatches + stored.player.legacyMatchesClaimed;
-            if (!samePlayer && !confirmSwitch && localMatches > 0 && existingMatches > 0) {
+            let curMatches = 0;
+            if (!samePlayer && currentPlayerId && currentTokenVersion !== undefined) {
+              const cm = await q("SELECT * FROM players WHERE id = $1::uuid", [currentPlayerId]);
+              if (cm.rows.length > 0 && cm.rows[0].deleted_at === null) {
+                const cs = rowToStored(cm.rows[0]);
+                if (cs.tokenVersion === currentTokenVersion) {
+                  curMatches = cs.player.careerMatches + cs.player.legacyMatchesClaimed;
+                }
+              }
+            }
+            if (!samePlayer && !confirmSwitch && (localMatches > 0 || curMatches > 0) && existingMatches > 0) {
               return { status: "confirm_switch" as const, existingPlayer: stored.player };
             }
             if (stored.player.accountTier !== "verified") {
