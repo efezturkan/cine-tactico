@@ -14,7 +14,7 @@ Ham veri (oturum geçici klasörü, kalıcı değil): iTunes Lookup (US+TR, 17 u
 3. **Callback (21,6 MB, 9 ekran görüntüsü, Game Center, "Admit Two" davet mekaniği) tasarım ve ürün olarak en yakın disiplinli rakip.** Mağaza dili sakin, günlük ritimli. Yorumu az (4) olduğu için ölçek `[D]`.
 4. **Sonraki sürüm (online) için en önemli bulgu, kodun kendi belgesinde:** `docs/updates/v1.1.0/SECURITY_BATTERY_SCALE_AUDIT_NOTES.md` hâlâ Supabase + Cloudflare Worker + Turnstile planını anlatıyor. Gerçekte yazılan şey Vercel işlevi + Upstash Redis + Neon kimlik. **İki belge birbirini yalanlıyor; hangisinin geçerli olduğu yazılı değil.** `[A]`
 5. **iOS'ta online bugün çalışamaz:** `handler.ts:329-331` `sec-fetch-site: cross-site` ve `origin !== url.origin` isteklerini 403 ile reddediyor. Capacitor kabuğu `capacitor://localhost` kökünden çağırır. iOS'a online getirmek, bu kuralı gevşetmeyi (yani güvenlik yüzeyini açmayı) gerektirir. `[A]`
-6. **Öneri:** Sonraki mağaza sürümünü "online" olarak değil **"güven + ritim" sürümü** olarak kes (katalog düzeltmesi, canlı hatalar, mağaza sayfası, günlük ritim). Online'ı **web'de** N≥10 insan sınamasıyla kanıtla, iOS köprüsünü kapılardan sonra aç. Karar Efe'nin; §5'te kapılar var.
+6. **Karar (Efe, 6 Aralık):** Sonraki güncellemede **online kesin girecek; web + iOS tam çapraz ve entegre.** Önceki önerim (iOS'u ertele) geçersiz; plan §4 bu karara göre yazıldı. Riskler (O1-O8) ortadan kalkmadı, iş paketlerine ve kapılara çevrildi. Teknoloji seçimi §5.4'te: **teslimat hattı HTTP, hız hattı WebSocket (Cloudflare Durable Objects) kıyaslaması.**
 
 ---
 
@@ -53,9 +53,19 @@ Kaynak: apps.apple.com (ABD) sayfaları, 6 Aralık 2026, Firecrawl ile okundu. G
 | FavRadar | **reklam + UGC** | FavRadar+ $3,99 | **İzleme:** kimlik. Bağlı: yaklaşık konum, ad, e-posta, fotoğraf | TR/EN/JA, **canlı savaş, oda kodu, asenkron meydan okuma** |
 | Careo Movie Quiz | reklam | yok | **İzleme:** konum + kullanım | 10 dil, 4.800+ soru, **canlı 1v1 ve 2-6 kişilik özel oda** |
 
+Sonradan okunanlar (aynı yöntem, 6 Aralık):
+
+| Uygulama | Reklam / UGC | Satın alma | Gizlilik etiketi | Diğer |
+|---|---|---|---|---|
+| Absolute Popcorn | reklam | Reklamsız $3,99/ay, $44,99/yıl; paketler $2,99 – $22,99; bilet paketleri $2,99 – **$24,99** | **İzleme:** konum + kimlik + kullanım. Bağlı: satın alma, konum, iletişim | 4+, 10.000+ soru, arkadaş meydan okuma |
+| Blur Film | reklam | **Co-op oda paketleri** $0,99 / $3,99 / $8,99 (oda kurmak satılıyor) | **İzleme:** satın alma + konum + kimlik + kullanım | 13+, gerçek zamanlı Co-Op oda (kod paylaş) |
+| Unfocus | yok görünüyor | okunamadı `[D]` | Bağlı: iletişim, kimlik | 13+, canlı arkadaş oyunu |
+| MovieFan | reklam | VIP $7,99, jeton $1,99 – **$99,99** | **İzleme:** kimlik | 4+, 3,2K puan 4,7 |
+| AMC Trivia | reklam | Reklamsız $9,99, ipucu paketleri $0,99 – $19,99 | **İzleme:** konum | **16+**, yaş doğrulama kontrolü |
+
 **Çıkarımlar:**
-1. **Bu dokuz rakibin hepsi izleme ya da bağlı veri beyan ediyor. Crosscut "Veri toplanmıyor" diyen tek uygulama.** Bu hem satış cümlesi hem online'ın bedeli: online gelince etiket bozulur (O3).
-2. **"Canlı 1v1 + oda kodu" artık ayırt edici değil.** CinemaXOX, FavRadar ve Careo bunu zaten sunuyor. Online'ın ürün değeri 1v1 olması değil, **XOX tahtası ve 12 saniyelik düello hissi** olmak zorunda.
+1. **Okuduğum on dört rakibin hiçbirinde "Veri toplanmıyor" yok (Unfocus hariç hepsi izleme ya da bağlı veri beyan ediyor, Unfocus iletişim/kimlik bağlıyor). Crosscut "Veri toplanmıyor" diyen tek uygulama.** Bu hem satış cümlesi hem online'ın bedeli: online gelince etiket bozulur (O3).
+2. **"Canlı 1v1 + oda kodu" artık ayırt edici değil.** CinemaXOX, FavRadar ve Careo bunu zaten sunuyor. Blur Film oda kurmayı bile paraya çeviriyor ($0,99/5 oda), yani oda/lobi talebi var ve bedavası boşluk. Online'ın ürün değeri 1v1 olması değil, **XOX tahtası ve 12 saniyelik düello hissi** olmak zorunda.
 3. **Callback'in modeli bizimkine en yakın:** hesapsız, reklamsız, yalnız isteğe bağlı bahşiş. Ondan farkımız: o 2 ayda 9 sürüm çıkardı (1.0 18 Eyl → 1.1.7 16 Kas), "Admit Two" ile arkadaş davet ödülü, spoiler'sız paylaşım bileti, widget ve erişilebilirlik beyanı var. Bizde bunların hiçbiri mağazada görünmüyor.
 4. **Para duvarı ölçeği:** FilmedUp'ta $69,99'luk paket ve loot box, Gridiron'da ömür $59,99. Bu "yarışta şans yok, satın alma yok" ilkesini satmak için güçlü karşıt.
 5. **Erişilebilirlik beyanı:** Callback 7 özellik beyan ediyor (VoiceOver, Büyük Yazı, Karanlık Arayüz, Azaltılmış Hareket vb.). Bizde ve CinemaXOX'ta boş. Gerçekten destekleniyorsa ASC'de işaretlemek ücretsiz kazanım. Hangi özelliklerin gerçekten desteklendiği doğrulanmadı `[D]`.
@@ -111,18 +121,53 @@ Sayım elle, ilk 50 (veya mevcut) yorum üzerinden. Örneklem küçük, istatist
 
 ---
 
-## 4. Sonraki mağaza sürümü: "Güven + ritim" (öneri)
+## 4. Sonraki güncelleme planı: 1.1.0 "Çevrimiçi Kesme" (karar: online + web/iOS çapraz)
 
-**Adlandırma karışıklığı çözümü (öneri):** STATUS.md online'a "1.0.1" diyor; Doc 13/15 sonraki mağaza güncellemesine "v1.0.2/v1.1" diyor; App Store'da `1.0.1` zaten bugün canlı (Lookup: 4 Ara yayın). **Pratik karar: online-olmayan "güven + ritim" paketini 1.0.2 olarak adlandır, online'ı 1.1.0'a ayır.** Bu isim sana ait, değiştirebilirsin.
+**Kapsam kararı (Efe):** Canlı düello, lobi, oda, tüm modların online hâli; web ve iOS aynı havuzda, aynı hesap, aynı motor. İsim önerisi 1.1.0 (isim sende). Çevrimdışı bot oyunu kalır ve ağsız çalışır (AGENTS.md kural #3). `ios-offline` bayrağı bu sürümde emekliye ayrılır (kural #8: geçiciydi).
 
-| Dalga | İçerik | Çıkış kapısı | Kanıt |
+### 4.1 Endişelerim (online kararı dahil)
+1. **Likidite:** N=0 insan. Boş kuyruk "ölü ürün" hissi verir. Rakipler bunu botla ve zamanlı pencerelerle çözüyor (CinemaXOX: "kimse yoksa birkaç saniye sonra bot girer"; CineNerdle: sabit saatli Royale). Biz de dürüst bot yedeği ve zamanlı pencere olmadan çıkmamalıyız.
+2. **Gecikme = oyun hissi:** 12 saniyelik saatte rakip hamlesini ortalama 1,5 sn geç görmek (3 sn yoklama) düelloyu bozar. Kod bugün rakip sırasında 3 sn yokluyor `[A]`. Canlı düello iddiasıyla bağdaşmıyor.
+3. **iOS çerez ve origin duvarı:** Capacitor'ın `capacitor://localhost` kökünde WKWebView çerezleri güvenilmez (Capacitor deposunda açık sorun #1143) `[B]`; sunucu cross-site POST'u 403'lüyor `[A]`. Çerezi zorlamak yerine Bearer oturum belirteci gerekir.
+4. **Mağaza incelemesi:** Online + kullanıcı adı + hesap = Apple 1.2 (UGC), 4.8 (üçüncü taraf giriş varsa Apple ile giriş), 5.1.1(v) (hesap silme). Üçü de bugün doğrulanmadı `[D]`. Reddedilirse 1-2 hafta kaybederiz; takvim buna pay bırakmalı.
+5. **Maliyet tavanı ürünü öldürür:** Bugün günlük 30 maç sınırı var (`ONLINE_DAILY_MATCH_CAP`). 31. maçta "bugün doldu" diyen bir canlı düello ürün değildir. Sınırı kaldırıp bütçe kapağına geçmek zorundayız (§5.4).
+6. **Aynı eski endişeler hâlâ geçerli:** AI hissi, katalog güveni, rakip hızı (§4.0'daki işler çıkarılmıyor).
+
+### 4.2 İş paketleri (sıralı ve her birinin "bitti" ölçütü)
+
+| # | Paket | İçerik | Bitti sayılır |
 |---|---|---|---|
-| **W0 — Canlı düzeltmeler** (kod, onay sonrası) | Masaüstü "Play vs Bot"un online kuyruğa gitmesi; iPhone'da açılışta modal; Ex Machina ve temel katalog boşlukları | Hatalar tekrarlanmıyor + `npm run gate` yeşil | Doc 16 §1 |
-| **W1 — Mağaza sayfası** | İlk cümle, ilk 3 ekran görüntüsü, "reklam yok / satın alma yok" cümlesi, TR yerelleştirme | 4 rakip karşısında ilk cümle testi (kitle + oyun tek cümlede) | §1.1 |
-| **W2 — Günlük ritim** | Haftalık takvim (temalı gün), `?ch=` kanallı düello bağlantısı | N≥10 insanla 7 gün, D1 ölçümü | Doc 16 §4 |
-| **W3 — İnsan oyun testi** | 10-20 kişi, 868 film tanınırlık etiketleme | Katalog güven skoru | Doc 15 §9 |
+| **A** | **Taşıma hattı ve gecikme** | **Teslim hattı:** HTTP uyarlamalı yoklama (rakip sırasında 1 sn, benim sıramda 5 sn, arka planda dur), sürüm numarasıyla 304 (boş yanıt Redis'e komut harcatmaz), güvenlik duvarı kuralını 80 → 150 istek/dk. **Hız hattı (paralel spike):** her maç için 1 Cloudflare Durable Object + WebSocket hibernation, `src/core` motoru aynen; HTTP'ye otomatik düşme (iOS arka plana gidince WebSocket kopar) | Rakip hamlesi p95 < 800 ms görünür (iki cihaz, 4G profili); kopma → 5 sn içinde yeniden bağlanma; spike go/no-go 2. hafta sonunda ölçümle |
+| **B** | **iOS entegrasyonu** | Yeni derleme hedefi `ios` (online açık); `Authorization: Bearer` oturum belirteci (çerez yerine, Keychain'e), CORS izin listesi yalnız `capacitor://localhost` (+Android `https://localhost`), `*` yok; cross-site kuralı bu iki kökene kadar daralır, web davranışı aynı kalır; API tabanı ortam sabiti; **Universal Links** (`/room/KOD` uygulamayı açar, `apple-app-site-association`); Sign in with Apple (Google girişi varsa şart); uygulama içi hesap silme; `PrivacyInfo.xcprivacy` ve ASC App Privacy; `release-bundle` kapısı yeniden yazılır (yalnız izinli alan adı) | iPhone gerçek cihazda web ile aynı eşleşmeyi oynar; çevrimdışı modda ağ isteği yok; `npm run gate` yeşil |
+| **C** | **Kimlik ve çapraz oyun** | Misafir `pid` web ve iOS'ta aynı havuz; Apple/Google/e-posta ile bağlama (kimlik altyapısı var); cihaz değişince istatistik taşınır; takma ad kuralları tek | Aynı hesapla web'de başlayıp iPhone'da devam; çift hesap yok |
+| **D** | **Lobi ve eşleşme** | Hızlı Eşleşme mod başına ayrı havuz; **dürüst bot yedeği** (8-10 sn sonra "Rakip bulunamadı, bot ile oynat" açıkça etiketli, dereceye sayılmaz); "şu an oynayan" sayacı (gerçek veri, uydurma yok); oda kodu + QR + paylaşım bağlantısı; hazır kontrolü, rövanş, kopma toleransı 45 sn (mevcut); **gizli beceri puanı** (yalnız eşleştirme için, herkese açık sıralama yok); haftada 2 **zamanlı salon penceresi** (yerel bildirimle hatırlatma, isteğe bağlı) | Kuyrukta ortalama bekleme ölçülür; boş kuyruk ekranı yok (her zaman bir çıkış var) |
+| **E** | **Modlar (hepsi çevrimiçi)** | Klasik Düello (var), Sinefil Konsept (var), **Ters Kadraj hızlı eşleşmeye** (bugün yalnız odada), Günlük Kadraj eşzamansız arkadaş karşılaştırma (`?ch=`). Her tahta için sunucu doğrulaması: her hücrenin en az bir geçerli cevabı olması (kilitlenme yok), süre ve hak sunucuda. Altın Makara yerine foto-finiş online'da kalır; kural #1'e uyar | Her mod için iki cihazlı e2e; bozuk tahta üretimi 0 (soak testi) |
+| **F** | **Güvenlik ve içerik** | Takma ad + oda adı süzgeci (var); **rapor et / engelle** (yok, eklenir); bot ve istek sağanağı koruması; Apple 1.2 için iletişim ve kaldırma süreci metni | Rapor akışı testli; ASC inceleme notu hazır |
+| **G** | **Maliyet** | Upstash ücretsiz plandan **kullandığın kadar öde + aylık bütçe kapağı** (örn. $10, kapaktan sonra hız sınırı, e-posta uyarısı); günlük maç sınırı kalkar, yerine IP/kişi hız sınırı kalır; gerçek komut/maç ölçümü (G3) | 1 hafta canlı ölçüm; bütçe kapağında "yoğun" dürüst mesaj + bot |
+| **H** | **Güven ve kimlik (§4.0 işleri)** | Katalog eksikleri ve suçlayıcı mesaj, slop temizliği (ana ekran ≤8 yazı öğesi), "kesme" olay tablosu, mağaza sayfası (kategori cümlesi, rozetsiz kareler, TR) | §4.0 ölçütleri |
+| **I** | **Ölçüm ve test** | İzlemesiz: Apple App Analytics (onaylı), sunucu tarafı yalnız toplam sayaçlar (kişi yok); 20-30 kişilik TestFlight + web davet turu; k6 yük testi (var); iOS × web çapraz test matrisi | Test eşikleri §4.4 |
 
-**Yapmayacağım/Önermeyeceğim:** reklam, satın alma, çalma mekaniği. Bunlar AGENTS.md kapsam dışı.
+### 4.0 Sürüm öncesi sabit işler (online'dan bağımsız, aynı sürümde)
+Katalog güveni (Ex Machina ve eksikler, suçlayıcı mesaj yok), slop temizliği, "kesme" oyun hissi, mağaza sayfası. Ayrıntı ve nedenleri önceki plan paragrafındaki gibi: rakiplerin yorumlarında en sert tepki hata ve para duvarı; koyu+altın kartlar üç rakiple aynı; kategori cümlemiz ("XOX") yok.
+
+### 4.3 Bu sürümde YAPMAYACAKLARIM
+- **Reklam, jeton, loot box, oda satışı** (Blur Film oda kurmayı bile satıyor): "reklamsız, hesapsız-zorunlu, adil" duruşu bozulur; kural #5.
+- **Herkese açık sıralama / lig:** insan yokken boş liste ölü ürün hissi verir; gizli puan yeter, lig ikinci dalga.
+- **Sohbet:** kullanıcı içeriği riskini ve moderasyon yükünü sıfırlamak için yok (hazır emoji tepkileri ileride).
+- **Türk sineması katmanı:** `STATUS.md:102` kararı geçerli.
+
+### 4.4 Takvim ve eşikler (`[C]` tahmin, endüstri standardı değil)
+| Hafta | İş | Çıkış kapısı |
+|---|---|---|
+| 1 | G1 belge tekliği; B (Bearer, CORS, API tabanı) ve A teslim hattı; H katalog+slop başlar | Gerçek iPhone'da web ile ilk eşleşme |
+| 2 | A hız hattı spike'ı; C kimlik; F rapor/engel; G bütçe kapağı | **Spike kararı:** p95 gecikme, yeniden bağlanma, maliyet |
+| 3 | D lobi/bot yedeği/pencereler; E Ters Kadraj hızlı eşleşme; H kesme + mağaza varlıkları | Her mod iki cihazlı e2e yeşil |
+| 4 | Dahili TestFlight (≥10 kişi), web davet turu; k6 yük; G3 maliyet ölçümü | ≥20 tamamlanmış çapraz maç; ≥7/10 ikinci maçı oynar; çökme yok `[H]` |
+| 5 | Hata düzeltme; gizlilik ve inceleme notları; `gate` | `npm run gate` yeşil; G1-G6 geçti |
+| 6 | ASC gönderimi; inceleme (reddedilirse 1 tur pay) | Yayın |
+
+### 4.5 Rekabet hamlesi
+Özelliği değil hissi kopyalat. CinemaXOX canlı düello + turnuva + reklam/jeton ekonomisi sunuyor; Careo ve Blur Film oda sunuyor. Biz: aynı tahtada **12 saniyelik kesme hissi**, reklamsız ve adil, web linkiyle 1 tıkta davet, iPhone ve web aynı havuzda, ve rakiplerde olmayan **gizlilik cümlesi** (online sonrası "Veri toplanmıyor" yerine dürüst, kısa bir "yalnız oyun için gereken minimum": gizlilik etiketi gerçeğe göre yazılır).
 
 ---
 
@@ -159,17 +204,32 @@ Sayım elle, ilk 50 (veya mevcut) yorum üzerinden. Örneklem küçük, istatist
 | **G5 Gizlilik** | `PrivacyInfo.xcprivacy`, ASC "App Privacy", `/privacy` ve mağaza metni tek anda güncel | App Store gönderimi |
 | **G6 iOS köprü kararı** | Efe: kural #8'in geçici istisnası yazılı; CORS/Bearer tasarımı ayrı güvenlik incelemesinde | iOS'ta online |
 
+### 5.4 Teknoloji araştırması (6 Aralık 2026) `[B]` resmi sayfalar, `[A]` kod
+
+| Seçenek | Ne veriyor | Sınır / maliyet | Bizim için |
+|---|---|---|---|
+| **Mevcut: Vercel işlevi + Upstash Redis + HTTP yoklama** | Çalışıyor, test var, tek motor | Upstash ücretsiz: **500 bin komut/ay**, 250 MB, 10 GB bant, 10 bin komut/sn. Kullandığın kadar öde: **$0,20 / 100 bin komut**, aylık bütçe kapağı var (kapakta hız sınırı). Maç başı ~380-700 komut `[C]` → 1.000 maç ≈ $0,8-1,4 | Teslim hattı olarak sağlam ve ucuz. Gecikme tabanı yoklama aralığı |
+| **Vercel işlevinde WebSocket** | Aynı platform | Bağlantı en çok işlevin süresi kadar yaşar (Hobby 300 sn, Pro 800 sn) `[B]` üçüncü taraf özet; Vercel belgesinden ayrıca doğrulanmadı `[D]`. Durum yine Redis'te | Yeniden bağlanma yükü; kalıcı oda durumu için uygun değil |
+| **Cloudflare Durable Objects + WebSocket Hibernation** | Maç başı 1 nesne = o maçın tek yetkili durumu, anlık yayın, kopma anında bilinir | **Ücretsiz plan:** 100 bin istek/gün, 13.000 GB-sn/gün, yalnız SQLite tabanlı; gelen WebSocket mesajı 20:1 oranla faturalanır; giden mesaj ve ping ücretsiz; limit aşılınca işlemler hata verir (yumuşak düşüş gerekir). Ücretli: $5/ay asgari + $0,15/milyon istek + $12,50/milyon GB-sn | Gecikme ve kopma tespiti için en doğru araç. `src/core` TypeScript, motor aynen taşınır. **Maliyet riski:** nesne uyanık kalırsa süre ücreti artar; hibernation şart |
+| Hazır gerçek zamanlı servisler (Ably/Pusher/Supabase Realtime) | Yayın kanalı | Bu turda fiyat/limit **doğrulanmadı** `[D]`; yetkili durum yine bizde olmalı | Yedek seçenek, şimdilik gerek yok |
+| **Capacitor tarafı** | `capacitor://localhost` kökünde çerezler güvenilmez (Capacitor #1143) `[B]`; `CapacitorHttp` fetch'i yerel kütüphaneyle yönlendirir (CORS dışı) | Origin başlığı değişir; CSRF koruması için Bearer belirteci yine gerekir | **Bearer + izin listeli CORS**; WebSocket'te belirteç ilk mesajda, URL'de değil |
+
+**Öneri (CEO + teknik):** İki hat. **Teslim hattı** (HTTP, mevcut altyapı, uyarlamalı yoklama + bütçe kapağı) lansmanı taşır. **Hız hattı** (Durable Objects WebSocket) 2. hafta sonunda ölçümle seçilir: p95 gecikme, yeniden bağlanma başarısı ve gerçek maliyet. Ölçüm üstünse hız hattı bayrakla açılır, HTTP her zaman yedekte kalır (iOS arka plana atılınca WebSocket zaten kopar). Ölçüm yetmezse 1.1.0 HTTP ile çıkar, WebSocket 1.1.x'e kayar. Platform değiştirmek kararı Efe'nin, çünkü yeni hesap (Cloudflare) ve yeni gizlilik alt işleyicisi demek.
+
 **Ölçeklenme yolu `[C]`:** Upstash ücretsiz sınırı dolarsa → Upstash ücretli plan (öngörülebilir) → ya da Cloudflare Durable Objects (WebSocket, tek oda tek nesne). Şimdi karar gerekmez; G3 verisi belirler.
 
 ---
 
 ## 6. Efe'nin kararları (öncelik sırasıyla)
 
-1. **Adlandırma:** online-olmayan güncelleme 1.0.2, online 1.1.0 mı?
-2. **Sonraki sürümün kapsamı:** "güven + ritim" (öneri) mi, yoksa online'ı doğrudan iOS'a mı? `04_45_BOYUT_DENETIMI.md` önerisi: ertele.
-3. **Mimari belge tekliği (G1):** `SECURITY_BATTERY_SCALE_AUDIT_NOTES.md` §3B'deki Supabase/Cloudflare planını resmen arşivleyelim mi?
-4. **10–20 kişilik küresel tanınırlık/insan testi organizasyonu** (W3, G2).
-5. **Kural #8 geçici istisnası** (iOS online köprüsü).
+Verilmiş karar: **online + web/iOS çapraz sonraki güncellemede.** Açık kalanlar:
+1. **Sürüm adı:** 1.1.0 mı?
+2. **Hız hattı:** Cloudflare Durable Objects (yeni hesap, yeni alt işleyici) için ön onay; yoksa HTTP ile çıkar.
+3. **Bütçe kapağı:** Upstash kullandığın kadar öde için aylık üst sınır ($10 öneri) ve kart bağlama.
+4. **Mimari belge tekliği (G1):** `SECURITY_BATTERY_SCALE_AUDIT_NOTES.md` §3B Supabase/Cloudflare-Worker planını "geçersiz" işaretleyelim mi?
+5. **Giriş:** Google girişi iOS'ta kalacaksa Sign in with Apple zorunlu (4.8). Hangi giriş yolları açık olsun?
+6. **İnsan testi:** 10-30 kişi (TestFlight + web daveti), tanınırlık etiketlemesi (868 film).
+7. **Alan adı:** Universal Links ve gizlilik sayfası için özel alan adı (vercel.app üzerinde de çalışır, ama marka ve taşınabilirlik için özel alan adı önerilir).
 
 ## 7. Bilinmeyenler `[D]`
 - CinemaXOX'un gerçek indirme ve aktif oyuncu sayısı (yorum sayısı 0).
