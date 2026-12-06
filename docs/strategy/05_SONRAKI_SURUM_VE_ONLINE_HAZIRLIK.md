@@ -723,3 +723,14 @@ Hiçbir basamakta otomatik ücretli plana geçiş yoktur; kartı yalnız Efe bil
 **Geliştirme (onaydan sonra):** 1. Web düzeltme hattı (§8.3), her hata önce yeniden üretilir. 2. T4 statik kopya. 3. T2/T3 deneme Worker. 4. `Store` → DO uyarlaması, Bearer + CORS (T5), API taban sabiti. 5. `.well-known`, `/terms`, `/community-rules`, `/delete-account`, güncel `/privacy`. 6. İlerleme sistemi (§9) ve 1.1.0 paketleri (§4). Her adım: `npm run gate`, `npx tsc --noEmit`, `npm test`.
 
 **Durum: planlama tamam. Onay gelene kadar uygulama kodu değişmez.**
+
+### 13.7 Karar güncellemesi: "Crosscut ile, alan adı almadan, tamamen ücretsiz deneme" (6 Aralık 2026)
+Efe markayı **Crosscut** olarak tuttu ve alan adı satın almadan ücretsiz denemeyle ilerlemeyi seçti. Gerekçe: isim çakışması (`crosscutgames.com` = CrossCut Games, Inc., `crosscut.com` = Cascade PBS) henüz çözülmedi; satın almak 11 $ ile geri alınabilir, ama yanlış adresi iOS sürümüne gömmek geri alınamaz.
+
+**Kural:** alan adı kararı verilene kadar **hiçbir App Store sürümüne** sağlayıcı adresi (`*.workers.dev`, `*.vercel.app`) gömülmez. Deneme yalnız web ve geliştirme ortamında yapılır.
+
+**Alan adsız yapılabilenler:** deneme Worker'ı `workers.dev` alt alanında (T2, T3), statik site kopyası önizleme adresinde (T4), web ↔ web çevrimiçi deneme. **Alan adı gerektirenler:** iOS'a gömülen API adresi (T5'in kalıcı hâli), Universal Links (`.well-known` dosyası yönlendirmesiz HTTP 200 olmalı; mevcut `vercel.json` bot yönlendirmesi `.well-known`'ı dışarıda bırakmalı), `destek@` e-postası.
+
+**Başka bir değerlendirmeden alınan, doğru bulunan fikirler `[C]`:** (1) API adresi sürümlü olsun (`/v1/`); (2) uygulama açılışta hafif bir `bootstrap` yapılandırması çeksin (api tabanı, paylaşım tabanı, asgari sürüm, bakım bayrağı), böylece sunucu taşınınca eski sürümler kırılmaz; (3) davet linkleri sabit `/r/<kod>` yolunda, uygulama yoksa doğrudan web odasına düşsün; (4) uygulama yolu host'a değil path'e baksın. Dikkat: `bootstrap` adresinin kendisi de kalıcı bir adres olmalı, yani alan adı kararı yine iOS sürümünden önce verilmeli. **Doğrulanmadı `[D]`:** Cloudflare ücretsiz planın ticari/reklam kullanımına açıkça izin verdiği (T6 hâlâ açık), Vercel Pro fiyatı, rakip stüdyonun indirme sayısı.
+
+**Web hızlı hat (§8.3) diskte doğrulama:** (1) `src/utils/storeReview.ts` web hedefinde zaten çıkış yapıyor (`APP_TARGET === "web"`), yani puan istemi düzeltmesi **iOS sürümüne** aittir, web hattına değil; mevcut kural `dailyFrames >= 1` (9 kareden 1) hâlâ geçerli. (2) `animate-in` / `fade-in` / `slide-in-from-*` sınıfları 30 yerde kullanılıyor, `tailwind.config.ts` `plugins: []` ve `globals.css`'te karşılığı yok: **ölü sınıf doğrulandı**. (5) `IosLaunchModal` `src/web/components/` altında ve `HomeApp.tsx`'ten çağrılıyor. (3), (4), (6) henüz yeniden üretilmedi. Hiçbir kod değişmedi; arayüz düzeltmeleri `docs/design/DESIGN.md` okunup 320-440 px mobil ve masaüstü görsel doğrulamasıyla yapılacak.
