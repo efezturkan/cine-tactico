@@ -834,3 +834,5 @@ Efe: Android şimdilik yalnız hazırlık; derleme, JDK/SDK kurulumu ve yayın e
 5. Kapalı test: kişisel hesapta 12 test kullanıcısı × kesintisiz 14 gün, sonra üretim erişimi başvurusu (§14.2).
 6. `assetlinks.json` ve App Links intent filter: yalnız Play App Signing SHA-256 gelince; yer tutucu yayınlanmaz.
 7. 16 KB sayfa boyutu uyumu: Capacitor 8 için resmî onay **doğrulanmadı `[D]`**; AAB yüklenirken Play Console uyarısına bakılır.
+
+**Karar (Efe, 7 Aralık 2026):** destek, gizlilik ve hesap silme iletişim adresi `efezturkan@gmail.com`; tek kaynak `src/config/contact.ts`. ASC "Support URL"/iletişim alanları, Play (ileride) ve inceleme notları aynı adresi kullanır. Alan adı alınınca yalnızca o dosya değişir. Hâlâ eksik harici değer: Apple Team ID (AASA ve Associated Domains için).
