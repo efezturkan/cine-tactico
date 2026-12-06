@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Mail } from "lucide-react";
 
-const SUPPORT_EMAIL = "efezturkan@gmail.com";
+import { SUPPORT_EMAIL } from "@/config/contact";
 
 /** App Store "Destek URL'si" sayfası: iletişim ve sık sorulan sorular. */
 export default function SupportPage() {
@@ -105,6 +105,14 @@ export default function SupportPage() {
       <p className="text-xs text-[#8A8F9A] mt-8">
         <Link href="/privacy" className="text-[#D9A441] underline">
           {tr ? "Gizlilik Politikası" : "Privacy Policy"}
+        </Link>
+        {" · "}
+        <Link href="/terms" className="text-[#D9A441] underline">
+          {tr ? "Kullanım Koşulları" : "Terms of Use"}
+        </Link>
+        {" · "}
+        <Link href="/delete-account" className="text-[#D9A441] underline">
+          {tr ? "Hesabı sil" : "Delete account"}
         </Link>
       </p>
       </main>

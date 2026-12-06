@@ -749,3 +749,24 @@ Yapıştırılan "alan adsız mağaza onayı" şartnamesi veri sayıldı; maddel
 **Şartnamede yanlış ya da bizim için geçersiz bulunan:** "Misafir oturum Apple ile girişi ve hesap silmeyi gereksiz kılar": bizde Google ve Apple girişi var, yani 5.1.1(v) geçerli. "`*.pages.dev` ticari kullanımda Vercel Hobby'den daha güvenli": doğrulanmadı `[D]` (T6). Reklam/izleme SDK'sı repoda yok `[A]` (taradım); gizlilik sayfası bunu söylüyor.
 
 **Eksik harici değerler:** Apple Team ID, Play App Signing SHA-256, destek e-postası (şu an kişisel adres), Android paket adı onayı.
+
+### 13.9 Mağaza beyanları ve hesap silme eşlemesi (6 Aralık 2026, taslak, 1.1.0 koduna göre doğrulanacak)
+Kaynak: Apple App Privacy, 5.1.1(v), 1.2, 4.8; Google Play Data safety ve hesap silme politikası. Beyan, **yayına çıkan koda** birebir uymalı; aşağıdaki tablo şimdiki sunucu davranışından türetildi `[A]` (şema: `players`, `player_identities`, `email_auth_challenges`, `room_progress_awards`; IP yalnız hız sınırı için bellekte), ama avukat ve son kod taramasından sonra kesinleşir.
+
+| Veri | Toplanır mı (1.1.0 çevrimiçi) | Kimliğe bağlı | Amaç | Apple türü | Google türü |
+|---|---|---|---|---|---|
+| Takma ad | Evet | Evet | Uygulama işlevi | User Content > Other | App activity / Other user-generated content |
+| Misafir/hesap kimliği | Evet | Evet | Uygulama işlevi, kötüye kullanımı önleme | Identifiers > User ID | Personal info > User IDs |
+| E-posta (isteğe bağlı) | Yalnız kullanıcı girerse | Evet | Hesap, giriş kodu | Contact Info > Email Address | Personal info > Email address |
+| Maç sonuçları, ilerleme | Evet | Evet | Uygulama işlevi | Gameplay Content | App activity / In-app actions |
+| Şikâyet/engel kayıtları | Evet (30 gün) | Evet | Güvenlik | User Content > Other | App activity |
+| IP | Sunucuda bellekte, saklanmaz | Hayır | Hız sınırı | Beyan gerekmez (saklanmıyorsa, Apple "kullanılıp atılan" veri tanımı); doğrula | Gerekirse "geçici işleme" notu |
+| Reklam/izleme/analitik SDK | Yok `[A]` | | | Tracking: Hayır | |
+
+**1.0.x (çevrimdışı) beyanı değişmez:** "Veri toplanmıyor" doğru. Beyan ve `PrivacyInfo.xcprivacy` yalnızca çevrimiçi sürümle birlikte güncellenir. Şifreleme: yalnız standart HTTPS, ihracat beyanında "muaf" yolu `[D]` (ASC sorusunu Efe işaretler).
+
+**Hesap silme eşlemesi:** Apple 5.1.1(v): hesap oluşturmaya izin veren uygulama, uygulama içinden silme sunmalı; misafir kimlik de buna dahil. Google Play: uygulama içi yol + web kaynağı. Karşılık: web `/delete-account` yayında (bu işte eklendi), uygulama içi yol `Sinefil Kartı > Hesabı sil` (`op=delete` sunucuda var). Apple ile giriş açık olursa silmede token iptali gerekir, bu yüzden `appleAuthEnabled=false` kalır.
+
+**iOS giriş kararı (4.8):** iOS'ta yalnız misafir + e-posta kodu; Google düğmesi iOS'ta gizlenir (Google gösterilirse eşdeğer bir gizlilik dostu seçenek, yani Apple ile giriş şart olur). Web'de Google kalabilir.
+
+**Kalan:** AASA ve `assetlinks.json` (Team ID, Play SHA-256 bekleniyor), `PrivacyInfo.xcprivacy` (çevrimiçi sürümde), Android App Links/şema, iOS'ta misafir hesap silme düğmesinin doğrulanması, destek e-postası, `/terms` ve `/delete-account` metinlerinin avukat incelemesi.

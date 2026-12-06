@@ -44,6 +44,7 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
             </button>
           )}
           <a className={link} href="/privacy">{en ? "Privacy" : "Gizlilik"}</a>
+          <a className={link} href="/terms">{en ? "Terms" : "Koşullar"}</a>
           <a className={link} href="/support">{en ? "Contact" : "İletişim"}</a>
           <span role="group" aria-label={en ? "Language" : "Dil"} className="flex items-center gap-1">
             {(["en", "tr"] as const).map((l) => (

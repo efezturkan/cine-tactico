@@ -311,6 +311,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 : locale === "tr"
                 ? "Crosscut, sinemaseverler için geliştirilmiş çevrimdışı bir taktik oyunudur. Profilin ve oyun kayıtların yalnızca kendi cihazında saklanır; bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
                 : "Crosscut is an offline tactical cinema game. Your profile and game records stay solely on your device; it is not affiliated with or endorsed by any studio, film, or person named in its puzzles."}
+              {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+                <Link href="/terms" className="block mt-2 text-[#D9A441] underline">
+                  {locale === "tr" ? "Tam metin ve topluluk kuralları" : "Full text and community rules"}
+                </Link>
+              )}
             </div>
           )}
 

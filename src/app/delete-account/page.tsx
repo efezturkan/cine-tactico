@@ -1,0 +1,62 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { LegalShell, LegalSection } from "@/components/LegalShell";
+import { SUPPORT_EMAIL, DEVELOPER_NAME } from "@/config/contact";
+
+/**
+ * Hesap silme kaynağı. Google Play: uygulamayı yeniden indirmeden silme isteği, uygulama/geliştirici adı görünür.
+ * Apple 5.1.1(v): uygulama içi yol zaten var; bu sayfa web yolunu ve kapsamı anlatır.
+ */
+export default function DeleteAccountPage() {
+  return (
+    <LegalShell
+      title={{ tr: "Crosscut hesabını sil", en: "Delete your Crosscut account" }}
+      subtitle={{ tr: `Geliştirici: ${DEVELOPER_NAME}`, en: `Developer: ${DEVELOPER_NAME}` }}
+    >
+      {(tr) => (
+        <>
+          <LegalSection heading={tr ? "Uygulamadan ya da web'den sil" : "Delete from the app or the web"}>
+            <ol className="list-decimal pl-5 space-y-1">
+              <li>{tr ? "Crosscut'ı aç (uygulama ya da web sitesi)." : "Open Crosscut (the app or the website)."}</li>
+              <li>{tr ? "Sinefil Kartı bölümüne gir." : "Open your Cinephile Card."}</li>
+              <li>{tr ? "Hesap bölümünde Hesabı Sil'e dokun ve onayla." : "In the account section tap Delete account and confirm."}</li>
+            </ol>
+            <p>
+              {tr
+                ? "Silme anında gerçekleşir. Uygulamayı kaldırdıysan aynı adımları web sitesinden yapabilirsin; yeniden indirmen gerekmez."
+                : "Deletion happens immediately. If you uninstalled the app you can follow the same steps on the website; you do not need to reinstall."}
+            </p>
+          </LegalSection>
+
+          <LegalSection heading={tr ? "Erişemiyorsan e-posta ile iste" : "Cannot sign in? Request by email"}>
+            <p>
+              {tr
+                ? "Aşağıdaki adrese takma adını ve kayıtlı e-postanı (varsa) yaz. İsteği en geç 30 gün içinde yerine getiririz ve sana bildiririz."
+                : "Email the address below with your nickname and your registered email (if any). We complete the request within 30 days at the latest and let you know."}
+            </p>
+            <p>
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=Crosscut%20account%20deletion`} className="text-[#D9A441] underline">
+                {SUPPORT_EMAIL}
+              </a>
+            </p>
+          </LegalSection>
+
+          <LegalSection id="data" heading={tr ? "Neler silinir, neler kalır" : "What is deleted and what is kept"}>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>{tr ? "Silinir: misafir/hesap kimliği, takma ad, bağlı e-posta, sunucudaki ilerleme ve maç kayıtları." : "Deleted: guest/account identity, nickname, linked email, server-side progress and match records."}</li>
+              <li>{tr ? "Kalır (en fazla 30 gün): başka bir oyuncunun yaptığı şikâyet kayıtları ve kötüye kullanımı sınırlamak için tutulan kısa ömürlü teknik kayıtlar." : "Kept (up to 30 days): reports made by other players and short-lived technical records used to limit abuse."}</li>
+              <li>{tr ? "Cihazında kalan yerel veriler: Sinefil Kartı > Yerel Sıfırla ile ya da uygulamayı kaldırarak silinir." : "Data on your device: removed with Cinephile Card > Reset Local or by uninstalling the app."}</li>
+            </ul>
+            <p>
+              <Link href="/privacy" className="text-[#D9A441] underline">
+                {tr ? "Gizlilik Politikası" : "Privacy Policy"}
+              </Link>
+            </p>
+          </LegalSection>
+        </>
+      )}
+    </LegalShell>
+  );
+}

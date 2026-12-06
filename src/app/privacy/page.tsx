@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Lock, Smartphone, Database, Trash2, Globe, FileText } from "lucide-react";
+import { SUPPORT_EMAIL } from "@/config/contact";
 
 export default function PrivacyPage() {
   const [lang, setLang] = useState<"TR" | "EN">("TR");
@@ -149,6 +150,10 @@ export default function PrivacyPage() {
                   <strong>IP adresi.</strong> Kötüye kullanımı sınırlamak için IP adresin yalnızca gizli anahtarla karıştırılmış (tuzlanmış) bir özet olarak, kısa ömürlü hız sınırı sayaçlarında ve misafir kimliği oluşturma doğrulamasında kullanılır; düz IP adresi saklanmaz.
                 </p>
                 <p className="mt-2">
+                  <strong>Şikâyet ve engelleme.</strong> Maç sonunda rakibi şikâyet edersen maç kimliği, rakibin takma adı, seçtiğin neden ve zaman damgası en fazla 30 gün saklanır; engellediğin oyuncuyla yeniden eşleşmezsin. Bu kayıtlar yalnızca kötüye kullanımı incelemek için kullanılır.{" "}
+                  <Link href="/terms" className="text-[#D9A441] hover:underline">Kullanım Koşulları</Link>
+                </p>
+                <p className="mt-2">
                   <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> çerezi geçersiz kılar; <em>Hesabı Sil</em> misafir kimliğini ve ona bağlı tüm sunucu kayıtlarını kalıcı olarak siler. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulaması çevrimdışıdır ve bunların hiçbirini içermez.
                 </p>
               </section>
@@ -222,6 +227,10 @@ export default function PrivacyPage() {
                   <strong>IP address.</strong> To limit abuse, your IP address is used only as a salted hash (mixed with a secret key) for short-lived rate-limit counters and for verifying guest-identity creation; the raw IP address is not stored.
                 </p>
                 <p className="mt-2">
+                  <strong>Reporting and blocking.</strong> If you report an opponent after a match, the match ID, the opponent&apos;s nickname, the reason you chose and a timestamp are kept for at most 30 days; you will not be matched with a player you blocked. These records are used only to review abuse.{" "}
+                  <Link href="/terms" className="text-[#D9A441] hover:underline">Terms of Use</Link>
+                </p>
+                <p className="mt-2">
                   <strong>You are in control.</strong> <em>End session</em> invalidates the cookie; <em>Delete account</em> permanently deletes your guest identity and all server records tied to it. If you do not play online and do not create an identity, none of this is sent. The iOS app is offline and contains none of it.
                 </p>
               </section>
@@ -233,9 +242,13 @@ export default function PrivacyPage() {
           <p>
             <strong>{lang === "TR" ? "Geliştirici / Veri Sorumlusu:" : "Developer / Data Controller:"}</strong> Efe Öztürkan<br />
             <strong>{lang === "TR" ? "İletişim:" : "Contact:"}</strong>{" "}
-            <a href="mailto:efezturkan@gmail.com" className="text-[#D9A441] hover:underline">
-              efezturkan@gmail.com
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#D9A441] hover:underline">
+              {SUPPORT_EMAIL}
             </a>
+            <br />
+            <Link href="/terms" className="text-[#D9A441] hover:underline">{lang === "TR" ? "Kullanım Koşulları" : "Terms of Use"}</Link>
+            {" · "}
+            <Link href="/delete-account" className="text-[#D9A441] hover:underline">{lang === "TR" ? "Hesabı sil" : "Delete account"}</Link>
           </p>
         </section>
       </div>

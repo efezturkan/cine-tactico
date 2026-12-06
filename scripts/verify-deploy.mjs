@@ -14,7 +14,7 @@ const getJson = async (p, h = {}) => {
   try { body = await res.json(); } catch {}
   return { status: res.status, body };
 };
-for (const p of ["/", "/archive", "/stats", "/daily", "/privacy", "/support", "/robots.txt", "/sitemap.xml"])
+for (const p of ["/", "/archive", "/stats", "/daily", "/privacy", "/support", "/terms", "/delete-account", "/v1/bootstrap", "/robots.txt", "/sitemap.xml"])
   await check(`GET ${p} 200`, async () => (await get(p)).status === 200 || `status ${(await get(p)).status}`);
 await check("GET / Smart App Banner ve App Store linki içeriyor", async () => {
   const html = await (await get("/")).text();
