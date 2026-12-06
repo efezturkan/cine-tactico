@@ -650,3 +650,20 @@ Davet bağlantıları `https://crosscutgame.com/room/KOD`; `capacitor://localhos
 **Kontrol edemediklerim `[D]`:** "ucuzhosting" ve "cart curt" adlı firmaları kaynaklarda bulamadım (yazım farklı olabilir); Natro, Turhost, İsimtescil, Hostinger yalnız ikincil kaynaktan (hosting.com.tr e-posta ~$0,39, Hostinger e-posta ~$2,99). Natro için yenilemede 1.200 TL istendiğine dair şikâyet var `[C]`.
 
 **Sonuç:** Türk firmaları **ilk yıl kampanyasıyla** ucuz görünür, asıl maliyet yenilemede ortaya çıkar; ayrıca fiyatlar TL/USD ile oynar. Cloudflare Registrar `.com` fiyatı **maliyetine sabit** (~$11,17/yıl, yenileme aynı) ve DNS/Workers/e-posta yönlendirme aynı panelde olduğu için karar değişmez: **alan adı Cloudflare'den, e-posta A seçeneği, Resend ancak OTP gelince.** Türk firması yalnız "TL ile fatura/`.com.tr`" gibi bir zorunluluk çıkarsa gündeme gelir.
+
+### 12.11 Son kontrol: "hepsini yapan ya da Cloudflare'den ucuz/kolay yer var mı?" (6 Aralık 2026)
+
+| Seçenek | `.com` yıllık | Not | Kanıt |
+|---|---|---|---|
+| **Cloudflare Registrar** | **$11,17** (yenileme aynı) | Maliyetine satış, DNS + Workers + e-posta yönlendirme aynı panel; 5 yıl $55,85 | `[B]` costgoat, Aralık 2026 |
+| Spaceship | ~$9,98 yenileme (ilk yıl ~$5) | ~$1/yıl ucuz; DNS'i Cloudflare'e yönlendirerek kullanılır, iki hesap olur; fiyat Kasım 2026 .com zammından önceki kaynaktan olabilir | `[C]` |
+| Porkbun | $11,81 | Cloudflare'den biraz pahalı; ücretsiz e-posta yönlendirme var | `[B]` |
+| Namecheap | ilk yıl ~$12, sonra ~$20 | Yenileme tuzağı | `[B]` |
+| GoDaddy / Squarespace | ~$22 yenileme | Pahalı | `[B]` |
+| Türk firmaları | kampanya 99,90 TL, yenileme belirsiz | Bkz. §12.10 | `[A]/[C]` |
+
+Verisign `.com` toptan fiyatını 1 Kasım 2026'da ~$0,71 artırdı; her yerde fiyat buna göre kayar `[B]`.
+
+**Yeni bulgu `[A]` (Cloudflare resmi sayfa, 24 Kasım 2026):** Cloudflare Email Sending artık Workers Free planında açık, ama **yalnız hesabındaki doğrulanmış adreslere** ücretsiz gönderir; herhangi bir kullanıcıya göndermek için Workers Paid ($5/ay) gerekir (3.000 e-posta dahil). Yani: kendimize uyarı/rapor maili **bedava**, kullanıcıya OTP maili için ücretsiz yol **Resend (100/gün)**. 1.1.0'da e-posta ile giriş yok, bu yüzden ikisi de şimdi gerekmez.
+
+**Karar (değişmedi, kanıtla pekişti):** tek hesap, tek panel, ~$11/yıl. Cloudflare'den daha basit **ve** daha ucuz bir "hepsi bir arada" yer bulunmadı; en yakın rakip Spaceship yalnız ~$1/yıl kazandırır ama ikinci bir hesap ve ikinci panel ekler.
