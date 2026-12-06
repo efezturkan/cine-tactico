@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// iOS hedefine göre App Store gizlilik bildirimini yerine koyar: node scripts/ios-target.mjs ios-offline|ios-online
-// Kaynaklar ios/privacy/ altındadır; depodaki varsayılan her zaman ios-offline'dır (1.0.x beyanı değişmez).
+// iOS hedefine göre App Store gizlilik bildirimini ve yetki dosyasını (Associated Domains yalnız ios-online) yerine koyar: node scripts/ios-target.mjs ios-offline|ios-online
+// Kaynaklar ios/privacy/ ve ios/entitlements/ altındadır; depodaki varsayılan her zaman ios-offline'dır (1.0.x beyanı değişmez).
 import { copyFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,4 +17,10 @@ if (!existsSync(src)) {
   process.exit(1);
 }
 copyFileSync(src, join(root, "ios", "App", "App", "PrivacyInfo.xcprivacy"));
-console.log(`PrivacyInfo.xcprivacy: ${target}`);
+const ent = join(root, "ios", "entitlements", `App.${target}.entitlements`);
+if (!existsSync(ent)) {
+  console.error(`Bulunamadı: ${ent}`);
+  process.exit(1);
+}
+copyFileSync(ent, join(root, "ios", "App", "App", "App.entitlements"));
+console.log(`PrivacyInfo.xcprivacy + App.entitlements: ${target}`);

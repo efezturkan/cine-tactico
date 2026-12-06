@@ -20,6 +20,15 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControll
     private let keychainService = "com.crosscutgame.app.identity"
     private var pendingAppleCall: CAPPluginCall?
 
+    // Universal Link (oda daveti): Capacitor soğuk açılışta bağlantıyı eklenti yüklendikten sonra yeniden gönderir.
+    // retainUntilConsumed: JS dinleyicisi geç bağlanırsa olay kaybolmaz.
+    override public func load() {
+        NotificationCenter.default.addObserver(forName: .capacitorOpenUniversalLink, object: nil, queue: .main) { [weak self] note in
+            guard let payload = note.object as? [String: Any], let url = payload["url"] as? URL else { return }
+            self?.notifyListeners("universalLink", data: ["url": url.absoluteString], retainUntilConsumed: true)
+        }
+    }
+
     @objc func requestReview(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let activeScene = UIApplication.shared.connectedScenes

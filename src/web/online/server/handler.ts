@@ -638,7 +638,10 @@ async function handleCore(
         c = { at: now, rooms: live.slice(-10).reverse().map((e) => ({ code: e.code, h: e.h, name: e.name, ...(e.title ? { title: e.title } : {}), mode: e.mode, lane: e.lane, clock: e.clock, ageS: Math.max(0, Math.round((now - e.ts) / 1000)) })) };
         listCache.set(store, c);
       }
-      return json({ rooms: c.rooms.filter((r) => r.h !== h).map(({ h: _h, ...r }) => r) });
+      const others = c.rooms.filter((r) => r.h !== h);
+      // Engelleme (Apple 1.2): engellediğim ya da beni engelleyen kurucunun odası listemde görünmez
+      const flags = others.length ? await store.mget(others.flatMap((r) => [`blk:${h}:${r.h}`, `blk:${r.h}:${h}`])) : [];
+      return json({ rooms: others.filter((_, i) => !flags[i * 2] && !flags[i * 2 + 1]).map(({ h: _h, ...r }) => r) });
     }
 
     const launchRoomMatch = async (code: string, room: Room, guest: Ticket) => {
@@ -689,6 +692,9 @@ async function handleCore(
         if (!raw) return { error: ((await store.get(`roomfull:${code}`)) ? "room-full" : "room-gone") as "room-full" | "room-gone" };
         const room = JSON.parse(raw) as Room;
         if (room.host.h === h) return { error: "room-self" as const };
+        // Apple 1.2: engelleyen ya da engellenen taraf aynı odaya giremez (sebep sızdırılmaz: oda yokmuş gibi yanıt)
+        const [iBlocked, theyBlocked] = await store.mget([`blk:${h}:${room.host.h}`, `blk:${room.host.h}:${h}`]);
+        if (iBlocked || theyBlocked) return { error: "room-gone" as const };
         if ((room.phase ?? "LOBBY") !== "LOBBY") {
           if (room.guest?.h === h) {
             await store.set(`hb:${h}`, "1", ROOM_TTL_S);

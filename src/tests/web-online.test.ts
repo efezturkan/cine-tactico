@@ -672,6 +672,34 @@ async function main() {
     assert(third.status === "matched", "engellenmemiş oyuncu bekleyen bileti kaybetmeden eşleşir");
   }
 
+  // ── Engelleme odalarda da geçerli (Apple 1.2): engelleyen/engellenen aynı odaya giremez, açık listede görünmez ──
+  {
+    const bs = memoryStore();
+    const bNow = 22_000_000;
+    const pA = "f1".repeat(16), pB = "f2".repeat(16), pC = "f3".repeat(16);
+    let ipb = 0;
+    const bc = (op: string, payload: Record<string, unknown>) =>
+      handle(new Request(`http://x/api/online?op=${op}`, { method: "POST", headers: { "x-forwarded-for": `10.40.0.${++ipb}` }, body: JSON.stringify(payload) }), bs, bNow);
+    const bl = async (pid: string) =>
+      ((await (await handle(new Request("http://x/api/online?op=rooms-list", { headers: { "x-forwarded-for": `10.40.1.${++ipb}`, "x-player-id": pid } }), bs, bNow)).json()) as any).rooms as { code: string }[];
+    await bc("join", { pid: pA, name: "Blok A", mode: "CLASSIC" });
+    const bj = (await (await bc("join", { pid: pB, name: "Blok B", mode: "CLASSIC" })).json()) as any;
+    await bc("report", { pid: pA, id: bj.matchId, reason: "abuse" });
+    await bc("forfeit", { pid: pB, id: bj.matchId });
+    const roomB = (await (await bc("room-create", { pid: pB, name: "Blok B", mode: "CLASSIC", public: true })).json()) as any;
+    const joinBlocker = await bc("room-join", { pid: pA, name: "Blok A", code: roomB.code });
+    assert(joinBlocker.status === 404, "engelleyen, engellediği kişinin odasına katılamaz (oda yokmuş gibi 404)");
+    assert(!(await bl(pA)).some((r) => r.code === roomB.code), "engellenen kurucunun açık odası engelleyenin listesinde görünmez");
+    assert((await bl(pC)).some((r) => r.code === roomB.code), "başka oyuncunun listesinde aynı oda görünür");
+    await bc("leave", { pid: pB });
+    const roomA = (await (await bc("room-create", { pid: pA, name: "Blok A", mode: "CLASSIC", public: true })).json()) as any;
+    const joinBlocked = await bc("room-join", { pid: pB, name: "Blok B", code: roomA.code });
+    assert(joinBlocked.status === 404, "engellenen, engelleyenin odasına katılamaz");
+    assert(!(await bl(pB)).some((r) => r.code === roomA.code), "engelleyenin açık odası engellenenin listesinde görünmez");
+    const joinOk = await bc("room-join", { pid: pC, name: "Blok C", code: roomA.code });
+    assert(((await joinOk.json()) as any).status === "matched", "engellenmemiş oyuncu aynı odaya normal katılır");
+  }
+
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed) process.exit(1);
 }

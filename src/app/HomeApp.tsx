@@ -51,6 +51,7 @@ import { OnlineGame, type OnlineStartIntent } from "@/web/online/client/OnlineGa
 import { activeMatch } from "@/web/online/client/onlineRecord";
 import { APP_VERSION, loadBootstrap } from "@/web/online/client/bootstrap";
 import { acceptTerms, evaluateGate, type GateResult } from "@/web/online/client/onlineGate";
+import { subscribeInviteLinks } from "@/web/online/client/deepLink";
 import { OnlineEntryGate } from "@/web/online/client/OnlineEntryGate";
 import { getMe, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
 import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorage";
@@ -817,6 +818,23 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_APP_TARGET === "ios-online") void loadBootstrap();
   }, []);
+  // iOS davet bağlantısı (Universal Link): kapı (koşullar, bakım, güncelleme) geçilince o odaya katıl.
+  // Devam eden yerel maçı bölmez; çevrimiçi ekrandaysa ekran yeni koda göre yeniden kurulur.
+  const currentViewRef = useRef(currentView);
+  currentViewRef.current = currentView;
+  const [inviteNonce, setInviteNonce] = useState(0);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_TARGET !== "ios-online") return;
+    return subscribeInviteLinks((code) => {
+      if (currentViewRef.current === "GAME" || onlineMatchActiveRef.current) return;
+      requestOnline(() => {
+        setOnlineIntent(undefined);
+        setInviteRoom(code);
+        setInviteNonce((n) => n + 1);
+        setCurrentView("ONLINE");
+      });
+    });
+  }, [requestOnline]);
 
   const handleToggleMute = () => {
     const isMuted = audio.toggleMute();
@@ -1585,6 +1603,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       <>
         {webEffects}
         <OnlineGame
+          key={inviteNonce}
           profile={profile}
           mode={onlineMode}
           initialRoom={inviteRoom}

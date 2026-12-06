@@ -5,6 +5,8 @@ import { handleIdentity } from "../web/identity/server/handler";
 import { handle as handleOnline } from "../web/online/server/handler";
 import { memoryStore } from "../web/online/server/store";
 import { extractRoomCode } from "../web/online/shared/protocol";
+import { parseInviteLink, subscribeInviteLinks } from "../web/online/client/deepLink";
+import { isNativeCorsOrigin, resolveCorsOrigin } from "../web/identity/server/cors";
 import {
   BOOTSTRAP_CACHE_KEY,
   BUILTIN_BOOTSTRAP,
@@ -192,6 +194,84 @@ async function main() {
   assert(/NSPrivacyTracking<\/key>\s*<false\/>/.test(onlineP) && /NSPrivacyTrackingDomains<\/key>\s*<array\/>/.test(onlineP), "ios-online: izleme yok, izleme alanı yok");
   assert(onlineP.includes("CA92.1") && onlineP.includes("NSPrivacyAccessedAPICategoryUserDefaults"), "ios-online: UserDefaults gerekçesi korunur");
   assert(!/Advertising|Analytics|ProductPersonalization/.test(onlineP), "ios-online: reklam/analitik/kişiselleştirme amacı yok");
+
+  // ── 9. Davet bağlantısı çözümleyici (Universal Link) ─────────────────────
+  console.log("\n9. Davet bağlantısı:");
+  assert(parseInviteLink("https://crosscutgame.vercel.app/room/ABC234") === "ABC234", "/room/KOD çözülür");
+  assert(parseInviteLink("https://baska.alan.adi/r/abc234/") === "ABC234", "alan adından bağımsız, /r/KOD, küçük harf ve sondaki / kabul");
+  assert(parseInviteLink("http://crosscutgame.vercel.app/room/ABC234") === null, "http reddedilir");
+  assert(parseInviteLink("https://crosscutgame.vercel.app/room/ABC23") === null && parseInviteLink("https://crosscutgame.vercel.app/room/ABC2345") === null, "5 ya da 7 haneli kod reddedilir");
+  assert(parseInviteLink("https://crosscutgame.vercel.app/room") === null && parseInviteLink("https://crosscutgame.vercel.app/room/") === null, "kodsuz /room reddedilir");
+  assert(parseInviteLink("https://crosscutgame.vercel.app/room/ABC234/extra") === null && parseInviteLink("https://crosscutgame.vercel.app/x/room/ABC234") === null, "ek yol parçası reddedilir");
+  assert(parseInviteLink("https://crosscutgame.vercel.app/room/AB<>34") === null && parseInviteLink("javascript:alert(1)") === null, "geçersiz karakter ve javascript: reddedilir");
+  assert(parseInviteLink("") === null && parseInviteLink("bozuk") === null && parseInviteLink(undefined as unknown as string) === null, "boş/bozuk/undefined null, fırlatmaz");
+  assert(parseInviteLink("https://crosscutgame.vercel.app/room/ABC234?utm=x#y") === "ABC234", "sorgu ve parça kod çözümünü bozmaz");
+  const unsub = subscribeInviteLinks(() => { throw new Error("web'de çağrılmamalı"); });
+  assert(typeof unsub === "function" && (unsub(), true), "yerli olmayan ortamda dinleyici etkisiz ve güvenle kapatılır");
+
+  // ── 10. Universal Links yapılandırması (yalnızca ios-online) ──────────────
+  console.log("\n10. Universal Links yapılandırması:");
+  const aasa = JSON.parse(readFileSync("public/.well-known/apple-app-site-association", "utf8"));
+  const detail = aasa.applinks?.details?.[0];
+  const teamId = (readFileSync("docs/release/ASC_RUNBOOK.md", "utf8").match(/DEVELOPMENT_TEAM=([A-Z0-9]{10})/) ?? [])[1];
+  assert(Boolean(teamId) && detail?.appIDs?.[0] === `${teamId}.com.crosscutgame.app`, "AASA appID = Team ID (ASC_RUNBOOK) + paket kimliği");
+  assert(detail?.components?.length === 1 && detail.components[0]["/"] === "/room/*", "AASA yalnızca /room/* yolunu kapsar");
+  const vj = JSON.parse(readFileSync("vercel.json", "utf8"));
+  const aasaHdr = (vj.headers as any[]).find((h) => h.source === "/.well-known/apple-app-site-association");
+  assert(aasaHdr?.headers?.some((h: any) => h.key === "Content-Type" && h.value === "application/json"), "vercel.json AASA'yı application/json olarak sunar");
+  assert(/\.well-known\//.test(vj.rewrites?.map((r: any) => r.source).join(" ") ?? "") || readFileSync("vercel.json", "utf8").includes("\\.well-known/"), ".well-known istekleri bot yönlendirmesine takılmaz");
+  const entOn = readFileSync("ios/entitlements/App.ios-online.entitlements", "utf8");
+  const entOff = readFileSync("ios/entitlements/App.ios-offline.entitlements", "utf8");
+  assert(entOn.includes("<string>applinks:crosscutgame.vercel.app</string>") && entOn.includes("com.apple.developer.associated-domains"), "ios-online yetkisi: applinks:crosscutgame.vercel.app");
+  assert(!/associated-domains|applinks/.test(entOff) && /<dict\/>/.test(entOff), "ios-offline yetkisi boş (1.0.x paketi etkilenmez)");
+  assert(readFileSync("ios/App/App/App.entitlements", "utf8") === entOff, "depodaki varsayılan App.entitlements ios-offline ile aynı");
+  const pbx = readFileSync("ios/App/App.xcodeproj/project.pbxproj", "utf8");
+  assert((pbx.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g) ?? []).length === 2, "Debug ve Release yapılandırması App.entitlements'ı kullanır");
+  try {
+    execFileSync(process.execPath, ["scripts/ios-target.mjs", "ios-online"]);
+    const swappedOn = readFileSync("ios/App/App/App.entitlements", "utf8") === entOn && readFileSync("ios/App/App/PrivacyInfo.xcprivacy", "utf8") === onlineP;
+    assert(swappedOn, "ios-target ios-online: yetki ve gizlilik dosyası birlikte değişir");
+  } finally {
+    execFileSync(process.execPath, ["scripts/ios-target.mjs", "ios-offline"]);
+  }
+  assert(readFileSync("ios/App/App/App.entitlements", "utf8") === entOff && readFileSync("ios/App/App/PrivacyInfo.xcprivacy", "utf8") === offline, "ios-target ios-offline: ikisi de çevrimdışı hâle döner");
+  const swift = readFileSync("ios/App/App/SceneDelegate.swift", "utf8");
+  assert(swift.includes(".capacitorOpenUniversalLink") && swift.includes('notifyListeners("universalLink"') && swift.includes("retainUntilConsumed: true"), "native köprü: bağlantıyı JS'e iletir, soğuk açılışta JS geç bağlansa da kaybolmaz");
+  const home = readFileSync("src/app/HomeApp.tsx", "utf8");
+  const i0 = home.indexOf("subscribeInviteLinks((code)");
+  const seg = home.slice(i0, i0 + 700);
+  assert(i0 > 0 && /requestOnline\(\(\) => \{[\s\S]*setInviteRoom\(code\)/.test(seg), "davet, koşul/bakım kapısından (requestOnline) geçtikten sonra odaya alır");
+  assert(/currentViewRef\.current === "GAME"[\s\S]*onlineMatchActiveRef\.current/.test(seg) && /APP_TARGET !== "ios-online"\) return/.test(home.slice(i0 - 250, i0)), "devam eden maçı bölmez; yalnızca ios-online'da dinler");
+  const og = readFileSync("src/web/online/client/OnlineGame.tsx", "utf8");
+  assert(og.includes('"room-gone"') && og.includes('"room-invalid"') && og.includes("Room expired") && og.includes("Invalid room code"), "geçersiz/süresi dolmuş oda kodu anlaşılır hata ekranı gösterir");
+
+  // ── 11. Üretim CORS ve inceleme hesabı ────────────────────────────────────
+  console.log("\n11. Üretim CORS ve inceleme hesabı:");
+  const reqO = "https://crosscutgame.vercel.app";
+  assert(resolveCorsOrigin("capacitor://localhost", reqO, true) === "capacitor://localhost", "üretimde capacitor://localhost izinli (iOS WebView)");
+  assert(resolveCorsOrigin("https://localhost", reqO, true) === "https://localhost" && resolveCorsOrigin("https://localhost:8443", reqO, true) === "https://localhost:8443", "üretimde https://localhost (Android/Capacitor) izinli");
+  assert(resolveCorsOrigin("http://localhost:3000", reqO, true) === null && resolveCorsOrigin("http://127.0.0.1:8787", reqO, true) === null, "üretimde düz http localhost reddedilir");
+  assert(resolveCorsOrigin("http://localhost:3000", reqO, false) === "http://localhost:3000", "geliştirmede http localhost izinli");
+  assert(resolveCorsOrigin("https://evil.example", reqO, true) === null && resolveCorsOrigin("capacitor://evil", reqO, true) === null && resolveCorsOrigin("null", reqO, true) === null && resolveCorsOrigin(null, reqO, true) === null, "yabancı/boş/\"null\" kaynak reddedilir");
+  assert(isNativeCorsOrigin("capacitor://localhost") && !isNativeCorsOrigin(reqO), "yalnızca yerli kaynaklar yerli sayılır, aynı kaynak web sayılır");
+  const rEnv = { REVIEW_TEST_EMAIL: "review@crosscutgame.app", REVIEW_TEST_OTP: "135790" };
+  const nativeJson = { origin: NATIVE, "x-client-platform": "native" };
+  let sent = 0;
+  const reviewDeps = (env: Record<string, string>) => ({ db: memoryIdentityDb(() => NOW), store: memoryStore(() => NOW), secret: SECRET, now: NOW, env, sendEmail: async () => { sent++; return { sent: true as const, provider: "test" as const }; } });
+  const dOn = reviewDeps(rEnv);
+  const rs1 = await handleIdentity(mk("identity", "email-start", { ip: "10.50.0.1", headers: nativeJson, body: { email: "review@crosscutgame.app", locale: "en" } }), dOn);
+  const rv1 = await handleIdentity(mk("identity", "email-verify", { ip: "10.50.0.2", headers: nativeJson, body: { email: "review@crosscutgame.app", code: "135790", localMatches: 0 } }), dOn);
+  const rv1b = (await rv1.json()) as any;
+  assert(rs1.status === 200 && sent === 0 && rv1.status === 200 && rv1b.status === "linked" && typeof rv1b.sessionToken === "string" && rv1.headers.get("access-control-allow-origin") === NATIVE, "inceleme hesabı: ortam değişkenleriyle native Bearer akışı e-posta göndermeden oturum açar");
+  const dOff = reviewDeps({});
+  await handleIdentity(mk("identity", "email-start", { ip: "10.50.0.3", headers: nativeJson, body: { email: "review@crosscutgame.app", locale: "en" } }), dOff);
+  const rv2 = await handleIdentity(mk("identity", "email-verify", { ip: "10.50.0.4", headers: nativeJson, body: { email: "review@crosscutgame.app", code: "135790", localMatches: 0 } }), dOff);
+  assert(rv2.status !== 200 || ((await rv2.json()) as any).status !== "linked", "ortam değişkeni yokken sabit kod geçmez (koda gömülü gizli kapı yok)");
+  const dBad = reviewDeps({ REVIEW_TEST_EMAIL: "review@crosscutgame.app", REVIEW_TEST_OTP: "12ab" });
+  const rv3 = await handleIdentity(mk("identity", "email-verify", { ip: "10.50.0.5", headers: nativeJson, body: { email: "review@crosscutgame.app", code: "12ab", localMatches: 0 } }), dBad);
+  assert(rv3.status !== 200, "geçersiz (6 hane olmayan) inceleme kodu kabul edilmez");
+  const srcAll = ["src/web/identity/server/handler.ts", "src/web/identity/client/identityClient.ts", "src/app/HomeApp.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
+  assert(!/135790|246810/.test(srcAll) && !/review@crosscutgame/.test(srcAll), "kaynak kodda inceleme e-postası/kodu yok");
 
   console.log(`\niOS ONLINE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed) process.exit(1);

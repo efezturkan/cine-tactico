@@ -132,7 +132,7 @@ runStep(
 );
 
 if (!isFast) {
-  runStep("[Kapı 4/6] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm test");
+  runStep("[Kapı 4/6] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm run build:ios && npm test");
   // Gerçek derlenmiş paket: atlanamaz. out/ yoksa derler, sonra ham paketi tarar (--strict: out/ yoksa HATA)
   // Çevrimiçi iOS (1.1.x): kendi izinli listesi (yalnızca bizim sunucu, Google girişi/web kabuğu yok). Son derleme ios-offline kalır.
   runStep("[Kapı 5/6] ios-online Paket Taraması (izinli sunucu listesi)", "npm run build:ios-online && npx tsx src/tests/release-bundle.test.ts --strict --target=ios-online");
