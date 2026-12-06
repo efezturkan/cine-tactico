@@ -608,3 +608,29 @@ Davet bağlantıları `https://crosscutgame.com/room/KOD`; `capacitor://localhos
 
 ### 12.8 Karar listesine ekleme (§11.7)
 (h) `crosscutgame.com` onayı ve alım (Efe); (i) hesap türü (bireysel/şirket) ve EU trader beyanı; (j) avukat teyidi için kaynak: KVKK Kurumu rehberleri ücretsiz başlangıç, ücretli danışman bütçeniz yoksa en azından metinleri bu belgeyle uyumlu yazıp ilk 100 kullanıcıdan önce bir kez gözden geçirtmek.
+
+### 12.9 E-posta ve "hepsini nasıl bağlarız": en ucuz ve en kolay seçenek (6 Aralık 2026)
+
+**Gerçek ihtiyaç:** mağazaların ve yasal sayfaların istediği `destek@` ve `gizlilik@` adresine **gelen** postayı almak, mümkünse o adresten **cevap** yazmak. Apple, Google Play ya da KVKK tek kişilik bir posta kutusu, Drive veya Meet istemiyor `[C]`. Tam bir iş paketi bu ihtiyaç için fazla.
+
+| Seçenek | Yıllık maliyet | Alma | Gönderme (adresinden cevap) | Kolaylık | Risk |
+|---|---|---|---|---|---|
+| **A. Cloudflare E-posta Yönlendirme → Gmail** (önerilen) | **$0** (alan adı hariç) | Evet, Gmail'ine düşer | Gmail "Farklı adres olarak gönder" ile SMTP ayarı; Gmail'in kendi SMTP'siyle gönderince teslim edilebilirlik zayıflayabilir `[C]` | Çok kolay: tek panel, DNS zaten orada | Yalnız yönlendirme, gerçek posta kutusu yok; sınırları ve gönderme güvenilirliğini bu turda doğrulamadım `[D]` |
+| **B. Zoho Mail Ücretsiz** | **$0** | Evet, gerçek kutu | Evet, kendi SMTP'si | Orta: ayrı hesap, MX/SPF/DKIM kaydı | Resmî sayfaya göre ücretsiz plan: 5 kullanıcı, 1 alan adı, **yalnız web erişimi**, 5 GB/kullanıcı `[B]`; plan geçmişte kaldırıldı söylentisi var (Reddit, 2024) ve politika değişebilir |
+| **C. Google Workspace Business Starter** | **$84/yıl** (aylık $7, yıllık taahhütle; esnek planda $8,40/ay) `[B]` | Evet | Evet, tam Gmail | En kolay ama tek kullanıcı için pahalı | Ek özellikler (Drive, Meet) bu işte gereksiz. Fiyat sayfasında "ilk dönem" indirimi ($3,50) görünüyor, **koşulunu doğrulamadım** `[D]` |
+| D. Diğerleri (Fastmail, Proton ücretli, iCloud+ özel alan adı, Migadu) | ~$12-60/yıl `[C]` | Evet | Evet | Orta | Fiyatları bu turda doğrulamadım `[D]`; Proton'un ücretsiz planı özel alan adı vermez `[C]` |
+
+**Kural:** bir alan adının **tek bir posta sağlayıcısı** olur (MX kayıtları yalnız birini gösterir). Cloudflare E-posta Yönlendirme ile Google Workspace aynı alan adında birlikte çalışmaz; ikisinden birini seçersin. Cloudflare'de DNS tutup Workspace kullanmak mümkün (MX kayıtlarını Google'a çevirirsin), ama o durumda yönlendirme kapanır.
+
+**Önerim: A (Cloudflare Yönlendirme + Gmail ile cevap).** Toplam maliyet = yalnız alan adı ≈ **$11,17/yıl**. Gerçek kutuya ya da daha güvenilir göndermeye ihtiyaç doğarsa (yoğun destek yazışması, ortak ya da yeni kişi) **B (Zoho Ücretsiz)**'a geçmek 15 dakikalık MX değişikliği; yılda $84'lık Workspace'e ancak ekip ya da takvim/doküman paylaşımı gerekirse geçilir. Alan adı aynı kaldığı için hiçbir mağaza kaydı bozulmaz.
+
+**Her şeyin tek yerde bağlanması (Cloudflare panelinde DNS):**
+| Kayıt | Hedef | Ne işe yarar |
+|---|---|---|
+| `@` (apex) ve `www` | Vercel (yalnız DNS, proxy kapalı `[C]`) | Site, `/privacy`, `.well-known` |
+| `api` | Cloudflare Worker (özel alan adı olarak) | Çevrimiçi API + WebSocket |
+| `MX` | Cloudflare E-posta Yönlendirme (otomatik eklenir) ya da Zoho/Google | Gelen posta |
+| `TXT` SPF + `DMARC` (`p=none` ile başla) | Seçilen posta sağlayıcısı | Sahte gönderimi önler, cevaplar spam'e düşmez |
+| `TXT` doğrulama | Google Search Console, Apple/Google OAuth gerekirse | Alan adı sahipliği |
+
+**Bütçe özeti (ilk yıl):** alan adı $11,17 + e-posta $0 + Cloudflare Workers/DO $0 + Neon $0 + Vercel Hobby $0 = **≈ $11/yıl**. Apple Developer üyeliği zaten ödenmiş sayılıyor; Google Play tek seferlik kayıt ücreti Android'e geçilince `[D]` tutarı doğrulanacak.
