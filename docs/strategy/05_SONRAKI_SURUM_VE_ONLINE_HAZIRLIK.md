@@ -1,7 +1,7 @@
-# 17 — Rakip mağazaları, sonraki sürüm ve online hazırlığı
+# 05 — Rakip Mağazaları, Sonraki Sürüm ve Online Hazırlığı
 
 **Tarih:** 6 Aralık 2026 · **Durum:** Taslak, karar Efe'de · **Uygulama kodu:** değiştirilmedi (`git diff -- src ios android api-src public package.json vercel.json scripts AGENTS.md docs/roadmap` boş)
-**Kanıt etiketleri:** `[A]` bu oturumda ölçüldü/okundu · `[B]` rakibin kendi sayfası · `[C]` tahmin/benzetme · `[D]` bilinmiyor. Doc 16 etiketleriyle aynı.
+**Kanıt etiketleri:** `[A]` bu oturumda ölçüldü/okundu · `[B]` rakibin kendi sayfası · `[C]` tahmin/benzetme · `[D]` bilinmiyor. [01_CEO_RAPORU_REKABET_VE_OYUN_HISSI.md](01_CEO_RAPORU_REKABET_VE_OYUN_HISSI.md) etiketleriyle aynı.
 
 Ham veri (oturum geçici klasörü, kalıcı değil): iTunes Lookup (US+TR, 17 uygulama) ve Apple RSS yorumları (7 uygulama). 6 Aralık 2026'da çekildi. Sayılar bir gün içinde değişir.
 
@@ -18,27 +18,14 @@ Ham veri (oturum geçici klasörü, kalıcı değil): iTunes Lookup (US+TR, 17 u
 
 ---
 
-## 1. Rakip mağaza karşılaştırması `[A]` (iTunes Lookup, ABD mağazası)
+## 1. Rakip mağaza karşılaştırması özeti `[A]` (iTunes Lookup, ABD mağazası)
 
-| Uygulama | Boyut | Puan (adet) | Yaş | Dil | Ekr. görüntüsü | Son güncelleme | Not |
-|---|---|---|---|---|---|---|---|
-| **Crosscut** | 8,0 MB | yok (0) | 4+ | 1 | 5 | 5 Ara 2026 | 1.0.1 |
-| CinemaXOX | 68,3 MB | yok (0) | 12+ | 2 | 7 | 13 Kas 2026 | Çıkış 13 Kas, tek sürüm |
-| FilmedUp | 101,9 MB | 4,66 (3 700) | 4+ | 1 | 8 | 5 Ara 2026 | Koleksiyon + pazar yeri, v2.0.23 |
-| Gridiron | 87,2 MB | 4,81 (1 000) | 4+ | 1 | 10 | 1 Ara 2026 | Spor, abonelik duvarı |
-| Actorle | 46,8 MB | 4,39 (122) | 4+ | 1 | 10 | 28 Kas 2026 | 11 günlük oyun, reklam |
-| Callback | 21,6 MB | 5,0 (4) | 4+ | 1 | 9 | 16 Kas 2026 | Game Center, günlük |
-| Six Degrees | 74,7 MB | 5,0 (8) | 12+ | 1 | 7 | 1 Ara 2026 | Tek mekanik |
-| MovieFan | 184,3 MB | 4,71 (3 177) | 4+ | 1 | 4 | 23 Eyl 2026 | Idle/ekonomi, reklam |
-| AMC Trivia | 208,3 MB | 4,86 (81) | 17+ | 1 | 5 | 2 Ara 2026 | Markalı |
-| Absolute Popcorn | 90,9 MB | yok (0) | 4+ | 8 | 10 | 15 Kas 2026 | En çok dil |
-| Careo (Movie Quiz) | 66,3 MB | yok (0) | 12+ | 10 | 7 | 19 Eki 2026 | 10 dil |
+Tam 15+ uygulamanın mağaza rakamları, boyutları ve Play Store durumları tek kaynak olarak [`rakipler/INDEX.md`](rakipler/INDEX.md) ve [`referans/PAZAR_HARITASI.md`](referans/PAZAR_HARITASI.md) dosyalarında tutulmaktadır (tekrar edilmez). `6 Ara 2026` canlı iTunes Lookup kontrolünün 4 kritik özeti:
 
-**Okuma:**
-- Puan ve yorum sayısı yalnızca **FilmedUp, MovieFan, Gridiron** için anlamlı büyüklükte. Geri kalan "5,0" değerleri 2-8 yorumdan geliyor, kanıt değil. `[A]`
-- **Boyut** bizim tek ölçülebilir üstünlüğümüz (en küçük rakibin yarısından az). Mağaza sayfasında "indirmesi hızlı" cümlesine dönüşmüyor, kimse bunu aramıyor. `[C]`
-- **Yerelleştirme:** Absolute Popcorn 8, Careo 10 dil. Bizde 1. Türkiye listesinde `CinemaXOX|tr` yalnızca 3 yorumla 5,0; TR'de kimse hâkim değil. `[A]`
-- CinemaXOX 12+ yaş derecesi ve 0 yorumla, 3 haftadır mağazada. Bizim 4+ derecemiz ebeveyn/aile bağlamında hafif avantaj. `[C]`
+- **Ölçek ve puan gerçekliği:** Puan ve yorum sayısı yalnızca **FilmedUp (`3.700`), MovieFan (`3.177`) ve Gridiron (`1.000`)** için anlamlı büyüklükte; **Actorle (`122`), AMC (`81`), Six Degrees (`8`), Callback (`4`), Crosscut (`0` US)** ve **CinemaXOX (`0` US, `3` TR)** erken/düşük hacimdedir (`"5,0"` ortalamalar istatistiksel kanıt değildir). `[A]`
+- **Paket boyutu ve yaş sınırı:** Crosscut `8,0 MB / 4+ / 1 dil`, doğrudan muadili CinemaXOX `68,3 MB / 12+ / 2 dil`; kategorinin diğer büyük rakipleri `46,8 MB` ile `208,3 MB` arasındadır. Ancak boyut mağazada tek başına arama/indirme gerekçesi üretmez. `[A/C]`
+- **Yerelleştirme:** Absolute Popcorn `8`, Careo `10`, CinemaXOX `2` (`EN, TR`) dil desteklerken Crosscut yalnız `1` (`EN`) yayınlıdır (`Info.plist` eksikliği). `[A]`
+- **CinemaXOX'un gerçek konumu:** `13 Kas`'ta tek sürüm (`v1.0`) çıktı, ABD'de `0`, Türkiye'de `3` yorumla `5,0` puanlı; `12+` yaş etiketli. İkimiz de mağazada henüz kanıtsızız. `[A]`
 
 ### 1.1 Mağaza dili (açıklama ilk satırı, `[B]`)
 | Uygulama | İlk cümle | Vaat tipi |
@@ -50,6 +37,47 @@ Ham veri (oturum geçici klasörü, kalıcı değil): iTunes Lookup (US+TR, 17 u
 | Actorle | "Guess the actor from their films." | Tek eylem |
 
 CinemaXOX'un 1 saniyelik ilk cümlesi, Doc 16'daki gözlemi doğruluyor: kitleyi ("people who know their films") ve oyunu ("tic-tac-toe") aynı cümlede veriyor. Bizim mağaza ilk cümlemizin bu testi geçip geçmediği, sürüm öncesi yeniden yazılacak ilk iş (§4, W0).
+
+### 1.2 Mağaza sayfası kazıması: gelir modeli, izinler, gizlilik etiketi `[A]`
+Kaynak: apps.apple.com (ABD) sayfaları, 6 Aralık 2026, Firecrawl ile okundu. Gizlilik etiketleri geliştiricinin beyanıdır, Apple doğrulamaz. Yaş derecesi sayfada CinemaXOX için 13+ (Lookup 12+ vermişti, sayfa esas alındı).
+
+| Uygulama | Reklam / UGC | Satın alma (en yüksek) | Gizlilik etiketi (özet) | Diğer |
+|---|---|---|---|---|
+| **Crosscut** | yok | yok | **Veri toplanmıyor** | 4+, 8 MB, EN, hesap yok |
+| CinemaXOX | **reklam + UGC** | Premium $3,99; jeton $0,99 / $2,99 / $6,99 | Bağlı: satın alma, kullanıcı içeriği, kimlikler, kullanım, tanı. Bağlı değil: konum, kimlik, kullanım | 13+, EN+TR, yarışma (sık) |
+| Callback | yok | **yalnız bahşiş** $1,99 / $4,99 / $9,99 | Bağlı: satın alma, yaklaşık konum, kullanıcı içeriği, kimlik, kullanım | Game Center, widget, 7 erişilebilirlik özelliği, iCloud seri eşitleme, hesap yok |
+| FilmedUp | **loot box** | $4,99 – **$69,99** (jem paketleri), Pro $9,99 | **İzleme:** kullanım verisi. Bağlı: e-posta, satın alma | 9+, Trivia listesinde **#83** |
+| Gridiron | reklam | Pro $4,99 / $39,99 yıl / $59,99 ömür, jeton, bilet | **İzleme:** kimlik + kullanım | 4+, Trivia listesinde **#96** |
+| Six Degrees | UGC | Pro $2,99/ay, $19,99/yıl | Bağlı: e-posta, ad, fotoğraf | 13+, hesap eşitleme için |
+| Actorle | **reklam + UGC** | Reklamsız $4,99; Plus $2,99/ay, $24,99/yıl; yıldız paketleri | **İzleme:** konum + kimlik + kullanım | 11 günlük oyun, gruplar (50 kişi) |
+| FavRadar | **reklam + UGC** | FavRadar+ $3,99 | **İzleme:** kimlik. Bağlı: yaklaşık konum, ad, e-posta, fotoğraf | TR/EN/JA, **canlı savaş, oda kodu, asenkron meydan okuma** |
+| Careo Movie Quiz | reklam | yok | **İzleme:** konum + kullanım | 10 dil, 4.800+ soru, **canlı 1v1 ve 2-6 kişilik özel oda** |
+
+**Çıkarımlar:**
+1. **Bu dokuz rakibin hepsi izleme ya da bağlı veri beyan ediyor. Crosscut "Veri toplanmıyor" diyen tek uygulama.** Bu hem satış cümlesi hem online'ın bedeli: online gelince etiket bozulur (O3).
+2. **"Canlı 1v1 + oda kodu" artık ayırt edici değil.** CinemaXOX, FavRadar ve Careo bunu zaten sunuyor. Online'ın ürün değeri 1v1 olması değil, **XOX tahtası ve 12 saniyelik düello hissi** olmak zorunda.
+3. **Callback'in modeli bizimkine en yakın:** hesapsız, reklamsız, yalnız isteğe bağlı bahşiş. Ondan farkımız: o 2 ayda 9 sürüm çıkardı (1.0 18 Eyl → 1.1.7 16 Kas), "Admit Two" ile arkadaş davet ödülü, spoiler'sız paylaşım bileti, widget ve erişilebilirlik beyanı var. Bizde bunların hiçbiri mağazada görünmüyor.
+4. **Para duvarı ölçeği:** FilmedUp'ta $69,99'luk paket ve loot box, Gridiron'da ömür $59,99. Bu "yarışta şans yok, satın alma yok" ilkesini satmak için güçlü karşıt.
+5. **Erişilebilirlik beyanı:** Callback 7 özellik beyan ediyor (VoiceOver, Büyük Yazı, Karanlık Arayüz, Azaltılmış Hareket vb.). Bizde ve CinemaXOX'ta boş. Gerçekten destekleniyorsa ASC'de işaretlemek ücretsiz kazanım. Hangi özelliklerin gerçekten desteklendiği doğrulanmadı `[D]`.
+
+### 1.3 Görsel kartlar (ilk ekran görüntüsü okuması) `[A]`
+Baktıklarım: Crosscut (ilk 2), CinemaXOX, Callback, FilmedUp, Gridiron, Six Degrees, Actorle ilk kareleri. Bakmadıklarım: FavRadar, Careo, MovieFan, AMC (yalnız metin okundu). Crosscut ve CinemaXOX kareleri 221x480 küçük sürümdü, ince tipografi doğrulanamadı.
+
+| Uygulama | Zemin ve palet | Tipografi | Ana vaat (kare başlığı) | İlk karede ne var |
+|---|---|---|---|---|
+| **Crosscut** | siyah + altın | italik serif | "Two clues. One film." / "Twelve seconds. One move." | Gerçek tahta ve CUT! anı, arama listesi |
+| CinemaXOX | siyah + turuncu/sarı | yoğun büyük harf sans | "FILM TRIVIA, PLAYED AS XOX." | Cihaz çerçevesi içinde tahta |
+| Callback | **krem kâğıt + yeşil/mavi/şeftali bilet kartları** | serif başlık | "Daily movie puzzles." | Üç oyun, "Play" düğmesi, bilet desenli kartlar |
+| FilmedUp | siyah + kırmızı parıltı | büyük harf kalın | "COLLECT YOUR FAVORITE MOVIES" | Afiş ızgarası, nadirlik çerçeveleri |
+| Gridiron | siyah | beyaz sans | "Play Daily NFL Trivia Games" | Gerçek oyun ekranı (ipucu, skor, klavye açık) |
+| Six Degrees | siyah + altın film şeridi | süslü serif | "Connect the stars" | Oyuncu zinciri |
+| Actorle | **açık pastel + pembe vurgu** | kalın sans | "Guess the actor from their films" | Gerçek oyun ekranı, tahmin noktaları |
+
+**Okuma:**
+- **Koyu + altın sinema temasını üç uygulama kullanıyor: Crosscut, CinemaXOX, Six Degrees.** Mağaza sonuç listesinde yan yana göründüğümüzde ayırt edilmiyoruz. Yalnız Callback (krem/bilet) ve Actorle (açık pastel) açık zeminle ayrışıyor. Bu, Doc 01 §2'deki "kategori klişesi" tespitini mağaza düzeyinde doğruluyor `[A]`.
+- **Bizim kartlarda süs ögeleri var:** 1. karede üstte "CROSS-CUT · CINEMA DUEL" küçük harf rozeti, 2. karede "CLOCK TICKING · 12 SECONDS" rozeti ve her karede alt başlık satırı. Bunlar `unslop-ui` U1 (eyebrow) ve U3 (alt başlık refleksi) kapsamında. Başlıklar zaten vaadi söylüyor.
+- **Güçlü yanımız:** ilk karede gerçek tahta ve ikinci karede gerçek arama listesi var, yani ürün görünüyor. Gridiron ve Actorle de bunu yapıyor, FilmedUp ve Callback ise vaat/menü gösteriyor.
+- **CinemaXOX'un kare başlığı** ("FILM TRIVIA, PLAYED AS XOX.") 1 saniyede kategori ve oyunu veriyor. Bizim "Two clues. One film." oyunu veriyor ama **XOX/üç sıra** hakkında bir şey söylemiyor, kategori belirsiz.
 
 ---
 
@@ -67,19 +95,19 @@ Sayım elle, ilk 50 (veya mevcut) yorum üzerinden. Örneklem küçük, istatist
 
 **Çıkarımlar:**
 1. **Para duvarı ve reklam, kategori çapında en çok öfke üreten şey.** Reklamsız ve satın alımsız olmak bir özellik, ama yalnızca biri onu *duyabilirse*: mağaza açıklaması ve ilk ekran bunu söylemeli. `[A]`
-2. **Katalog hatası, güven kaybettiriyor** (Actorle'da yanlış film-oyuncu eşleşmesi). Bizim Ex Machina eksiği ve 0/9 Türk klasiği aynı sınıfta. Doc 16 §1 kök neden 2 ile uyumlu. `[A]`
+2. **Katalog hatası, güven kaybettiriyor** (Actorle'da yanlış film-oyuncu eşleşmesi). Bizim Ex Machina ve modern küresel klasik eksikliği (`Spirited Away, Coco, Up, WALL-E`) aynı sınıfta (`STATUS.md:102` gereği yalnız küresel katalog). `01_CEO_RAPORU` §1 kök neden 2 ile uyumlu. `[A]`
 3. **Bozuk günlük = en pahalı hata.** Günlük ritmi vaat edip yüklenmeyen oyun 1 yıldızı doğuruyor. Bizim günlük kadrajımız offline çalıştığı için bu risk düşük, ama online günlük sıralama eklenirse yükselir. `[C]`
 4. **FilmedUp'ın 4,86 ortalaması** gerçek bir topluluk ve içerik ritmi (haftalık düşüşler) kanıtı; ama onun RNG şikayeti, bizim "yarışta şans yok" ilkemizin satış cümlesi olabilir. `[C]`
 
 ---
 
-## 3. Tasarım dili (ekran görüntüsü okuması)
+## 3. Tasarım dili (arşivlenmiş ekran görüntüleri)
 
-**Yapılan:** `docs/strategy/rakipler/kanit/market-2026-12/` ve `cinemaxox-v1.0/` içindeki mevcut görüntüler Doc 16 §2-3'te okundu. Bu turda **yeni mağaza ekran görüntüsü indirmedim**; görüntü URL'leri Lookup yanıtında var (`screenshotUrls`), indirmek için Efe'den onay beklemiyorum ama kullanıcı kuralına göre dosya indirme açıkça sorulmalı.
+**Durum:** [`rakipler/INDEX.md`](rakipler/INDEX.md) ve [`rakipler/kanit/`](rakipler/kanit/) altında 16 rakip ürüne ait **37 ekran görüntüsü zaten yerel olarak arşivlenmiştir**; ayrıca yeni indirme gerekmez.
 
-**Bilinen (Doc 16'dan, tekrar etmiyorum):** altın/koyu sinema teması kategori klişesi (CinemaXOX, Six Degrees); Callback sakin ve ayırt edici; Gridiron/FilmedUp oyunlaştırma ağır.
+**Bilinen (`01_CEO_RAPORU` §2–3'ten):** altın/koyu sinema teması kategori klişesi (CinemaXOX, Six Degrees); Callback sakin ve ayırt edici; Gridiron/FilmedUp oyunlaştırma ağır.
 
-**Açık iş:** 5 rakibin (CinemaXOX, Callback, FilmedUp, Gridiron, Six Degrees) ilk 3 mağaza ekran görüntüsünü yan yana okumak: ilk karede ne var (oyun mu, vaat mi, ödül mü), metin yoğunluğu, renk. `[D]` — onay verirsen `scratchpad`'e indirip kendi `unslop-ui` ve `game-feel` ölçütlerimle puanlarım.
+**Açık iş:** Bu yerel arşivdeki 5 kilit rakibin (CinemaXOX, Callback, FilmedUp, Gridiron, Six Degrees) ilk 3 mağaza ekran görüntüsünü yan yana açıp ilk karede ne gösterildiğini (oyun mu, vaat mi, ödül mü), metin yoğunluğunu ve rengi `unslop-ui` / `game-feel` ölçütleriyle puanlamak.
 
 ---
 
@@ -138,11 +166,10 @@ Sayım elle, ilk 50 (veya mevcut) yorum üzerinden. Örneklem küçük, istatist
 ## 6. Efe'nin kararları (öncelik sırasıyla)
 
 1. **Adlandırma:** online-olmayan güncelleme 1.0.2, online 1.1.0 mı?
-2. **Sonraki sürümün kapsamı:** "güven + ritim" (öneri) mi, yoksa online'ı doğrudan iOS'a mı? Doc 15'in önerisi: ertele.
-3. **Mimari belge tekliği (G1):** Supabase/Cloudflare planını resmen arşivleyelim mi?
-4. **Rakip ekran görüntülerini indirip tasarım karşılaştırması yapayım mı?** (indirme onayı)
-5. **10-20 kişilik tanınırlık/insan testi organizasyonu** (W3, G2).
-6. **Kural #8 geçici istisnası** (iOS online köprüsü).
+2. **Sonraki sürümün kapsamı:** "güven + ritim" (öneri) mi, yoksa online'ı doğrudan iOS'a mı? `04_45_BOYUT_DENETIMI.md` önerisi: ertele.
+3. **Mimari belge tekliği (G1):** `SECURITY_BATTERY_SCALE_AUDIT_NOTES.md` §3B'deki Supabase/Cloudflare planını resmen arşivleyelim mi?
+4. **10–20 kişilik küresel tanınırlık/insan testi organizasyonu** (W3, G2).
+5. **Kural #8 geçici istisnası** (iOS online köprüsü).
 
 ## 7. Bilinmeyenler `[D]`
 - CinemaXOX'un gerçek indirme ve aktif oyuncu sayısı (yorum sayısı 0).

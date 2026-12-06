@@ -1,4 +1,4 @@
-# 16 — CEO Raporu: Sorun Ne, Rakipler Nerede, Nasıl Kazanırız, "AI Slop"tan Gerçek Oyuna Nasıl Geçeriz
+# 01 — CEO Raporu: Sorun Ne, Rakipler Nerede, Nasıl Kazanırız, "AI Slop"tan Gerçek Oyuna Nasıl Geçeriz
 
 **Tarih:** 6 Aralık 2026 · **Kapsam:** Yalnız strateji. Uygulama koduna dokunulmadı.
 **Önceki belgeler:** [04_45_BOYUT_DENETIMI.md](04_45_BOYUT_DENETIMI.md) (45 boyutlu tablo ve §9 doğrulama), [referans/REKABET_ISTIHBARATI.md](referans/REKABET_ISTIHBARATI.md), [referans/PAZAR_HARITASI.md](referans/PAZAR_HARITASI.md), [02_URUN_VE_GTM_STRATEJISI.md](02_URUN_VE_GTM_STRATEJISI.md). Bu belge onların yerine geçmez, karar katmanıdır.
@@ -27,7 +27,7 @@
 | # | Kök neden | Canlı kanıt | Etiket |
 |---|---|---|---|
 | 1 | **Gerçek oyuncu sayısı sıfır.** Oyunun eğlenceli ve anlaşılır olduğuna dair dış kanıt yok; her strateji bunun üstüne kurulu. | STATUS.md ve 4 belge (Doc 15 §0) | A |
-| 2 | **Katalog güveni kırık.** Ürünü açıp ilk doğal cevabımı yazdım: *Artificial Intelligence × Sci-Fi* hücresine **Ex Machina**. Canlıda cevap: *"No production found with this name. Check spelling."* Hata katalogda, mesaj ise suçu yazıma atıyor. 47 ünlü başlık yoklamasında (tam başlık eşleşmesi; yazım varyantı riski var) uluslararası 34 başlıktan 5'i yok (Ex Machina, Spirited Away, Coco, Up, Wall-E); 9 Türk klasiğinin 9'u yok. *(Türk filmleri `STATUS.md:102` gereği bilinçli kapsam dışıdır; olgu yine de kayıtlı, karar Efe'de.)* | A (`[C]` varyant riski) |
+| 2 | **Katalog güveni kırık.** Ürünü açıp ilk doğal cevabımı yazdım: *Artificial Intelligence × Sci-Fi* hücresine **Ex Machina**. Canlıda cevap: *"No production found with this name. Check spelling."* Hata katalogda, mesaj ise suçu yazıma atıyor. Küresel başlıklarda yapılan yoklamada önemli uluslararası yapımlar eksik görünüyor (Ex Machina, Spirited Away, Coco, Up, Wall-E). *(Not: `STATUS.md:102` gereği yerel/Türk sineması katmanı bilinçli olarak kapsam dışındadır.)* | A (`[C]` varyant riski) |
 | 3 | **Canlıda kırık yollar.** (a) Masaüstünde "Play vs Bot" seçip düelloya girince **online eşleşme kuyruğuna** düştüm ("Finding an opponent"); Bot'a yalnız ikinci bir "Play vs Bot Now" düğmesiyle geçilebildi. Kod okuması Doc 15 §9.1'de aynı nedeni gösteriyordu, şimdi canlıda da tekrarlandı. (b) Site her açılışta **iPhone indirme penceresiyle** kilitleniyor; web oyuncusu daha ilk saniyede "git" mesajı alıyor. | A |
 | 4 | **Hissiyat jenerik ve fazla açıklayıcı** (§2). | A | 
 | 5 | **Dağıtım ve ölçüm yok.** Analitik kapalı, alan adı `*.vercel.app`, paylaşım bağlantısı iOS'ta ölü, Daily UTC 00:00'a bağlı (Türkiye'de gece 03:00). | Doc 15 Boyut 23, 28, 10 | A/B |
@@ -110,7 +110,7 @@ Skill'in kademeleriyle (small/medium/large). Sayılar skill'in aralıklarından,
 
 | Rakip | Ne yapıyor | Güçlü yanı | Zaafı | Yenme planı |
 |---|---|---|---|---|
-| **CinemaXOX** (doğrudan; aynı mekanik) | Film XOX, günlük tahta, canlı eşleşme, World Cinema (TR bayrağı dahil), 18:00 seri bildirimi. AdMob ödüllü reklam, `$3.99/ay` joker aboneliği, yenilgi koruması. | Aynı kategori, TR ASO (EN+TR), seri bildirim kancası, ürün içi "+4 answers" ipucu. | 65 MB, Play Store 404, web "yakında", **P2W joker**, bulanık yüz portreler, "1 playing today" ile boş kuyruğu kendi ilan ediyor, arkadaş maçında skor yok, 23 gündür güncelleme yok (`v1.0`, 13 Kas). | "**Aynı oyun, ama adil ve her yerde**": 0 reklam, 0 P2W, web + Android, arkadaşla oynanan maç **tam sayılır**. TR'de ilk günden gerçek yerel katalog (onlar bayrak koyuyor; biz 0/9 Türk filmi yüzünden şu an gerçeği vermiyoruz, önce bunu kapatmalıyız). |
+| **CinemaXOX** (doğrudan; aynı mekanik) | Film XOX, günlük tahta, canlı eşleşme, World Cinema (TR bayrağı dahil), 18:00 seri bildirimi. AdMob ödüllü reklam, `$3.99/ay` joker aboneliği, yenilgi koruması. | Aynı kategori, TR ASO (EN+TR), seri bildirim kancası, ürün içi "+4 answers" ipucu. | 65 MB, Play Store 404, web "yakında", **P2W joker**, bulanık yüz portreler, "1 playing today" ile boş kuyruğu kendi ilan ediyor, arkadaş maçında skor yok, 23 gündür güncelleme yok (`v1.0`, 13 Kas). | "**Aynı oyun, ama adil ve her yerde**": 0 reklam, 0 P2W, web + Android, arkadaşla oynanan maç **tam sayılır**, küresel katalogda sıfır eksik (Ex Machina, modern klasikler) + 1 saniyelik net mağaza başlığı. |
 | **Filmed Up** (ölçekli lider) | Afiş koleksiyonu, loot box, Season Pass `$4.99`/Pro `$9.99`, iOS+Android, 0 reklam. | En büyük kitle (3.686 ABD oyu, `+207`/10 gün), sürekli içerik. | Stüdyo afişlerini ticari paket olarak satıyor (IP riski, Guideline 5.2.2 uyarısı belgede); koleksiyon oyunu, **rekabet oyunu değil**. | Çarpışma yok: biz rekabet, onlar koleksiyon. Afiş kullanmayarak IP riskinden avantaj. |
 | **Cinematrix / MovieGrid** (web devi) | Vulture'ın günlük ızgarası: 9 tahmin, hücre yüzdeleri, **Rarity Score**. | Vulture dağıtımı, paylaşılabilir günlük alışkanlık. | Solo; arkadaşla karşılaşma yok; mobil uygulama yok. | Rarity'yi *bahis* olarak al (arkadaşın nadir filmi sen bilir misin?), tek başına özellik yapma. |
 | **CineNerdle** (web platformu; Battle 2.0 dahil) | **6 günlük bulmaca türü** (Original #1495, Reversal, Critical, Assemble, Logical, Burgle) + Battle 2.0 (**kit/loadout**, Classic ve **Royale**, sezon ve yama notları, özel arenalar) + **Create** (topluluk bulmacaları, puanlı "Top Community") + liderlik ve analitik. Misafir olarak oynanır. Discord, Reddit, Bluesky. Reklamsız abonelik. `[A, bu turda gördüm]` | Platform: günlük ritüel + canlı PvP + topluluk yapımı içerik. **Canlı kuyruk likiditesini takvimle çözmüş:** "NEXT ROYALE 00:24:31 · JOIN" geri sayımı oyuncuları aynı pencerede toplar. 1495+ günlük bulmaca (yıllar), topluluk bulmaca kimlikleri `S27xxx` düzeyinde. | TMDb tabanlı jenerik arayüz, reklam bandı, karmaşık menü; ilk bakışta "ne oynayacağım" belirsiz. Kimlik zayıf. | **Aynı sahada kafa kafaya girmeyiz.** Ondan al: *zamanlanmış pencere* (canlı düelloyu belirli saatte topla), *oyuncu yapımı tahta* (Create). Bizim üstünlüğümüz: kimlik, hız (7.6 MB), tek cümlelik vaat, arkadaş bağlantısı.
@@ -118,7 +118,7 @@ Skill'in kademeleriyle (small/medium/large). Sayılar skill'in aralıklarından,
 | **Six Degrees** | Oyuncu zinciri, altın sinema estetiği. | Güçlü başlık ve görsel. | Solo. | Çarpışma yok. |
 | **Gridiron Trivia** (spor, benzer mekanik) | Taktik ızgara, Pro abonelik, canlı sezon verisi. | `4.81★`, 999 oy, güncel veri. | **Arkadaş maçı günlük limitli ve ücret duvarlı** (yorumlar öfkeli), "yeni başlayana acımasız". | Arkadaşla oynamayı **ücretsiz ve sınırsız** yap ve bunu anlat; Starter Frame ile yeni başlayana nazik ol. |
 | **Actorle** (web portal) | Tek oyun değil **11+ oyunluk site**: Fill the Grid, Storyboard, StarWords, Cinections, Moviedle, Moviemoji, PickOrPick; mevsimsel etkinlik **"Advent of Movies"**; "Cinephile mode". `[A, bu turda gördüm]` | Hub etkisi, mevsimsel etkinlik, marka bilinirliği. | Mobilde ivme kaybı (122 oy), ağır reklam (belge `[B]`). | Etkinlik takvimi fikrini al; reklamsız ve hafif kal.
-| **FavRadar / Blur Film** (TR yerel) | Türkiye'de sinema oyunları. | TR'de yerel varlık, FavRadar+ `₺89,99`. | Düşük hacim (TR 5 oy), Android/web yok. | TR'de ilk büyük yerel oyun olma boşluğu açık; ama kataloğumuz önce Türk filmlerini içermeli. |
+| **FavRadar / Blur Film** (TR yerel) | Türkiye'de sinema oyunları. | TR'de yerel varlık, FavRadar+ `₺89,99`. | Düşük hacim (TR 5 oy), Android/web yok. | Küresel kapsamda doğrudan çarpışma yok; odak küresel katalog ve web/Android dağıtımı (`STATUS.md:102`). |
 | **Başarısızlar** (Sportrix, Careo, CineQuizz) | — | — | Sportrix: veri çürümesi, son yorumların **%92'si ≤3★**; CineQuizz: boş canlı kuyruk (`"Serveurs vide"`). | İki ders: veriyi taze/doğru tut, boş kuyruğa güvenme. |
 
 ### 3.3 Rakiplerin ortak yapısı `[C]`
@@ -215,7 +215,7 @@ Renk: 🔴 acil/kırık · 🟡 riskli ya da ölçülmedi · 🟢 güçlü. Ayr�
 16. 🔴 Katalog güveni: Ex Machina, Spirited Away, Coco, Up, WALL-E gibi küresel yapımlar eksik. → İnsan etiketi + eksik sayacı.
 17. 🔴 Bilinirlik/çapa: `isAnchorMovie` formülü dünya klasiklerini "obscure" sayıyor (Doc 15, `788/868` boş alan; bu turda yeniden hesaplamadım). → Wardle yöntemi.
 18. 🟡 Tahta üretimi (Hall teoremi vs gerçek oyuncu): `P_greedy ≥ %95` şartı. → Üretici kuralı.
-19. 🟡 Yerel kültür: ölçülen olgu, katalogda 9 Türk klasiğinin 9'u yok (Hababam Sınıfı, Kış Uykusu, Eşkıya, Babam ve Oğlum, Vizontele, G.O.R.A., Organize İşler, Uzak, Ayla). Kapsam kararı `STATUS.md:102` (yalnız küresel) **Efe'nin kararıdır**; bu rapor değiştirmeyi önermiyor, yalnız olguyu ve rakip CinemaXOX'un "World Cinema" (TR bayrağı) sunduğunu kaydediyor. → Karar Efe'de.
+19. 🟢 Küresel içerik kapsamı (`STATUS.md:102`): Yerel sinema katmanı eklenmez (kapalı sahip kararı); odak küresel klasik ve 2020–2025 kataloğunun eksiksiz çalışmasıdır. *(Not: rakip CinemaXOX'un arayüzünde `World Cinema` sekmesi sunduğu `[B]` olarak gözlemlenmiştir.)*
 20. 🟡 Veri hattı: Wikidata cast sırası güvenilmez. → Billing doğrulamasız merge yok.
 
 **V. Retention ve sosyal ağ**
@@ -253,7 +253,7 @@ Renk: 🔴 acil/kırık · 🟡 riskli ya da ölçülmedi · 🟢 güçlü. Ayr�
 44. 🟡 IP/hukuk: afişsiz tercih güçlü; AI portre benzerlik riski `[C]`. → Avatarları gözden geçir.
 45. 🟡 Savunulabilirlik: kod kopyalanır; savunma = topluluk + katalog + kimlik. → İnsan etiketli katalog ve gerçek oyuncu çevresi.
 
-**Skor özeti (satırlar sayıldı):** 🔴 9 · 🟡 32 · 🟢 4. Kırmızıların çoğu ilk 21 günde kapanabilir; çoğu büyük kod değil karar, içerik ve temizlik işi (14, 28, 29 kod; 16, 17 içerik; 6, 8, 42 tasarım; 23 `?ch=`). Boyut 19 sarı: veri olgusu kayıtlı, karar Efe'de.
+**Skor özeti (satırlar sayıldı):** 🔴 9 · 🟡 31 · 🟢 5. Kırmızıların çoğu ilk 21 günde kapanabilir; çoğu büyük kod değil karar, içerik ve temizlik işi (14, 28, 29 kod; 16, 17 içerik; 6, 8, 42 tasarım; 23 `?ch=`). Boyut 19 yeşil: `STATUS.md:102` kapalı sahip kararı.
 
 ---
 
