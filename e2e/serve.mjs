@@ -3,6 +3,9 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 
+// Yerel test: çevrimiçi ve kimlik API'leri aynı oturum sırrını kullansın (üretimde Vercel ortam değişkeni verir).
+// DATABASE_URL/REDIS_URL verilmediği için bellek içi depo kullanılır; gerçek veriye dokunulmaz.
+process.env.SESSION_SECRET ??= "e2e-local-session-secret-0123456789abcdef";
 const ROOT = path.resolve(process.argv[2] || "../out");
 const PORT = Number(process.argv[3] || 3114);
 const VERCEL = JSON.parse(fs.readFileSync(path.resolve(ROOT, "../vercel.json"), "utf8"));

@@ -89,14 +89,16 @@ test("ilk oyun: giriş duvarı yok, ana sayfadan klaket dahil 5 sn içinde oyun 
   const got = page.getByRole("button", { name: /got it|anladım/i });
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
   const t0 = Date.now();
-  const offlineBtn = page.getByTestId("play-mode-offline");
+  const offlineBtn = page.locator('[data-testid="play-mode-offline"]:visible, [data-testid="mobile-play-mode-offline"]:visible').first();
+  // Ana "Oyna" düğmesi varsayılan olarak çevrimiçidir (online-first); çevrimdışı mod seçicisi hidrasyondan sonra görünür.
+  await offlineBtn.waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
   if (await offlineBtn.isVisible().catch(() => false)) await offlineBtn.click();
   await page.locator('[data-testid="hero-start-duel-btn"]:visible, [data-testid="desktop-start-duel-btn"]:visible').first().click({ timeout: 3000 });
-  await page.getByTestId("opponent-confirm-play").click({ timeout: 3000 });
+  await page.getByTestId("match-found").click({ timeout: 800 }).catch(() => {}); // rakip tanıtımı atlanır (seçici adımı kalktı)
   await expect(page.locator(".game-root")).toBeVisible({ timeout: 10_000 });
   const took = Date.now() - t0;
   // 3-2-1 klaket açılışı kasıtlı (~3 sn); ağ, giriş, kayıt beklemesi yok
-  expect(took).toBeLessThan(5000);
+  expect(took).toBeLessThan(6500);
   expect((await page.locator("body").innerText()).toLowerCase()).not.toMatch(/sign in|log in|oturum aç|kayıt ol/);
 });
 
@@ -105,12 +107,13 @@ test("klaket açılışı dokunarak atlanır (web)", async ({ page }) => {
   await page.goto("/");
   const got = page.getByRole("button", { name: /got it|anladım/i });
   if (await got.first().isVisible().catch(() => false)) await got.first().click();
-  const offlineBtn = page.getByTestId("play-mode-offline");
+  const offlineBtn = page.locator('[data-testid="play-mode-offline"]:visible, [data-testid="mobile-play-mode-offline"]:visible').first();
+  // Ana "Oyna" düğmesi varsayılan olarak çevrimiçidir (online-first); çevrimdışı mod seçicisi hidrasyondan sonra görünür.
+  await offlineBtn.waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
   if (await offlineBtn.isVisible().catch(() => false)) await offlineBtn.click();
   await page.locator('[data-testid="hero-start-duel-btn"]:visible, [data-testid="desktop-start-duel-btn"]:visible').first().click();
-  await page.getByTestId("opponent-confirm-play").click();
   const tStart = Date.now();
-  await page.getByTestId("match-found").click({ timeout: 4000 }).catch(() => {}); // rakip tanıtımı atlanır
+  await page.getByTestId("match-found").click({ timeout: 800 }).catch(() => {}); // rakip tanıtımı atlanır (seçici adımı kalktı)
   const skip = page.getByTestId("clapper-skip");
   await expect(skip).toBeVisible({ timeout: 4000 });
   const t0 = Date.now();

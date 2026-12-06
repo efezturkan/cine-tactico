@@ -39,6 +39,13 @@ async function confirmQuickIdentity(page: Page, handle?: string) {
   }
 }
 
+async function readyUp(...pages: Page[]) {
+  for (const pg of pages) {
+    const ready = pg.getByRole("button", { name: /i'm ready|hazırım/i });
+    await ready.waitFor({ timeout: 8000 }).then(() => ready.click()).catch(() => {});
+  }
+}
+
 async function goOnline(page: Page, handle?: string) {
   const choose = page.getByTestId("online-choose");
   if (!(await choose.isVisible().catch(() => false))) {
@@ -102,7 +109,7 @@ test("bir oyuncu hamle yapınca sıra rakibin ekranında değişir", async ({ br
   const yourTurn = /your turn|sıra sende/i;
   await expect(a.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
   await expect(b.page.locator(".game-root")).not.toContainText(yourTurn);
-  await a.page.locator(".game-root button.aspect-square").first().click();
+  await a.page.locator(".game-root button[aria-label$=\"Empty cell\"], .game-root button[aria-label$=\"Boş kare\"]").first().click();
   const input = a.page.getByRole("textbox").first();
   await input.fill("Inception");
   await a.page.waitForTimeout(600);
@@ -130,6 +137,8 @@ test("özel oda: /room/KOD bağlantısıyla iki misafir eşleşir", async ({ bro
   const code = await createRoom(a.page, a.handle);
   expect((await a.page.getByTestId("online-room-link").innerText()).trim()).toContain(`/room/${code}`);
   await b.page.goto(`/room/${code}`);
+  await confirmQuickIdentity(b.page, b.handle);
+  await readyUp(a.page, b.page);
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toContainText(a.handle);
@@ -148,6 +157,7 @@ test("özel oda: yanlış kod net hata verir, kodla elle katılınır", async ({
   const code = await createRoom(a.page, a.handle);
   await b.page.getByTestId("online-code-input").fill(code.toLowerCase());
   await b.page.getByTestId("online-join-room").click();
+  await readyUp(a.page, b.page);
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await a.ctx.close(); await b.ctx.close();
@@ -164,6 +174,7 @@ test("açık oda: listede ayarlarıyla görünür, tek tıkla katılınır; dolu
   await expect(row).toContainText(a.handle, { timeout: 8000 });
   await expect(row).toContainText(/30 sn|30 s/);
   await row.click();
+  await readyUp(a.page, b.page);
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await c.page.goto(`/room/${code}`);
@@ -196,13 +207,15 @@ test("Ters Kadraj odası: oyuncu adıyla cevap verilir, sıra rakibe geçer", as
   await a.page.getByTestId("online-room-create-go").click();
   const code = (await a.page.getByTestId("online-room-code").innerText()).trim();
   await b.page.goto(`/room/${code}`);
+  await confirmQuickIdentity(b.page, b.handle);
+  await readyUp(a.page, b.page);
   await expect(a.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await expect(b.page.locator(".game-root")).toBeVisible({ timeout: 15_000 });
   await a.page.waitForTimeout(5500);
   await expect(a.page.locator(".game-root")).toContainText("∞");
   const yourTurn = /your turn|sıra sende/i;
   await expect(a.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
-  await a.page.locator(".game-root button.aspect-square").first().click();
+  await a.page.locator(".game-root button[aria-label$=\"Empty cell\"], .game-root button[aria-label$=\"Boş kare\"]").first().click();
   await a.page.getByRole("textbox").first().fill("zzzz yok");
   await a.page.keyboard.press("Enter");
   await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });

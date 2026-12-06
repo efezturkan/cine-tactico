@@ -65,12 +65,12 @@ test("ilk Online girişte Hızlı Kimlik Kartı, ASCII kontrolü, bekleme odası
   await codeInp.fill("https://crosscutgame.vercel.app/room/7K9P2A");
   await expect(codeInp).toHaveValue("7K9P2A");
 
-  // Oda kur: 2 koltuklu kart, yerel SVG QR ve yayıncı maske düğmesi görünür
+  // Oda kur: 2 koltuklu kart ve yayıncı maske düğmesi görünür
   await page.getByTestId("online-create-room").click();
   await page.getByTestId("online-room-create-go").click();
   await expect(page.getByTestId("online-room-seats")).toBeVisible({ timeout: 8000 });
   await expect(page.getByTestId("online-room-seats")).toContainText(`@${customHandle}`);
-  await expect(page.getByTestId("online-room-qr")).toBeVisible();
+  // QR bilerek kaldırıldı (6da0c7b): davet bağlantısı online-room-link ile verilir.
   const realCode = (await page.getByTestId("online-room-code").innerText()).trim();
   expect(realCode).toMatch(/^[A-Z2-9]{6}$/);
 
@@ -84,15 +84,15 @@ test("ilk Online girişte Hızlı Kimlik Kartı, ASCII kontrolü, bekleme odası
 
   // Sinefil Kartı (/profile): @handle, public_code ve hesap silme
   await page.getByTestId("desktop-nav-profile").click();
-  await expect(page.getByTestId("web-identity-handle")).toHaveText(`@${customHandle}`);
-  await expect(page.getByTestId("web-identity-copy-code")).toContainText(/^CC-[A-Z2-9]{6}$/);
+  await expect(page.getByTestId("claimed-identity-card")).toContainText(`@${customHandle}`);
+  await expect(page.getByTestId("profile-copy-code-btn")).toBeVisible();
 
-  await page.getByTestId("web-identity-delete-btn").click();
-  await Promise.all([
-    page.waitForEvent("load"),
-    page.getByTestId("web-identity-delete-confirm-btn").click(),
-  ]);
-  await page.waitForLoadState("networkidle");
+  await page.getByTestId("claim-delete-start-btn").click();
+  await page.getByTestId("claim-delete-confirm-btn").click();
+  await expect.poll(async () => page.evaluate(async () => {
+    const r = await fetch("/api/identity?op=me", { credentials: "same-origin" });
+    return (await r.json()).authenticated;
+  }), { timeout: 10_000 }).toBe(false);
   const meAfterDelete = await page.evaluate(async () => {
     const r = await fetch("/api/identity?op=me", { credentials: "same-origin" });
     return r.json();

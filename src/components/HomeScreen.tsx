@@ -206,10 +206,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return activeMode;
   };
 
-  const handleLaunchDuel = () => {
+  // forceOffline: masaüstü kendi "Botla Oyna" seçimini yönetir; buradaki mobil kaynak durumunu ezmemeli.
+  const handleLaunchDuel = (forceOffline = false) => {
     audio.playSelect();
     haptic.medium();
-    if (process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && webPlaySource === "online" && onStartOnline) {
+    if (!forceOffline && process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && webPlaySource === "online" && onStartOnline) {
       onStartOnline({ kind: "quick", mode: activeMode ?? "RANDOM" });
       return;
     }
@@ -233,7 +234,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         modes={desktopModes}
         activeMode={activeMode}
         onSelectMode={handleSelectModeCard}
-        onLaunch={handleLaunchDuel}
+        onLaunch={() => handleLaunchDuel(true)}
         onStartOnline={onStartOnline}
         onOpenOnline={onOpenOnline}
         onOpenDaily={onOpenDaily}
@@ -497,7 +498,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 variant="primary"
                 fullWidth
                 data-testid="hero-start-duel-btn"
-                onClick={handleLaunchDuel}
+                onClick={() => handleLaunchDuel()}
                 className="flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
