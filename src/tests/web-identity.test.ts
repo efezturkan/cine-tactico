@@ -589,6 +589,11 @@ async function main() {
       rec !== null && rec.player.careerMatches === 0 && rec.player.careerWins === 0 && rec.player.dailyStreak === 0,
       "delete kullanıcıya ait sayaçları da sıfırlar"
     );
+    assert(
+      db._debug.audits.filter((a) => a.playerId === pid).length === 1 &&
+        !db._debug.audits.some((a) => a.playerId === pid && (a.newHandle === "KubrickFan" || a.oldHandle === "KubrickFan")),
+      "delete eski handle_audit_log kayıtlarını temizler (yalnız PII'siz account_deleted kalır)"
+    );
 
     // Regresyon: aynı dakikada oluşan iki hesap da silinebilir (UUID v7 ön eki zaman damgası; anonim ad rastgele kuyruktan türer)
     {
@@ -606,6 +611,11 @@ async function main() {
     const s2 = await idCall(db, store, "session", { ip: "10.7.0.2", body: { client_nonce: "nonce_del_2_12345678" }, now: now + 2000 });
     const reclaim = await idCall(db, store, "handle-set", { ip: "10.7.0.2", cookie: s2.cookie, body: { handle: "KubrickFan" }, now: now + 2000 });
     assert(reclaim.status === 200, "silinen hesabın eski @handle'ı başka oyuncu tarafından alınabilir");
+
+    const badDir = await idCall(db, store, "profile-update", { ip: "10.7.0.2", cookie: s2.cookie, body: { favoriteDirector: "Director bullshit" }, now: now + 2100 });
+    const goodDir = await idCall(db, store, "profile-update", { ip: "10.7.0.2", cookie: s2.cookie, body: { favoriteDirector: "Stanley Kubrick" }, now: now + 2200 });
+    assert(badDir.status === 400 && badDir.body.error === "profanity", "profile-update küfürlü favoriteDirector girişini reddeder");
+    assert(goodDir.status === 200 && goodDir.body.player.favoriteDirector === "Stanley Kubrick", "profile-update temiz favoriteDirector değerini kaydeder");
   }
 
   // 11. Redis & DB fail-closed / fail-open davranışı

@@ -75,7 +75,7 @@ export default function PrivacyPage() {
             {lang === "TR" ? "Gizlilik Politikası" : "Privacy Policy"}
           </h1>
           <p className="text-xs text-[#8A8F9A] font-mono">
-            {lang === "TR" ? "Son Güncelleme: 4 Aralık 2026" : "Last Updated: December 4, 2026"} · Crosscut
+            {lang === "TR" ? "Son Güncelleme: 7 Aralık 2026" : "Last Updated: December 7, 2026"} · Crosscut
           </p>
         </div>
       </div>
@@ -114,6 +114,11 @@ export default function PrivacyPage() {
               <p>
                 Crosscut&apos;ta üçüncü taraf reklam ağı (AdMob vb.) yer almaz. Davranış izleyen analitik veya takip aracı (Firebase Analytics, Facebook Pixel vb.) kullanılmaz. Verin hiçbir reklamveren ya da veri simsarıyla paylaşılmaz ve satılmaz.
               </p>
+              {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+                <p className="mt-2 text-xs text-[#8A8F9A]">
+                  <strong>Web sitesi toplu sayfa ölçümü:</strong> Yalnızca web sürümünde (mobil uygulamalarda bulunmaz), çerez yerleştirmeyen ve kullanıcıları siteler arası izlemeyen Vercel Web Analytics yalnızca toplu sayfa görüntülenmelerini ve ülke/cihaz dağılımını ölçer.
+                </p>
+              )}
             </section>
 
             <section>
@@ -154,7 +159,19 @@ export default function PrivacyPage() {
                   <Link href="/terms" className="text-[#D9A441] hover:underline">Kullanım Koşulları</Link>
                 </p>
                 <p className="mt-2">
-                  <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> çerezi geçersiz kılar; <em>Hesabı Sil</em> takma adını, bağlı e-postanı, giriş bağlantılarını, avatar ve profil tercihlerini, maç/galibiyet sayaçlarını ve oturumunu kalıcı olarak siler. Geriye yalnızca sana bağlanamayan rastgele bir kimlik numarası, oluşturulma zamanı ve adil oyun/kötüye kullanım denetimi için tutulan teknik maç kayıtları kalır; bu kayıtlar kimliğini ya da e-postanı içermez. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulamasının 1.0.x sürümleri çevrimdışıdır ve bunların hiçbirini içermez; 1.1 ile gelen çevrimiçi oyun aynı kayıtları kullanır ve <em>Sinefil Kartı &gt; Hesabı Sil</em> uygulamanın içinden de çalışır.
+                  <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> oturum anahtarını geçersiz kılar; <em>Hesabı Sil</em> takma adını, bağlı e-postanı, giriş bağlantılarını, eski kullanıcı adı değişiklik kayıtlarını, avatar ve profil tercihlerini, maç/galibiyet sayaçlarını ve oturumunu kalıcı olarak siler. Geriye yalnızca sana bağlanamayan rastgele bir kimlik numarası, oluşturulma zamanı ve adil oyun/kötüye kullanım denetimi için tutulan teknik maç kayıtları kalır; bu kayıtlar kimliğini ya da e-postanı içermez. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulamasının 1.0.x sürümleri çevrimdışıdır ve bunların hiçbirini içermez; 1.1 ile gelen çevrimiçi oyun aynı kayıtları kullanır ve <em>Sinefil Kartı &gt; Hesabı Sil</em> uygulamanın içinden de çalışır.
+                </p>
+                <p className="mt-2">
+                  <strong>Saklama süreleri.</strong> Açık/özel odalar en çok 15 dakika, aktif maç verisi en çok 30 dakika, tek kullanımlık e-posta doğrulama kodları en çok 10 dakika, hız sınırı sayaçları en çok 60 dakika, şikâyet ve engelleme kayıtları en fazla 30 gün, oturum anahtarı/çerezi en çok 365 gün saklanır. Profil ve istatistik kayıtları hesabını silene kadar tutulur.
+                </p>
+                <p className="mt-2">
+                  <strong>Alt işleyenler ve yurt dışı aktarım (KVKK Madde 9 / GDPR).</strong> Çevrimiçi hizmet altyapısı için Vercel Inc. (barındırma/API), Neon Inc. (PostgreSQL), Upstash Inc. (Redis) ve yalnızca e-posta doğrulaması açıldığında ileti gönderen e-posta sağlayıcısı (Resend/Brevo) kullanılır. Veriler AB/ABD sunucularında standart sözleşme güvenceleriyle işlenebilir; çevrimiçi oynayarak veya hesap oluşturarak bu aktarımı kabul etmiş olursun.
+                </p>
+                <p className="mt-2">
+                  <strong>Hukuki dayanak ve hakların (KVKK m.11 / GDPR / CCPA).</strong> Oyun ve isteğe bağlı hesap için dayanak sözleşmenin ifası, güvenlik ve kötüye kullanım önleme için meşru menfaattir. Verilerine erişme, düzeltme, silme, itiraz etme ve yetkili veri koruma kurumuna başvurma hakkın vardır. Kişisel verin satılmaz ya da hedefli reklam için paylaşılmaz (CCPA/CPRA).
+                </p>
+                <p className="mt-2">
+                  <strong>Çocukların gizliliği (13+).</strong> Çevrimiçi modlar ve hesap özellikleri 13 yaşın (veya ülkenizdeki dijital rıza yaşının) altındaki çocuklara yönelik değildir. Böyle bir kayıt bildirilirse destek e-postasından derhal silinir.
                 </p>
               </section>
             )}
@@ -191,6 +208,11 @@ export default function PrivacyPage() {
               <p>
                 Crosscut contains NO third-party advertising networks and NO behavioral tracking or analytics SDKs (such as Firebase Analytics or Facebook Pixel). Your gameplay data is never sold or shared with data brokers.
               </p>
+              {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
+                <p className="mt-2 text-xs text-[#8A8F9A]">
+                  <strong>Website aggregate page counts:</strong> On the web version only (not bundled in the mobile apps), cookieless Vercel Web Analytics records aggregate page views and country/device counts without placing cookies or tracking users across sites.
+                </p>
+              )}
             </section>
 
             <section>
@@ -231,7 +253,19 @@ export default function PrivacyPage() {
                   <Link href="/terms" className="text-[#D9A441] hover:underline">Terms of Use</Link>
                 </p>
                 <p className="mt-2">
-                  <strong>You are in control.</strong> <em>End session</em> invalidates the cookie; <em>Delete account</em> permanently deletes your nickname, linked email, sign-in links, avatar and profile choices, match and win counters and your session. Only a random ID that cannot be linked back to you, its creation time and technical match records kept for fair-play and abuse checks remain; they contain neither your identity nor your email. If you do not play online and do not create an identity, none of this is sent. Versions 1.0.x of the iOS app are offline and contain none of it; online play from 1.1 uses the same records, and <em>Cinephile Card &gt; Delete account</em> also works inside the app.
+                  <strong>You are in control.</strong> <em>End session</em> invalidates your session token; <em>Delete account</em> permanently deletes your nickname, linked email, sign-in links, prior handle history, avatar and profile choices, match and win counters and your session. Only a random ID that cannot be linked back to you, its creation time and technical match records kept for fair-play and abuse checks remain; they contain neither your identity nor your email. If you do not play online and do not create an identity, none of this is sent. Versions 1.0.x of the iOS app are offline and contain none of it; online play from 1.1 uses the same records, and <em>Cinephile Card &gt; Delete account</em> also works inside the app.
+                </p>
+                <p className="mt-2">
+                  <strong>Retention periods.</strong> Open and private rooms expire after at most 15 minutes, match records after 30 minutes, email OTP verification codes after 10 minutes, rate-limit counters after 60 minutes, opponent reports and blocks after at most 30 days, and session tokens/cookies after at most 365 days. Account profiles are kept until you delete them.
+                </p>
+                <p className="mt-2">
+                  <strong>Subprocessors &amp; cross-border transfers (GDPR / Turkish KVKK Art. 9).</strong> Online infrastructure uses Vercel Inc. (hosting/API), Neon Inc. (PostgreSQL), Upstash Inc. (Redis), and transactional email delivery (Resend/Brevo) when email sign-in is active. Data may be processed in EU/US data centers under standard contractual safeguards.
+                </p>
+                <p className="mt-2">
+                  <strong>Legal basis &amp; your rights (GDPR / KVKK / CCPA).</strong> Gameplay and optional accounts are processed for contract performance; rate limiting and abuse prevention rely on legitimate interest. You have the right to access, correct, delete, object to processing, and lodge a complaint with a supervisory authority. We do not sell or share personal information for cross-context behavioral advertising (CCPA/CPRA).
+                </p>
+                <p className="mt-2">
+                  <strong>Children&apos;s privacy (13+).</strong> Online play and optional accounts are not directed to children under 13 (or the minimum digital consent age in your country, up to 16 in the EEA). Contact support to request immediate removal.
                 </p>
               </section>
             )}

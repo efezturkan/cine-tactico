@@ -45,8 +45,8 @@ function DeleteAccountPage() {
 
           <LegalSection id="data" heading={tr ? "Neler silinir, neler kalır" : "What is deleted and what is kept"}>
             <ul className="list-disc pl-5 space-y-1">
-              <li>{tr ? "Silinir: takma ad, bağlı e-posta ve giriş bağlantıları, avatar/profil tercihleri, maç ve galibiyet sayaçları, oturum." : "Deleted: nickname, linked email and sign-in links, avatar/profile choices, match and win counters, session."}</li>
-              <li>{tr ? "Kalır: sana bağlanamayan rastgele kimlik numarası ve oluşturulma zamanı, adil oyun denetimi için tutulan teknik maç kayıtları; başka bir oyuncunun yaptığı şikâyet kayıtları ve kısa ömürlü kötüye kullanım kayıtları en fazla 30 gün." : "Kept: a random ID that cannot be linked back to you with its creation time, and technical match records for fair-play checks; reports made by other players and short-lived abuse records for up to 30 days."}</li>
+              <li>{tr ? "Silinir: takma ad, eski kullanıcı adı değişiklik kayıtları, bağlı e-posta ve giriş bağlantıları, avatar/profil tercihleri, maç ve galibiyet sayaçları, oturum." : "Deleted: nickname, prior handle history, linked email and sign-in links, avatar/profile choices, match and win counters, session."}</li>
+              <li>{tr ? "Kalır: sana bağlanamayan rastgele kimlik numarası ve oluşturulma zamanı, kimlik/e-posta içermeyen adil oyun teknik maç kayıtları; başka bir oyuncunun yaptığı şikâyet ve engelleme kayıtları en fazla 30 gün." : "Kept: a random ID that cannot be linked back to you with its creation time, and technical fair-play match records containing no identity or email; reports and block records made by players for up to 30 days."}</li>
               <li>{tr ? "Bu cihazdaki yerel veriler: uygulama içinden Hesabı Sil bunları da siler. E-posta isteğiyle silmede cihazdaki veri kalır; Sinefil Kartı > Yerel Sıfırla ile ya da uygulamayı kaldırarak silinir." : "Data on this device: Delete account inside the app removes it too. After an email request it stays on your device; remove it with Cinephile Card > Reset Local or by uninstalling the app."}</li>
             </ul>
             <p>

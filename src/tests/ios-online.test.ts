@@ -283,6 +283,33 @@ async function main() {
   const srcAll = ["src/web/identity/server/handler.ts", "src/web/identity/client/identityClient.ts", "src/app/HomeApp.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
   assert(!/135790|246810/.test(srcAll) && !/review@crosscutgame/.test(srcAll), "kaynak kodda inceleme e-postası/kodu yok");
 
+  // ── 12. Yasal sayfalar, saklama süreleri, UGC ve yaş şartı ────────────────
+  console.log("\n12. Yasal sayfalar & saklama süreleri:");
+  const privSrc = readFileSync("src/app/privacy/page.tsx", "utf8");
+  const termsSrc = readFileSync("src/app/terms/page.tsx", "utf8");
+  const supSrc = readFileSync("src/app/support/page.tsx", "utf8");
+  const delSrc = readFileSync("src/app/delete-account/page.tsx", "utf8");
+  assert(
+    privSrc.includes("15 dakika") && privSrc.includes("30 dakika") && privSrc.includes("10 dakika") && privSrc.includes("30 gün") && privSrc.includes("365 gün"),
+    "privacy TR: tüm saklama süreleri (15 dk, 30 dk, 10 dk, 30 gün, 365 gün) açıkça yazılı"
+  );
+  assert(
+    privSrc.includes("15 minutes") && privSrc.includes("30 minutes") && privSrc.includes("10 minutes") && privSrc.includes("30 days") && privSrc.includes("365 days"),
+    "privacy EN: tüm saklama süreleri açıkça yazılı"
+  );
+  assert(
+    privSrc.includes("GDPR") && privSrc.includes("KVKK") && privSrc.includes("CCPA") && privSrc.includes("13+") && privSrc.includes("Vercel Web Analytics"),
+    "privacy: GDPR, KVKK m.9/11, CCPA, 13+ ve web-özel Vercel Web Analytics beyanı tam"
+  );
+  assert(
+    termsSrc.includes("zero tolerance") && termsSrc.includes("sıfır tolerans") && termsSrc.includes("13") && termsSrc.includes("Apple Inc."),
+    "terms: 13+ yaş sınırı, sıfır tolerans UGC ve Apple sorumluluk reddi yazılı"
+  );
+  assert(
+    supSrc.includes('process.env.NEXT_PUBLIC_HAS_ONLINE === "1"') && delSrc.includes("30 gün") && delSrc.includes("30 days"),
+    "support ve delete-account çevrimiçi/çevrimdışı dallanması ve 30 gün saklama beyanı tutarlı"
+  );
+
   console.log(`\niOS ONLINE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed) process.exit(1);
 }

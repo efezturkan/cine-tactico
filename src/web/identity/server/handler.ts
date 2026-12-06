@@ -7,7 +7,7 @@ import { AVATAR_OPTIONS } from "@/types/profile";
 import { applyCorsHeaders, isNativeCorsOrigin, resolveCorsOrigin } from "./cors";
 import { currentEdition } from "@/lib/webRoutes";
 import type { Store } from "../../online/server/store";
-import { validateHandle } from "../shared/handle";
+import { containsProfanity, validateHandle } from "../shared/handle";
 import type { ProfileVisibility } from "../shared/protocol";
 import { createOtpEmailSender, normalizeEmail, type EmailSender } from "./email";
 import { createAppleTokenVerifier, type AppleTokenVerifier } from "./appleJwt";
@@ -832,6 +832,9 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         favoriteDirector = null;
       } else if (typeof body.favoriteDirector === "string") {
         favoriteDirector = body.favoriteDirector.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 60) || null;
+        if (favoriteDirector && containsProfanity(favoriteDirector)) {
+          return json({ error: "profanity" }, 400, [], corsOrigin);
+        }
       } else {
         return json({ error: "director" }, 400, [], corsOrigin);
       }

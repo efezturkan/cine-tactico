@@ -42,7 +42,12 @@ export default function SupportPage() {
             ? "Tek oyunculu modlar, Günün Kadrajı ve bot düelloları internet olmadan çalışır. Çevrimiçi eşleşme ve odalar için bağlantı gerekir; hesap gerekmez."
             : "Hayır. Tüm modlar internetsiz çalışır; hesap ya da giriş yoktur.",
         ],
-        ["İlerlemem nerede saklanıyor?", "Yalnızca cihazında. Sinefil Kartı > Yerel Sıfırla ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin."],
+        [
+          "İlerlemem nerede saklanıyor?",
+          process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
+            ? "Tek oyunculu ve günlük ilerlemen cihazında kalır; çevrimiçi oynarsan isteğe bağlı profil/istatistiklerin sunucuda tutulur. Sinefil Kartı > Yerel Sıfırla veya Hesabı Sil ile silebilirsin."
+            : "Yalnızca cihazında. Sinefil Kartı > Yerel Sıfırla ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin.",
+        ],
         ["Bir film ya da oyuncu bilgisi yanlış.", "Aşağıdaki adrese filmin adını ve düzeltmeyi yaz, kataloğu güncelleyelim."],
         ["Dili nasıl değiştiririm?", "Gişe > Ayarlar > Dil bölümünden Türkçe veya English seçebilirsin."],
       ]
@@ -53,7 +58,12 @@ export default function SupportPage() {
             ? "Solo modes, Daily Reel, and bot duels work offline. Online matches and rooms require a connection; no account needed."
             : "No. Every mode works offline; there are no accounts or sign-in.",
         ],
-        ["Where is my progress stored?", "Only on your device. Use Cinephile Card > Reset Local, or uninstall the app to remove everything."],
+        [
+          "Where is my progress stored?",
+          process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
+            ? "Solo and daily progress stays on your device; if you play online, your optional profile and stats are stored on our server. Remove them via Cinephile Card > Reset Local or Delete account."
+            : "Only on your device. Use Cinephile Card > Reset Local, or uninstall the app to remove everything.",
+        ],
         ["A film or actor detail is wrong.", "Email the title and the correction below and we will update the catalog."],
         ["How do I change the language?", "Box Office > Settings > Language lets you pick Türkçe or English."],
       ];

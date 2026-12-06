@@ -585,6 +585,10 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
         for (const [k, n] of Array.from(nonces.entries())) {
           if (n.playerId === playerId) nonces.delete(k);
         }
+        // Eski @handle kayıtlarını (kişisel veri içerebilir) hesap silmede temizle
+        for (let i = audits.length - 1; i >= 0; i--) {
+          if (audits[i].playerId === playerId) audits.splice(i, 1);
+        }
         audits.push({
           id: auditSeq++,
           playerId,
@@ -1164,6 +1168,7 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         await q("DELETE FROM player_identities WHERE player_id = $1::uuid", [playerId]);
         await q("DELETE FROM session_creation_nonces WHERE player_id = $1::uuid", [playerId]);
         await q("DELETE FROM email_auth_challenges WHERE target_player_id = $1::uuid", [playerId]);
+        await q("DELETE FROM handle_audit_log WHERE player_id = $1::uuid", [playerId]);
         await q(
           `INSERT INTO handle_audit_log (player_id, old_handle, new_handle, old_canonical, new_canonical, reason, created_at)
            VALUES ($1::uuid, NULL, $2, NULL, $2, 'account_deleted', $3::timestamptz)`,
