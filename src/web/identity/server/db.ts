@@ -569,6 +569,14 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
         p.avatarId = "avatar_director";
         p.profileVisibility = "private";
         p.accountTier = "guest";
+        // Kullanıcıya ait sayaçlar da silinir: geriye yalnızca rastgele kimlik ve zaman damgaları kalır.
+        p.careerMatches = 0;
+        p.careerWins = 0;
+        p.legacyMatchesClaimed = 0;
+        p.legacyWinsClaimed = 0;
+        p.legacyImportedAt = null;
+        p.dailyStreak = 0;
+        p.lastStreakDateUtc = null;
         p.updatedAt = now;
 
         for (let i = identities.length - 1; i >= 0; i--) {
@@ -1142,6 +1150,13 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
                avatar_id = 'avatar_director',
                profile_visibility = 'private',
                account_tier = 'guest',
+               career_matches = 0,
+               career_wins = 0,
+               legacy_matches_claimed = 0,
+               legacy_wins_claimed = 0,
+               legacy_imported_at = NULL,
+               daily_streak = 0,
+               last_streak_date_utc = NULL,
                updated_at = $1::timestamptz
            WHERE id = $3::uuid`,
           [nowIso, anon, playerId]

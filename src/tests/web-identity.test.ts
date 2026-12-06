@@ -585,6 +585,11 @@ async function main() {
       "delete hesabı anonimleştirir, kimlikleri siler ve PII'siz audit kaydı düşer"
     );
 
+    assert(
+      rec !== null && rec.player.careerMatches === 0 && rec.player.careerWins === 0 && rec.player.dailyStreak === 0,
+      "delete kullanıcıya ait sayaçları da sıfırlar"
+    );
+
     // Regresyon: aynı dakikada oluşan iki hesap da silinebilir (UUID v7 ön eki zaman damgası; anonim ad rastgele kuyruktan türer)
     {
       const dbR = memoryIdentityDb();
