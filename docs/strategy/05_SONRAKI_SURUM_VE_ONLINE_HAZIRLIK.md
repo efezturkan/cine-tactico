@@ -538,3 +538,73 @@ Eklenenler (web hızlı hat için küçük P0): maç sonu yoklamaya 25 sn tavan;
 
 ### 11.7 Güncel karar listesi (§6'nın yerine geçer, kısa)
 Eski "Upstash PAYG + $10 + kart" ve "Cloudflare yeni ücretli alt işleyici" soruları **geçersiz**: ücretsiz katmanda, kartsız. Kalanlar: (a) Cloudflare ücretsiz hesap açılsın mı (kart gerekmez); (b) rütbe isimleri, 6. kademe `Kanon` mu; (c) mağaza başlığı `Crosscut: Movie Grid Duel`; (d) avatar: mevcut 12 mühürden 3 örnek; (e) web hızlı hat başlasın mı; (f) giriş: Misafir + Apple, e-posta OTP sonra; (g) **Efe doğrulaması:** Türkiye için Play Store ve PWA'yı 1.1.0'a dahil edelim mi?
+
+---
+
+## 12. Özel alan adı kararı ve yasal / mağaza zorunlulukları (6 Aralık 2026)
+
+### 12.1 Karar: özel alan adı alınsın (Efe'nin sezgisi doğru)
+Gerekçeler, kanıt etiketiyle:
+1. **Universal Links / Android App Links alan adına bağlanır.** iOS'ta `applinks:alan` girdisi uygulama paketine gömülür; alan adı sonradan değişirse yüklü sürümler eski bağlantıyı kaybeder (yeni sürüm gerekir) `[C]` bilinen davranış, bu turda Apple sayfasını yeniden okumadım. İlk yayından önce kalıcı alan adı seçmek en ucuz yol.
+2. **Mağaza kayıtları kalıcı URL ister.** Google Play'de hesap oluşturan her uygulama, hesap ve veri silme talebi için **çalışan bir web bağlantısı** vermek zorunda; bağlantı uygulamanın ya da geliştiricinin mağazadaki adını anmalı ve silme yolu sayfada belirgin olmalı `[B]` Google Play Yardım. Apple için gizlilik politikası ve destek URL'si de aynı şekilde kalıcı olmalı `[C]`.
+3. **Barındırıcıdan bağımsızlık.** Vercel Hobby yalnız ticari olmayan kullanım içindir `[B]`; ileride Cloudflare Pages ya da Pro'ya geçmek gerekirse alan adı sabit kalır, mağaza kayıtları ve bağlantılar bozulmaz.
+4. **Kişisel e-posta sızıntısı.** Gizlilik sayfası bugün iletişim olarak kişisel Gmail adresini gösteriyor (`src/app/privacy/page.tsx:236`) `[A]`. Alan adı adresi (`destek@`, `gizlilik@`) hem profesyonel hem koruyucu.
+5. **OAuth ve Sign in with Apple web** yönlendirme adresleri sabit alan adı ister `[C]`.
+
+### 12.2 Hangi alan adı
+- **Öneri: `crosscutgame.com`.** Canlı site zaten `crosscutgame.vercel.app`, paket kimliği `com.crosscutgame.app` `[A]`: marka sürekliliği, kullanıcıya tanıdık.
+- Boşta mı: 1.1.1.1 DNS sorgusunda `crosscutgame.com`, `crosscutgame.app/.film`, `crosscut.film`, `crosscut.game`, `crosscut.fun` **NXDOMAIN** döndü `[A]` (delegasyon yok = büyük olasılıkla boş, ama **kayıtlı ama NS'siz** olabilir `[C]`). Kesin cevap kayıt şirketinin arama kutusunda; RDAP sorgum hız sınırına takıldı. `crosscut.com` ve `crosscut.app` **dolu** (NS kaydı var) `[A]`, `playcrosscut.com` dolu.
+- **Fiyat:** Cloudflare Registrar, kâr payı eklemeden: `.com` 11,17 $/yıl (kayıt = yenileme; 1 Kasım 2026'da Verisign artışıyla 10,46 $'dan çıktı) `[B]`. Porkbun 11,81 $ `[B]`. `.film`/`.game` fiyatını doğrulamadım `[D]`; `.com` tek güvenli ve en ucuz yol.
+- **Neden Cloudflare Registrar:** DNS, e-posta yönlendirme ve ileride Workers aynı panelde; DNS ücretsiz. Kayıt kişisel adına, 2 adımlı doğrulama açık, otomatik yenileme açık, kurtarma e-postası ayrı.
+
+### 12.3 Alt alan adı yapısı
+| Ad | İş | Not |
+|---|---|---|
+| `crosscutgame.com` | Site, `/privacy`, `/terms`, `/support`, `/delete-account`, `.well-known/*` | Universal Links burada (`applinks:crosscutgame.com`) |
+| `www.` | apex'e yönlendirme | |
+| `api.crosscutgame.com` | Cloudflare Worker: çevrimiçi API + WebSocket | Aynı site (same-site) olduğu için web çerezi çalışır; iOS Bearer kullanır; CORS izin listesi yalnız apex ve `capacitor://localhost` |
+| `destek@`, `gizlilik@` | Cloudflare E-posta Yönlendirme → Gmail | Ücretsiz özellik `[C]` (doğrulanacak) |
+Davet bağlantıları `https://crosscutgame.com/room/KOD`; `capacitor://localhost` hiçbir yerde paylaşılmaz.
+
+### 12.4 Alan adı gelince yapılacak teknik işler (onay sonrası, bugün kod değişmedi)
+- Sabit tek kaynak: site ve API kökü (`src/config/brand.ts`, `identityClient.ts` içinde `crosscutgame.vercel.app` sabit kodlanmış `[A]`; testler de ona bakıyor).
+- `public/.well-known/apple-app-site-association` (uzantısız, `application/json`, yönlendirme yok) ve `assetlinks.json`. **Efe'den gereken girdiler:** Apple Team ID (Developer → Membership); Android imza SHA-256 (Play App Signing sonrası). Paket kimliği `com.crosscutgame.app` `[A]`.
+- `vercel.json`: yapay zekâ botu yönlendirme kuralı yalnız `/api`, `robots.txt`, `ai.txt`, `.well-known/tdmrep.json` hariç tutuyor `[A]` (115. satır); kural listelenmiş bot kullanıcı-aracılarına işler, Apple'ın doğrulayıcısı listede görünmüyor ama **`.well-known` tümünü hariç tut** (ucuz sigorta).
+- iOS: `App.entitlements` `applinks:crosscutgame.com` (+ Sign in with Apple); şu an `ios/App/App` altında entitlements dosyası yok `[A]`.
+- CSP `connect-src` içine `https://api.crosscutgame.com` ve `wss://api.crosscutgame.com`; CORS izin listesi; OG ve `metadataBase`; OAuth yönlendirme adresleri.
+- DNS `Vercel` için Cloudflare'de "yalnız DNS" (proxy kapalı) kaydı önerilir `[C]` (Vercel proxy'yi önermiyor; teyit et).
+
+### 12.5 Yasal ve mağaza matrisi
+**Uyarı:** hukuki tavsiye değildir. Türkiye ve AB kuralları için bir avukat teyidi şart; ücretsiz seçenek: KVKK Kurumu'nun yayımladığı rehberler ve kurumun başvuru kanalı. Aşağıda `[B ikincil]` = hukuk bürosu blogu, birincil mevzuat değil.
+
+| Konu | Gereklilik | Bugün | Yapılacak |
+|---|---|---|---|
+| **Apple 5.1.1(v)** hesap silme | Hesap oluşturan uygulama uygulama içinden silme sunmalı; Sign in with Apple varsa token iptali | Silme sunucuda var; Apple token iptali yok `[A]` | İptal ucu + yerel durum temizliği |
+| **Apple 1.2** kullanıcı içeriği | Kullanıcı adı ve oda adı UGC: rapor, engel, kurallar, iletişim | Süzgeç var; rapor/engel bulunamadı `[A]` (UI'da başka adla olabilir `[D]`) | Rapor/engelle + `/terms` + `/community-rules` + yanıt süresi sözü |
+| **Apple App Privacy etiketi** | Gerçeği yansıtmalı | Manifest `NSPrivacyCollectedDataTypes` boş `[A]`; online ile yanlış olur | Online öncesi güncelle (kimlik, kullanım verisi, tanımlayıcı) |
+| **Apple gizlilik + destek URL** | Zorunlu alanlar `[C]` | `/privacy`, `/support` var `[A]` | Yeni alan adına taşı; iOS bölümü online sonrası güncellenir |
+| **Apple EU "trader" beyanı** | AB'de dağıtımda ticari/ticari değil beyanı ve iletişim bilgisi gösterimi `[C]` | Bilinmiyor `[D]` | Hesap sahibi beyan eder |
+| **Google Play** | Gizlilik politikası URL; Data safety formu; **hesap silme web bağlantısı** `[B]` | Android sürümü yok | `/delete-account` sayfası, Data safety taslağı |
+| **Google Play kişisel hesap** | Üretime çıkmadan kapalı testte en az 12 test kullanıcısı, 14 gün kesintisiz `[B ikincil]` | - | Takvime koy (14 gün). Web/PWA bu beklemeyi aşar |
+| **KVKK m.10 aydınlatma** | Veri toplayan herkes bilgilendirmeli | Gizlilik sayfası kısmen kapsıyor `[A]` | Kimlik, amaç, aktarım, haklar, başvuru yolu açıkça |
+| **KVKK m.9 yurt dışı aktarım** | 1 Haziran 2024 sonrası yeni rejim: yeterlilik kararı, **standart sözleşme** (imzadan 5 iş günü içinde Kurum'a bildirim), BŞK; aksi halde yalnız arızi istisna. Standart sözleşme bildirimi yapmayana 90.308-1.806.177 TL `[B ikincil]` | Vercel, Neon, Cloudflare ABD'de çalışıyor `[A]` | **Avukat teyidi:** hangi rota (standart sözleşme) bizim için gerekli; sağlayıcı DPA'ları |
+| **KVKK cezaları (2026)** | Aydınlatma ihlali 85.437-1.709.200 TL; veri güvenliği ihlali 256.357-17.092.242 TL `[B ikincil]` | - | Minimum veri ilkesi (kozmetik/avantaj yok, konum yok, ad yok zaten) |
+| **VERBİS** | 50 çalışan ve 100 milyon TL bilanço eşiği altı genelde muaf; muafiyet aydınlatma/güvenlik/imha yükümlülüklerini kaldırmaz `[B ikincil]` | Tek kişi | Avukat teyidi (şahıs olarak "veri sorumlusu" sayılma ihtimali `[D]`) |
+| **GDPR / UK** | AB/UK kullanıcısı varsa: bilgilendirme, işleyici sözleşmeleri, silme hakkı | Silme var | DPA'ları kaydet; yalnız zorunlu oturum çerezi (`cc_sid`) onay penceresi gerektirmez `[C]` |
+| **Çocuklar** | 4+ derece ama hesap ve kullanıcı adı var; alt yaş sınırı | Bilinmiyor `[D]` | Şartlarda yaş alt sınırı (öneri 13+, CinemaXOX da 13+), avukat teyidi |
+| **Marka** | "Crosscut" adı çakışması: aramada "Crosscut Cam" 1. sırada `[A]`, `crosscut.com/.app` başkasında `[A]` | Tescil/çakışma taraması yok `[D]` | TÜRKPATENT ve USPTO/EUIPO ücretsiz marka aramaları; mağaza adı reddi riski |
+| **İçerik hakkı** | Film/oyuncu adları olgusal veri, poster yok, kaynak izi | Kural #6 `[A]` | Yeni filmlerde kaynak kaydı |
+| **Vergi / şirket** | Gelir yoksa yok; reklam/IAP gelince Apple/Google vergi formları, Türkiye'de vergi mükellefiyeti | Gelir yok | Gelir kararı gelince danış `[D]` |
+
+### 12.6 Yazılacak sayfalar (alan adında, TR+EN, taslağı ben yazarım, avukat gözden geçirir)
+`/privacy` (online sonrası yeniden), `/terms` (kullanım şartları, yaş sınırı, kurallar), `/community-rules` (kullanıcı adı, oda adı, davranış, rapor yolu), `/support` (var), `/delete-account` (adım adım, uygulama adını anan, Play şartına uygun), `/.well-known/*`. Her sayfa mağaza kayıt alanlarına girecek kalıcı adres.
+
+### 12.7 Efe'nin yapacağı kısa sıra
+1. Cloudflare hesabı (ücretsiz, kartsız) aç; Registrar'da `crosscutgame.com` ara, boşsa al (~11,17 $/yıl), 2FA ve otomatik yenilemeyi aç. Boş değilse bana yaz, alternatif çıkarırım.
+2. Aynı panelde E-posta Yönlendirme: `destek@` ve `gizlilik@` → Gmail.
+3. Bana bildir ve iki girdi ver: **Apple Team ID**; hesap türü (bireysel mi şirket mi, EU trader beyanı için).
+4. Vercel'de alan adını bağlamayı ben adım adım yazarım (ya da sen Vercel panelinde `crosscutgame.com` ekle); DNS kayıtlarını panel gösterir.
+5. Ben bundan sonra: sayfa taslakları, `.well-known` dosyaları, sabit tek kaynak, `vercel.json` istisnası, entitlements ve CORS planını hazırlarım (uygulama kodu için onayını alırım).
+
+### 12.8 Karar listesine ekleme (§11.7)
+(h) `crosscutgame.com` onayı ve alım (Efe); (i) hesap türü (bireysel/şirket) ve EU trader beyanı; (j) avukat teyidi için kaynak: KVKK Kurumu rehberleri ücretsiz başlangıç, ücretli danışman bütçeniz yoksa en azından metinleri bu belgeyle uyumlu yazıp ilk 100 kullanıcıdan önce bir kez gözden geçirtmek.
