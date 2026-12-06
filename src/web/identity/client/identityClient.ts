@@ -201,7 +201,12 @@ export async function signInWithAppleNative(localMatches: number): Promise<Claim
   const res = await apiFetch("?op=apple-auth", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ identityToken: apple.identityToken, nonce: rawNonce, localMatches }),
+    body: JSON.stringify({
+      identityToken: apple.identityToken,
+      ...(apple.authorizationCode ? { authorizationCode: apple.authorizationCode } : {}),
+      nonce: rawNonce,
+      localMatches,
+    }),
   });
   if (!res.ok) await parseErr(res);
   const data = (await res.json()) as ClaimAuthResponse;

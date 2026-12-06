@@ -213,10 +213,16 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControll
             call.reject("Missing Apple identity token")
             return
         }
-        call.resolve([
+        var payload: [String: Any] = [
             "identityToken": identityToken,
             "user": cred.user,
-        ])
+        ]
+        if let codeData = cred.authorizationCode,
+           let authCode = String(data: codeData, encoding: .utf8),
+           !authCode.isEmpty {
+            payload["authorizationCode"] = authCode
+        }
+        call.resolve(payload)
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {

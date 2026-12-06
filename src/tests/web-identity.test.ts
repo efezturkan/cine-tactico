@@ -1325,7 +1325,7 @@ async function main() {
     }
     assert(appleRate > 0, "apple-auth tek IP'den 40 denemede hız sınırına çarpar");
 
-    // 14e-2. Web origin'i x-client-platform: native taklidiyle sessionToken sızdıramaz
+    // 14e-2. Web origin'i veya origin'siz istek x-client-platform: native taklidiyle sessionToken sızdıramaz
     const spoofReq = new Request("https://crosscutgame.vercel.app/api/identity?op=session", {
       method: "POST",
       headers: {
@@ -1338,9 +1338,25 @@ async function main() {
     });
     const spoofRes = await handleIdentity(spoofReq, { db, store, secret: SECRET, now: t0 + 403_000, env: { VERCEL_ENV: "production" } });
     const spoofBody = (await spoofRes.json()) as { authenticated?: boolean; sessionToken?: string };
+    const noOriginSpoofReq = new Request("https://crosscutgame.vercel.app/api/identity?op=session", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-client-platform": "native",
+        "x-forwarded-for": "10.14.6.7",
+      },
+      body: JSON.stringify({ client_nonce: "nonce_web_spoof_000003" }),
+    });
+    const noOriginSpoofRes = await handleIdentity(noOriginSpoofReq, { db, store, secret: SECRET, now: t0 + 404_000, env: { VERCEL_ENV: "production" } });
+    const noOriginSpoofBody = (await noOriginSpoofRes.json()) as { authenticated?: boolean; sessionToken?: string };
     assert(
-      spoofRes.status === 200 && spoofBody.authenticated === true && spoofBody.sessionToken === undefined,
-      "Web origin x-client-platform: native başlığı gönderse bile JSON gövdesinde sessionToken alamaz"
+      spoofRes.status === 200 &&
+        spoofBody.authenticated === true &&
+        spoofBody.sessionToken === undefined &&
+        noOriginSpoofRes.status === 200 &&
+        noOriginSpoofBody.authenticated === true &&
+        noOriginSpoofBody.sessionToken === undefined,
+      "Web veya origin'siz istek x-client-platform: native başlığı gönderse bile sessionToken alamaz"
     );
 
     // 14f. CORS: üretimde yalnızca Capacitor/uygulama origin'i; localhost ve 127.0.0.1 yalnızca geliştirmede
@@ -1394,6 +1410,119 @@ async function main() {
     } finally {
       globalThis.fetch = realFetch;
     }
+  }
+
+  {
+    console.log("\n16. Apple token şifreleme, ES256 client_secret & hesap silmede revoke:");
+    const {
+      encryptAppleToken,
+      decryptAppleToken,
+      isAppleRevokeConfigured,
+      signAppleClientSecret,
+      defaultRevokeAppleRefreshToken,
+    } = await import("../web/identity/server/appleRevoke");
+    const encTok = await encryptAppleToken("rt_apple_secret_value_1", SECRET);
+    const decTok = await decryptAppleToken(encTok, SECRET);
+    const wrongDec = await decryptAppleToken(encTok, "wrong-secret-01234567890123456789");
+    assert(
+      encTok.startsWith("v1.") && !encTok.includes("rt_apple_secret_value_1") && decTok === "rt_apple_secret_value_1" && wrongDec === null,
+      "Apple refresh_token AES-256-GCM ile şifrelenir ve yalnızca doğru sırla çözülür"
+    );
+
+    const noCfg = await defaultRevokeAppleRefreshToken({ refreshToken: "rt", env: {} });
+    assert(!isAppleRevokeConfigured({}) && !noCfg.ok && noCfg.reason === "not_configured", "Apple revoke yapılandırması yoksa sahte başarı üretmez");
+
+    // Geçici ECDSA P-256 PKCS#8 anahtarı üretip ES256 JWT + retry test et
+    const ecKp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const pkcs8 = Buffer.from(await crypto.subtle.exportKey("pkcs8", ecKp.privateKey)).toString("base64");
+    const ecPem = `-----BEGIN PRIVATE KEY-----\n${pkcs8}\n-----END PRIVATE KEY-----`;
+    const ecEnv = { APPLE_TEAM_ID: "2T8SDVZF4G", APPLE_KEY_ID: "KEY1234567", APPLE_CLIENT_ID: "com.crosscutgame.app", APPLE_PRIVATE_KEY: ecPem };
+    const clientJwt = await signAppleClientSecret(ecEnv, 1_765_500_000_000);
+    assert(typeof clientJwt === "string" && clientJwt.split(".").length === 3, "ES256 PKCS#8 anahtarla geçerli 3 parçalı Apple client_secret üretir");
+
+    let revAttempts = 0;
+    const retryRev = await defaultRevokeAppleRefreshToken(
+      { refreshToken: "rt_retry", env: ecEnv, nowMs: 1_765_500_000_000 },
+      (async () => {
+        revAttempts++;
+        return revAttempts === 1 ? new Response("err", { status: 503 }) : new Response("", { status: 200 });
+      }) as typeof fetch
+    );
+    assert(retryRev.ok === true && revAttempts === 2, "Apple auth/revoke 5xx sonrasında 1 kez retry yapıp başarılı olur");
+
+    // Uçtan uca handler: authorizationCode -> AES-256-GCM DB kayıt -> op=delete anında decrypted refreshToken revoke
+    const aDb = memoryIdentityDb();
+    const aStore = memoryStore();
+    const aNow = 1_765_500_100_000;
+    let exchangedCode = "";
+    let revokedPlain = "";
+    const appleLogin = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=apple-auth", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "capacitor://localhost", "x-forwarded-for": "10.16.0.1" },
+        body: JSON.stringify({
+          identityToken: "mock.apple.jwt",
+          authorizationCode: "apple_auth_code_999",
+          nonce: "apple_revoke_test_nonce_000001",
+          localMatches: 0,
+        }),
+      }),
+      {
+        db: aDb,
+        store: aStore,
+        secret: SECRET,
+        now: aNow,
+        verifyAppleToken: async () => ({ ok: true, sub: "009.apple.sub" }),
+        exchangeAppleAuthCode: async ({ code }) => {
+          exchangedCode = code;
+          return { ok: true, refreshToken: "apple_rt_live_009" };
+        },
+      }
+    );
+    const appleJson = (await appleLogin.json()) as { status?: string; sessionToken?: string };
+    const savedTokens = aDb._debug.identities.filter((i) => i.provider === "apple").map((i) => i.encryptedRefreshToken);
+    assert(
+      appleLogin.status === 200 &&
+        appleJson.status === "linked" &&
+        exchangedCode === "apple_auth_code_999" &&
+        savedTokens.length === 1 &&
+        typeof savedTokens[0] === "string" &&
+        savedTokens[0].startsWith("v1.") &&
+        !savedTokens[0].includes("apple_rt_live_009"),
+      "op=apple-auth authorizationCode ile refresh_token alıp AES-256-GCM şifreli kaydeder"
+    );
+
+    const delWithRevoke = await handleIdentity(
+      new Request("https://crosscutgame.vercel.app/api/identity?op=delete", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "capacitor://localhost",
+          authorization: `Bearer ${appleJson.sessionToken}`,
+          "x-forwarded-for": "10.16.0.2",
+        },
+        body: "{}",
+      }),
+      {
+        db: aDb,
+        store: aStore,
+        secret: SECRET,
+        now: aNow + 1000,
+        revokeAppleRefreshToken: async ({ refreshToken }) => {
+          revokedPlain = refreshToken;
+          return { ok: true };
+        },
+      }
+    );
+    const delJson = (await delWithRevoke.json()) as { ok?: boolean; appleRevoked?: boolean };
+    assert(
+      delWithRevoke.status === 200 &&
+        delJson.ok === true &&
+        delJson.appleRevoked === true &&
+        revokedPlain === "apple_rt_live_009" &&
+        aDb._debug.identities.length === 0,
+      "op=delete şifreli refresh_token'ı çözüp Apple revoke çağırır ve kimliği siler"
+    );
   }
 
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);

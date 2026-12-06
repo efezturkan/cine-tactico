@@ -1,5 +1,6 @@
 import { handle } from "../web/online/server/handler";
 import { memoryStore } from "../web/online/server/store";
+import { memoryIdentityDb } from "../web/identity/server/db";
 import { findMatchingMovies, getSharedActors } from "../core";
 import { SHOT_CLOCK_MS, cleanRoomTitle } from "../web/online/shared/protocol";
 import type { PublicMatch } from "../web/online/shared/protocol";
@@ -703,6 +704,46 @@ async function main() {
     assert(!(await bl(pB)).some((r) => r.code === roomA.code), "engelleyenin açık odası engellenenin listesinde görünmez");
     const joinOk = await bc("room-join", { pid: pC, name: "Blok C", code: roomA.code });
     assert(((await joinOk.json()) as any).status === "matched", "engellenmemiş oyuncu aynı odaya normal katılır");
+  }
+
+  // ── Kalıcı moderasyon raporu (DB) + dağıtık Redis rate-limit ──
+  {
+    const ms = memoryStore();
+    const mdb = memoryIdentityDb();
+    const mNow = 23_000_000;
+    const p1 = "e1".repeat(16), p2 = "e2".repeat(16);
+    const callDb = (op: string, payload: Record<string, unknown>, ipAddr: string) =>
+      handle(
+        new Request(`http://x/api/online?op=${op}`, {
+          method: "POST",
+          headers: { "x-forwarded-for": ipAddr },
+          body: JSON.stringify(payload),
+        }),
+        ms,
+        mNow,
+        {},
+        { identityDb: mdb, allowLegacyPid: true }
+      );
+    await callDb("join", { pid: p1, name: "Mod X", mode: "CLASSIC" }, "10.60.0.1");
+    const j2 = (await (await callDb("join", { pid: p2, name: "Mod O", mode: "CLASSIC" }, "10.60.0.2")).json()) as any;
+    const rep1 = await callDb("report", { pid: p1, id: j2.matchId, reason: "abuse" }, "10.60.0.3");
+    const rep2 = await callDb("report", { pid: p1, id: j2.matchId, reason: "abuse" }, "10.60.0.4");
+    assert(
+      rep1.status === 200 &&
+        rep2.status === 200 &&
+        mdb._debug.reports.length === 1 &&
+        mdb._debug.reports[0].matchId === j2.matchId &&
+        mdb._debug.reports[0].reason === "abuse",
+      "şikâyetler Redis kuyruğunun yanı sıra kalıcı moderasyon tablosuna idempotent yazılır"
+    );
+
+    // Çoklu IP'den aynı kullanıcıya karşı merkezi Redis join hız sınırı çalışır
+    let distLimited = 0;
+    for (let i = 0; i < 15; i++) {
+      const r = await callDb("join", { pid: "e3".repeat(16), name: "Spammer", mode: "CLASSIC" }, `10.61.0.${i + 1}`);
+      if (r.status === 429) distLimited++;
+    }
+    assert(distLimited > 0, "farklı IP'lerden gelen aynı oyuncu istekleri merkezi Redis sınırı ile 429 alır");
   }
 
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);

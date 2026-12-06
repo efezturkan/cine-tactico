@@ -8,7 +8,7 @@ export interface CrosscutNativeBridge {
   keychainGet?: (opts: { key: string }) => Promise<{ value: string | null }>;
   keychainDelete?: (opts: { key: string }) => Promise<{ ok: boolean }>;
   addListener?: (event: "universalLink", cb: (e: { url: string }) => void) => Promise<{ remove: () => Promise<void> }>;
-  signInWithApple?: (opts?: { nonce?: string }) => Promise<{ identityToken: string; user: string }>;
+  signInWithApple?: (opts?: { nonce?: string }) => Promise<{ identityToken: string; authorizationCode?: string; user: string }>;
 }
 
 const nativePlugin = registerPlugin<CrosscutNativeBridge>("CrosscutNative");

@@ -18,7 +18,7 @@ import {
   OnlineMode, QuickQueueMode, RoomMode, RoomPhase, SeriesScore, Lane, ClockSeconds, RoomSettings, PublicMatch, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
-import { buildClearCookie, parseBearerHeader, parseCookieHeader, verifySessionToken } from "../../identity/server/session";
+import { buildClearCookie, parseBearerHeader, parseCookieHeader, uuidV7, verifySessionToken } from "../../identity/server/session";
 import { applyCorsHeaders, resolveCorsOrigin } from "../../identity/server/cors";
 
 const SEC_HEADERS = {
@@ -86,7 +86,7 @@ async function withLock<T>(store: Store, key: string, fn: () => Promise<T>): Pro
   throw new Error("busy");
 }
 
-// ── Hız sınırı: bellekte (Redis komutu harcamaz). Sunucusuz örnekler ayrı sayar; kaba koruma yeter. ──
+// ── Hız sınırı: okuma/ping yolunda bellek-içi kaba koruma, kritik yazma yollarında merkezi atomik Redis sınırı ──
 const hits = new Map<string, { n: number; reset: number }>();
 function allow(key: string, max: number, windowMs: number, now: number): boolean {
   if (hits.size > 5000) Array.from(hits.entries()).forEach(([k, v]) => { if (v.reset < now) hits.delete(k); });
@@ -94,6 +94,14 @@ function allow(key: string, max: number, windowMs: number, now: number): boolean
   if (!e || e.reset < now) { hits.set(key, { n: 1, reset: now + windowMs }); return true; }
   e.n++;
   return e.n <= max;
+}
+async function enforceOnlineRate(store: Store, key: string, max: number, ttlS: number): Promise<"ok" | "rate" | "redis-down"> {
+  try {
+    const count = await store.incr(key, ttlS);
+    return count <= max ? "ok" : "rate";
+  } catch {
+    return "redis-down";
+  }
 }
 
 interface Ticket { h: string; name: string; ts: number; playerId?: string }
@@ -443,7 +451,12 @@ async function handleCore(
     if (op === "join") {
       const mode = body.mode;
       if (!validQuickMode(mode)) return json({ error: "mode" }, 400);
-      if (!allow(`join:${ip}`, 12, 60_000, now)) return json({ error: "rate" }, 429);
+      const rlP = await enforceOnlineRate(store, `rl:on:join:p:${h}`, 12, 60);
+      if (rlP === "redis-down") return json({ error: "busy" }, 503);
+      if (rlP === "rate") return json({ error: "rate" }, 429);
+      const rlIp = await enforceOnlineRate(store, `rl:on:join:ip:${ip}`, 60, 60);
+      if (rlIp === "redis-down") return json({ error: "busy" }, 503);
+      if (rlIp === "rate") return json({ error: "rate" }, 429);
       const me: Ticket = { h, name: resolvedName(), ts: now, playerId };
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       await store.del(`ticket:${h}`);
@@ -588,7 +601,12 @@ async function handleCore(
     };
 
     if (op === "room-create") {
-      if (!allow(`room:${ip}`, 8, 60_000, now)) return json({ error: "rate" }, 429);
+      const rlP = await enforceOnlineRate(store, `rl:on:rc:p:${h}`, 8, 60);
+      if (rlP === "redis-down") return json({ error: "busy" }, 503);
+      if (rlP === "rate") return json({ error: "rate" }, 429);
+      const rlIp = await enforceOnlineRate(store, `rl:on:rc:ip:${ip}`, 40, 60);
+      if (rlIp === "redis-down") return json({ error: "busy" }, 503);
+      if (rlIp === "rate") return json({ error: "rate" }, 429);
       if ((await store.incr("cap:rooms", ROOM_TTL_S)) > limits.roomsPer15Min) return json({ error: "lobby-full" }, 503);
       const cfg = cleanSettings(body);
       const isPublic = body.public === true;
@@ -690,6 +708,12 @@ async function handleCore(
     if (op === "room-join") {
       const code = normCode(body.code);
       if (code.length !== ROOM_CODE_LEN) return json({ error: "code" }, 400);
+      const rlP = await enforceOnlineRate(store, `rl:on:rj:p:${h}`, 20, 60);
+      if (rlP === "redis-down") return json({ error: "busy" }, 503);
+      if (rlP === "rate") return json({ error: "rate" }, 429);
+      const rlIp = await enforceOnlineRate(store, `rl:on:rj:ip:${ip}`, 60, 60);
+      if (rlIp === "redis-down") return json({ error: "busy" }, 503);
+      if (rlIp === "rate") return json({ error: "rate" }, 429);
       const guest: Ticket = { h, name: resolvedName(), ts: now, playerId };
       const out = await withLock(store, `lock:room:${code}`, async () => {
         const raw = await store.get(`room:${code}`);
@@ -1085,7 +1109,12 @@ async function handleCore(
 
     if (op === "report") {
       // Apple 1.2 / Google UGC: oyuncu şikâyet edip rakibi engelleyebilir. Yalnızca kendi maçındaki rakip.
-      if (!allow(`rpt:${ip}`, 6, 60_000, now)) return json({ error: "rate" }, 429);
+      const rlP = await enforceOnlineRate(store, `rl:on:rpt:p:${h}`, 6, 60);
+      if (rlP === "redis-down") return json({ error: "busy" }, 503);
+      if (rlP === "rate") return json({ error: "rate" }, 429);
+      const rlIp = await enforceOnlineRate(store, `rl:on:rpt:ip:${ip}`, 30, 60);
+      if (rlIp === "redis-down") return json({ error: "busy" }, 503);
+      if (rlIp === "rate") return json({ error: "rate" }, 429);
       const id = body.id;
       const reason = body.reason;
       if (typeof id !== "string" || !/^[a-f0-9]{16}$/.test(id)) return json({ error: "id" }, 400);
@@ -1101,6 +1130,21 @@ async function handleCore(
       const fresh = await store.setNx(`rptd:${id}:${side}`, "1", REPORT_TTL_S * 1000);
       await store.set(`blk:${h}:${m.auth[opp]}`, "1", REPORT_TTL_S);
       if (fresh) {
+        if (deps?.identityDb) {
+          await deps.identityDb
+            .recordModerationReport({
+              id: uuidV7(now),
+              matchId: id,
+              mode: m.mode,
+              reporterHash: h,
+              reportedHash: m.auth[opp],
+              reportedName: m.names[opp],
+              reason,
+              now,
+              expiresAt: now + REPORT_TTL_S * 1000,
+            })
+            .catch(() => {});
+        }
         await store.rpush(
           "reports",
           JSON.stringify({ t: now, matchId: id, mode: m.mode, reportedName: m.names[opp], reportedHash: m.auth[opp], reason }),
@@ -1114,6 +1158,11 @@ async function handleCore(
     if (op === "match" || op === "move" || op === "golden" || op === "forfeit") {
       const id = (op === "move" || op === "golden" || op === "forfeit" ? body.id : url.searchParams.get("id")) as unknown;
       if (typeof id !== "string" || !/^[a-f0-9]{16}$/.test(id)) return json({ error: "id" }, 400);
+      if (op === "move" || op === "golden") {
+        const rlMv = await enforceOnlineRate(store, `rl:on:mv:p:${h}`, 30, 60);
+        if (rlMv === "redis-down") return json({ error: "busy" }, 503);
+        if (rlMv === "rate") return json({ error: "rate" }, 429);
+      }
 
       // Kilitsiz hızlı yol: yalnızca okuma. Süre dolmadıysa ve rakip görünüyorsa 2-3 komutla biter.
       if (op === "match") {

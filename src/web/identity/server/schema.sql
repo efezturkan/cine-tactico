@@ -27,13 +27,15 @@ CREATE TABLE IF NOT EXISTS players (
 );
 
 CREATE TABLE IF NOT EXISTS player_identities (
-  id                uuid PRIMARY KEY,
-  player_id         uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-  provider          text NOT NULL,
-  provider_subject  text NOT NULL,
-  created_at        timestamptz NOT NULL DEFAULT now(),
+  id                       uuid PRIMARY KEY,
+  player_id                uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  provider                 text NOT NULL,
+  provider_subject         text NOT NULL,
+  encrypted_refresh_token  text,
+  created_at               timestamptz NOT NULL DEFAULT now(),
   UNIQUE (provider, provider_subject)
 );
+ALTER TABLE player_identities ADD COLUMN IF NOT EXISTS encrypted_refresh_token text;
 CREATE INDEX IF NOT EXISTS player_identities_player_idx ON player_identities (player_id);
 
 CREATE TABLE IF NOT EXISTS handle_audit_log (
@@ -81,3 +83,19 @@ CREATE TABLE IF NOT EXISTS email_auth_challenges (
   created_at         timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS email_auth_challenges_player_idx ON email_auth_challenges (target_player_id);
+
+-- Moderasyon şikayetleri (Apple 1.2): kalıcı kayıt (Redis FIFO kuyruğunda kaybolmaz), 30 gün saklama.
+CREATE TABLE IF NOT EXISTS moderation_reports (
+  id             uuid PRIMARY KEY,
+  match_id       text NOT NULL,
+  mode           text NOT NULL,
+  reporter_hash  text NOT NULL,
+  reported_hash  text NOT NULL,
+  reported_name  text NOT NULL,
+  reason         text NOT NULL,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  expires_at     timestamptz NOT NULL,
+  UNIQUE (match_id, reporter_hash)
+);
+CREATE INDEX IF NOT EXISTS moderation_reports_created_idx ON moderation_reports (created_at DESC);
+CREATE INDEX IF NOT EXISTS moderation_reports_exp_idx ON moderation_reports (expires_at);

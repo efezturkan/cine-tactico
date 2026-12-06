@@ -55,6 +55,23 @@ export type FindOrBindResult =
   | { status: "signed_in"; player: IdentityPlayer; tokenVersion: number }
   | { status: "confirm_switch"; existingPlayer: IdentityPlayer };
 
+export interface StoredIdentityRefreshToken {
+  provider: "apple" | "google" | "email" | "guest";
+  encryptedRefreshToken: string;
+}
+
+export interface ModerationReportInput {
+  id: string;
+  matchId: string;
+  mode: string;
+  reporterHash: string;
+  reportedHash: string;
+  reportedName: string;
+  reason: string;
+  now: number;
+  expiresAt: number;
+}
+
 export interface IdentityDb {
   getPlayerById(id: string): Promise<StoredPlayerRecord | null>;
   getLinkedProviders(playerId: string): Promise<IdentityProvider[]>;
@@ -106,6 +123,13 @@ export interface IdentityDb {
   }): Promise<RecordMatchProgressResult>;
   revokeSession(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
   deleteAccount(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
+  saveIdentityRefreshToken(args: {
+    playerId: string;
+    provider: "apple";
+    encryptedRefreshToken: string;
+  }): Promise<void>;
+  getIdentityRefreshTokens(playerId: string, provider?: "apple"): Promise<StoredIdentityRefreshToken[]>;
+  recordModerationReport(args: ModerationReportInput): Promise<{ recorded: boolean }>;
   findOrBindIdentity(args: {
     provider: "email" | "apple" | "google";
     providerSubject: string;
@@ -153,9 +177,12 @@ interface MemIdentity {
   playerId: string;
   provider: "guest" | "email" | "google" | "apple";
   providerSubject: string;
+  encryptedRefreshToken?: string | null;
   verifiedAt: number | null;
   createdAt: number;
 }
+
+interface MemModerationReport extends ModerationReportInput {}
 
 interface MemNonce {
   nonceHash: string;
@@ -219,6 +246,7 @@ export interface MemoryIdentityDebug {
   nonces: Map<string, MemNonce>;
   audits: MemAudit[];
   awards: Map<string, MemAward>;
+  reports: MemModerationReport[];
 }
 
 /**
@@ -231,6 +259,7 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
   const nonces = new Map<string, MemNonce>();
   const audits: MemAudit[] = [];
   const awards = new Map<string, MemAward>();
+  const reports: MemModerationReport[] = [];
   let auditSeq = 1;
   let txChain = Promise.resolve();
 
@@ -258,7 +287,7 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
   };
 
   return {
-    _debug: { players, identities, nonces, audits, awards },
+    _debug: { players, identities, nonces, audits, awards, reports },
 
     async getPlayerById(id) {
       const p = players.get(id);
@@ -588,6 +617,41 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
           createdAt: now,
         });
         return true;
+      });
+    },
+
+    async saveIdentityRefreshToken({ playerId, provider, encryptedRefreshToken }) {
+      return withTx(() => {
+        for (const ident of identities) {
+          if (ident.playerId === playerId && ident.provider === provider) {
+            ident.encryptedRefreshToken = encryptedRefreshToken;
+          }
+        }
+      });
+    },
+
+    async getIdentityRefreshTokens(playerId, provider) {
+      return identities
+        .filter(
+          (i) =>
+            i.playerId === playerId &&
+            (!provider || i.provider === provider) &&
+            typeof i.encryptedRefreshToken === "string" &&
+            i.encryptedRefreshToken.length > 0
+        )
+        .map((i) => ({
+          provider: i.provider,
+          encryptedRefreshToken: i.encryptedRefreshToken as string,
+        }));
+    },
+
+    async recordModerationReport(args) {
+      return withTx(() => {
+        if (reports.some((r) => r.matchId === args.matchId && r.reporterHash === args.reporterHash)) {
+          return { recorded: false };
+        }
+        reports.push({ ...args });
+        return { recorded: true };
       });
     },
 
@@ -1057,20 +1121,6 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         }
         const loseRow = lockedRows.get(loserId);
 
-        if (queueType === "quick") {
-          await q(
-            "UPDATE players SET career_matches = career_matches + 1, career_wins = career_wins + 1, updated_at = $2::timestamptz WHERE id = $1::uuid",
-            [winnerId, nowIso]
-          );
-          if (loseRow && loseRow.deleted_at === null) {
-            await q(
-              "UPDATE players SET career_matches = career_matches + 1, updated_at = $2::timestamptz WHERE id = $1::uuid",
-              [loserId, nowIso]
-            );
-          }
-          return insertAward(true, "quick_match");
-        }
-
         if (validMoves < 3 || durationMs < 20_000) {
           return insertAward(false, "below_threshold");
         }
@@ -1164,6 +1214,55 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         );
         return true;
       });
+    },
+
+    async saveIdentityRefreshToken({ playerId, provider, encryptedRefreshToken }) {
+      await sql.query(
+        `UPDATE player_identities
+         SET encrypted_refresh_token = $3
+         WHERE player_id = $1::uuid AND provider = $2`,
+        [playerId, provider, encryptedRefreshToken]
+      );
+    },
+
+    async getIdentityRefreshTokens(playerId, provider) {
+      const rows = (await sql.query(
+        `SELECT provider, encrypted_refresh_token
+         FROM player_identities
+         WHERE player_id = $1::uuid
+           AND ($2::text IS NULL OR provider = $2)
+           AND encrypted_refresh_token IS NOT NULL`,
+        [playerId, provider ?? null]
+      )) as { provider?: string; encrypted_refresh_token?: string }[];
+      return rows
+        .filter((r) => typeof r.encrypted_refresh_token === "string" && r.encrypted_refresh_token.length > 0)
+        .map((r) => ({
+          provider: (r.provider as StoredIdentityRefreshToken["provider"]) || "apple",
+          encryptedRefreshToken: r.encrypted_refresh_token as string,
+        }));
+    },
+
+    async recordModerationReport(args) {
+      const nowIso = new Date(args.now).toISOString();
+      const expIso = new Date(args.expiresAt).toISOString();
+      const rows = (await sql.query(
+        `INSERT INTO moderation_reports (id, match_id, mode, reporter_hash, reported_hash, reported_name, reason, created_at, expires_at)
+         VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::timestamptz)
+         ON CONFLICT (match_id, reporter_hash) DO NOTHING
+         RETURNING id`,
+        [
+          args.id,
+          args.matchId,
+          args.mode,
+          args.reporterHash,
+          args.reportedHash,
+          args.reportedName,
+          args.reason,
+          nowIso,
+          expIso,
+        ]
+      )) as Record<string, unknown>[];
+      return { recorded: rows.length > 0 };
     },
 
     async findOrBindIdentity({

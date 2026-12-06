@@ -11,6 +11,15 @@ import { containsProfanity, validateHandle } from "../shared/handle";
 import type { ProfileVisibility } from "../shared/protocol";
 import { createOtpEmailSender, normalizeEmail, type EmailSender } from "./email";
 import { createAppleTokenVerifier, type AppleTokenVerifier } from "./appleJwt";
+import {
+  decryptAppleToken,
+  defaultExchangeAppleAuthCode,
+  defaultRevokeAppleRefreshToken,
+  encryptAppleToken,
+  isAppleRevokeConfigured,
+  type AppleAuthCodeExchanger,
+  type AppleRefreshTokenRevoker,
+} from "./appleRevoke";
 import type { IdentityDb } from "./db";
 import {
   buildClearCookie,
@@ -176,6 +185,8 @@ export interface IdentityHandlerDeps {
   rnd?: () => number;
   sendEmail?: EmailSender;
   verifyAppleToken?: AppleTokenVerifier;
+  exchangeAppleAuthCode?: AppleAuthCodeExchanger;
+  revokeAppleRefreshToken?: AppleRefreshTokenRevoker;
   exchangeGoogleCode?: GoogleCodeExchanger;
   env?: Record<string, string | undefined>;
 }
@@ -198,8 +209,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const corsEnv = deps.env ?? (process.env as Record<string, string | undefined>);
   const isProdEnv = corsEnv.VERCEL_ENV === "production" || corsEnv.NODE_ENV === "production";
   const corsOrigin = resolveCorsOrigin(reqOriginHdr, url.origin, isProdEnv);
-  const isNativeClient =
-    isNativeCorsOrigin(reqOriginHdr) || (!reqOriginHdr && req.headers.get("x-client-platform") === "native");
+  const isNativeClient = isNativeCorsOrigin(reqOriginHdr);
 
   if (req.method === "OPTIONS") {
     if (reqOriginHdr && !corsOrigin) return json({ error: "origin" }, 403);
@@ -765,8 +775,27 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     }
 
     const appleHash = await sha256Hex(`apple:${claims.sub}`);
+    const authCode = typeof body.authorizationCode === "string" ? body.authorizationCode.trim() : "";
     try {
-      return await respondClaimResult("apple", appleHash, localMatches, false, curPid, curTv);
+      const claimRes = await respondClaimResult("apple", appleHash, localMatches, false, curPid, curTv);
+      if (authCode && (deps.exchangeAppleAuthCode || isAppleRevokeConfigured(envMap))) {
+        const cloned = (await claimRes.clone().json().catch(() => null)) as
+          | { status?: string; player?: { id?: string } }
+          | null;
+        if (cloned && cloned.status !== "confirm_switch" && cloned.player?.id) {
+          const ex = deps.exchangeAppleAuthCode ?? defaultExchangeAppleAuthCode;
+          const exRes = await ex({ code: authCode, env: envMap, nowMs: now }).catch(() => ({ ok: false as const }));
+          if (exRes.ok && exRes.refreshToken) {
+            const encrypted = await encryptAppleToken(exRes.refreshToken, deps.secret);
+            await deps.db.saveIdentityRefreshToken({
+              playerId: cloned.player.id,
+              provider: "apple",
+              encryptedRefreshToken: encrypted,
+            });
+          }
+        }
+      }
+      return claimRes;
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }
@@ -931,9 +960,35 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   // ── 8. POST ?op=delete ────────────────────────────────────────────────────────
   if (op === "delete") {
     try {
+      const appleTokens = await deps.db.getIdentityRefreshTokens(pid, "apple").catch(() => []);
+      let appleRevoked: boolean | null = null;
+      if (appleTokens.length > 0 && (deps.revokeAppleRefreshToken || isAppleRevokeConfigured(envMap))) {
+        const revoker = deps.revokeAppleRefreshToken ?? defaultRevokeAppleRefreshToken;
+        let allOk = true;
+        for (const item of appleTokens) {
+          const plain = await decryptAppleToken(item.encryptedRefreshToken, deps.secret);
+          if (!plain) {
+            allOk = false;
+            continue;
+          }
+          const rRes = await revoker({ refreshToken: plain, env: envMap, nowMs: now }).catch(() => ({
+            ok: false,
+          }));
+          if (!rRes.ok) allOk = false;
+        }
+        appleRevoked = allOk;
+      } else if (appleTokens.length > 0) {
+        appleRevoked = false;
+      }
+
       const ok = await deps.db.deleteAccount({ playerId: pid, tokenVersion: tv, now });
       if (!ok) return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
-      return json({ ok: true }, 200, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+      return json(
+        { ok: true, ...(appleRevoked !== null ? { appleRevoked } : {}) },
+        200,
+        bearerToken ? [] : [buildClearCookie(secure)],
+        corsOrigin
+      );
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }
