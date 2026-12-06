@@ -94,6 +94,23 @@
           "value": "noindex, nofollow, noai, noimageai"
         }
       ]
+    },
+    {
+      "source": "/v1/bootstrap(.json)?",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=600"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ],
   "framework": null,
@@ -108,11 +125,15 @@
     {
       "source": "/room/:code",
       "destination": "/room"
+    },
+    {
+      "source": "/v1/bootstrap",
+      "destination": "/v1/bootstrap.json"
     }
   ],
   "redirects": [
     {
-      "source": "/((?!api(?:/|$)|robots\\.txt$|ai\\.txt$|\\.well-known/tdmrep\\.json$).*)",
+      "source": "/((?!api(?:/|$)|robots\\.txt$|ai\\.txt$|\\.well-known/).*)",
       "has": [
         {
           "type": "header",

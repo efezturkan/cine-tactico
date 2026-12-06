@@ -734,3 +734,18 @@ Efe markayı **Crosscut** olarak tuttu ve alan adı satın almadan ücretsiz den
 **Başka bir değerlendirmeden alınan, doğru bulunan fikirler `[C]`:** (1) API adresi sürümlü olsun (`/v1/`); (2) uygulama açılışta hafif bir `bootstrap` yapılandırması çeksin (api tabanı, paylaşım tabanı, asgari sürüm, bakım bayrağı), böylece sunucu taşınınca eski sürümler kırılmaz; (3) davet linkleri sabit `/r/<kod>` yolunda, uygulama yoksa doğrudan web odasına düşsün; (4) uygulama yolu host'a değil path'e baksın. Dikkat: `bootstrap` adresinin kendisi de kalıcı bir adres olmalı, yani alan adı kararı yine iOS sürümünden önce verilmeli. **Doğrulanmadı `[D]`:** Cloudflare ücretsiz planın ticari/reklam kullanımına açıkça izin verdiği (T6 hâlâ açık), Vercel Pro fiyatı, rakip stüdyonun indirme sayısı.
 
 **Web hızlı hat (§8.3) diskte doğrulama:** (1) `src/utils/storeReview.ts` web hedefinde zaten çıkış yapıyor (`APP_TARGET === "web"`), yani puan istemi düzeltmesi **iOS sürümüne** aittir, web hattına değil; mevcut kural `dailyFrames >= 1` (9 kareden 1) hâlâ geçerli. (2) `animate-in` / `fade-in` / `slide-in-from-*` sınıfları 30 yerde kullanılıyor, `tailwind.config.ts` `plugins: []` ve `globals.css`'te karşılığı yok: **ölü sınıf doğrulandı**. (5) `IosLaunchModal` `src/web/components/` altında ve `HomeApp.tsx`'ten çağrılıyor. (3), (4), (6) henüz yeniden üretilmedi. Hiçbir kod değişmedi; arayüz düzeltmeleri `docs/design/DESIGN.md` okunup 320-440 px mobil ve masaüstü görsel doğrulamasıyla yapılacak.
+
+### 13.8 Mağaza uyumu: denetim ve yapılanlar (6 Aralık 2026)
+Yapıştırılan "alan adsız mağaza onayı" şartnamesi veri sayıldı; maddeler diskte doğrulandı. Sonuçlar:
+
+**Yapıldı (testli, `npm test` 0 hata, `tsc` temiz):**
+- **Şikâyet et ve engelle (Apple 1.2 / Google UGC):** `op=report` (sunucu), iki yönlü engelli çift eşleşmez, bekleyen bilet kuyruğa geri konur, günde 20 şikâyet sınırı, kayıtlar 30 gün saklanır; maç sonu ekranında "Rakibi şikâyet et ve engelle" (`ReportOpponent.tsx`). Önceki durum: şikâyet/engelle yoktu `[A]`.
+- **`/v1/bootstrap` (statik JSON):** api/paylaşım/yasal adresleri ve asgari sürüm tek yerde; henüz hiçbir istemci okumuyor (sağlayıcı adresi uygulamaya gömülmeden önce yayında olsun diye).
+- **`vercel.json`:** bot yönlendirmesi artık tüm `.well-known/` dosyalarını dışarıda bırakıyor (Universal Links dosyası yönlendirilmesin).
+- **Arayüz:** ölü animasyon sınıfları çalışır hâle getirildi; `IosLaunchModal` yalnızca iOS Safari'de ve ilk maçtan sonra.
+
+**Şartnamede doğru bulunan, bizde henüz yapılmayan:** `apple-app-site-association` ve `assetlinks.json` (Team ID ve Play App Signing SHA-256 gerekir, boş yer tutucu yayınlanmaz); `/terms` ve `/delete-account` sayfaları ve uygulama içi hesap silme (giriş yöntemi kararına ve avukat gözden geçirmesine bağlı); `PrivacyInfo.xcprivacy` ve mağaza "App Privacy" beyanı (çevrimiçi sürümde toplanan veriyle birebir yazılacak; 1.0.x'te "toplanmıyor" doğru olduğu için şimdi değiştirilmez); `crosscut://` URL şeması ve Android App Links (Android klasörü var, `AndroidManifest.xml` yalnız `INTERNET` içeriyor); `/v1/` ön ekli tüm API (mevcut API `?op=` biçiminde, büyük yeniden yazım, sunucu Cloudflare'e taşınırken yapılması daha ucuz).
+
+**Şartnamede yanlış ya da bizim için geçersiz bulunan:** "Misafir oturum Apple ile girişi ve hesap silmeyi gereksiz kılar": bizde Google ve Apple girişi var, yani 5.1.1(v) geçerli. "`*.pages.dev` ticari kullanımda Vercel Hobby'den daha güvenli": doğrulanmadı `[D]` (T6). Reklam/izleme SDK'sı repoda yok `[A]` (taradım); gizlilik sayfası bunu söylüyor.
+
+**Eksik harici değerler:** Apple Team ID, Play App Signing SHA-256, destek e-postası (şu an kişisel adres), Android paket adı onayı.

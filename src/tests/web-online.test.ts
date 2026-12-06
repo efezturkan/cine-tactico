@@ -629,6 +629,35 @@ async function main() {
     assert(Boolean(qmNextId) && qmNextA.me === "O", "hızlı eşleşme rövanşında X/O tarafı yer değiştirir");
   }
 
+  // ── Şikâyet et + engelle (Apple 1.2 / Google UGC) ──
+  {
+    const rs = memoryStore();
+    const rNow = 20_000_000;
+    const pA = "d1".repeat(16), pB = "d2".repeat(16), pC = "d3".repeat(16);
+    let ipn = 0;
+    const rc = (op: string, payload: Record<string, unknown>) =>
+      handle(new Request(`http://x/api/online?op=${op}`, { method: "POST", headers: { "x-forwarded-for": `10.20.0.${++ipn}` }, body: JSON.stringify(payload) }), rs, rNow);
+    await rc("join", { pid: pA, name: "Rapor A", mode: "CLASSIC" });
+    const rj = (await (await rc("join", { pid: pB, name: "Rapor B", mode: "CLASSIC" })).json()) as any;
+    const rid = rj.matchId as string;
+    const bad = await rc("report", { pid: pA, id: rid, reason: "yok" });
+    assert(bad.status === 400, "geçersiz şikâyet nedeni reddedilir");
+    const stranger = await rc("report", { pid: pC, id: rid, reason: "abuse" });
+    assert(stranger.status === 403, "maça ait olmayan oyuncu şikâyet edemez");
+    const ok = await rc("report", { pid: pA, id: rid, reason: "nickname" });
+    const okBody = (await ok.json()) as any;
+    assert(ok.status === 200 && okBody.ok === true && okBody.blocked === true, "rakip şikâyet edilir ve engellenir");
+    const again = await rc("report", { pid: pA, id: rid, reason: "nickname" });
+    assert(again.status === 200, "aynı maç için tekrar şikâyet hata vermez");
+    // Engelleyen ve engellenen artık eşleşmez (iki yönlü); bekleyen bilet kaybolmaz
+    await rc("forfeit", { pid: pB, id: rid });
+    await rc("join", { pid: pB, name: "Rapor B", mode: "CLASSIC" });
+    const blockedTry = (await (await rc("join", { pid: pA, name: "Rapor A", mode: "CLASSIC" })).json()) as any;
+    assert(blockedTry.status === "waiting", "engellenen rakiple yeniden eşleşme olmaz");
+    const third = (await (await rc("join", { pid: pC, name: "Rapor C", mode: "CLASSIC" })).json()) as any;
+    assert(third.status === "matched", "engellenmemiş oyuncu bekleyen bileti kaybetmeden eşleşir");
+  }
+
   console.log(`\nWEB ONLINE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed) process.exit(1);
 }

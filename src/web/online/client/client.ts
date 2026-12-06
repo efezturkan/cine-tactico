@@ -86,4 +86,6 @@ export const online = {
   move: (id: string, cell: number, answer: string) => call<MoveResponse>("move", { body: { id, cell, answer } }),
   golden: (id: string, movieId: string) => call<MoveResponse>("golden", { body: { id, movieId } }),
   forfeit: (id: string) => call<unknown>("forfeit", { body: { id } }),
+  report: (id: string, reason: "nickname" | "cheating" | "abuse" | "other") =>
+    call<{ ok: boolean; blocked: boolean }>("report", { body: { id, reason } }),
 };

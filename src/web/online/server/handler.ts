@@ -193,14 +193,19 @@ async function tryPairFromQueue(
   me: Ticket,
   now: number
 ): Promise<string | null | "day-full"> {
+  const skipped: string[] = [];
+  const restore = async () => { for (const r of skipped) await store.rpush(queueKey, r, QUEUE_TTL_S * 4, 64); };
   for (let i = 0; i < 64; i++) {
     const raw = await store.lpop(queueKey);
-    if (!raw) return null;
+    if (!raw) { await restore(); return null; }
     let t: Ticket;
     try { t = JSON.parse(raw) as Ticket; } catch { continue; }
     if (!t || t.h === me.h) continue;
     if (!(await store.get(`hb:${t.h}`))) continue; // koptu
     if (await store.get(`ticket:${t.h}`)) continue; // zaten eşleşmiş
+    // Engellenen çift (iki yönlü) eşleştirilmez; bekleyen bilet kuyruğa geri konur, kaybolmaz.
+    const [blockedByMe, blockedByThem] = await store.mget([`blk:${me.h}:${t.h}`, `blk:${t.h}:${me.h}`]);
+    if (blockedByMe || blockedByThem) { skipped.push(raw); continue; }
     const { board } = getBoardForMode(matchMode);
     const id = await startMatch(store, limits, now, {
       mode: matchMode,
@@ -209,11 +214,13 @@ async function tryPairFromQueue(
       x: { name: t.name, authHash: t.h, playerId: t.playerId },
       o: { name: me.name, authHash: me.h, playerId: me.playerId },
     });
-    if (!id) { await store.rpush(queueKey, raw, QUEUE_TTL_S * 4, 64); return "day-full"; }
+    if (!id) { skipped.push(raw); await restore(); return "day-full"; }
+    await restore();
     await store.set(`ticket:${t.h}`, id, 120);
     await store.set(`ticket:${me.h}`, id, 120);
     return id;
   }
+  await restore();
   return null;
 }
 
@@ -238,6 +245,8 @@ async function tryPair(store: Store, limits: Limits, mode: QuickQueueMode, me: T
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const SCRAPER_UA = new RegExp(`(${[...policy.trainingBots, ...policy.scraperClients].map(escRe).join("|")})`, "i");
 const MAX_BODY = 2048;
+const REPORT_REASONS = new Set(["nickname", "cheating", "abuse", "other"]);
+const REPORT_TTL_S = 30 * 86_400;
 const QUEUE_LIST_TTL_S = QUEUE_TTL_S * 4;
 const GET_OPS = new Set(["ping", "status", "rooms-list", "match"]);
 const POST_OPS = new Set([
@@ -254,6 +263,7 @@ const POST_OPS = new Set([
   "move",
   "golden",
   "forfeit",
+  "report",
 ]);
 
 function clientIp(req: Request): string {
@@ -1027,6 +1037,34 @@ export async function handle(
     if (op === "leave") {
       await leaveRoomInternal(h);
       return json({ ok: true });
+    }
+
+    if (op === "report") {
+      // Apple 1.2 / Google UGC: oyuncu şikâyet edip rakibi engelleyebilir. Yalnızca kendi maçındaki rakip.
+      if (!allow(`rpt:${ip}`, 6, 60_000, now)) return json({ error: "rate" }, 429);
+      const id = body.id;
+      const reason = body.reason;
+      if (typeof id !== "string" || !/^[a-f0-9]{16}$/.test(id)) return json({ error: "id" }, 400);
+      if (typeof reason !== "string" || !REPORT_REASONS.has(reason)) return json({ error: "reason" }, 400);
+      const m = await loadMatch(store, id);
+      if (!m) return json({ error: "gone" }, 404);
+      const side: Side | null = m.auth.X === h ? "X" : m.auth.O === h ? "O" : null;
+      if (!side) return json({ error: "forbidden" }, 403);
+      const opp: Side = side === "X" ? "O" : "X";
+      // Botlar ve boş koltuklar şikâyet edilemez
+      if (!m.auth[opp] || m.auth[opp] === h) return json({ error: "no-opponent" }, 400);
+      if ((await store.incr(`rptday:${h}`, 86_400)) > 20) return json({ error: "rate" }, 429);
+      const fresh = await store.setNx(`rptd:${id}:${side}`, "1", REPORT_TTL_S * 1000);
+      await store.set(`blk:${h}:${m.auth[opp]}`, "1", REPORT_TTL_S);
+      if (fresh) {
+        await store.rpush(
+          "reports",
+          JSON.stringify({ t: now, matchId: id, mode: m.mode, reportedName: m.names[opp], reportedHash: m.auth[opp], reason }),
+          REPORT_TTL_S,
+          500
+        );
+      }
+      return json({ ok: true, blocked: true });
     }
 
     if (op === "match" || op === "move" || op === "golden" || op === "forfeit") {

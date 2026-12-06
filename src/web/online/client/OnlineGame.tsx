@@ -12,6 +12,7 @@ import type { CellAnswer, Movie, PlayerSymbol } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { BotOpponentProfile } from "@/data/boards";
 import { online } from "./client";
+import { ReportOpponent } from "./ReportOpponent";
 import { OnlineLobby, MODE_LABEL, LANE_LABEL, ROOM_MODES, clockLabel } from "./OnlineLobby";
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
 import { cleanNick } from "../shared/nicknames";
@@ -1256,6 +1257,7 @@ export function OnlineGame(props: Props) {
               <span>{isEn ? "Leave" : "Çık"}</span>
             </Button>
           </div>
+          <ReportOpponent matchId={match.id} isEn={isEn} />
         </div>
       );
     }
@@ -1322,6 +1324,7 @@ export function OnlineGame(props: Props) {
             <span>{isEn ? "Main Menu" : "Ana Menü"}</span>
           </Button>
         </div>
+        <ReportOpponent matchId={match.id} isEn={isEn} />
       </div>
     );
   })();
