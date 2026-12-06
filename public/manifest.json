@@ -1,7 +1,7 @@
 {
   "name": "Crosscut: Cinema Duel",
   "short_name": "Crosscut",
-  "description": "Tactical cinema grid duel: live online matches, daily puzzle, and offline bots.",
+  "description": "Tactical cinema grid duel: name the film where two clues cross.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
