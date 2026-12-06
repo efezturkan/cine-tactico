@@ -629,6 +629,20 @@ async function main() {
     assert(Boolean(qmNextId) && qmNextA.me === "O", "hızlı eşleşme rövanşında X/O tarafı yer değiştirir");
   }
 
+  // ── Küfürlü misafir takma adı sunucuda reddedilir (Apple 1.2 / Google UGC) ──
+  {
+    const ps = memoryStore();
+    const pn = 21_000_000;
+    let ipx = 0;
+    const pc = (op: string, payload: Record<string, unknown>) =>
+      handle(new Request(`http://x/api/online?op=${op}`, { method: "POST", headers: { "x-forwarded-for": `10.30.0.${++ipx}` }, body: JSON.stringify(payload) }), ps, pn);
+    await pc("join", { pid: "e1".repeat(16), name: "fuckyou", mode: "CLASSIC" });
+    const pj = (await (await pc("join", { pid: "e2".repeat(16), name: "Temiz Ad", mode: "CLASSIC" })).json()) as any;
+    const pmRes = await handle(new Request(`http://x/api/online?op=match&id=${pj.matchId}`, { headers: { "x-forwarded-for": "10.30.0.99", "x-player-id": "e2".repeat(16) } }), ps, pn);
+    const names = ((await pmRes.json()) as any).names;
+    assert(!!names && /^Guest\d{4}$/.test(names.X) && names.O === "Temiz Ad", "küfürlü takma ad rastgele misafir adına çevrilir, temiz ad korunur");
+  }
+
   // ── Şikâyet et + engelle (Apple 1.2 / Google UGC) ──
   {
     const rs = memoryStore();

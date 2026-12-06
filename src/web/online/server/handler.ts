@@ -12,6 +12,7 @@ import { getBoardForMode } from "@/data/boards";
 import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts, forfeit, toPublic } from "./engine";
 import { cleanNick } from "../shared/nicknames";
+import { containsProfanity } from "../../identity/shared/handle";
 import {
   MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS, REMATCH_TIMEOUT_MS, cleanRoomTitle,
   OnlineMode, QuickQueueMode, RoomMode, RoomPhase, SeriesScore, Lane, ClockSeconds, RoomSettings, PublicMatch, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
@@ -38,7 +39,9 @@ async function sha256(text: string): Promise<string> {
 }
 
 function cleanName(raw: unknown): string {
-  return cleanNick(typeof raw === "string" ? raw : "") || `Guest${Math.floor(1000 + Math.random() * 9000)}`;
+  const nick = cleanNick(typeof raw === "string" ? raw : "");
+  // Apple 1.2 / Google UGC: küfürlü takma ad sunucuda reddedilir, rastgele misafir adı atanır.
+  return nick && !containsProfanity(nick) ? nick : `Guest${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
 function randomHex(bytesLen: number): string {
