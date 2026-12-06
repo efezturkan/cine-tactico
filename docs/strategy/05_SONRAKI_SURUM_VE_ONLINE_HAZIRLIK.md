@@ -770,3 +770,51 @@ Kaynak: Apple App Privacy, 5.1.1(v), 1.2, 4.8; Google Play Data safety ve hesap 
 **iOS giriş kararı (4.8):** iOS'ta yalnız misafir + e-posta kodu; Google düğmesi iOS'ta gizlenir (Google gösterilirse eşdeğer bir gizlilik dostu seçenek, yani Apple ile giriş şart olur). Web'de Google kalabilir.
 
 **Kalan:** AASA ve `assetlinks.json` (Team ID, Play SHA-256 bekleniyor), `PrivacyInfo.xcprivacy` (çevrimiçi sürümde), Android App Links/şema, iOS'ta misafir hesap silme düğmesinin doğrulanması, destek e-postası, `/terms` ve `/delete-account` metinlerinin avukat incelemesi.
+
+## 14. Platform denetimi ve resmî kaynak kontrolü (6 Aralık 2026)
+**Karar değişikliği (Efe, 6 Aralık):** uygulama Vercel'de kalır; §13'teki Cloudflare taşıması bu karar yerine **bekletilir**, silinmez. Gerekçe ve bedeli aşağıda (§14.3).
+
+### 14.1 Diskte doğrulanan durum `[A]`
+| Konu | Değer |
+|---|---|
+| iOS | bundle `com.crosscutgame.app`, `MARKETING_VERSION 1.0.1`, build 6, dağıtım hedefi iOS 15.0, yalnız iPhone, yalnız dikey, `ITSAppUsesNonExemptEncryption=false`, `PrivacyInfo.xcprivacy`: izleme yok, toplanan veri yok, tek gerekçeli API UserDefaults `CA92.1`. Entitlements dosyası **yok** (Universal Links için `Associated Domains` eklenecek). |
+| Android | paket `com.crosscutgame.app`, `versionCode 6`, `versionName 1.0.1`, `minSdk 24`, `compileSdk/targetSdk 36`, tek izin `INTERNET`, `allowBackup=false`, `usesCleartextTraffic=false`. `src/main/assets` boş: **Android hiç derlenip yayınlanmadı**; Play kaydı yok. Manifestte intent filter/App Link yok. |
+| iOS paketindeki adresler | gömülü `index.html`, `privacy`, `support` içinde `crosscutgame.vercel.app` geçiyor; App Store gizlilik adresi de bu. Yani sağlayıcı adresi zaten mağaza kaydında (Vercel'de kalma kararıyla tutarlı). |
+
+### 14.2 Resmî kurallar ve bizdeki karşılığı
+| Kural | Kaynak | Durum |
+|---|---|---|
+| Play: yeni uygulama ve güncelleme API 36 hedeflemeli (31 Ağustos 2026'dan beri) | [support.google.com/…/11926878](https://support.google.com/googleplay/android-developer/answer/11926878) | **Uyumlu** (targetSdk 36) |
+| Play: kişisel hesap (13 Kasım 2023 sonrası) üretimden önce **kapalı testte en az 12 test kullanıcısı, kesintisiz 14 gün** | [support.google.com/…/14151465](https://support.google.com/googleplay/android-developer/answer/14151465) | **Android yayını en az 14 gün + 12 kişi ister.** Hesap şirketse geçerli değil. |
+| Play: tüm paket adları 30 Eylül 2026'dan itibaren kayıtlı olmalı (Android developer verification) | [support.google.com/…/16984799](https://support.google.com/googleplay/android-developer/answer/16984799) | Play Console'da paket adı kaydı **doğrulanacak** |
+| Play: hesap oluşturulabiliyorsa uygulama içi silme yolu **ve** web silme kaynağı; Data safety silme soruları | [support.google.com/…/13327111](https://support.google.com/googleplay/android-developer/answer/13327111) | Web `/delete-account` yayında, uygulama içi web'de var. Web kaynağı uygulama/geliştirici adını anmalı: sayfa "Crosscut" ve geliştirici adını gösteriyor |
+| Apple: Xcode 26 ve iOS 26 SDK ile yükleme (28 Nisan 2026'dan beri); hedef iOS 13+ (9 Eylül 2026'dan beri) | [developer.apple.com/support/upcoming-requirements](https://developer.apple.com/support/upcoming-requirements/) | Yerelde Xcode 27.2 var; hedef iOS 15 uyumlu |
+| Apple 1.2: filtre, şikâyet, engelleme, yayınlanmış iletişim | [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/#user-generated-content) | Şikâyet+engel yapıldı; iletişim `/support`; filtre (takma ad/oda adı) sunucuda doğrulanacak |
+| Apple 5.1.1(i): uygulama içinde ve ASC'de gizlilik bağlantısı; saklama/silme açıklaması | aynı sayfa 5.1.1 | Var |
+| Apple 5.1.1(v): hesap oluşturma varsa uygulama içi silme | [Apple silme rehberi](https://developer.apple.com/support/offering-account-deletion-in-your-app/) | Web'de var; **iOS 1.1.0'da düğme doğrulanacak** |
+| Apple 4.8: üçüncü taraf giriş varsa gizlilik dostu eşdeğeri; **yalnız kendi hesap sisteminiz varsa gerekmez** | aynı sayfa 4.8 | Karar sağlam: iOS'ta misafir + e-posta kodu, Google gizli |
+| Apple 4.2: web sitesinin kopyası olmamalı | aynı sayfa 4.2 | Paket yerel, çevrimdışı bot var; çevrimiçi eklenince inceleme notunda anlat |
+| Apple 5.1.4 / 1.3: çocuklara yönelik değil; üçüncü taraf analitik/reklam yok | aynı sayfa | Çocuk kategorisi seçilmez; reklam gelirse güncellenir |
+
+### 14.3 Vercel'de kalmanın bedeli `[B]`
+- **Hobby planı yalnız kişisel, ticari olmayan kullanım içindir; reklam (AdSense dahil), ödeme alma, kâr amaçlı kullanım "ticari" sayılır** ([Fair Use Guidelines](https://vercel.com/docs/limits/fair-use-guidelines), [Hobby planı](https://vercel.com/docs/plans/hobby)). Reklamsız ve gelirsiz ücretsiz oyun için şimdilik sorun yok; **ilk reklam/IAP/gelir kararıyla Pro plana (aylık ücretli) geçmek gerekir.** Bu tutar Efe'nin bütçe kuralına (sıfır bütçe) ters; reklam planı yazılı hâle gelmeden önce karar verilmeli.
+- Hobby limit aşımı ~30 gün duraklatma getirir; **gizlilik ve destek adresi aynı sitede olduğundan duraklama mağaza kaydını bozar** (5.1.1(i), Play gizlilik bağlantısı). Vercel kotaları için alarm (§13.4) geçerli.
+- `*.vercel.app` adresi bir marka alan adı değildir: Universal Links/App Links çalışır ama sonradan alan adına geçiş her iki mağazada yeni sürüm ve yeni gizlilik adresi gerektirir. Geri alınabilir, bedeli bir güncelleme.
+- Online sunucu Vercel'de: `api/online.mjs`, Upstash Redis, Neon. WebSocket yok (HTTP yoklama). Vercel Functions ve Upstash ücretsiz kotaları 1.1.0 yükü için **ölçülmedi `[C]`**: T1-T7 ölçümleri Cloudflare yerine Vercel + Upstash için tekrarlanmalı.
+
+### 14.4 Olası sorunlar (öncelik sırasıyla)
+1. **Gelir/reklam ve Vercel Hobby** çakışması (§14.3).
+2. **Android 14 gün/12 kişi kuralı:** Android Efe için kişisel hesapsa yayın tarihi en erken kapalı test başlangıcından 14 gün sonradır.
+3. **App Privacy beyanı** çevrimiçi sürümde "Data Not Collected"ten çıkar; beyan ile `PrivacyInfo.xcprivacy` ve gizlilik sayfası aynı gün güncellenmeli (§13.9).
+4. **UGC:** takma ad/oda adı filtresi sunucu tarafında doğrulanmadan 1.2 incelemesinde risk.
+5. **Marka çakışması (CrossCut Games):** mağaza başlığı "Crosscut: Cinema Duel" canlı; reklam/gelir öncesi marka taraması (§12).
+6. **KVKK/GDPR metinleri** avukat görmedi.
+7. **Apple EU "trader" durumu** ve yaş derecelendirme sorularının güncel olduğu ASC'de bir kez bakılmalı (174 ülke yayında olduğundan büyük olasılıkla tamam, doğrulanmadı `[D]`).
+
+### 14.5 Yapılacaklar sırası (Vercel ile)
+1. (Kod) Takma ad/oda adı filtresini sunucuda doğrula, iOS'ta misafir hesap silmeyi doğrula.
+2. (Kod) `bootstrap` istemcisi, `/v1/` yerine mevcut `?op=` API'sine ön ek eklemek yerine **bootstrap içinde api tabanı** ile sürümleme.
+3. (Efe) Team ID, hesap türü (Android için 12 kişi kuralı), destek e-postası → AASA ve `assetlinks.json`.
+4. (Kod) `PrivacyInfo.xcprivacy`, ASC App Privacy ve Play Data safety yalnız çevrimiçi sürümle birlikte.
+5. (Kod+Efe) Android: ilk derleme (`cap sync android`), imzalama anahtarı, Play App Signing, kapalı test.
+6. Vercel + Upstash yük ölçümü; çıkmadan önce `npm run gate`.
