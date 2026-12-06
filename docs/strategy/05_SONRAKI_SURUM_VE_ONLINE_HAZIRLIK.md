@@ -300,7 +300,7 @@ Kural: **XP asla eşleşmeye girmez, rütbe asla satın alınmaz, kozmetik asla 
 - **Tek havuz:** Hızlı Eşleşme `RANDOM` (3 mod karışık) tek puan. Mod başına ayrı puan likiditeyi böler (CinemaXOX'un 24 parçalı kuyruk hatası); mod ustalığı ayrı istatistik olur (puan değil).
 - **Formül:** Elo, başlangıç 1200, ölçek 400. Beklenen skor `E = 1/(1+10^((Rr-Rp)/400))`. Sonuç: galibiyet 1, beraberlik 0,5, yenilgi 0. Beraberlik XOX'ta sık olur, 0,5 doğru.
 - **K çarpanı:** ilk 10 maç K=40 (hızlı yerleşme), 11-30 arası K=24, sonra K=16. Geliştirme: ölçüm sonrası Glicko-2'ye geçilebilir (belirsizlik RD); önce basit Elo, kapıda **kalibrasyon** ölç (tahmin edilen kazanma oranı gerçekle uyuşuyor mu).
-- **Yerleştirme ("Kast seçmeleri"):** ilk 5-10 sıralı maç; bu sürede rütbe gizli, "Seçmeler 3/5" gösterilir. Bu, Apple incelemecisi ve yeni oyuncu için dürüst ve sinema diline uygun.
+- **Yerleştirme ("Kast seçmeleri"):** ilk **3** sıralı insan maçı (likidite düşükken daha fazlası oyuncuyu sıkıştırır; ilk 10 maçta K=40 ile hızlı kalibre olur); bu sürede "Seçmeler 2/3" gösterilir. Bu, Apple incelemecisi ve yeni oyuncu için dürüst ve sinema diline uygun.
 - **Sıralıya SAYILMAYAN maçlar:** bot yedeği ("Antrenman"), özel oda, `?ch=` arkadaş düellosu, Daily. Sadece iki gerçek insan, sunucu-otoriteli, hızlı eşleşme maçı puan değiştirir. Bot maçı **puan yazmaz** (dürüst etiket).
 - **Kötüye kullanım önlemi (mevcut altyapıyı kullan):** `room_progress_awards` zaten `pair_key`, `valid_moves`, `duration_ms`, `awarded`, `reason` tutuyor `[A]`. Aynı mantığı puana uygula: en az N geçerli hamle (öneri 4) olmadan puan değişmez; aynı çift günde en fazla 3 sıralı maç; maçtan kaçış (45 sn kopma = yenilgi, mevcut kural) puan kaybettirir; şüpheli çift (hep aynı sonuç) `reason` ile işaretlenir.
 - **İlk hamle adaleti:** kimin başladığı sunucuda belirlenir; **ölçüm gerekir**: ilk oynayanın galibiyet oranı 0,5'ten sapıyorsa puan hesabına küçük düzeltme (kapı).
@@ -316,10 +316,10 @@ Mevcut kod `calculateRank(wins)` ile 4 yerel başlık veriyor (`Bilet Kontrolör
 | 3 | Bağımsız Sinemacı | Indie Filmmaker | 1200-1299 |
 | 4 | Festival Jürisi | Festival Juror | 1300-1399 |
 | 5 | Usta Yönetmen | Master Director | 1400-1499 |
-| 6 | Efsane | Legend | ≥ 1500 |
+| 6 | Efsane (öneri: **Kanon**, bkz. §11.6) | Legend (Icon) | ≥ 1500 |
 
 - Her kademe 3 bölüm (III-II-I), üst kademe tek. Başlangıç 1200 → herkes **Kademe 3'te** başlar (düşük gözükmez, ilerleme hissi var).
-- **Kademe tabanı:** ulaşılan kademenin altına düşmezsin (Clash'in arena tabanı gibi); bölüm içinde inip çıkabilirsin. Moral korur, "kaybetme korkusu" azaltır. Ölçüm sonrası gevşetilebilir.
+- **Kademe tabanı yalnız GÖRÜNEN rütbede:** ulaşılan kademenin altına rozet düşmez (Clash'in arena tabanı gibi), ama **gizli `mmr` düşmeye devam eder ve eşleşme onu kullanır**. Aksi halde şansla yükselen oyuncu sürekli ustalarla eşleşip bırakır.
 - Görünen sayı: **yalnız kademe + bölüm + ilerleme çubuğu**, ham `mmr` sayısı gösterilmez (düşüşte moral bozmasın, sayıyı kovalayan oyunculara yer vermesin). Ham sayı ileride istenirse açılır.
 - **Sezon ("Festival sezonu"):** 8 hafta `[H]`. Sezon sonu yumuşak sıfırlama: `yeni = 1200 + 0,75 × (eski − 1200)`. Sezon ödülü yalnız kozmetik (bilet kartı çerçevesi, unvan).
 
@@ -465,3 +465,76 @@ Yerleştirmeyi bitirme oranı; `mmr` dağılımı (çan eğrisi mi, yığılma m
 
 ### 10.11 Karar bekleyenler (Efe)
 Bkz. §6 (maddeler 1-7) ve yeni maddeler 8-12.
+
+---
+
+## 11. Sıfır bütçe mimarisi ve Türkiye (6 Aralık 2026 araştırması)
+
+Efe'nin kısıtı: **bütçe yok, her şey ücretsiz katmanda, yönetmesi en kolay sistem, büyük güncelleme.** Aşağıdaki öneri bu kısıta göre §4/§5.4'ü sadeleştirir.
+
+### 11.1 Bulgular (kaynak etiketli)
+| Bulgu | Etiket | Kaynak |
+|---|---|---|
+| Cloudflare Workers **ücretsiz plan**: Durable Objects 100.000 istek/gün, 13.000 GB-sn/gün, yalnız SQLite tabanı, 5 GB depolama. **Limit aşılırsa işlem hata verir, fatura gelmez**; sayaç 00:00 UTC'de sıfırlanır | `[B]` | developers.cloudflare.com/durable-objects/platform/pricing |
+| WebSocket: bağlantı kurmak 1 istek; **giden mesaj ve ping ücretsiz**; gelen mesajlar 20:1 oranla faturalanır; hibernation'da boştaki nesne süre ücreti ödemez | `[B]` | aynı sayfa |
+| Her `setAlarm()` 1 satır yazımı sayılır; ücretsizde 100.000 satır yazımı/gün | `[B]` | aynı sayfa |
+| Supabase ücretsiz: 200 eşzamanlı bağlantı, 2M mesaj/ay, **1 hafta hareketsizlikte proje duruyor** (Apple incelemesi sırasında backend uyursa ret riski) | `[B]` | supabase.com/pricing, ikincil bloglar |
+| Vercel Hobby: **yalnız kişisel, ticari olmayan kullanım**; 1M fonksiyon çağrısı | `[B]` | vercel.com/docs/plans/hobby, fair-use |
+| Reddit r/CloudFlare: tek geliştirici, çok oyunculu tarayıcı oyunu, ~400 aktif oyuncu, **tamamı ücretsiz katmanda** (Workers, D1, KV, R2, Durable Objects) | `[C]` tek kullanıcı beyanı | r/CloudFlare, 268 oy |
+| Reddit r/webdev: Workers + Durable Objects ile gerçek zamanlı masa oyunu örneği | `[C]` | r/webdev |
+| r/gamedev "hangi backend" başlıkları: Nakama, Supabase, Firebase, PlayFab, LootLocker anılıyor; **içerikleri okuyamadım** (araç Reddit sayfasını açmıyor, yalnız başlık ve özet) | `[D]` | arama sonucu |
+| Türkiye mobil işletim sistemi: **Android %76,8 / iOS %23,2** (başka bir kaynakta Kasım 2026: %78,4 / %21,6) | `[B]` | StatCounter |
+| r/sinema 48,6 bin üye; "5 soruluk sinema bilgi yarışması" paylaşımı 13 yorum aldı; r/IMDbFilmGeneral'da "zorlu film trivia oyunu arıyorum" başlığı var | `[A]` | Reddit araması (başlık, skor) |
+
+### 11.2 Karar: bütün çevrimiçi katman $0, kart gerektirmeden
+| Parça | Seçim | Maliyet | Neden |
+|---|---|---|---|
+| Çevrimiçi maç ve lobi | **Cloudflare Workers Ücretsiz + Durable Objects (SQLite) + WebSocket** | $0, kart yok | Limit aşımı **faturalanmaz, hata verir**: "sürpriz fatura" riski sıfır. Upstash PAYG ve kart bağlama gerekmez |
+| Kimlik, hesap, rütbe, XP | Neon Postgres ücretsiz (zaten var) | $0 | Mevcut `players`, `room_progress_awards` şeması korunur |
+| Site ve statik dosya | Vercel Hobby (mevcut) | $0 | **Ticari olmayan sürece** uygun. Para kazanmaya geçersek Pro ($20) ya da Cloudflare Pages'e taşıma gerekir `[D]` (Pages'in ticari kullanım şartını doğrulamadım) |
+| Eski Upstash Redis | Maç durumu için kaldırılır; yalnız küçük hız sınırı için kalır ya da Workers içine alınır | $0 (ücretsiz 500K/ay) | Maç başına ~380-700 komut `[C]`: ücretsizde ayda yalnız ~700-1.300 maç; DO'da günde ~1.700-2.200 maç `[C]` (~50 kat) |
+| Giriş | Misafir + Sign in with Apple (ücretsiz). Google yalnız web'de; iOS'ta açılırsa Apple zorunlu. **E-posta OTP'yi 1.1.0'dan çıkar**: ücretsiz e-posta kotası ve kötüye kullanım yükü | $0 | Daha az parça, 4.8 kolay |
+| Universal Links | `crosscutgame.vercel.app` üzerinde `apple-app-site-association` (kendi kontrolündeki alt alan adı yeter) | $0 | Özel alan adı şart değil, sonra eklenir |
+| Ölçüm | Apple App Analytics + Vercel/Cloudflare Web Analytics (var) | $0 | Kişisiz sayaç |
+| Android | Web/PWA önce; Play konsolu bir kez ücretli (tutarı doğrula `[D]`), kapalı test şartı mevcut belgelerde | ~tek seferlik | Türkiye'de Android çoğunluk (aşağıda) |
+
+**Kapasite tahmini `[C]` (ölçülmedi, spike'ta ölçülecek):** bir maç ≈ 2 bağlantı isteği + ~30 gelen mesaj (÷20 ≈ 1,5 istek) + her sıra için 1 alarm (~18) → ~22 istek ve ~46 satır yazımı. Ücretsiz günlük sınırlar: istek ~4.500 maç, satır yazımı ~2.200 maç, süre (128 MB, maç başına 20-60 sn aktif) ~1.700-5.200 maç. **Bağlayıcı sınır ≈ günde 1.700-2.200 maç.** N=0 olan bir üründe bu sınıra yaklaşmak "güzel sorun"dur; yaklaşınca $5/ay Workers Paid yeter. **Önemli:** CF'de HTTP yoklama kullanma (her yoklama 1 istek: 3 dk'lık maç ≈ 360 istek, günde ~280 maç). WebSocket yoklamadan 15 kat ucuz.
+
+**Sınır dolunca (hata verir):** istemci "Salonlar yoğun, antrenman düellosu oyna" der, bot yedeğine düşer; çevrimdışı oyun bundan etkilenmez (AGENTS #3).
+
+### 11.3 Göç yolu: yeniden yazmadan (en ucuz mühendislik)
+- Sunucu mantığı zaten ince bir soyutlamanın arkasında: `Store` arayüzü 8 yöntem (`get, mget, set, setNx, del, delIfEq, rpush, lpop, incr`) `[A]` `src/web/online/server/store.ts`. `handler.ts` 1.120 satır, `api-src/online.ts` 45 satır `[A]`.
+- Adımlar: (1) `Store`'u Durable Object tabanlı bir uygulamayla yaz (anahtar öneki ile parçala: maç/oda/kuyruk ayrı nesneler, tek nesne darboğazı olmasın; nesne başı yumuşak sınır 1.000 istek/sn `[B]`). (2) `handler.ts`'i bir Worker `fetch` giriş noktasından çağır (45 satırlık Vercel bağdaştırıcısının eşi). (3) İstemci `API_BASE` sabiti Worker adresine gider. (4) Aynı kod HTTP olarak çalışır (hızlı yol, risk düşük). (5) Ardından WebSocket hızlı hattı, maç başına DO. Bu sıra her adımda test edilebilir ve geri alınabilir.
+- `memoryStore` zaten var `[A]`: birim ve e2e testleri DO olmadan koşar.
+- **Spike kapısı (hafta 2) aynı:** p95 gecikme, yeniden bağlanma, gerçek kota tüketimi. Geçmezse HTTP + mevcut Upstash ücretsiz ile bütçesiz 1.1.0 yine çıkar, günlük 30 maç sınırı korunur (kabul edilen kayıp).
+
+### 11.4 Türkiye (katalog küresel kalır: `STATUS.md:102`)
+- **Pazar gerçeği:** Android ≈ %77. iOS uygulaması Türkiye'deki telefonların yaklaşık dörtte birine ulaşır `[B]`. Bu yüzden **web (Android Chrome) birinci sınıf platform** ve **PWA kurulumu** (ana ekrana ekle) bu sürümün parçası olmalı; Play Store ayrı ve ucuz bir ikinci adım.
+- **Yerelleştirme (izinli kapsam):** TR arayüz, TR mağaza metni, TR başlık/anahtar kelime (`verify_store_bundle.py` bugün TR anahtar kelimesini 101 bayt buluyor, sınır 100 `[A]`, ve `CFBundleLocalizations`/`knownRegions` `tr` eksik, 4 FAIL doğrulandı). Katalog filmleri küresel; Türk sineması katmanı yok.
+- **Kanallar (ücretsiz, organik):** r/sinema (48,6 bin üye), r/IMDbFilmGeneral, r/WebGames ("daily movie" oyunları orada paylaşılıyor), r/TheBigPicture, Letterboxd listeleri. Reddit'te "yaptığım oyun" paylaşımları tek haneli ile ~20 oy arası alıyor `[A]`: büyük patlama beklenmez, **tek iyi paylaşım + dürüst "ücretsiz, reklamsız" cümlesi + oynanabilir bağlantı** yeter. Reddit kurallarına (kendi kendini tanıtma) uyulur; spam yok.
+- **KVKK:** kimlik ve oyuncu adı topladığımızda aydınlatma metni gerekir `[D]`; kesin yükümlülük (VERBİS, açık rıza) doğrulanmadı. Hukuk kaynağından teyit edilecek, tahminle yazmıyorum.
+- **Ödeme:** bu sürümde yok (reklam, jeton, IAP yok), Türkiye'ye özgü ödeme sorunu çıkmaz.
+
+### 11.5 "Büyük güncelleme" kapsamı: korunur, dilimlenir
+Efe büyük güncelleme istiyor. Kapsamı küçültmüyorum; **sırayı** belirliyorum ve her dilim kendi kapısını geçmeden bir sonrakine geçilmiyor:
+1. **Dilim 0 (web hızlı hat, hemen):** §8.3 + ek P0'lar (aşağıda 11.6).
+2. **Dilim 1 (temel):** `Store`→DO göçü, Bearer + CORS, API tabanı, sınırsız maç, `rating_events`.
+3. **Dilim 2 (hız):** WebSocket hızlı hattı + HTTP yedek.
+4. **Dilim 3 (oyuncu sistemi):** gizli `mmr`, rütbe, XP (küçük), seri kalkanı, rapor/engel, Apple uyumu.
+5. **Dilim 4 (yüz):** katalog, slop temizliği, his, mağaza varlıkları, ASO.
+Hepsi 1.1.0 olarak tek mağaza gönderiminde çıkar; içerideki bayraklar eksik dilimin kullanıcıya sızmasını önler.
+
+### 11.6 Diğer planın düzeltmeleri: kabul edilenler ve edilmeyenler
+Kabul (diskte doğruladım `[A]` ya da mantıklı):
+- `verify_store_bundle.py` yolu `.agents/skills/cine-aso-and-store-release/scripts/`: çalıştırdım, **4 FAIL** (Info.plist yerelleştirme, `knownRegions`, eski "burns your try" metni, TR anahtar kelime 101 bayt). Önceki "doğrulanamadı" notum düzeldi.
+- `onlinePostMatchSlot` yalnız `NEXT_PUBLIC_APP_TARGET === "web"` iken çiziliyor (`PostGameAnalysisModal.tsx:282`); iOS'ta rövanş/seri ekranı boş kalır.
+- Maç sonu yoklama 2,5 sn sabit (`OnlineGame.tsx:473`), tavan yok; aktif maç yalnız `sessionStorage`'da (`onlineRecord.ts:39-41`), uygulama kapanınca iOS'ta dönüş kopar.
+- **Yerleştirme 3 insan maçı** olsun (likidite düşükken 5-10 maç şartı oyuncuyu "Seçmeler 2/5"te tutar). Tamam.
+- **Kademe tabanı yalnız görünen rütbe olsun, `mmr` eşleşme için serbest düşsün.** Doğru: aksi halde şişmiş oyuncu ustalarla eşleşip bırakır. §9.3'ü bu yönde değiştirdim.
+- **6. kademe adı:** `Efsane` yerine **`Kanon`** (sinema terimi, katalog "kanon listeleri" ile uyumlu) öneriyorum; karar Efe'de.
+- Avatar: **`docs/updates/v1.0.1/asset-pack/avatars-35mm/` zaten 12 dosya içeriyor** `[A]`. Sıfırdan çizmeden önce bu klasörü incele, 3 örneği oradan seç.
+Kısmen: XP/Seviye'yi tamamen 1.1.1'e atmıyorum. XP bir sütun ve basit bir kural; kozmetik ödül ağacı ve çevrimdışı XP senkronu (karmaşık kısım) 1.1.x'e kayar.
+Eklenenler (web hızlı hat için küçük P0): maç sonu yoklamaya 25 sn tavan; `activeMatch`'i `localStorage`'a taşı; `onlinePostMatchSlot` koşulunu iOS hedefini de kapsayacak şekilde genişlet (iOS online açılınca); Daily F5 kaybı; `ActorSearchModal` `Enter` ile yarım metin gönderme; EN'de "1:1 Kare". Bunların her biri **önce yeniden üretilip** sonra düzeltilir (kanıtsız düzeltme yok).
+
+### 11.7 Güncel karar listesi (§6'nın yerine geçer, kısa)
+Eski "Upstash PAYG + $10 + kart" ve "Cloudflare yeni ücretli alt işleyici" soruları **geçersiz**: ücretsiz katmanda, kartsız. Kalanlar: (a) Cloudflare ücretsiz hesap açılsın mı (kart gerekmez); (b) rütbe isimleri, 6. kademe `Kanon` mu; (c) mağaza başlığı `Crosscut: Movie Grid Duel`; (d) avatar: mevcut 12 mühürden 3 örnek; (e) web hızlı hat başlasın mı; (f) giriş: Misafir + Apple, e-posta OTP sonra; (g) **Efe doğrulaması:** Türkiye için Play Store ve PWA'yı 1.1.0'a dahil edelim mi?
