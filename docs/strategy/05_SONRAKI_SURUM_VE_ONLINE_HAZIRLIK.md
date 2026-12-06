@@ -818,3 +818,19 @@ Kaynak: Apple App Privacy, 5.1.1(v), 1.2, 4.8; Google Play Data safety ve hesap 
 4. (Kod) `PrivacyInfo.xcprivacy`, ASC App Privacy ve Play Data safety yalnız çevrimiçi sürümle birlikte.
 5. (Kod+Efe) Android: ilk derleme (`cap sync android`), imzalama anahtarı, Play App Signing, kapalı test.
 6. Vercel + Upstash yük ölçümü; çıkmadan önce `npm run gate`.
+
+### 14.6 Android yol haritası (kapsam yeniden açıldı, 7 Aralık 2026)
+Efe Android'i kapsama geri aldı; önceki "dondur" önerisi iptal. İş bölümü: iOS + `ios-online` hedefi ayrı oturumda (`src/`, `scripts/`, `ios/`); `android/` ve bu doküman burada.
+
+**Yapıldı:** `android/app/build.gradle` sürüm imzası artık depo dışı `CROSSCUT_UPLOAD_*` özelliklerinden okunur (parola/anahtar yok); `.jks`, `.keystore`, `keystore.properties` yok sayılır. `targetSdk 36`, tek izin `INTERNET`, `allowBackup=false`, çıplak HTTP kapalı (§14.1).
+
+**Bu Mac'te Android derlenemez:** Java ve Android SDK kurulu değil `[A]` (`java -version` ve `~/Library/Android/sdk` yok). Derleme için JDK 21 + Android komut satırı araçları indirilmeli (yaklaşık birkaç GB, ücretsiz); Efe'nin onayı gerekir. Kurulana kadar Android için "derlendi" denmez.
+
+**Sıra:**
+1. (Bağımlı) Oturumdaki çevrimiçi derleme hedefi bitince `cap sync android` ile aynı paket Android'e alınır; Android WebView kökeni `https://localhost` (`androidScheme: https`), sunucu CORS listesinde var.
+2. JDK + SDK kurulumu, `./gradlew assembleDebug`, emülatörde misafir çevrimiçi maç, hesap silme.
+3. Yükleme anahtarı üret (Efe'de kalır), Play App Signing aç, `./gradlew bundleRelease` ile `.aab`.
+4. Play Console (Efe): geliştirici hesabı, uygulama kaydı, paket adı kaydı (30 Eylül 2026 kuralı), mağaza metni, görseller, gizlilik adresi `https://crosscutgame.vercel.app/privacy`, hesap silme adresi `https://crosscutgame.vercel.app/delete-account`, Data safety (§13.9 tablosu), IARC içerik derecelendirme anketi, hedef kitle (çocuklara yönelik değil), reklam: yok, uygulama erişimi: giriş gerekmez (misafir).
+5. Kapalı test: kişisel hesapta 12 test kullanıcısı × kesintisiz 14 gün, sonra üretim erişimi başvurusu (§14.2).
+6. `assetlinks.json` ve App Links intent filter: yalnız Play App Signing SHA-256 gelince; yer tutucu yayınlanmaz.
+7. 16 KB sayfa boyutu uyumu: Capacitor 8 için resmî onay **doğrulanmadı `[D]`**; AAB yüklenirken Play Console uyarısına bakılır.

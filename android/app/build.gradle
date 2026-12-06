@@ -16,8 +16,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Yükleme anahtarı depoda tutulmaz: ~/.gradle/gradle.properties içinde CROSSCUT_UPLOAD_* verilir.
+    signingConfigs {
+        release {
+            if (project.hasProperty('CROSSCUT_UPLOAD_STORE_FILE')) {
+                storeFile file(CROSSCUT_UPLOAD_STORE_FILE)
+                storePassword CROSSCUT_UPLOAD_STORE_PASSWORD
+                keyAlias CROSSCUT_UPLOAD_KEY_ALIAS
+                keyPassword CROSSCUT_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
+            if (project.hasProperty('CROSSCUT_UPLOAD_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
