@@ -819,8 +819,8 @@ Kaynak: Apple App Privacy, 5.1.1(v), 1.2, 4.8; Google Play Data safety ve hesap 
 5. (Kod+Efe) Android: ilk derleme (`cap sync android`), imzalama anahtarı, Play App Signing, kapalı test.
 6. Vercel + Upstash yük ölçümü; çıkmadan önce `npm run gate`.
 
-### 14.6 Android yol haritası (kapsam yeniden açıldı, 7 Aralık 2026)
-Efe Android'i kapsama geri aldı; önceki "dondur" önerisi iptal. İş bölümü: iOS + `ios-online` hedefi ayrı oturumda (`src/`, `scripts/`, `ios/`); `android/` ve bu doküman burada.
+### 14.6 Android yol haritası (yalnız hazırlık, 7 Aralık 2026)
+Efe: Android şimdilik yalnız hazırlık; derleme, JDK/SDK kurulumu ve yayın ertelendi, yalnız mağaza kurallarına uyum korunur. İş bölümü: iOS + `ios-online` hedefi ayrı oturumda (`src/`, `scripts/`, `ios/`); `android/` ve bu doküman burada.
 
 **Yapıldı:** `android/app/build.gradle` sürüm imzası artık depo dışı `CROSSCUT_UPLOAD_*` özelliklerinden okunur (parola/anahtar yok); `.jks`, `.keystore`, `keystore.properties` yok sayılır. `targetSdk 36`, tek izin `INTERNET`, `allowBackup=false`, çıplak HTTP kapalı (§14.1).
 
