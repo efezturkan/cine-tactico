@@ -10,7 +10,7 @@
 | 2 | [02_URUN_VE_GTM_STRATEJISI.md](02_URUN_VE_GTM_STRATEJISI.md) | Ürün, büyüme ve pazara çıkış stratejisi. |
 | 3 | [03_YOL_HARITASI.md](03_YOL_HARITASI.md) | Aşamalı ürün ve GTM yol haritası. |
 | 4 | [04_45_BOYUT_DENETIMI.md](04_45_BOYUT_DENETIMI.md) | 45 boyutlu denetim, 3 senaryo, 30/60/90 plan, Efe kararları. |
-| 5 | [05_SONRAKI_SURUM_VE_ONLINE_HAZIRLIK.md](05_SONRAKI_SURUM_VE_ONLINE_HAZIRLIK.md) | Sonraki sürüm önerisi, online bulguları (O1-O8) ve kapıları (G1-G6). |
+| 5 | [05_SONRAKI_SURUM_VE_ONLINE_HAZIRLIK.md](05_SONRAKI_SURUM_VE_ONLINE_HAZIRLIK.md) | **Güncel plan.** 1.1.0 online + çapraz oyun paketleri, online bulguları (O1-O8), kapılar (G1-G6), planların sentezi (§8), ilerleme/rütbe/XP sistemi (§9), ana kontrol listesi (§10). |
 
 ## Klasörler
 

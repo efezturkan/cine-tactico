@@ -4,6 +4,8 @@
 **Mevcut Durum:** iOS `v1.0.1` App Store'da canlı (`id6840294898`, `7.6 MB`, `4+`, `Data Not Collected`); Web `https://crosscutgame.vercel.app` canlı (`HEAD = 0491ceb`). **Kayıtlı gerçek insan playtesti: `N = 0`.**  
 **Referanslar:** [02_URUN_VE_GTM_STRATEJISI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/02_URUN_VE_GTM_STRATEJISI.md) · [referans/REKABET_ISTIHBARATI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/REKABET_ISTIHBARATI.md) · [referans/CINEMAXOX_ANALIZI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/CINEMAXOX_ANALIZI.md) · [referans/BULMACA_BUYUME_VAKALARI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/BULMACA_BUYUME_VAKALARI.md) · [referans/PAZAR_HARITASI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/PAZAR_HARITASI.md) · [04_45_BOYUT_DENETIMI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/04_45_BOYUT_DENETIMI.md).
 
+> **GÜNCEL YÖN (6 Aralık 2026, Efe kararı):** Aşağıdaki Faz 0-3 planı online'ı "N≥10 sonrası" bırakıyordu. Bu **geçersiz**: sonraki iOS sürümü **1.1.0 = online + web/iOS çapraz oyun + ilerleme sistemi**. Tek geçerli plan: [05_SONRAKI_SURUM_VE_ONLINE_HAZIRLIK.md](05_SONRAKI_SURUM_VE_ONLINE_HAZIRLIK.md) (§4 paketler, §8 sentez ve web hızlı hat, §9 ilerleme sistemi, §10 ana kontrol listesi). Faz 0'daki web P0 düzeltmeleri 05 §8.3 "web hızlı hat" olarak öne alındı. Faz 1-3'teki Android, `?ch=`, ölçüm kapıları 05'e taşındı ya da 1.1.x/1.2'ye ertelendi; çelişkide 05 kazanır.
+
 ---
 
 ## 0. Stratejik Model (v3 Düzeltmesi) & Cevaplanmadan Yola Çıkılmayacak 5 Temel Soru

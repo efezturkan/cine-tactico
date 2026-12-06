@@ -141,7 +141,7 @@ Sayım elle, ilk 50 (veya mevcut) yorum üzerinden. Örneklem küçük, istatist
 | **B** | **iOS entegrasyonu** | Yeni derleme hedefi `ios` (online açık); `Authorization: Bearer` oturum belirteci (çerez yerine, Keychain'e), CORS izin listesi yalnız `capacitor://localhost` (+Android `https://localhost`), `*` yok; cross-site kuralı bu iki kökene kadar daralır, web davranışı aynı kalır; API tabanı ortam sabiti; **Universal Links** (`/room/KOD` uygulamayı açar, `apple-app-site-association`); Sign in with Apple (Google girişi varsa şart); uygulama içi hesap silme; `PrivacyInfo.xcprivacy` ve ASC App Privacy; `release-bundle` kapısı yeniden yazılır (yalnız izinli alan adı) | iPhone gerçek cihazda web ile aynı eşleşmeyi oynar; çevrimdışı modda ağ isteği yok; `npm run gate` yeşil |
 | **C** | **Kimlik ve çapraz oyun** | Misafir `pid` web ve iOS'ta aynı havuz; Apple/Google/e-posta ile bağlama (kimlik altyapısı var); cihaz değişince istatistik taşınır; takma ad kuralları tek | Aynı hesapla web'de başlayıp iPhone'da devam; çift hesap yok |
 | **D** | **Lobi ve eşleşme** | Hızlı Eşleşme mod başına ayrı havuz; **dürüst bot yedeği** (8-10 sn sonra "Rakip bulunamadı, bot ile oynat" açıkça etiketli, dereceye sayılmaz); "şu an oynayan" sayacı (gerçek veri, uydurma yok); oda kodu + QR + paylaşım bağlantısı; hazır kontrolü, rövanş, kopma toleransı 45 sn (mevcut); **gizli beceri puanı** (yalnız eşleştirme için, herkese açık sıralama yok); haftada 2 **zamanlı salon penceresi** (yerel bildirimle hatırlatma, isteğe bağlı) | Kuyrukta ortalama bekleme ölçülür; boş kuyruk ekranı yok (her zaman bir çıkış var) |
-| **E** | **Modlar (hepsi çevrimiçi)** | Klasik Düello (var), Sinefil Konsept (var), **Ters Kadraj hızlı eşleşmeye** (bugün yalnız odada), Günlük Kadraj eşzamansız arkadaş karşılaştırma (`?ch=`). Her tahta için sunucu doğrulaması: her hücrenin en az bir geçerli cevabı olması (kilitlenme yok), süre ve hak sunucuda. Altın Makara yerine foto-finiş online'da kalır; kural #1'e uyar | Her mod için iki cihazlı e2e; bozuk tahta üretimi 0 (soak testi) |
+| **E** | **Modlar (hepsi çevrimiçi)** | Klasik Düello (var), Sinefil Konsept (var), **Ters Kadraj kalite kapısı** (sunucu hızlı eşleşme ve oda için zaten kabul ediyor `[A]` `handler.ts:50-52`; asıl iş tahta oynanabilirliğini ölçüp kapıya bağlamak), Günlük Kadraj eşzamansız arkadaş karşılaştırma (`?ch=`). Her tahta için sunucu doğrulaması: her hücrenin en az bir geçerli cevabı olması (kilitlenme yok), süre ve hak sunucuda. Altın Makara yerine foto-finiş online'da kalır; kural #1'e uyar | Her mod için iki cihazlı e2e; bozuk tahta üretimi 0 (soak testi) |
 | **F** | **Güvenlik ve içerik** | Takma ad + oda adı süzgeci (var); **rapor et / engelle** (yok, eklenir); bot ve istek sağanağı koruması; Apple 1.2 için iletişim ve kaldırma süreci metni | Rapor akışı testli; ASC inceleme notu hazır |
 | **G** | **Maliyet** | Upstash ücretsiz plandan **kullandığın kadar öde + aylık bütçe kapağı** (örn. $10, kapaktan sonra hız sınırı, e-posta uyarısı); günlük maç sınırı kalkar, yerine IP/kişi hız sınırı kalır; gerçek komut/maç ölçümü (G3) | 1 hafta canlı ölçüm; bütçe kapağında "yoğun" dürüst mesaj + bot |
 | **H** | **Güven ve kimlik (§4.0 işleri)** | Katalog eksikleri ve suçlayıcı mesaj, slop temizliği (ana ekran ≤8 yazı öğesi), "kesme" olay tablosu, mağaza sayfası (kategori cümlesi, rozetsiz kareler, TR) | §4.0 ölçütleri |
@@ -152,7 +152,7 @@ Katalog güveni (Ex Machina ve eksikler, suçlayıcı mesaj yok), slop temizliğ
 
 ### 4.3 Bu sürümde YAPMAYACAKLARIM
 - **Reklam, jeton, loot box, oda satışı** (Blur Film oda kurmayı bile satıyor): "reklamsız, hesapsız-zorunlu, adil" duruşu bozulur; kural #5.
-- **Herkese açık sıralama / lig:** insan yokken boş liste ölü ürün hissi verir; gizli puan yeter, lig ikinci dalga.
+- **Herkese açık genel sıralama listesi:** insan yokken boş liste ölü ürün hissi verir. Kişiye görünen rütbe ve ilerleme sistemi VAR (§9); herkese açık liste yalnız §9.6 eşiği geçilince açılır.
 - **Sohbet:** kullanıcı içeriği riskini ve moderasyon yükünü sıfırlamak için yok (hazır emoji tepkileri ileride).
 - **Türk sineması katmanı:** `STATUS.md:102` kararı geçerli.
 
@@ -161,7 +161,7 @@ Katalog güveni (Ex Machina ve eksikler, suçlayıcı mesaj yok), slop temizliğ
 |---|---|---|
 | 1 | G1 belge tekliği; B (Bearer, CORS, API tabanı) ve A teslim hattı; H katalog+slop başlar | Gerçek iPhone'da web ile ilk eşleşme |
 | 2 | A hız hattı spike'ı; C kimlik; F rapor/engel; G bütçe kapağı | **Spike kararı:** p95 gecikme, yeniden bağlanma, maliyet |
-| 3 | D lobi/bot yedeği/pencereler; E Ters Kadraj hızlı eşleşme; H kesme + mağaza varlıkları | Her mod iki cihazlı e2e yeşil |
+| 3 | D lobi/bot yedeği/pencereler; E Ters Kadraj tahta kalite kapısı; H kesme + mağaza varlıkları | Her mod iki cihazlı e2e yeşil |
 | 4 | Dahili TestFlight (≥10 kişi), web davet turu; k6 yük; G3 maliyet ölçümü | ≥20 tamamlanmış çapraz maç; ≥7/10 ikinci maçı oynar; çökme yok `[H]` |
 | 5 | Hata düzeltme; gizlilik ve inceleme notları; `gate` | `npm run gate` yeşil; G1-G6 geçti |
 | 6 | ASC gönderimi; inceleme (reddedilirse 1 tur pay) | Yayın |
@@ -190,7 +190,7 @@ Katalog güveni (Ex Machina ve eksikler, suçlayıcı mesaj yok), slop temizliğ
 | O4 | **UGC (Apple 1.2):** takma ad ve oda adı kullanıcı içeriği. İsim süzgeci kodda var (`protocol.ts`, `identity/shared/handle.ts`, testli); `handler.ts` içinde değil. **Rapor/engelleme akışı** arandı, bulunamadı (`grep` boş) → yok varsayılıyor, App Store 1.2 için gerekebilir. | `grep` (süzgeç: var; rapor/engel: bulunamadı) | **Orta-yüksek** |
 | O5 | **Maliyet ölçülmemiş:** maç başı 380-600 (Doc 15) vs 550-700 (`GUEST_ONLINE.md`) komut; iki tahmin de ölçüm değil. 30 maç/gün tavanı ≈ 20 bin komut, ayda ~500 bin; limit sınırında. | İki belge farklı sayı | **Orta** (bütçe `[C]`) |
 | O6 | **Likidite:** HTTP yoklama + insan olmadan eşleşme; kuyrukta bekleyen çıkmaz, 90 sn sonra "botla oyna". 0 insan testi (N=0). Doc 16 "zamanlanmış salon gecesi" öneri. | `GUEST_ONLINE.md` + Doc 16 | **Yüksek** (ürün) |
-| O7 | **Kapsam:** online yalnız Klasik Düello ve Sinefil Konsept; Ters Kadraj ve Günlük online değil. Altın Makara yerine foto-finiş. | `GUEST_ONLINE.md` Kapsam | Bilgi |
+| O7 | **Kapsam:** **belge bayat:** `GUEST_ONLINE.md` Kapsam "yalnız Klasik ve Konsept" diyor, ama kod `RANDOM` havuzuna ve oda ayarına Ters Kadraj'ı zaten koyuyor `[A]` `handler.ts:50-52`. Günlük online değil. Altın Makara yerine foto-finiş. | `GUEST_ONLINE.md` Kapsam | Bilgi |
 | O8 | AGENTS.md kural #8 "online-first" ile Doc 15 "iOS online ertele" gerilimi: Efe kararı. | AGENTS.md:8, Doc 15 §6-8 | Karar |
 
 ### 5.3 Online için kapılar (öneri; her biri "geçti/kaldı" ölçütlü)
@@ -230,6 +230,11 @@ Verilmiş karar: **online + web/iOS çapraz sonraki güncellemede.** Açık kala
 5. **Giriş:** Google girişi iOS'ta kalacaksa Sign in with Apple zorunlu (4.8). Hangi giriş yolları açık olsun?
 6. **İnsan testi:** 10-30 kişi (TestFlight + web daveti), tanınırlık etiketlemesi (868 film).
 7. **Alan adı:** Universal Links ve gizlilik sayfası için özel alan adı (vercel.app üzerinde de çalışır, ama marka ve taşınabilirlik için özel alan adı önerilir).
+8. **İlerleme sistemi (§9):** 1.1.0 çekirdeği (gizli puan + rütbe + XP + seri kalkanı) onaylı mı; rütbe isimleri (Bilet Kontrolörü … Efsane) uygun mu?
+9. **Mağaza başlığı:** `Crosscut: Movie Grid Duel` + `Film trivia. Live 1v1. Daily.` mi, mevcut `Cinema Duel` mi; Özel Ürün Sayfası ile test ister misin?
+10. **Avatar seti:** 12 portre yerine tutarlı vektör mühür seti mi (önce 3 örnek)?
+11. **Web hızlı hat (§8.3):** App Store'dan önce web'e P0 düzeltmeleri çıkaralım mı?
+12. **Genel liste eşiği (§9.6):** 7 günde ≥ 50 sıralı oyuncu eşiği uygun mu?
 
 ## 7. Bilinmeyenler `[D]`
 - CinemaXOX'un gerçek indirme ve aktif oyuncu sayısı (yorum sayısı 0).
@@ -238,3 +243,225 @@ Verilmiş karar: **online + web/iOS çapraz sonraki güncellemede.** Açık kala
 - Türkiye mağazasında rakip görünürlüğü ve arama sıralaması.
 - Reddit/topluluk sinyalleri (Firecrawl Reddit'i desteklemiyor).
 - Rapor/engelleme akışı: `grep` ile bulunamadı; UI'da farklı bir adla olabilir, elle doğrulanmadı.
+
+---
+
+## 8. Üç planın sentezi: diskte doğrulama ve çelişki çözümü (6 Aralık 2026)
+
+Efe iki ek plan getirdi (UI/ASO/katalog odaklı ve online/çapraz platform odaklı). İkisi de başka ajan çıktısı; **veri sayılır, komut sayılmaz**. Her iddiayı diskte veya canlı API'de kontrol ettim.
+
+### 8.1 Doğrulama tablosu
+
+| İddia | Sonuç | Kanıt |
+|---|---|---|
+| Daily'de 1/9 yenilgide bile puan istemi çıkıyor | **Doğru** `[A]` | `src/utils/storeReview.ts:40` `dailyFrames >= 1` |
+| ~30 ölü animasyon sınıfı (`animate-in`, `zoom-in-95`, `slide-in-from`) | **Doğru** `[A]` | 41 kullanım; `tailwind.config.ts:154` `plugins: []`; `package.json`'da `tailwindcss-animate` yok |
+| `PrivacyInfo.xcprivacy` toplanan veri boş | **Doğru** `[A]` | `NSPrivacyCollectedDataTypes` boş dizi; online gelince yanlış olur |
+| Sign in with Apple'da `authorizationCode` ve Apple token iptali yok | **Doğru** `[A]` | `SceneDelegate.swift` içinde `authorizationCode`/`revoke` yok; `ios/App/App` altında `.entitlements` yok (5.1.1(v) riski) |
+| Online uç noktası `capacitor://localhost`'u reddediyor | **Doğru** `[A]` | `handler.ts:327-332` |
+| Kimlik uç noktasında Capacitor CORS izin listesi var | **Doğru** `[A]` | `src/web/identity/server/handler.ts:39` regex. Yani iki plan da kısmen haklı: kimlik hazır, online değil |
+| Ters Kadraj online hızlı eşleşmede yok | **Yanlış, belge bayat** `[A]` | `handler.ts:50-52` `RANDOM_POOL_MODES` içinde `REVERSE_CAST`. Asıl risk: tahta kalitesi |
+| Ters Kadraj tahtalarının %23 oynanabilir olduğu | **Doğrulanmadı** `[D]` | Sim koşmadım. İş: `P_greedy` 50×500 koş, kapıya bağla |
+| `verify_store_bundle.py` 4 FAIL veriyor | **Doğrulanamadı** `[D]` | `scripts/verify_store_bundle.py` yok; betik başka yerde olabilir |
+| ABD aramasında `movie grid` ve `daily movie quiz`'de ilk 42'de değiliz | **Doğru** `[A]` | iTunes Search API, 6 Aralık: ikisinde de Crosscut sonuçta yok |
+| `cinema duel` aramasında #4 | **Güncel değil** `[A]` | Şimdi #2 (sıra oynuyor, tek ölçüme güvenme) |
+| Canlı mağaza sürümü | **1.0.1, 0 puan** `[A]` | iTunes Lookup. Sonraki sürüm 1.1.0 olur; ayrı "1.0.2" gereksiz |
+| Masaüstü "Botla Oyna" online kuyruğa atıyor, 8 sn ping, `IosLaunchModal` her platformu kesiyor | **Doğrulanmadı** `[D]` | `IosLaunchModal` ve `ping` kodda var (`HomeApp.tsx:1256`, `DesktopHome.tsx:125`); davranışı ve aralığı henüz çalıştırıp görmedim |
+| Avatarlar karikatür, benzerlik riski, 12 adet | **Kısmen** `[A]` | 12 dosya var; görsel yargıyı ben vermedim, `DESIGN.md` ve Efe kararı |
+
+### 8.2 Çelişkiler ve kararım
+1. **Ayrı 1.0.2 mi, tek 1.1.0 mı?** Efe'nin kararı: online sonraki güncellemede. Mağaza sürümü 1.0.1 canlı. **Karar: tek iOS sürümü 1.1.0.** Ama web inceleme beklemez: 8.3'teki P0 hatalar **web hızlı hat** olarak 1.1.0'dan önce yayımlanır; iOS'ta düzelmesi gereken kısım 1.1.0 ile gelir.
+2. **Mağaza başlığı.** Önerilen `Crosscut: Daily Movie Grid` kelime kazandırır ama vaadi yanlış koyar: ürünün ana CTA'sı çevrimiçi düello (AGENTS #8), Daily çevrimdışı yan mod. Benim önerim `Crosscut: Movie Grid Duel` (25 karakter) + alt başlık `Film trivia. Live 1v1. Daily.` (29). Kelime etkisini tahmin etme, **Ürün Sayfası Optimizasyonu / Özel Ürün Sayfaları** ile ölç. Karar Efe'de (§6, madde 9).
+3. **Hız hattı.** İki plan da Cloudflare Durable Objects'ı öneriyor, benimki de. Ortak, çelişki yok. Tek fark: ben spike + go/no-go koyuyorum (iki hafta), ölçmeden kalıcı mimari yazmam.
+4. **Avatar tasfiyesi.** Fikir güçlü (tutarlı 35mm mühür seti, sıfır yüz = IP riski yok) ama 12 görseli yargılamadan toplu silmem. Önce `DESIGN.md` ile karşılaştırıp 3 örnekle Efe'ye sunarım (kapı H).
+
+### 8.3 Web hızlı hat (önce çıkar, App Store beklemez)
+Küçük, geri alınabilir, her biri testli: (1) puan istemi yalnız galibiyet / seri ≥3 / Daily ≥5/9; (2) ölü animasyonları gerçek CSS'e bağla; (3) masaüstü bot yolunu doğrula ve düzelt (önce yeniden üret); (4) idle ping 8 sn ise 60 sn ve yalnız görünür sekmede; (5) `IosLaunchModal` yalnız iOS Safari'de, ilk maçtan sonra; (6) çift hata sesi/haptic. Her biri için: önce hatayı yeniden üret, sonra düzelt, sonra kanıt.
+
+---
+
+## 9. İlerleme ve rekabet sistemi (Elo, rütbe, seviye, XP, seri, başarım): bizim oyuna göre tasarım
+
+**Amaç:** Chess.com'un adil beceri puanı, Clash Royale'in görünür kupa/arena hissi, Subway Surfers'ın günlük/haftalık görev ritmi, Callback'in iki taraflı seri kalkanı. **Hepsini ayrı kaygılar olarak tut**, karıştırırsan ya eşleşme bozulur ya "grind" olur.
+
+### 9.1 Beş ayrı ray (hiçbiri ötekini kirletmez)
+
+| Ray | Neyi ölçer | Kim görür | Eşleşmeyi etkiler mi | Para/avantaj |
+|---|---|---|---|---|
+| **1. Beceri puanı** (gizli `mmr`) | Online sıralı maçlarda gerçek beceri | Yalnız kendi rütbesi olarak | **Evet, tek etki bu** | Yok |
+| **2. Rütbe** (görünen kademe) | `mmr`'dan türer, 6 kademe | Herkes (rozet) | Hayır (türev) | Yok |
+| **3. Seviye / XP** ("Sinefil Seviyesi") | Katılım ve alışkanlık | Herkes | **Hayır** | Yalnız kozmetik |
+| **4. Seri** | Günlük düzen (var: `dailyStreak`) | Kendisi | Hayır | Seri kalkanı (ücretsiz) |
+| **5. Film Defteri** (koleksiyon ve başarım) | Keşfedilen film, mod ustalığı | Kendisi, profil | Hayır | Yalnız kozmetik |
+
+Kural: **XP asla eşleşmeye girmez, rütbe asla satın alınmaz, kozmetik asla rekabet avantajı vermez** (AGENTS #5).
+
+### 9.2 Beceri puanı (Elo benzeri) `[H]` tüm sayılar başlangıç hipotezi
+- **Tek havuz:** Hızlı Eşleşme `RANDOM` (3 mod karışık) tek puan. Mod başına ayrı puan likiditeyi böler (CinemaXOX'un 24 parçalı kuyruk hatası); mod ustalığı ayrı istatistik olur (puan değil).
+- **Formül:** Elo, başlangıç 1200, ölçek 400. Beklenen skor `E = 1/(1+10^((Rr-Rp)/400))`. Sonuç: galibiyet 1, beraberlik 0,5, yenilgi 0. Beraberlik XOX'ta sık olur, 0,5 doğru.
+- **K çarpanı:** ilk 10 maç K=40 (hızlı yerleşme), 11-30 arası K=24, sonra K=16. Geliştirme: ölçüm sonrası Glicko-2'ye geçilebilir (belirsizlik RD); önce basit Elo, kapıda **kalibrasyon** ölç (tahmin edilen kazanma oranı gerçekle uyuşuyor mu).
+- **Yerleştirme ("Kast seçmeleri"):** ilk 5-10 sıralı maç; bu sürede rütbe gizli, "Seçmeler 3/5" gösterilir. Bu, Apple incelemecisi ve yeni oyuncu için dürüst ve sinema diline uygun.
+- **Sıralıya SAYILMAYAN maçlar:** bot yedeği ("Antrenman"), özel oda, `?ch=` arkadaş düellosu, Daily. Sadece iki gerçek insan, sunucu-otoriteli, hızlı eşleşme maçı puan değiştirir. Bot maçı **puan yazmaz** (dürüst etiket).
+- **Kötüye kullanım önlemi (mevcut altyapıyı kullan):** `room_progress_awards` zaten `pair_key`, `valid_moves`, `duration_ms`, `awarded`, `reason` tutuyor `[A]`. Aynı mantığı puana uygula: en az N geçerli hamle (öneri 4) olmadan puan değişmez; aynı çift günde en fazla 3 sıralı maç; maçtan kaçış (45 sn kopma = yenilgi, mevcut kural) puan kaybettirir; şüpheli çift (hep aynı sonuç) `reason` ile işaretlenir.
+- **İlk hamle adaleti:** kimin başladığı sunucuda belirlenir; **ölçüm gerekir**: ilk oynayanın galibiyet oranı 0,5'ten sapıyorsa puan hesabına küçük düzeltme (kapı).
+- **Denetim izi:** yeni tablo `rating_events (match_id PK, player_id, before, after, k, reason, created_at)`; idempotent (aynı `match_id` iki kez yazılmaz), itiraz ve hata ayıklama için.
+
+### 9.3 Rütbe (görünen) `[H]` eşikler ve isimler öneri, Efe onaylar
+Mevcut kod `calculateRank(wins)` ile 4 yerel başlık veriyor (`Bilet Kontrolörü`, `Bağımsız Sinemacı`, `Festival Jürisi`, `Usta Yönetmen`; `src/types/profile.ts:90`) ve `Lv.n` olarak kullanıyor (`MatchFoundModal`, `MatchmakingQueueModal`). Bu, galibiyet sayısına dayanıyor ve cihaza özel; çapraz oyunda yanlış. Yerine:
+
+| Kademe | TR (öneri) | EN (öneri) | `mmr` aralığı `[H]` |
+|---|---|---|---|
+| 1 | Bilet Kontrolörü | Ticket Taker | < 1100 |
+| 2 | Klaket Asistanı | Clapper Assistant | 1100-1199 |
+| 3 | Bağımsız Sinemacı | Indie Filmmaker | 1200-1299 |
+| 4 | Festival Jürisi | Festival Juror | 1300-1399 |
+| 5 | Usta Yönetmen | Master Director | 1400-1499 |
+| 6 | Efsane | Legend | ≥ 1500 |
+
+- Her kademe 3 bölüm (III-II-I), üst kademe tek. Başlangıç 1200 → herkes **Kademe 3'te** başlar (düşük gözükmez, ilerleme hissi var).
+- **Kademe tabanı:** ulaşılan kademenin altına düşmezsin (Clash'in arena tabanı gibi); bölüm içinde inip çıkabilirsin. Moral korur, "kaybetme korkusu" azaltır. Ölçüm sonrası gevşetilebilir.
+- Görünen sayı: **yalnız kademe + bölüm + ilerleme çubuğu**, ham `mmr` sayısı gösterilmez (düşüşte moral bozmasın, sayıyı kovalayan oyunculara yer vermesin). Ham sayı ileride istenirse açılır.
+- **Sezon ("Festival sezonu"):** 8 hafta `[H]`. Sezon sonu yumuşak sıfırlama: `yeni = 1200 + 0,75 × (eski − 1200)`. Sezon ödülü yalnız kozmetik (bilet kartı çerçevesi, unvan).
+
+### 9.4 Seviye ve XP ("Sinefil Seviyesi") `[H]`
+- **Kaynaklar:** her tamamlanan maç (mod fark etmez) taban XP; galibiyet bonusu küçük; günün ilk maçı; Daily kademeye göre (mevcut `PERFECT/LEAD/WIN/HALF` `dailyTier.ts`); seri günleri; **ilk kez doğru bilinen film** (Film Defteri'ne yazılır).
+- **Azalan getiri:** günlük ilk 10 sıralı/sıralısız maç tam XP, sonrası %25. Amaç: oyunu bozuk "grind"a çevirmemek, tükenmeyi önlemek.
+- **Seviyeler:** 1-50. Eğri yavaşlayan (ilk 10 seviye ilk hafta içinde, sonrası artan). Sayılar tahmin; ölçüm sonrası ayarlanır.
+- **Ödül yalnız kozmetik:** avatar mühürleri, tahta çerçevesi, bilet kartı teması, unvan. Hiçbiri tahtada avantaj vermez.
+- **Geçiş (migrasyon):** mevcut galibiyetler XP'ye çevrilir (kimse geriye düşmez). Sunucuda `players.career_wins` ve `legacy_wins_claimed` zaten var `[A]`.
+- **Çevrimdışı XP:** bot maçı XP verir ama günlük tavanlı ve eşzamanda sunucuya yazılır; **rekabetçi puan çevrimdışından asla gelmez**.
+- **Dil:** TR'de "Seviye", cinema bağlamında anlamlı isimler. "Epic/Legendary/Mythic" slop kelimeleri yok.
+
+### 9.5 Seri, görev, başarım, Film Defteri
+- **Seri:** Günlük bitirme serisi var `[A]`. Ekle: **Seri Kalkanı** (kaçırılan 1 günü kurtarır); **"İkiye Bölüşelim"** (arkadaşını `?ch=` ile davet edince **iki tarafa** +1 kalkan; Callback'in "Admit Two" modeli). Seri hatırlatma yerel bildirim, izin ilk Daily/2. maçtan sonra.
+- **Günün Görevleri (Subway modeli):** günde 3 küçük görev (örnek: "Bir Ters Kadraj oyna", "Günlük Kadrajı bitir", "Bir arkadaşa meydan oku"); haftalık 1 "Vizyon" görevi. XP + kozmetik. **Kaçırma cezası yok** (kaygı yaratan karanlık desen yok).
+- **Film Defteri:** doğru bilinen filmler, on yıl/tür/yönetmen kapsamı, "izleme listem" (hata ekranından tek dokunuşla kaydet). Letterboxd benzeri ama telifsiz: poster yok (AGENTS #6).
+- **Başarımlar:** ~30, sinema dilinde ("Üçlü Kesme", "Gece Seansı", "Foto-Finiş", "Altın Makara"). iOS'ta Game Center başarımlarına aynalanır (1.1.x).
+- **Sosyal:** arkadaş listesi = oda kodu / `?ch=` ile tanışılanlar, **arkadaşlar arası sıralama** (düşük likidite ile bile çalışır). "Sinema Kulübü" (klan) 1.2 sonrası.
+
+### 9.6 Dürüst liderlik tablosu kuralı (soğuk başlangıç)
+Genel sıralama listesi, yalnız son 7 günde ≥ 50 sıralı oyuncu olunca açılır; altında "Salon Defteri" (kişisel rekorlar) ve arkadaş sıralaması gösterilir. Boş liste göstermek CinemaXOX'un "1 playing today" hatasıdır.
+
+### 9.7 Veri modeli ve çapraz platform
+- `players` ek: `mmr int DEFAULT 1200`, `mmr_matches int DEFAULT 0`, `peak_mmr int`, `xp bigint DEFAULT 0`, `season_id int`, `streak_freezes int DEFAULT 0`.
+- Yeni: `rating_events` (§9.2), `player_season (player_id, season_id, start_mmr, end_mmr, tier, matches)`, `player_blocks`, `player_reports` (§10 güvenlik), `film_notebook (player_id, film_id, first_correct_at)`.
+- Her şey **sunucuda tek kaynak** (Neon). Web ve iOS aynı `players.id`. Cihaz yerel önbellek tutar; bağlanınca eşitler. Safari'nin betikle yazılan depolamayı bir süre sonra silme davranışı (ITP) `[C]` doğrulanacak: misafir ilerlemesinin yerel depoda tek kopya kalması riskli, sunucu hesabı bu yüzden önemli.
+
+### 9.8 Neyi kimden alıyoruz, nerede daha iyiyiz
+| Kaynak | Aldığımız | Bizdeki karşılığı | Daha iyi çünkü |
+|---|---|---|---|
+| Chess.com | Tek puan havuzu, yerleştirme, kalibrasyon, 1 tık rövanş | Gizli `mmr`, Kast seçmeleri, rövanş (var) | Yalnız beceri; para yok |
+| Clash Royale | Görünen kademe, kademe tabanı, sezon | Rütbe + taban + Festival sezonu | Ham sayı gizli, kaybetme korkusu az |
+| Subway Surfers | Günlük/haftalık görev, koleksiyon | Günün Görevleri, Film Defteri | Ceza ve zorunlu satın alma yok |
+| Callback | Karşılıklı seri kalkanı, In-App Events, widget | "İkiye Bölüşelim", etkinlikler | Canlı 1v1 de var |
+| CinemaXOX | Bot yedeği, Report/Block, 18:00 hatırlatma | Etiketli bot, rapor/engel, hatırlatma | 24 parçalı kuyruk yok; reklam ve P2W yok |
+| CineNerdle | Sabit saatli pencere | Salon Gecesi (haftada 2) | Native iOS + web aynı havuz |
+
+### 9.9 Sürümlere dağılım (kapsamı patlatma)
+- **1.1.0 (zorunlu çekirdek):** gizli `mmr` + yerleştirme + rütbe rozeti, XP/Sinefil Seviyesi (kozmetik kapılar küçük), seri kalkanı + "İkiye Bölüşelim", rapor/engel, `rating_events` denetimi.
+- **1.1.x:** Günün Görevleri, Film Defteri, Game Center başarımları, arkadaş sıralaması.
+- **1.2:** Festival sezonları (ödül), Sinema Kulübü, genel liste (eşik §9.6), turnuva penceresi.
+- **Sert kural:** bu sistem çevrimiçi kalitenin (gecikme, lobi, tahta güveni) önüne geçmez. Rütbe, kötü bir canlı düelloyu kurtarmaz.
+
+### 9.10 Ölçüm (rütbe sisteminin sağlığı)
+Yerleştirmeyi bitirme oranı; `mmr` dağılımı (çan eğrisi mi, yığılma mı); tahmin kalibrasyonu; ortalama kuyruk süresi ve bot yedeğine düşme oranı; aynı rakiple tekrar eşleşme oranı; terk (abandon) oranı; XP tavanına çarpan oyuncu oranı; ilk 7 gün geri dönüş (D1/D7) `[H]` hedef yok, önce taban ölç.
+
+---
+
+## 10. Ana kontrol listesi (uygulamaya geçmeden önce "tam mı?" sorusu)
+
+İşaret: `[ ]` yapılacak, `[x]` var/doğrulandı. Her kutu bir kapıya (G1-G6 veya paket A-I) bağlı. **Plan bitti sayılması için aşağıdakilerin cevabı yazılı olmalı; boş kalan kutu "yok" demektir.**
+
+### 10.1 Ürün ve modlar
+- [ ] Ana CTA `Hızlı Düello` (online varsayılan), ikincil: `Salonlar`, `Günün Kadrajı`, `Antrenman (çevrimdışı)`; ana ekran ≤ 8 yazı öğesi (H)
+- [ ] Her mod için online + çevrimdışı davranış tablosu (hangisi hangi havuzda, hangisi sıralı)
+- [ ] Ters Kadraj tahta oynanabilirlik kapısı: `P_greedy` 50×500 koş, eşik ve sonuç yaz (E)
+- [ ] Altın Makara / foto-finiş online davranışı kural #1 ile uyumlu
+- [ ] İlk maç deneyimi: "Starter Frame" ve saat ilk dokunuşta başlar (H) `[H]`
+- [ ] Rövanş, oda ayarları (mod, şerit, süre, format, açık/gizli), hazır kontrolü
+- [ ] Daily sonrası çıkmaz sokak yok: düello / meydan okuma / hatırlat
+
+### 10.2 Online altyapı
+- [ ] Taşıma: HTTP uyarlamalı yoklama + 304 (teslim hattı) ve Durable Objects spike (A)
+- [ ] Gecikme ölçümü: p50/p95 rakip hamlesi, 4G profili, iki cihaz
+- [ ] Kopma/yeniden bağlanma: 45 sn kuralı, arka plan→ön plan, uçak modu
+- [ ] Günlük 30 maç sınırı kaldırılır; bütçe kapağı + hız sınırı (G)
+- [ ] Bellek-içi hız sınırı Redis'e taşınır (çok örnekli güvenli)
+- [ ] Maç sonu Neon yazımı tek işlem + yeniden deneme/outbox
+- [ ] Sunucu otoritesi: süre, hak, hücre doğrulama; istemciye güven yok
+- [ ] Belge tekliği: eski Supabase/Worker planı "geçersiz" (G1)
+- [ ] Çalışma kılavuzu: alarm eşikleri, kota dolunca düşüş, geri alma (rollback) planı
+- [ ] Yük testi (k6) + soak: bozuk tahta 0, yarış durumu 0
+
+### 10.3 Kimlik ve çapraz oyun
+- [ ] Bearer oturum belirteci (Keychain) + CORS izin listesi (online uç noktası) (B)
+- [ ] API tabanı sabiti (iOS'ta göreli yol çalışmaz)
+- [ ] Davet bağlantısı kalıcı alan adı (`capacitor://localhost` asla paylaşılmaz)
+- [ ] Universal Links: `apple-app-site-association`; `vercel.json` bot-yönlendirme kuralı bu yolu etkilemesin
+- [ ] Sign in with Apple: nonce, `authorizationCode`, sunucuda token iptali; entitlements dosyası
+- [ ] Google girişi iOS'ta açıksa Apple girişi eşit görünürlükte (4.8)
+- [ ] Hesap silme: sunucu + Keychain + yerel durum sıfırlanır
+- [ ] Misafir→hesap bağlama, cihaz değişimi, çift hesap yok
+- [ ] Bulut→yerel tam eşitleme (ad, etiket, galibiyet, seri, geçmiş)
+
+### 10.4 İlerleme sistemi (§9)
+- [ ] `mmr`, yerleştirme, kademe tabanı, kalibrasyon ölçümü
+- [ ] `rating_events` + idempotency + kötüye kullanım önlemleri
+- [ ] Sıralıya sayılmayan maç türleri açık (bot, oda, `?ch=`, Daily)
+- [ ] XP kaynakları, tavan, seviye eğrisi; migrasyon (kimse geriye düşmez)
+- [ ] Rütbe isimleri TR/EN onayı (Efe)
+- [ ] Seri kalkanı + "İkiye Bölüşelim"
+- [ ] Genel liste eşiği (§9.6); boş liste gösterilmez
+
+### 10.5 Güvenlik, politika, hukuk
+- [ ] Rapor et / engelle (oyun içi + maç sonu + lobi), engellenenle eşleşmeme (F, Apple 1.2)
+- [ ] Kullanıcı adı, oda adı, favori yönetmen süzgeci; EULA/kurallar onayı
+- [ ] `PrivacyInfo.xcprivacy` ve ASC App Privacy gerçeğe göre (online sonrası "Veri toplanmıyor" doğru değil)
+- [ ] `/privacy`, `/support`, uygulama içi ayar metinleri güncel
+- [ ] Alt işleyiciler listesi (Vercel, Neon, Upstash, ± Cloudflare)
+- [ ] Yaş derecelendirmesi ve ASC inceleme notları (test hesabı, iki cihazlı oda, bot yedeği talimatı)
+- [ ] Katalog lisansı: yeni film eklerken kaynak/provenance (AGENTS #6)
+- [ ] Mağaza görselleri gerçek ekran (Apple 2.3.3): sahte düğme/ipucu yok
+
+### 10.6 Katalog ve motor
+- [ ] Bilinen eksikler (ör. Ex Machina) ve "arşivde yok" mesajı suçlamasın; yoksa "katalogda yok" sayacı
+- [ ] Başrol sırası (billing) hatası: kadro sırası düzeltmesi, doğrulama listesi
+- [ ] Çapa dengesi: Çaylak havuzu tek oyuncu/yönetmene yığılmasın (sim ile ölç)
+- [ ] Yinelenen film adları yıl/ID ile ayrılır
+- [ ] Bot kalibrasyonu: kolay/orta/zor gerçekten farklı; sim testleri güncel kurala eşit
+
+### 10.7 Oyun hissi, ses, UI
+- [ ] Ölü animasyonlar çözülür; tek hareket sözlüğü; `prefers-reduced-motion` ve "yanıp sönmeyi azalt" (≤3/sn)
+- [ ] Doğru hamle = kısa "kesme" (≤0,12 sn durdurma), yanlış = kriter bazlı teşhis, cevap sızdırmadan
+- [ ] Tek otorite ses/haptic (çift hata sesi yok); oyun içi ses tuşu; web ilk tıklamada ses
+- [ ] Saat çubuğu ekran sayacıyla senkron
+- [ ] X/O hücreleri renge ek olarak şekille ayrılır (WCAG 1.4.1); odak halkası görünür (2.4.7)
+- [ ] Slop temizliği: sahte telemetri, çift etiket, şablon kokulu kullanıcı ve bot isimleri (`unslop-ui`)
+- [ ] Tek terim: `Salonlar`/`Rooms`; EN/TR sızıntı yok ("1:1 Kare" vb.)
+- [ ] Avatar seti kararı (§8.2-4)
+
+### 10.8 Cihaz ve platform matrisi (her mod için)
+- [ ] iPhone SE/mini (320-375), standart (390), Pro Max (430-440); iPad dikey/yatay (bugün iPad görseli yok, evrensel mi karar)
+- [ ] Safari iOS, uygulama içi tarayıcılar (Instagram/TikTok bağlantıları), Chrome/Android, masaüstü Chrome/Safari/Firefox/Edge, 1440 ve ultra geniş
+- [ ] Klavye ile tam oyun, ekran okuyucu (VoiceOver), büyük yazı, düşük güç modu
+- [ ] Kötü ağ (3G, %10 kayıp), arka plan/öne gelme, çoklu sekme (`useTabPresence`), uçak modu
+- [ ] Yerel depolama silinirse (Safari/ITP `[C]`) hesaptan geri yükleme
+- [ ] UI işinde yalnız CSS'e güvenme: 320-440 ve masaüstü ekran görüntüsü kanıtı
+
+### 10.9 ASO ve mağaza
+- [ ] Başlık/alt başlık/anahtar kelime kararı (§8.2-2) + `tr` yerelleştirme (`CFBundleLocalizations`, `knownRegions`)
+- [ ] 7-8 gerçek simülatör görseli, EN+TR, koyu+altın klişesinden çıkış, iPad seti
+- [ ] İlk 2 Apple In-App Event; Özel Ürün Sayfaları ile başlık testi
+- [ ] Puan istemi yalnız galibiyet/seri anında; çevrimiçi sonrası yorum akışı
+- [ ] OG kartı ve `<title>`/`description` tek dil, temiz EN
+- [ ] Android: web/PWA ile başla, Play kapalı test hattı (12 test kullanıcısı × 14 gün) paralel
+
+### 10.10 Ölçüm ve test
+- [ ] Olay tablosu (yerleştirme, kuyruk süresi, bot düşüşü, rövanş, paylaşım, D1/D7)
+- [ ] Gizlilik uyumlu ölçüm (kişisiz sayaç; Apple App Analytics onaylı)
+- [ ] TestFlight ≥ 10 kişi, ≥ 20 çapraz maç, ≥ 7/10 ikinci maç `[H]`
+- [ ] `npm run gate`, `npx tsc --noEmit`, `npm test` yeşil; iOS: `npm run ios:sim`
+- [ ] Her kapı için "geçti/kaldı" kaydı `STATUS.md`'ye
+
+### 10.11 Karar bekleyenler (Efe)
+Bkz. §6 (maddeler 1-7) ve yeni maddeler 8-12.
