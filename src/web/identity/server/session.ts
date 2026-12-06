@@ -103,7 +103,13 @@ export function parseCookieHeader(cookieHeader: string | null, name: string = CO
     const k = part.slice(0, idx).trim();
     if (k === name) {
       const v = part.slice(idx + 1).trim();
-      return v ? decodeURIComponent(v) : null;
+      if (!v) return null;
+      // Bozuk %-kodlu çerez URIError fırlatmasın: ham değer imza doğrulamasında "malformed" olur ve çerez temizlenir.
+      try {
+        return decodeURIComponent(v);
+      } catch {
+        return v;
+      }
     }
   }
   return null;

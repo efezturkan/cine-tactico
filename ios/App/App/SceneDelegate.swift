@@ -160,6 +160,10 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControll
             let provider = ASAuthorizationAppleIDProvider()
             let request = provider.createRequest()
             request.requestedScopes = [.email]
+            // Sunucu, kimlik jetonundaki nonce'u ham nonce'un SHA-256 özetiyle karşılaştırır (yeniden oynatma koruması).
+            if let hashedNonce = call.getString("nonce"), !hashedNonce.isEmpty {
+                request.nonce = hashedNonce
+            }
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
             controller.presentationContextProvider = self

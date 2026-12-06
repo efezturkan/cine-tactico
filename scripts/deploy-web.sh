@@ -9,6 +9,8 @@ DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 SITE="${SITE_URL:-https://crosscutgame.vercel.app}"
 
 echo "1/5 Sürüm kapısı (iOS paketi temiz mi)"; npm run gate:fast >/dev/null
+# NEXT_PUBLIC_* değerleri derleme anında gömülür; analytics açık kalsın diye burada sabitlenir.
+export NEXT_PUBLIC_VERCEL_ANALYTICS="${NEXT_PUBLIC_VERCEL_ANALYTICS:-1}"
 echo "2/5 Web derlemesi"; npm run build:web >/dev/null
 for f in api/online.mjs api/identity.mjs out/sitemap.xml out/index.html; do [ -s "$f" ] || { echo "HATA: $f yok"; exit 1; }; done
 if grep -q 'NEXT_PUBLIC_APP_TARGET' -r out/_next/static 2>/dev/null; then echo "HATA: ham env referansı pakette"; exit 1; fi
