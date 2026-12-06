@@ -8,7 +8,7 @@ Dürüstlük çizgisi: yalnızca 1.0'da çalışanı söyle (12 sn düello, Klas
 - EN: Not a quiz. A twelve-second duel over nine squares.
 - TR: Quiz değil, düello: dokuz kare, on iki saniye.
 
-## Rakip özeti (10 satır, `docs/strategy/00_FINAL_STRATEGY.md` doğrulanmış bulgularına dayanır)
+## Rakip özeti (10 satır, `docs/strategy/arsiv/arsiv/00_FINAL_STRATEGY.md` doğrulanmış bulgularına dayanır)
 1. Günlük film oyunları (MovieGrid, Cinematrix, Framed, Cine2Nerdle) web'de yaşıyor; iPhone'da uygulaması yok. Çoğu tarayıcı sekmesi, internet şart.
 2. Mobil film oyunları az ve zayıf: çoğunun 0-4 değerlendirmesi var, bakımsız görünüyor.
 3. Genel quiz uygulamaları (App Store'daki trivia yığını) dört şık verir; film bilgisi değil şans oynatır.

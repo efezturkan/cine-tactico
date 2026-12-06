@@ -127,7 +127,7 @@ Hazır olanlar: gizlilik manifesti, gizlilik sayfası, inceleme notları, sürü
 
 ## 4g. Nihai strateji
 
-Bkz. `docs/strategy/00_FINAL_STRATEGY.md` (konumlandırma, sıra, kapılar). Özet: 1.0 dondurulmuş kodla gider; tek istisna önerisi, göndermeden önce 3-5 günlük içerik yaması (2022-2026 film kataloğu + prosedürel Ters Kadraj). Marka sorgusu kapı.
+Bkz. `docs/strategy/arsiv/arsiv/00_FINAL_STRATEGY.md` (konumlandırma, sıra, kapılar). Özet: 1.0 dondurulmuş kodla gider; tek istisna önerisi, göndermeden önce 3-5 günlük içerik yaması (2022-2026 film kataloğu + prosedürel Ters Kadraj). Marka sorgusu kapı.
 
 ## 4h. İçerik yaması (25 Kasım)
 
@@ -138,7 +138,7 @@ Bkz. `docs/strategy/00_FINAL_STRATEGY.md` (konumlandırma, sıra, kapılar). Öz
 ## 4i. Kapanış durumu (26 Kasım)
 
 - **Kapandı:** prosedürel Ters Kadraj (`generateReverseBoard`, test: `reverse-generated.test.ts`; çeşitlilik ölçüldü, Marvel payı ~%33 kaldı); Wikidata 2023-2026 betiği; Sinefil Kartı mod etiketi artık kayıt dilinde; sahne ışığı maçta çizilmiyor; rakip seçimi ortada pencere.
-- **Rakip yenilemesi:** `docs/strategy/03_REFRESH_AND_HONEST_VERDICT.md` (bugünkü mağaza verisi, teknoloji parmak izi, SWOT, katalog ölçütü, 90 gün planı).
+- **Rakip yenilemesi:** `docs/strategy/arsiv/arsiv/03_REFRESH_AND_HONEST_VERDICT.md` (bugünkü mağaza verisi, teknoloji parmak izi, SWOT, katalog ölçütü, 90 gün planı).
 - **Açık, yalnızca sende:** ad kararı + marka sorgusu, alan adı, Xcode Team/Archive/App Store Connect, gerçek iPhone testi, main'e alma onayı.
 - **Bilinçli ertelendi (1.0.1/1.1):** `DAILY_POOL_VERSION`, katalog delikleri (Anora, animasyon, belgesel, yönetmen havuzu), franchise başına Ters Kadraj sınırı, 1.1 paylaşım linki. Android: bilerek dokunulmadı (`com.cinetactico.game`).
 
