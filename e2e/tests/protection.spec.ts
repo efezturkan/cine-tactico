@@ -127,7 +127,7 @@ test("kanonik adresler: her sayfa kendi adresine işaret eder, hepsi üretim ala
     const html = await (await request.get(p)).text();
     const m = html.match(/rel="canonical" href="([^"]*)"/);
     expect(m?.[1], p).toBe(`https://crosscutgame.vercel.app${p === "/" ? "" : p}`);
-    expect(html).toContain('og:image" content="https://crosscutgame.vercel.app/og-image.png"');
+    expect(html).toContain('og:image" content="https://crosscutgame.vercel.app/og-image.png?v=102"');
   }
   const sm = await (await request.get("/sitemap.xml")).text();
   const hosts = [...sm.matchAll(/<loc>https?:\/\/([^/<]+)/g)].map((x) => x[1]);
