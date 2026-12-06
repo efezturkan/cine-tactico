@@ -1,5 +1,16 @@
 # App Review Notes for Crosscut
 
+## Version 1.1.0 (Build 7): online play added (draft; replaces the 1.0.x text below when submitted)
+
+- New: online matches against other players on our own server, as a guest (no account) or with an optional email one-time code. Offline play against on-device bots still works with no network.
+- Not used: push notifications, local network access, ads, tracking, in-app purchases, third-party SDKs, Google sign-in (hidden on iOS). Encryption: standard HTTPS only (`ITSAppUsesNonExemptEncryption` = NO).
+- Guideline 1.2: no chat; opponents only see a nickname and room name. Server-side profanity filter on nicknames; report and block after a match; support contact on `/support`. First online entry shows the Terms of Use and Community Rules (links to `/terms`, accept or decline).
+- Guideline 5.1.1(v): Cinephile Card > Delete account removes the server record (guest or email account) and this device's data; also reachable on the web at `/delete-account`.
+- How to test: tap **FIND OPPONENT** on the home screen, accept the terms, wait in the queue (or use **Private Room**). A second device or the web version at crosscutgame.vercel.app can be the opponent.
+- Email sign-in test: use the review account configured in the server environment (`REVIEW_TEST_EMAIL` and `REVIEW_TEST_OTP`); put the actual address and code only in the ASC "Sign-in information" fields, never in this repo. Remove both variables after approval.
+
+---
+
 **App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
 **Version:** 1.0.0 (Build 5)  
