@@ -29,12 +29,12 @@ export function OnlineEntryGate({ gate, isEn, termsUrl, privacyUrl, onAccept, on
             <h2 id="online-gate-title" className="font-serif text-lg font-bold">
               {t("Çevrimiçi oynamadan önce", "Before you play online")}
             </h2>
-            <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-[#C9C6BF] list-disc pl-4">
-              <li>{t("Sohbet yok. Rakibin yalnızca takma adını ve oda adını görürsün.", "There is no chat. Opponents only see your nickname and room name.")}</li>
-              <li>{t("Küfür, taciz, kişisel bilgi ve taklit yasaktır; maç sonunda rakibi şikâyet edip engelleyebilirsin.", "Abuse, harassment, personal data and impersonation are not allowed. You can report and block an opponent after a match.")}</li>
-              <li>{t("Takma adın, maç sonuçların ve (verirsen) e-postan sunucuda saklanır. Sinefil Kartı > Hesabı Sil ile hepsini silebilirsin.", "Your nickname, match results and (if you add one) email are stored on our server. Delete everything from Cinephile Card > Delete account.")}</li>
-              <li>{t("Çevrimdışı bot oyunu ağ olmadan çalışmaya devam eder.", "Offline bot play keeps working without a network.")}</li>
-            </ul>
+            <p className="mt-2 text-[13px] leading-snug text-[#C9C6BF]">
+              {t(
+                "Sohbet yok, rakibin yalnızca takma adını görür. Devam ederek Kullanım Koşulları ve Topluluk Kurallarını kabul etmiş olursun. Çevrimdışı bot oyunu hep açık kalır.",
+                "There is no chat; opponents only see your nickname. By continuing you accept the Terms of Use and Community Rules. Offline bot play always stays available."
+              )}
+            </p>
             <p className="mt-3 text-xs text-[#8A8F9A]">
               <a href={termsUrl} data-testid="online-gate-terms-link" className="text-[#D9A441] underline">{t("Kullanım Koşulları ve Topluluk Kuralları", "Terms of Use and Community Rules")}</a>
               {" · "}

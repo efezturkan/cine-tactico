@@ -476,7 +476,7 @@ export function AccountClaimCard({
                   type="button"
                   data-testid="claim-delete-start-btn"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1 text-[#E5484D]/85 hover:text-[#E5484D]"
+                  className="inline-flex items-center gap-1 text-[#8A8F9A] hover:text-[#E5484D]"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>{isEn ? "Delete account" : "Hesabı Sil"}</span>

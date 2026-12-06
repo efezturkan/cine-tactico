@@ -838,3 +838,34 @@ Efe: Android şimdilik yalnız hazırlık; derleme, JDK/SDK kurulumu ve yayın e
 7. 16 KB sayfa boyutu uyumu: Capacitor 8 için resmî onay **doğrulanmadı `[D]`**; AAB yüklenirken Play Console uyarısına bakılır.
 
 **Karar (Efe, 7 Aralık 2026):** destek, gizlilik ve hesap silme iletişim adresi `efezturkan@gmail.com`; tek kaynak `src/config/contact.ts`. ASC "Support URL"/iletişim alanları, Play (ileride) ve inceleme notları aynı adresi kullanır. Alan adı alınınca yalnızca o dosya değişir. Hâlâ eksik harici değer: Apple Team ID (AASA ve Associated Domains için).
+
+## 15. 1.1.0 güncelleme kapsamı ve yayın planı (7 Aralık 2026, öneri; karar Efe'de)
+
+### 15.1 İlke: uyum tam, görünürlük düşük
+Her zorunluluk karşılanır ama ilk ekranda durmaz; kullanıcı ihtiyaç duyduğu anda bulur.
+| Zorunluluk | Nerede durur |
+|---|---|
+| Kullanım koşulları + topluluk kuralları (Apple 1.2) | İlk çevrimiçi girişte **bir kez**, tek cümle + iki bağlantı + "Kabul et ve devam"; çevrimdışı oyunda hiç çıkmaz |
+| Şikâyet et / engelle | Yalnız maç sonu ekranında küçük, altı çizili metin; menüde yok |
+| Hesap silme (5.1.1(v)) | Sinefil Kartı > hesap bölümü, gri küçük metin; onay adımından sonra kırmızı |
+| Gizlilik, koşullar, destek | Ayarlar/alt bilgi bağlantıları ve mağaza kaydı; ayrı yasal sayfalar |
+| Sunucu takma ad/oda adı filtresi | Görünmez (sunucuda) |
+
+### 15.2 1.1.0 neleri içerir (iOS build 7 ve web)
+1. Çevrimiçi eşleşme ve özel/açık odalar (misafir kimliği, isteğe bağlı e-posta kodu), web ile aynı sunucu: iOS ve web birlikte oynar.
+2. Oda davet bağlantıları (Universal Links, `/room/<kod>`).
+3. Uzaktan `bootstrap` (bakım bayrağı, asgari sürüm, API adresi) ve çevrimdışı bot oyununun hiçbir koşulda bu kapıdan geçmemesi.
+4. Güvenlik/uyum: sunucu takma ad süzgeci, şikâyet+engel, uygulama içi hesap silme, güncel `PrivacyInfo.xcprivacy`, yasal sayfalar.
+5. Çevrimdışı 1.0.x kullanıcılarının yerel verisi korunur.
+
+### 15.3 1.1.0'a girmez (neden)
+- **İlerleme/rütbe/Elo sistemi (§9):** 12 açık karar var ve sunucu maliyeti ölçülmedi; ilk çevrimiçi sürümde riski büyütür. Öneri: **1.2.0**.
+- Google/Apple ile giriş, push, reklam, satın alma, Android yayını. Hepsi ayrı inceleme ve beyan değişikliği gerektirir.
+
+### 15.4 Yayın sırası
+1. `npm run gate` yeşil + web e2e + iOS simülatörde iki cihaz maçı ve hesap silme.
+2. Web ve API'yi Vercel'e dağıt (CORS ve Bearer iOS için şart); `curl` ile `OPTIONS`/bootstrap/AASA (`application/json`, yönlendirmesiz 200) doğrula.
+3. Apple Developer Portal: App ID'de Associated Domains aç, profili yenile.
+4. `1.1.0 (7)` arşivle, TestFlight, gerçek cihazda davet bağlantısı, uçak modunda çevrimdışı açılış.
+5. ASC: App Privacy (§13.9), Yaş Derecesi anketi, inceleme notları (`docs/release/APP_REVIEW_NOTES.md`), "Yenilikler" metni; gönder.
+6. Geri alma: `bootstrap` bakım bayrağı çevrimiçi oyunu kapatır, asgari sürüm eski istemcileri uyarır; çevrimdışı oyun etkilenmez.
