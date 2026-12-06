@@ -667,3 +667,59 @@ Verisign `.com` toptan fiyatını 1 Kasım 2026'da ~$0,71 artırdı; her yerde f
 **Yeni bulgu `[A]` (Cloudflare resmi sayfa, 24 Kasım 2026):** Cloudflare Email Sending artık Workers Free planında açık, ama **yalnız hesabındaki doğrulanmış adreslere** ücretsiz gönderir; herhangi bir kullanıcıya göndermek için Workers Paid ($5/ay) gerekir (3.000 e-posta dahil). Yani: kendimize uyarı/rapor maili **bedava**, kullanıcıya OTP maili için ücretsiz yol **Resend (100/gün)**. 1.1.0'da e-posta ile giriş yok, bu yüzden ikisi de şimdi gerekmez.
 
 **Karar (değişmedi, kanıtla pekişti):** tek hesap, tek panel, ~$11/yıl. Cloudflare'den daha basit **ve** daha ucuz bir "hepsi bir arada" yer bulunmadı; en yakın rakip Spaceship yalnız ~$1/yıl kazandırır ama ikinci bir hesap ve ikinci panel ekler.
+
+## 13. Nihai plan: en ucuz, en basit, profesyonel yol (6 Aralık 2026, planlama burada biter)
+
+Bu bölüm §11 ve §12'nin son hâlidir. Çelişki olursa bu bölüm kazanır. Planlama tamam; uygulama §13.6'daki onaylardan sonra başlar.
+
+### 13.1 Son yığın (tek sağlayıcı, tek panel)
+| Katman | Seçim | Maliyet | Kanıt |
+|---|---|---|---|
+| Alan adı + DNS | Cloudflare Registrar, `crosscutgame.com` | ~$11,17/yıl | `[B]` |
+| Statik site (`/`, `/privacy`, `.well-known`) | Cloudflare Workers static assets (Vercel'den **aşamalı** taşıma, §13.3) | $0, statik istek ve çıkış ücreti yok | `[A]` resmi fiyat sayfası |
+| Online API + canlı düello | Cloudflare Workers + Durable Objects (SQLite, WebSocket) | $0, limit aşılınca işlem durur, fatura çıkmaz | `[A]` |
+| Kimlik veritabanı | Neon ücretsiz (mevcut) | $0 | `[A]` mevcut kurulum |
+| Gelen e-posta | Cloudflare E-posta Yönlendirme → Gmail | $0 | `[A]` |
+| Giden e-posta (şimdi yok) | Gerekirse Resend (100/gün) | $0 | `[A]` |
+| Mağaza hesapları | Apple (ödenmiş sayılıyor), Google Play tek seferlik (~$25 `[D]`, Android'e geçince) | bir kez | `[D]` |
+
+**İlk yıl toplam: ~$11. İkinci yıl: ~$11.** Aylık sunucu, hosting, VPS, ücretli e-posta, kart gerektiren abonelik yok.
+
+### 13.2 "Doğru yoldayız" teyit testleri (para ve koda bağlanmadan önce, hepsi geçer/kalır)
+| # | Test | Geçer ölçütü | Kalırsa ne olur |
+|---|---|---|---|
+| T1 | Alan adı satın alma ekranında `crosscutgame.com` boş mu, toplam tutar ≤ $12 mi | Evet | Yedek ad: `crosscut-game.com` ya da `playcrosscut.com`; ≤ $12 değilse Porkbun/Spaceship karşılaştır |
+| T2 | Ücretsiz Workers + DO ile 1 deneme Worker: WebSocket, `Store` benzeri 8 çağrı | 2 hafta, hata oranı < %1 | Kalırsa mevcut Vercel+Upstash yolu (HTTP yoklama) devam, WebSocket hızlı hat ertelenir |
+| T3 | 100 eşzamanlı sahte bağlantı, 10 dk yük | DO günlük ücretsiz limitinin < %5'i | Bağlantı sayısı/yoklama sıklığı düşür; yetmezse Workers Paid $5/ay (bilinen tavan) |
+| T4 | Statik sitenin Workers static assets'te tam kopyası (önizleme adresinde): tüm sayfalar, yönlendirmeler, `.well-known` | `vercel.json` kurallarının hepsi karşılıklı çalışıyor | Vercel'de kal (Hobby, ticari olmayan sürece) |
+| T5 | iOS Capacitor'dan `api.` alt alana Bearer ile giriş + CORS | Gerçek cihazda geçer | Önce bunu çöz; geçmeden iOS çevrimiçi açılmaz |
+| T6 | Cloudflare ücretsiz planın ticari kullanım şartı okundu mu | Gelir (reklam/satın alma) öncesi yazılı teyit | Gelire kadar sorun yok (mevcut plan gelirsiz); gelirden önce şart çıkarsa Workers Paid $5/ay |
+| T7 | Her ay 1'inde panel kontrolü: Workers/DO kullanım yüzdesi, Neon depolama, Resend sayısı | Hepsi < %60 | §13.4 alarm basamakları |
+
+### 13.3 Vercel kararı
+Hedef: tek sağlayıcı (Cloudflare). **Ama kesintisiz geçiş:** T4 geçmeden Vercel'e dokunulmaz; DNS en son çevrilir, eski dağıtım 30 gün açık kalır (geri dönüş = DNS'i geri almak). Vercel Hobby aşılırsa fatura değil **kesinti** (≈30 gün duraklatma) olur `[A]`; bu risk yüzünden ve gelir ihtimali yüzünden uzun vadede Vercel'den çıkış tercih edilir. Taşıma gelir planından bağımsız, küçük iştir (statik dosya + yönlendirme kuralları).
+
+### 13.4 Alarm basamakları ("sonradan kazıklanma" önlemi)
+| Eşik `[H]` | Ne yaparız | Aylık maliyet |
+|---|---|---|
+| Ücretsiz limitlerin %60'ı | Yoklama aralığını uzat, boşta bağlantıyı kapat, günlük maç sınırını koru | $0 |
+| %80 | Rastgele eşleşmeyi saatlik pencereye sıkıştır, botla oynamayı öne çıkar | $0 |
+| %100 (işlemler reddedilmeye başlar) | Kuyruk "yoğunluk" mesajı gösterir; fatura çıkmaz | $0 |
+| Kalıcı olarak > %80 ve oyuncu artıyor | Workers Paid'e geç (bilinçli, tek kalem) | $5 + kullanım (tavanı önceden hesapla) |
+| Gelir başlıyor (reklam/IAP) | Cloudflare/Vercel ticari şartlarını yeniden oku (T6), gerekirse ücretli plan | önceden bilinir |
+
+Hiçbir basamakta otomatik ücretli plana geçiş yoktur; kartı yalnız Efe bilerek ekler.
+
+### 13.5 Dürüst kalan riskler
+1. Kapasite (1,7-2,2 bin maç/gün) **ölçülmedi** `[C]`; T2/T3 bunu ölçer.
+2. Cloudflare ücretsiz planda ticari kullanım şartı **okunmadı** `[D]` (T6).
+3. Alan adı müsaitliği DNS ipucundan, **kesin değil** `[C]` (T1).
+4. KVKK/yasal metinler avukat gözünden geçmeli; taslağı ben yazarım, hukuki tavsiye değildir.
+5. Apple incelemesi (5.1.1(v) hesap silme, 1.2 şikâyet/engelleme, gizlilik etiketi) açık iş.
+6. Nüfus yok: likidite (N=0) riski; ilk haftalarda bot ve davetle oynama öne çıkar.
+
+### 13.6 Sıra
+**Efe (bu hafta):** (1) Cloudflare hesabı + `crosscutgame.com` satın alma (yalnız alan adı sepette) → T1. (2) Apple Team ID + hesap türü (bireysel/şirket). (3) §6 ve §11.7 açık kararlar: rütbe adları, mağaza başlığı, avatar seti, giriş yöntemleri, Android/PWA.
+**Geliştirme (onaydan sonra):** 1. Web düzeltme hattı (§8.3), her hata önce yeniden üretilir. 2. T4 statik kopya. 3. T2/T3 deneme Worker. 4. `Store` → DO uyarlaması, Bearer + CORS (T5), API taban sabiti. 5. `.well-known`, `/terms`, `/community-rules`, `/delete-account`, güncel `/privacy`. 6. İlerleme sistemi (§9) ve 1.1.0 paketleri (§4). Her adım: `npm run gate`, `npx tsc --noEmit`, `npm test`.
+
+**Durum: planlama tamam. Onay gelene kadar uygulama kodu değişmez.**
