@@ -173,7 +173,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
     }
 
     const header = (
-      <div className="flex flex-col items-center justify-center text-center w-full h-full px-1 py-0.5 sm:p-1.5 select-none min-w-0 overflow-hidden">
+      <div className="flex flex-col items-center justify-center text-center w-full h-full px-1 max-[359px]:px-0.5 py-0.5 sm:p-1.5 select-none min-w-0 overflow-hidden">
         {/* İnce Çerçeveli KARE (24px min taşmasız baş harf kutusu) */}
         <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-md bg-cell border border-white/10 flex items-center justify-center shrink-0 mb-0.5 sm:mb-1">
           {iconElement}
@@ -183,7 +183,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
             {badgeLabel}
           </span>
         )}
-        <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full [overflow-wrap:anywhere]">
+        <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full [overflow-wrap:break-word] max-[359px]:text-[9.5px]">
           {tCriterion(crit.label)}
         </span>
       </div>

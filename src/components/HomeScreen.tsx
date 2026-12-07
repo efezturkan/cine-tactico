@@ -400,7 +400,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 type="button"
                 data-testid="hero-reset-random-btn"
                 onClick={() => handleSelectModeCard(null)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-xo-x transition px-1.5 py-0.5 rounded-lg"
+                className="inline-flex whitespace-nowrap shrink-0 items-center gap-1 text-[11px] font-medium text-muted hover:text-xo-x transition px-1.5 py-0.5 rounded-lg"
               >
                 <RotateCcw className="w-3 h-3 shrink-0" />
                 <span>{isEn ? "Back to random" : "Rastgele dön"}</span>
@@ -462,7 +462,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     audio.playSelect();
                     setWebPlaySource("online");
                   }}
-                  className={`h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
+                  className={`relative before:content-[''] before:absolute before:inset-x-0 before:-inset-y-1.5 h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
                     webPlaySource === "online"
                       ? "bg-cell text-fg border border-white/15"
                       : "text-muted hover:text-fg"
@@ -479,7 +479,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     audio.playSelect();
                     setWebPlaySource("offline");
                   }}
-                  className={`h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
+                  className={`relative before:content-[''] before:absolute before:inset-x-0 before:-inset-y-1.5 h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
                     webPlaySource === "offline"
                       ? "bg-cell text-fg border border-white/15"
                       : "text-muted hover:text-fg"
@@ -521,7 +521,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   audio.playSelect();
                   onOpenOnline();
                 }}
-                className="mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-xo-x inline-flex items-center gap-1 transition"
+                className="relative before:content-[''] before:absolute before:inset-x-0 before:-inset-y-2 mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-xo-x inline-flex items-center gap-1 transition"
               >
                 <span>{isEn ? "Private Room / Play a Friend" : "Özel Oda / Arkadaşla Oyna"}</span>
                 <ArrowRight className="w-3 h-3 shrink-0" />
@@ -537,7 +537,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   haptic.light();
                   onOpenOpponentPicker();
                 }}
-                className="mt-2 min-h-[34px] px-3 py-1 rounded-full bg-cell border border-white/10 hover:border-xo-x/40 text-[11px] font-sans text-muted inline-flex items-center gap-1.5 transition"
+                className="relative before:content-[''] before:absolute before:inset-x-0 before:-inset-y-2 mt-2 min-h-[34px] px-3 py-1 rounded-full bg-cell border border-white/10 hover:border-xo-x/40 text-[11px] font-sans text-muted inline-flex items-center gap-1.5 transition"
               >
                 <span>{isEn ? "Rival:" : "Rakip:"}</span>
                 <span className="font-bold text-fg">{tBotName(activeOpponent.name)}</span>
@@ -602,7 +602,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   >
                     {m.title}
                   </span>
-                  <span className="text-[10px] font-sans text-muted leading-tight [@media(max-height:600px)]:hidden">
+                  <span className="text-[11px] font-sans text-muted leading-tight [@media(max-height:600px)]:hidden">
                     {m.subLabel}
                   </span>
                 </button>
