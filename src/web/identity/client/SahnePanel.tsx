@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Award, Coins, Flame, Lock } from "lucide-react";
+import { Award, Disc, Flame, Lock } from "lucide-react";
 import type { ProgressView, QuestView } from "../../../core/progression/view";
 import { buyCosmetic, claimQuest, equipCosmetic, getProgress } from "./identityClient";
 
@@ -93,7 +93,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
           <p className="text-[11px] text-[#A5A8B0]">{isEn ? "Level" : "Seviye"} {p.level.level}</p>
         </div>
         <div className="flex items-center gap-3 text-[11px] text-[#E8E6E1] shrink-0">
-          <span className="inline-flex items-center gap-1"><Coins className="w-3.5 h-3.5 text-[#D9A441]" aria-hidden="true" />{p.makara}</span>
+          <span className="inline-flex items-center gap-1"><Disc className="w-3.5 h-3.5 text-[#D9A441]" aria-hidden="true" />{p.makara}</span>
           <span className="inline-flex items-center gap-1" title={isEn ? "Streak freezes" : "Seri koruma"}><Flame className="w-3.5 h-3.5 text-[#D9A441]" aria-hidden="true" />{p.streakFreezes}</span>
         </div>
       </div>
