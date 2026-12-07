@@ -479,3 +479,6 @@ body:has([role="dialog"]) .salon-beam {
 @media (min-width: 1920px) { html { font-size: 112.5%; } }
 @media (min-width: 2400px) { html { font-size: 137.5%; } }
 @media (min-width: 3200px) { html { font-size: 175%; } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

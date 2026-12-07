@@ -43,7 +43,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
 
         {/* Title (Serif, Alt başlık kaldırıldı) */}
         <div className="text-center my-1.5">
-          <h2 className="font-serif text-2xl font-bold text-fg">
+          <h2 className="text-[26px] font-bold tracking-[-0.02em] text-fg">
             {isEn ? "How to play?" : "Nasıl oynanır?"}
           </h2>
         </div>
@@ -71,7 +71,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               </div>
               {/* Kesişim Hücresi (Altın çerçeveli, içinde film adı) */}
               <div className="h-9 px-2 rounded-lg bg-cell border border-xo-x shadow-[0_0_12px_rgb(var(--c-xo-x)/0.12)] flex items-center justify-center text-center">
-                <span className="text-[11px] font-serif font-bold text-xo-x truncate">
+                <span className="text-[13px] font-semibold text-xo-x truncate">
                   Inception
                 </span>
               </div>

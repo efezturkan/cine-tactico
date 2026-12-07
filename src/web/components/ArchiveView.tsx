@@ -74,7 +74,7 @@ export function ArchiveView({
                 onClick={() => setFilter(f.id)}
                 className={`min-h-[36px] px-3 rounded-lg text-xs font-medium border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                   active
-                    ? "bg-xo-x/15 border-xo-x/60 text-xo-x"
+                    ? "bg-elevated border-transparent text-fg"
                     : "bg-board border-white/10 text-muted hover:text-fg hover:border-white/20"
                 }`}
               >
@@ -98,14 +98,16 @@ export function ArchiveView({
               type="button"
               data-testid={`archive-day-${d.edition}`}
               onClick={() => onPlay(d.edition)}
-              className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl bg-board border border-white/10 hover:border-xo-x/45 transition flex items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
+              className="w-full min-h-[56px] px-4 py-3 rounded-xl bg-board border border-white/10 hover:border-white/25 transition flex items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
             >
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-fg tabular-nums">
-                  NO.{String(d.edition).padStart(2, "0")}
-                  {d.edition === days[0]?.edition && <span className="ml-2 text-[11px] font-medium text-xo-x">{en ? "Today" : "Bugün"}</span>}
+                <span className="block text-[15px] font-semibold text-fg">
+                  {new Intl.DateTimeFormat(en ? "en" : "tr", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d.dateKey}T00:00:00Z`))}
                 </span>
-                <span className="block text-xs text-muted tabular-nums">{d.dateKey}</span>
+                <span className="block text-[13px] text-muted tabular-nums">
+                  {en ? "No." : "No."} {d.edition}
+                  {d.edition === days[0]?.edition && <span className="ml-2 text-xo-x">{en ? "Today" : "Bugün"}</span>}
+                </span>
               </span>
               {d.trace && (
                 <span
@@ -119,13 +121,11 @@ export function ArchiveView({
                 </span>
               )}
               <span className="text-right shrink-0">
-                <span
-                  className={`block text-sm font-medium ${
-                    d.status === "completed" ? (d.won ? "text-valid" : "text-danger") : d.status === "partial" ? "text-xo-x" : "text-muted"
-                  }`}
-                >
-                  {statusLabel(d)}
-                </span>
+                {(d.status === "completed" || d.status === "partial") && (
+                  <span className={`block text-[13px] font-medium ${d.status === "completed" && d.won ? "text-fg" : "text-muted"}`}>
+                    {statusLabel(d)}
+                  </span>
+                )}
                 {d.cult !== undefined && (
                   <span className="block text-xs text-muted tabular-nums">Cult {d.cult}</span>
                 )}

@@ -2,8 +2,8 @@ import { TranslationDictionary } from "./types";
 
 export const tr: TranslationDictionary = {
   nav: {
-    home: "Gişe",
-    gameSelect: "Vizyondakiler",
+    home: "Oyna",
+    gameSelect: "Tahtalar",
     profile: "Profil",
   },
   common: {

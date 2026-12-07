@@ -46,7 +46,7 @@ export function WebPage({
         </div>
       </header>
       <main className="flex-[1_0_auto] w-full max-w-[1160px] mx-auto px-4 lg:px-6 py-6 lg:py-8">
-        <h1 className="text-2xl lg:text-3xl font-serif font-bold text-fg text-balance">{title}</h1>
+        <h1 className="text-[34px] leading-tight font-bold tracking-[-0.02em] text-fg text-balance">{title}</h1>
         {children}
       </main>
       {process.env.NEXT_PUBLIC_APP_TARGET === "web" && <WebFooter compact className="mt-auto shrink-0" />}

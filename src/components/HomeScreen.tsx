@@ -369,9 +369,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {BRAND_WORDMARK[1]}
             </h1>
           )}
-          <p className="text-xs text-muted font-medium mt-1 [@media(max-height:700px)]:hidden">
-            {dict.home.subTagline}
-          </p>
         </div>
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}
@@ -422,13 +419,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="relative z-10 flex flex-col items-center text-center">
             <h2
               data-testid="hero-mode-title"
-              className="text-xl sm:text-2xl font-serif font-bold text-fg tracking-wide leading-tight"
+              className="text-[26px] font-bold text-fg tracking-[-0.025em] leading-tight"
             >
               {activeModeMeta
                 ? activeModeMeta.title
                 : isEn
-                ? "Cinema Duel"
-                : "Sinema Düellosu"}
+                ? "Two clues. One film."
+                : "İki ipucu. Tek film."}
             </h2>
 
             {activeModeMeta && (

@@ -305,7 +305,8 @@ export function useGameSession(
       if (remaining <= 0) {
         try {
           audio.playError();
-          haptic.error();
+          // Titreşim yalnızca kendi sıranda: rakibin süresi senin elinde hissedilmez
+          if (currentTurnRef.current === "X") haptic.error();
         } catch {
           // Fail-silent
         }
@@ -339,7 +340,7 @@ export function useGameSession(
       if (remaining <= 5 && remaining !== secondsRemainingRef.current) {
         try {
           audio.playTick(450 + (6 - remaining) * 90);
-          haptic.light();
+          if (currentTurnRef.current === "X") haptic.light();
         } catch {
           // Fail-silent
         }

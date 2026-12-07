@@ -85,7 +85,7 @@ export function StatsView({
       </dl>
 
       <div className="mt-8 rounded-2xl bg-board border border-white/10 p-4 lg:p-5">
-        <h2 className="text-base font-serif font-bold text-fg">{en ? "Modes played" : "Oynanan modlar"}</h2>
+        <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">{en ? "Modes played" : "Oynanan modlar"}</h2>
         {total === 0 ? (
           <p className="mt-2.5 text-sm text-muted">{en ? "Play a match and it shows up here." : "Bir maç oyna, burada görünsün."}</p>
         ) : (
@@ -106,7 +106,7 @@ export function StatsView({
       </div>
 
       <div className="mt-6 rounded-2xl bg-board border border-white/10 p-4 lg:p-5">
-        <h2 className="text-base font-serif font-bold text-fg">{en ? "Daily Reel: squares you won" : "Günün Kadrajı: aldığın kare sayısı"}</h2>
+        <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">{en ? "Daily Reel: squares you won" : "Günün Kadrajı: aldığın kare sayısı"}</h2>
         {!hasDaily ? (
           <p className="mt-2.5 text-sm text-muted">{en ? "Finish a Daily Reel to see your spread." : "Bir Günün Kadrajı bitir, dağılımın burada görünsün."}</p>
         ) : (

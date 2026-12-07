@@ -156,11 +156,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const content = (
     <div className={`w-full max-w-[430px] ${isPage ? "lg:max-w-[920px]" : ""} mx-auto flex flex-col select-none text-fg p-4 sm:p-5`}>
       {/* 7D.1 Başlık: Serif 'Sinefil Kartı', mikro etiket yok, X yok */}
-      <div className="text-center pb-4 mb-4 lg:mb-6 border-b border-white/5">
-        <h1 className="text-3xl font-serif font-bold text-fg tracking-wide">
-          {dict.profile.title}
-        </h1>
-      </div>
+      <h1 className="sr-only">{dict.profile.title}</h1>
 
       <div className={isPage ? "lg:grid lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-6 lg:items-start" : ""}>
       <div className={isPage ? "lg:rounded-2xl lg:bg-board/60 lg:border lg:border-white/10 lg:p-6" : ""}>
@@ -226,7 +222,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
-              <h2 data-testid="profile-display-name" className="text-lg font-serif font-bold text-fg">
+              <h2 data-testid="profile-display-name" className="text-[22px] font-semibold tracking-[-0.01em] text-fg">
                 {displayName}
               </h2>
               <button
@@ -299,31 +295,28 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       {/* 7D.4 Sinefil Sicili: Galibiyet / Mağlubiyet / Oran */}
       {webIdentitySlot}
       <div className="w-full p-3.5 rounded-xl bg-board border border-white/10 text-center mb-3 lg:mb-0">
-        <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-xo-x block mb-2 pb-1.5 border-b border-white/5">
-          {isEn ? "Cinephile record" : "Sinefil sicili"}
-        </span>
         <div className="grid grid-cols-3 gap-2">
           <div>
-            <span className="text-[11px] font-sans font-bold text-muted uppercase block">
+            <span className="text-[12px] font-medium text-muted block">
               {dict.profile.wins}
             </span>
-            <span className="text-lg font-mono font-bold text-xo-x mt-0.5 block">
+            <span className="text-2xl font-semibold tabular-nums text-fg mt-0.5 block">
               {profile.wins}
             </span>
           </div>
           <div className="border-x border-white/5">
-            <span className="text-[11px] font-sans font-bold text-muted uppercase block">
+            <span className="text-[12px] font-medium text-muted block">
               {dict.profile.losses}
             </span>
-            <span className="text-lg font-mono font-bold text-muted mt-0.5 block">
+            <span className="text-2xl font-semibold tabular-nums text-fg mt-0.5 block">
               {profile.losses}
             </span>
           </div>
           <div>
-            <span className="text-[11px] font-sans font-bold text-muted uppercase block">
+            <span className="text-[12px] font-medium text-muted block">
               {dict.profile.winRate}
             </span>
-            <span className="text-lg font-mono font-bold text-fg mt-0.5 block">
+            <span className="text-2xl font-semibold tabular-nums text-fg mt-0.5 block">
               {winRateDisplay}
             </span>
           </div>
@@ -344,10 +337,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         className="w-full p-3.5 rounded-xl bg-board border border-white/10 hover:border-white/20 transition mb-3 flex items-center justify-between text-left"
       >
         <div>
-          <span className="text-xs font-serif font-bold text-fg block">
+          <span className="text-[15px] font-semibold text-fg block">
             {isEn ? "Last 5 duels" : "Son 5 düello"}
           </span>
-          <span className="text-[11px] text-muted">
+          <span className="text-[13px] text-muted">
             {recent.length === 0 ? (isEn ? "No duels yet." : "Henüz düello yok.") : (isEn ? "Review archive" : "Arşivi incele")}
           </span>
         </div>
@@ -362,16 +355,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono font-bold border ${
-                    isWin
-                      ? "bg-xo-x/10 text-xo-x border-xo-x/40"
-                      : isLoss
-                      ? "bg-white/5 text-muted border-white/10"
-                      : "bg-cell text-muted border-white/5"
+                  role="img"
+                  aria-label={isWin ? (isEn ? "Win" : "Galibiyet") : isLoss ? (isEn ? "Loss" : "Mağlubiyet") : (isEn ? "Draw" : "Beraberlik")}
+                  className={`w-3 h-3 rounded-full ${
+                    isWin ? "bg-xo-x" : isLoss ? "border border-white/30" : "bg-white/20"
                   }`}
-                >
-                  {isWin ? "✓" : isLoss ? "✕" : "·"}
-                </div>
+                />
               );
             })
           )}
@@ -391,12 +380,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               className="w-full p-3.5 rounded-xl bg-board border border-white/10 hover:border-xo-x/40 transition flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <CalendarDays className="w-4 h-4 text-xo-x shrink-0" />
+                <CalendarDays className="w-[18px] h-[18px] text-muted shrink-0" />
                 <div className="min-w-0">
-                  <span className="text-xs font-serif font-bold text-fg block truncate">
+                  <span className="text-[15px] font-semibold text-fg block truncate">
                     {isEn ? "Daily Reel Archive" : "Günün Kadrajı Arşivi"}
                   </span>
-                  <span className="text-[11px] text-muted block truncate">
+                  <span className="text-[13px] text-muted block truncate">
                     {isEn ? "Play missed days" : "Kaçırdığın günleri oyna"}
                   </span>
                 </div>
@@ -415,12 +404,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               className="w-full p-3.5 rounded-xl bg-board border border-white/10 hover:border-xo-x/40 transition flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <BarChart3 className="w-4 h-4 text-xo-x shrink-0" />
+                <BarChart3 className="w-[18px] h-[18px] text-muted shrink-0" />
                 <div className="min-w-0">
-                  <span className="text-xs font-serif font-bold text-fg block truncate">
+                  <span className="text-[15px] font-semibold text-fg block truncate">
                     {isEn ? "Detailed Stats" : "Detaylı İstatistikler"}
                   </span>
-                  <span className="text-[11px] text-muted block truncate">
+                  <span className="text-[13px] text-muted block truncate">
                     {isEn ? "Streaks & Cult Score" : "Seri ve Cult Skoru"}
                   </span>
                 </div>
@@ -436,14 +425,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-muted" />
-            <span className="text-xs font-sans font-bold uppercase tracking-wider text-muted">
+            <span className="text-[15px] font-semibold text-fg">
               {dict.profile.dataPrivacy}
             </span>
           </div>
           <Link
             href="/privacy"
             onClick={() => audio.playSelect()}
-            className="inline-flex items-center min-h-[44px] -my-3 pl-3 text-xs font-sans font-semibold text-xo-x hover:underline"
+            className="inline-flex items-center min-h-[44px] -my-3 pl-3 text-[13px] font-medium text-muted hover:text-fg"
           >
             {dict.profile.readPolicy}
           </Link>

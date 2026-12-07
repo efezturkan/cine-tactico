@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, LogIn, Zap, Users, Edit3, Check, AlertCircle } from "lucide-react";
+import { Plus, LogIn, Zap, Edit3, Check, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { WebFooter } from "@/web/components/WebFooter";
 import { online } from "./client";
@@ -189,26 +189,13 @@ export function LobbyPanel({
         <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-serif text-lg font-bold text-fg">
-                  {t("Sinema Düellosu", "Cinema Duel")}
-                </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border border-xo-x/30 bg-xo-x/10 text-xo-x">
-                  {t("Online · 12 sn", "Online · 12 s")}
-                </span>
-              </div>
-              <p className="text-xs text-muted mt-0.5">
-                {t("Hesapsız misafir düellosu · 3 moddan biri", "Guest duel · all 3 modes supported")}
-              </p>
+              <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
+                {t("Hızlı eşleşme", "Quick match")}
+              </h2>
+              <p className="text-[13px] text-muted mt-0.5">{t("12 saniyelik düello", "12-second duel")}</p>
             </div>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${
-                onlineAvailable
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-white/10 bg-white/[0.04] text-muted"
-              }`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${onlineAvailable ? "bg-emerald-400" : "bg-muted"}`} />
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted shrink-0">
+              <span className={`w-1.5 h-1.5 rounded-full ${onlineAvailable ? "bg-valid" : "bg-muted"}`} />
               {onlineAvailable ? t("Çevrimiçi", "Online") : t("Çevrimdışı", "Offline")}
             </span>
           </div>
@@ -248,23 +235,18 @@ export function LobbyPanel({
             className="gap-2"
           >
             <Zap className="w-4 h-4 fill-current shrink-0" />
-            <span>{t("RAKİP BUL", "FIND OPPONENT")}</span>
+            <span>{t("Rakip bul", "Find opponent")}</span>
           </Button>
         </section>
 
         {/* 2. Özel Gösterim (Oda Kur / Kodla Katıl) */}
         <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3">
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-serif text-base font-bold text-fg">
-                {t("Özel Gösterim", "Private Screening")}
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider border border-white/10 bg-white/[0.04] text-muted">
-                {t("Özel · Derecesiz", "Casual · Unranked")}
-              </span>
-            </div>
-            <p className="text-xs text-muted mt-0.5">
-              {t("Arkadaşınla oda kur ya da 6 haneli kodla katıl", "Host a room or join with a 6-character code")}
+            <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
+              {t("Arkadaşınla oyna", "Play a friend")}
+            </h2>
+            <p className="text-[13px] text-muted mt-0.5">
+              {t("Derecesiz. Oda kur ya da 6 haneli kodla katıl.", "Unranked. Create a room or enter a 6-character code.")}
             </p>
           </div>
 
@@ -281,7 +263,7 @@ export function LobbyPanel({
             }`}
           >
             <Plus className="w-4 h-4 text-xo-x" />
-            <span>{t("Oda Kur", "Create Private Room")}</span>
+            <span>{t("Oda kur", "Create a room")}</span>
           </button>
 
           {creating && (
@@ -290,8 +272,8 @@ export function LobbyPanel({
               data-testid="online-room-form"
             >
               <div className="text-left">
-                <label htmlFor="opt-room-title-input" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted">
-                  {t("Oda Adı (İsteğe Bağlı)", "Room Name (Optional)")}
+                <label htmlFor="opt-room-title-input" className="mb-1.5 block text-[13px] font-medium text-muted">
+                  {t("Oda adı (isteğe bağlı)", "Room name (optional)")}
                 </label>
                 <input
                   id="opt-room-title-input"
@@ -413,8 +395,8 @@ export function LobbyPanel({
         ) : (
           <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {t("Sinefil Kimliğin", "Your Handle")}
+              <span className="text-[13px] font-medium text-muted">
+                {t("Kullanıcı adın", "Your handle")}
               </span>
               {identityPlayer && (
                 <span className="font-mono text-[11px] text-muted">{identityPlayer.publicCode}</span>
@@ -517,9 +499,8 @@ export function LobbyPanel({
           data-testid="open-rooms"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted inline-flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-xo-x" />
-              <span>{t("Açık Salonlar", "Open Rooms")}</span>
+            <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
+              {t("Açık salonlar", "Open rooms")}
             </h3>
             {onlineAvailable && rooms.length > 0 && (
               <span className="text-xs font-mono tabular-nums text-muted">{rooms.length}</span>
@@ -530,8 +511,8 @@ export function LobbyPanel({
             <div className="min-h-[64px] rounded-xl border border-white/10 bg-canvas/50 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <p className="text-xs sm:text-sm text-muted leading-snug">
                 {t(
-                  "Online salona şu an ulaşılamıyor — botla hemen düello açabilirsin.",
-                  "Online rooms are currently unreachable — jump straight into a bot duel."
+                  "Online salona şu an ulaşılamıyor. Botla düello açabilirsin.",
+                  "Online rooms are unreachable right now. You can play a bot instead."
                 )}
               </p>
               {onPlayBot && (
@@ -706,10 +687,9 @@ export function OnlineLobby(p: Props) {
     <div className="relative h-app w-full overflow-y-auto overscroll-contain bg-canvas text-fg flex flex-col">
       {p.desktopNav}
       <main className="mx-auto flex flex-[1_0_auto] w-full max-w-[430px] lg:max-w-[1040px] flex-col lg:justify-center px-4 lg:px-8 pt-8 lg:pt-6 pb-28 lg:py-6">
-        <h1 className="text-3xl lg:text-2xl font-serif font-bold text-fg tracking-wide text-center lg:text-left pb-3">
-          {p.isEn ? "Rooms & Salons" : "Odalar & Salonlar"}
+        <h1 className="text-[34px] leading-tight font-bold tracking-[-0.02em] text-fg pb-4">
+          {p.isEn ? "Rooms" : "Salonlar"}
         </h1>
-        <div className="lg:hidden h-px bg-white/10 mx-6 mb-5" />
         <LobbyPanel
           isEn={p.isEn}
           name={p.name}

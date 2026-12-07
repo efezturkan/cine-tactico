@@ -49,7 +49,7 @@ export default function SupportPage() {
             : "Yalnızca cihazında. Sinefil Kartı > Hesap ve Veri Yönetimi > Bu cihazdaki verileri temizle ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin.",
         ],
         ["Bir film ya da oyuncu bilgisi yanlış.", "Aşağıdaki adrese filmin adını ve düzeltmeyi yaz, kataloğu güncelleyelim."],
-        ["Dili nasıl değiştiririm?", "Gişe > Ayarlar > Dil bölümünden Türkçe veya English seçebilirsin."],
+        ["Dili nasıl değiştiririm?", "Oyna > Ayarlar > Dil bölümünden Türkçe veya English seçebilirsin."],
       ]
     : [
         [
@@ -65,7 +65,7 @@ export default function SupportPage() {
             : "Only on your device. Use Cinephile Card > Account and Data > Clear data on this device, or uninstall the app to remove everything.",
         ],
         ["A film or actor detail is wrong.", "Email the title and the correction below and we will update the catalog."],
-        ["How do I change the language?", "Box Office > Settings > Language lets you pick Türkçe or English."],
+        ["How do I change the language?", "Play > Settings > Language lets you pick Türkçe or English."],
       ];
 
   return (

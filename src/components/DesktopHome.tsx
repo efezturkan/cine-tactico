@@ -54,6 +54,70 @@ export interface DesktopHomeProps {
 
 const MODE_ICONS = { CLASSIC: Clapperboard, REVERSE_CAST: Users, CINE_CONCEPT: Compass } as const;
 
+/** Oyunun kendisi hero görseli: 3×3 tahta, kriter başlıkları, kazanma çaprazı (uygulama ikonuyla aynı dil). Süs: ekran okuyuculardan gizli. */
+function HeroBoard({ isEn, accent }: { isEn: boolean; accent: string }) {
+  const cols = isEn ? ["Won Oscar", "Thriller", "2000s"] : ["Oscar'lı", "Gerilim", "2000'ler"];
+  const rows = ["Nolan", "Damon", "Tarantino"];
+  const win = new Set([0, 4, 8]);
+  const opp = new Set([2, 3]);
+  const c = 1;
+  const g = 0.09;
+  const total = 3 * c + 2 * g;
+  const at = (i: number) => i * (c + g) + c / 2;
+  return (
+    <div aria-hidden="true" className="select-none pointer-events-none w-full">
+      <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-2">
+        <div />
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {cols.map((l) => (
+            <span key={l} className="text-[12px] font-semibold text-muted truncate">
+              {l}
+            </span>
+          ))}
+        </div>
+        <div className="grid grid-rows-3 gap-2">
+          {rows.map((l) => (
+            <span key={l} className="text-[12px] font-semibold text-muted flex items-center justify-end pr-1 truncate">
+              {l}
+            </span>
+          ))}
+        </div>
+        <div className="relative aspect-square">
+          <svg viewBox={`0 0 ${total} ${total}`} className="absolute inset-0 w-full h-full">
+            <line
+              x1={at(0)}
+              y1={at(0)}
+              x2={at(2)}
+              y2={at(2)}
+              stroke={accent}
+              strokeWidth={0.12}
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="relative grid grid-cols-3 grid-rows-3 gap-[3%] w-full h-full">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <div
+                key={i}
+                className={`rounded-xl border ${
+                  win.has(i)
+                    ? "border-transparent"
+                    : opp.has(i)
+                    ? "bg-board border-white/10 flex items-center justify-center"
+                    : "bg-board border-white/10"
+                }`}
+                style={win.has(i) ? { backgroundColor: accent } : undefined}
+              >
+                {opp.has(i) && <span className="w-1/3 aspect-square rounded-full border-[3px] border-xo-o" />}
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DesktopHomeImpl({
   profile,
   modes,
@@ -252,112 +316,35 @@ function DesktopHomeImpl({
         onOpenSettings={onOpenSettings}
       />
 
-      <main className="flex-[1_0_auto] w-full max-w-[1060px] mx-auto px-8 py-4 flex flex-col justify-center gap-4 relative z-10">
-        {/* Kompakt Sinema Başlığı */}
-        <header className="text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted mb-1">
-            35MM · 24 FPS
-          </p>
-          <h1
-            translate="no"
-            className="text-3xl xl:text-4xl font-serif tracking-[0.16em] text-fg leading-none"
-          >
-            {BRAND_WORDMARK[0]}
-            <span style={{ color: activeColor }} className="font-serif">
-              ·
-            </span>
-            {BRAND_WORDMARK[1]}
-          </h1>
-          <p className="text-xs text-muted font-medium mt-1.5">
-            {dict.home.subTagline}
-          </p>
-        </header>
-
-        {/* 2 Bölmeli Geniş Ekran Sinema Sahnesi: Sol Vizör Odak Sahnesi | Sağ Mod Afişleri + Günün Kadrajı Bileti */}
-        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(340px,0.85fr)] gap-6 items-stretch">
-          {/* SOL: Vizörlü Tek Odak Düello Sahnesi */}
-          <section
-            aria-label={t("Gişe", "Box Office")}
-            className="rounded-2xl border border-white/10 bg-board p-6 xl:p-8 relative overflow-hidden shadow-2xl flex flex-col justify-between"
-          >
-            {/* Mod renginde yumuşak üst projeksiyon ışıltısı */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none transition-opacity duration-500"
-              style={{
-                background: `radial-gradient(ellipse 80% 55% at 50% 0%, ${activeColor}16, transparent 70%)`,
-              }}
-            />
-
-            {/* Viewfinder vizör köşe işaretleri */}
-            <div
-              className="absolute top-3.5 left-3.5 w-4 h-4 border-t border-l rounded-tl-sm opacity-70 transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-            <div
-              className="absolute top-3.5 right-3.5 w-4 h-4 border-t border-r rounded-tr-sm opacity-70 transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-            <div
-              className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b border-l rounded-bl-sm opacity-70 transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-            <div
-              className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b border-r rounded-br-sm opacity-70 transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-
-            {/* Üst Vizör Telemetri Satırı */}
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              {activeMode !== null ? (
-                <button
-                  type="button"
-                  data-testid="desktop-reset-random-btn"
-                  onClick={() => {
-                    audio.playSelect();
-                    onSelectMode(null);
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-xo-x transition px-2 py-1 rounded-lg hover:bg-white/[0.04]"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                  <span>{t("Rastgele dön", "Back to random")}</span>
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-danger" />
-                  <span>REC · 35MM</span>
-                </span>
-              )}
-              <span
-                data-testid="desktop-hero-badge"
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-canvas/80 border border-white/10"
-                style={{ color: activeColor }}
-              >
-                {heroBadge}
+      <main className="flex-[1_0_auto] w-full max-w-[1120px] mx-auto px-10 py-8 flex flex-col justify-center gap-12 relative z-10">
+        {/* HERO: tek fikir, tek eylem. Solda söz, sağda oyunun kendisi. */}
+        <section aria-label={t("Gişe", "Box Office")} className="grid grid-cols-[minmax(0,1fr)_minmax(0,420px)] gap-16 items-center">
+          <div className="flex flex-col items-start">
+            <h1
+              data-testid="desktop-hero-title"
+              translate="no"
+              className="text-[56px] xl:text-[68px] font-bold tracking-[-0.035em] leading-[1.02] text-fg"
+            >
+              {t("İki ipucu.", "Two clues.")}
+              <br />
+              <span style={{ color: activeColor }} className="transition-colors duration-500">
+                {t("Tek film.", "One film.")}
               </span>
-            </div>
+            </h1>
+            <p
+              data-testid="desktop-hero-summary"
+              className="text-lg text-muted mt-5 max-w-[430px] leading-snug"
+            >
+              {active
+                ? `${active.title}. ${active.heroSummary}`
+                : t("İkisine de uyan filmi 12 saniyede bul.", "Name the film that fits both, in 12 seconds.")}
+            </p>
 
-            {/* Orta Odak Başlığı + Açıklama + Rakip Seçimi + CTA */}
-            <div className="relative z-10 flex flex-col items-center text-center my-4 gap-4">
-              <div>
-                <h2
-                  data-testid="desktop-hero-title"
-                  className="text-3xl xl:text-4xl font-serif font-bold text-fg tracking-wide leading-tight"
-                >
-                  {heroTitle}
-                </h2>
-                <p
-                  data-testid="desktop-hero-summary"
-                  className="text-sm text-muted mt-2 max-w-md mx-auto leading-relaxed"
-                >
-                  {heroSummary}
-                </p>
-              </div>
-
+            <div className="mt-8 w-full max-w-[380px] flex flex-col gap-3">
               <div
                 role="group"
                 aria-label={t("Rakip seçimi", "Opponent type")}
-                className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-canvas border border-white/10 w-full max-w-sm"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-board border border-white/10"
               >
                 <button
                   type="button"
@@ -368,16 +355,13 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     setPlaySource("online");
                   }}
-                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                    effectiveSource === "online"
-                      ? "bg-cell text-fg border border-white/15"
-                      : "text-muted hover:text-fg"
+                  className={`h-9 px-3 rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                    effectiveSource === "online" ? "bg-elevated text-fg" : "text-muted hover:text-fg"
                   }`}
                 >
-                  <Globe className="w-3.5 h-3.5 text-xo-x shrink-0" />
-                  <span>{t("Online Eşleşme", "Online Match")}</span>
+                  <Globe className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("Online", "Online")}</span>
                 </button>
-
                 <button
                   type="button"
                   data-testid="play-mode-offline"
@@ -386,23 +370,18 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     setPlaySource("offline");
                   }}
-                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                    effectiveSource === "offline"
-                      ? "bg-cell text-fg border border-white/15"
-                      : "text-muted hover:text-fg"
+                  className={`h-9 px-3 rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                    effectiveSource === "offline" ? "bg-elevated text-fg" : "text-muted hover:text-fg"
                   }`}
                 >
-                  <Bot className="w-3.5 h-3.5 text-xo-o shrink-0" />
-                  <span>{t("Botla Oyna", "Play vs Bot")}</span>
+                  <Bot className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("Botla", "Vs bot")}</span>
                 </button>
               </div>
 
               {!onlineAvailable ? (
-                <p className="text-[11px] text-muted -mt-1" data-testid="offline-fallback-note">
-                  {t(
-                    "Bağlantı yok — otomatik olarak Botla Oyna seçildi.",
-                    "No connection — Play vs Bot selected automatically."
-                  )}
+                <p className="text-xs text-muted" data-testid="offline-fallback-note">
+                  {t("Bağlantı yok, Botla seçildi.", "No connection. Vs bot selected.")}
                 </p>
               ) : null}
 
@@ -410,183 +389,110 @@ function DesktopHomeImpl({
                 variant="primary"
                 data-testid="desktop-start-duel-btn"
                 onClick={handlePrimaryAction}
-                className="w-full max-w-sm gap-2"
+                className="w-full gap-2"
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
                 <span>
-                  {effectiveSource === "online"
-                    ? t("RAKİP BUL", "FIND OPPONENT")
-                    : t("DÜELLOYA GİR", "ENTER DUEL")}
+                  {effectiveSource === "online" ? t("Rakip bul", "Find opponent") : t("Oyna", "Play")}
                 </span>
               </Button>
-            </div>
 
-            {/* Alt Satır: Online Odalar geçişi + PC Klavye İpuçları */}
-            <div className="relative z-10 flex flex-col items-center gap-2 pt-2 border-t border-white/[0.06]">
-              {onOpenOnline && (
-                <button
-                  type="button"
-                  data-testid="desktop-open-rooms-link"
-                  onClick={() => {
-                    audio.playSelect();
-                    onOpenOnline();
-                  }}
-                  className="text-xs font-medium text-muted hover:text-xo-x inline-flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded px-2 py-1"
-                >
-                  <span>{t("Özel oda kur veya açık salonlara bak", "Create a private room or browse open rooms")}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              )}
-
-              <p
-                aria-hidden="true"
-                className="hidden xl:flex items-center gap-2 text-[10px] font-mono text-muted/70 [@media(pointer:coarse)]:hidden"
-              >
-                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">0–3</kbd>
-                <span>{t("Mod", "Mode")}</span>
-                <span>·</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">Enter</kbd>
-                <span>{t("Başla", "Start")}</span>
-                <span>·</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">D</kbd>
-                <span>{t("Günlük", "Daily")}</span>
-                <span>·</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">?</kbd>
-                <span>{t("Rehber", "Rules")}</span>
-              </p>
-            </div>
-          </section>
-
-          {/* SAĞ: Vizyondaki 3 Mod Afişi + Delikli Günün Kadrajı Bilet Kupürü */}
-          <div className="flex flex-col justify-between gap-3.5 min-w-0">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2 px-1">
-                <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
-                  {isEn ? "MODES" : "MODLAR"}
-                </span>
-                {activeMode === null ? (
-                  <span className="text-[10px] font-mono font-semibold text-xo-x bg-xo-x/10 border border-xo-x/30 rounded-md px-2 py-0.5 whitespace-nowrap">
-                    {isEn ? "3 Modes Random" : "3 Mod Rastgele"}
-                  </span>
-                ) : null}
-              </div>
-
-              <div
-                role="group"
-                aria-label={t("Oyun Modu Seçimi", "Select Game Mode")}
-                className="flex flex-col gap-2.5"
-              >
-                {modes.map((m, idx) => {
-                  const Icon = MODE_ICONS[m.id];
-                  const isSelected = m.id === activeMode;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      data-testid={`desktop-mode-${m.id}`}
-                      onClick={() => {
-                        audio.playSelect();
-                        onSelectMode(isSelected ? null : m.id);
-                      }}
-                      className={`p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                        isSelected
-                          ? "border-[1.5px] border-xo-x bg-gradient-to-b from-elevated to-board"
-                          : "border border-white/10 bg-board hover:border-white/25"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                          style={{
-                            backgroundColor: isSelected ? "rgb(var(--c-xo-x)/0.15)" : "rgba(255,255,255,0.04)",
-                            color: isSelected ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))",
-                          }}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span
-                            className={`block text-sm font-serif font-bold leading-tight ${
-                              isSelected ? "text-fg" : "text-fg"
-                            }`}
-                          >
-                            {m.title}
-                          </span>
-                          <span className="block text-[11px] text-muted mt-0.5 leading-snug truncate">
-                            {m.subLabel}
-                          </span>
-                        </span>
-                      </div>
-
-                      <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted shrink-0">
-                        {idx + 1}
-                      </kbd>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Günün Kadrajı Delikli Bilet Kartı */}
-            <section
-              data-testid="desktop-daily-card"
-              aria-label={dict.home.dailyBoardTitle}
-              className="relative px-4 py-3.5 rounded-2xl flex flex-col gap-3 overflow-hidden bg-board border border-dashed border-xo-x/35 hover:border-xo-x/60 transition"
-            >
-              {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
-              <div
-                className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full pointer-events-none"
-                style={{ background: "var(--salon-bg, rgb(var(--c-canvas)))", border: "1px solid rgb(var(--c-xo-x)/0.35)" }}
-              />
-              <div
-                className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full pointer-events-none"
-                style={{ background: "var(--salon-bg, rgb(var(--c-canvas)))", border: "1px solid rgb(var(--c-xo-x)/0.35)" }}
-              />
-
-              <div className="flex items-center gap-3 pl-2 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
-                  <Ticket className="w-4 h-4 text-xo-x" />
-                  <span className="text-[9px] font-mono text-xo-x font-bold">
-                    NO.{edition}
-                  </span>
-                </div>
-                <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-serif font-bold text-fg">
-                      {dict.home.dailyBoardTitle}
-                    </span>
-                    {dailyResult && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums text-muted bg-white/5 border border-white/10">
-                        {dailySolvedCount}/9
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-muted mt-0.5 leading-snug">
-                    {dailyResult && cult
-                      ? `${copy.title}: ${cult.score} (${dailySolvedCount}/9) · ${copy.band(cult.band)}`
-                      : dict.home.dailyBoardSub}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pl-2 pr-1 pt-2 border-t border-white/[0.06]">
-                {onOpenArchive ? (
+              <div className="flex items-center gap-4 min-h-[28px]">
+                {onOpenOnline && (
                   <button
                     type="button"
-                    data-testid="desktop-daily-archive-btn"
+                    data-testid="desktop-open-rooms-link"
                     onClick={() => {
                       audio.playSelect();
-                      onOpenArchive();
+                      onOpenOnline();
                     }}
-                    className="h-9 px-2.5 rounded-lg text-xs font-medium text-muted hover:text-fg hover:bg-white/[0.05] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
+                    className="text-[13px] font-medium text-muted hover:text-fg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded px-1 py-1"
                   >
-                    {t("Arşiv", "Archive")}
+                    {t("Arkadaşınla oyna", "Play a friend")}
                   </button>
-                ) : (
-                  <span />
                 )}
+                {activeMode !== null && (
+                  <button
+                    type="button"
+                    data-testid="desktop-reset-random-btn"
+                    onClick={() => {
+                      audio.playSelect();
+                      onSelectMode(null);
+                    }}
+                    className="text-[13px] font-medium text-muted hover:text-fg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded px-1 py-1"
+                  >
+                    {t("Rastgele moda dön", "Back to random")}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <HeroBoard isEn={isEn} accent={activeColor} />
+        </section>
+
+        {/* Modlar ve Günün Kadrajı: tek sıra, aynı aile */}
+        <section className="grid grid-cols-4 gap-3" aria-label={t("Modlar", "Modes")}>
+          <div role="group" aria-label={t("Oyun Modu Seçimi", "Select Game Mode")} className="contents">
+            {modes.map((m) => {
+              const Icon = MODE_ICONS[m.id];
+              const isSelected = m.id === activeMode;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`desktop-mode-${m.id}`}
+                  onClick={() => {
+                    audio.playSelect();
+                    onSelectMode(isSelected ? null : m.id);
+                  }}
+                  className={`p-4 rounded-2xl text-left flex items-center gap-3 min-w-0 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                    isSelected ? "border border-xo-x bg-board" : "border border-white/10 bg-board hover:border-white/25"
+                  }`}
+                >
+                  <span
+                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                    style={{
+                      backgroundColor: isSelected ? "rgb(var(--c-xo-x)/0.15)" : "rgba(255,255,255,0.05)",
+                      color: isSelected ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))",
+                    }}
+                  >
+                    <Icon className="w-[18px] h-[18px]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold text-fg leading-tight truncate">{m.title}</span>
+                    <span className="block text-[13px] text-muted mt-0.5 leading-snug truncate">{m.subLabel}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <section
+            data-testid="desktop-daily-card"
+            aria-label={dict.home.dailyBoardTitle}
+            className="relative p-4 rounded-2xl flex items-center gap-3 min-w-0 overflow-hidden bg-board border border-dashed border-xo-x/40"
+          >
+            <div
+              className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0 leading-none"
+              suppressHydrationWarning
+            >
+              <span className="text-[10px] font-semibold uppercase text-xo-x">
+                {new Intl.DateTimeFormat(isEn ? "en" : "tr", { month: "short", timeZone: "UTC" }).format(new Date()).replace(".", "")}
+              </span>
+              <span className="text-base font-bold tabular-nums text-fg mt-0.5">{new Date().getUTCDate()}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="block text-[15px] font-semibold text-fg leading-tight truncate">{dict.home.dailyBoardTitle}</span>
+                {dailyResult && (
+                  <span className="text-[11px] font-mono font-bold tabular-nums text-muted bg-white/5 border border-white/10 rounded px-1.5 py-0.5 shrink-0">
+                    {dailySolvedCount}/9
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-3 mt-0.5">
                 <button
                   type="button"
                   data-testid="daily-play-btn"
@@ -594,21 +500,27 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     onOpenDaily();
                   }}
-                  className="h-9 px-4 rounded-lg bg-cell hover:bg-cell border border-xo-x/45 text-xo-x text-xs font-bold inline-flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
+                  className="text-[13px] font-semibold text-xo-x hover:text-xo-x-light transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded"
                 >
-                  {dailyResult ? (
-                    <>
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>{t("Sonucu Paylaş", "Share Result")}</span>
-                    </>
-                  ) : (
-                    <span>{isEn ? "Open Ticket" : "Bileti Aç"}</span>
-                  )}
+                  {dailyResult ? t("Sonucu paylaş", "Share result") : t("Oyna", "Play")}
                 </button>
+                {onOpenArchive && (
+                  <button
+                    type="button"
+                    data-testid="desktop-daily-archive-btn"
+                    onClick={() => {
+                      audio.playSelect();
+                      onOpenArchive();
+                    }}
+                    className="text-[13px] text-muted hover:text-fg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded"
+                  >
+                    {t("Arşiv", "Archive")}
+                  </button>
+                )}
               </div>
-            </section>
-          </div>
-        </div>
+            </div>
+          </section>
+        </section>
       </main>
 
       <WebFooter compact className="mt-auto shrink-0" onOpenHowToPlay={onOpenHowToPlay} />

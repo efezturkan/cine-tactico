@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Transparent canvas per Apple iOS 18 Dark Icon HIG -->
+  <rect x="0" y="0" width="1024" height="232" fill="#ECE6D8" fill-opacity="0.94"/>
+  <polygon points="90,232 222,232 352,0 220,0" fill="#0B0D12" fill-opacity="0.92"/>
+  <polygon points="346,232 478,232 608,0 476,0" fill="#0B0D12" fill-opacity="0.92"/>
+  <polygon points="602,232 734,232 864,0 732,0" fill="#0B0D12" fill-opacity="0.92"/>
+  <polygon points="858,232 990,232 1120,0 988,0" fill="#0B0D12" fill-opacity="0.92"/>
+  <rect x="0" y="232" width="1024" height="14" fill="#E0AD49"/>
+
+  
+            <rect x="158" y="304" width="216" height="194" rx="32" fill="#E0AD49"/>
+            <path d="M222 357 L310 445 M310 357 L222 445"
+                  stroke="#0B0D12" stroke-width="30" stroke-linecap="round"/>
+          <rect x="404" y="304" width="216" height="194" rx="32" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4"/>
+            <rect x="650" y="304" width="216" height="194" rx="32" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4"/>
+            <circle cx="758" cy="401" r="50" fill="none" stroke="#5BB2D6" stroke-width="25"/>
+          <rect x="158" y="526" width="216" height="194" rx="32" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4"/>
+            <rect x="404" y="526" width="216" height="194" rx="32" fill="#E0AD49"/>
+            <path d="M468 579 L556 667 M556 579 L468 667"
+                  stroke="#0B0D12" stroke-width="30" stroke-linecap="round"/>
+          <rect x="650" y="526" width="216" height="194" rx="32" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4"/>
+            <rect x="158" y="748" width="216" height="194" rx="32" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4"/>
+            <circle cx="266" cy="845" r="50" fill="none" stroke="#5BB2D6" stroke-width="25"/>
+          <rect x="404" y="748" width="216" height="194" rx="32" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4"/>
+            <rect x="650" y="748" width="216" height="194" rx="32" fill="#E0AD49"/>
+            <path d="M714 801 L802 889 M802 801 L714 889"
+                  stroke="#0B0D12" stroke-width="30" stroke-linecap="round"/>
+          
+</svg>

@@ -594,10 +594,10 @@ export function AccountClaimCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-serif font-bold text-fg">
+          <p className="text-[15px] font-semibold text-fg">
             {isEn ? "Keep your progress" : "İlerlemeni kaybetme"}
           </p>
-          <p className="text-[11px] text-muted mt-0.5 leading-snug">
+          <p className="text-[13px] text-muted mt-0.5 leading-snug">
             {isEn
               ? "Save your handle and match stats across devices and sessions."
               : "Kimliğini ve maç serilerini tek profilde güvenle sakla."}
@@ -620,10 +620,9 @@ export function AccountClaimCard({
                 setBusy(false);
               }
             }}
-            className="min-h-[44px] px-3.5 rounded-lg bg-xo-x text-canvas text-xs font-bold inline-flex items-center gap-1 shrink-0"
+            className="min-h-[44px] px-4 rounded-lg bg-elevated text-fg text-[13px] font-semibold inline-flex items-center gap-1 shrink-0"
           >
-            <span>{busy ? "..." : isEn ? "Activate Profile" : "Profili Aç"}</span>
-            {!busy && <ArrowRight className="w-3.5 h-3.5" />}
+            <span>{busy ? "..." : isEn ? "Save profile" : "Profili kaydet"}</span>
           </button>
         )}
       </div>

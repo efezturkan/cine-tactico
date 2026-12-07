@@ -98,7 +98,7 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
   const homeScreen = readSrc("src/components/HomeScreen.tsx");
   assert(
     !homeScreen.includes("SURPRISE") &&
-      homeScreen.includes("Sinema Düellosu") &&
+      homeScreen.includes("İki ipucu. Tek film.") &&
       homeScreen.includes("3 Mod · Rastgele · 12 sn") &&
       !homeScreen.includes("Hızlı Eşleş") &&
       !homeScreen.includes("<OpeningLightLeak"),
@@ -107,8 +107,8 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
 
   const desktopHome = readSrc("src/components/DesktopHome.tsx");
   assert(
-    desktopHome.includes("Sinema Düellosu") &&
-      desktopHome.includes("3 Mod · Rastgele · 12 sn") &&
+    desktopHome.includes("İki ipucu.") &&
+      desktopHome.includes("Tek film.") &&
       desktopHome.includes('mode: activeMode ?? "RANDOM"'),
     "DesktopHome varsayılan rastgele mod ve RANDOM kuyruk ile uyumlu"
   );

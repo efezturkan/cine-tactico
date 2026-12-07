@@ -4,6 +4,7 @@ import { formatMovieDisplayTitle } from "@/content/search/movieTitle";
 import React from "react";
 import { GameBoard, CellAnswer, PlayerSymbol, Criterion } from "@/core";
 import { audio } from "@/utils/audio";
+import { haptic } from "@/utils/haptics";
 import { Clapperboard, Award, Calendar, Shield, Lock, Compass } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
@@ -304,14 +305,21 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                         }
                       }}
                       onPointerEnter={() => !isDisabled && setPressedCell(cellIndex)}
-                      onPointerDown={() => !isDisabled && setPressedCell(cellIndex)}
+                      onPointerDown={() => {
+                        if (isDisabled) return;
+                        setPressedCell(cellIndex);
+                        // Geri bildirim parmak değdiği anda: bırakmayı beklemez
+                        audio.playSelect();
+                        haptic.light();
+                      }}
                       onPointerLeave={() => setPressedCell(null)}
                       onPointerCancel={() => setPressedCell(null)}
                       onFocus={() => !isDisabled && setPressedCell(cellIndex)}
                       onBlur={() => setPressedCell(null)}
-                      onClick={() => {
+                      onClick={(e) => {
                         if (isDisabled) return;
-                        audio.playSelect();
+                        // Klavye ile etkinleştirmede (detail 0) ses burada çalar; dokunuşta pointerdown çaldı
+                        if (e.detail === 0) audio.playSelect();
                         onCellClick(cellIndex);
                       }}
                       className={`w-full h-full min-h-0 relative rounded-[10px] sm:rounded-xl overflow-hidden min-w-0 transition ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${

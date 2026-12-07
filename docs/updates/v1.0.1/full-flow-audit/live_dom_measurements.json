@@ -1,0 +1,1270 @@
+{
+  "generatedAt": "2026-11-28T20:54:16.864Z",
+  "committedBranchHead": "c5b6295",
+  "karar1": {
+    "se_375x667": {
+      "baseline": {
+        "modeLabel": "A_current_text_only",
+        "stripH": 20,
+        "stripW": 336.5,
+        "boardW": 336.5,
+        "boardH": 336.5,
+        "truncatedBotCount": 0,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 103,
+            "scrollW": 103,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 87,
+            "scrollW": 87,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 118,
+            "scrollW": 118,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 74,
+            "scrollW": 74,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 123,
+            "scrollW": 123,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 84,
+            "scrollW": 84,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 109,
+            "scrollW": 109,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 98,
+            "scrollW": 98,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 117,
+            "scrollW": 117,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 99,
+            "scrollW": 99,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 97,
+            "scrollW": 97,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      },
+      "proto24KeepBadge": {
+        "modeLabel": "B_24px_plus_XO_uppercase",
+        "stripH": 28,
+        "stripW": 336.5,
+        "boardW": 336.5,
+        "boardH": 336.5,
+        "truncatedBotCount": 5,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 102,
+            "scrollW": 103,
+            "truncated": true,
+            "overflowPx": 1
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 87,
+            "scrollW": 87,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 102,
+            "scrollW": 118,
+            "truncated": true,
+            "overflowPx": 16
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 74,
+            "scrollW": 74,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 102,
+            "scrollW": 123,
+            "truncated": true,
+            "overflowPx": 21
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 84,
+            "scrollW": 84,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 102,
+            "scrollW": 109,
+            "truncated": true,
+            "overflowPx": 7
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 98,
+            "scrollW": 98,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 102,
+            "scrollW": 117,
+            "truncated": true,
+            "overflowPx": 15
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 99,
+            "scrollW": 99,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 97,
+            "scrollW": 97,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      },
+      "proto24CornerNormalCase": {
+        "modeLabel": "C_24px_replace_box_normalcase",
+        "stripH": 28,
+        "stripW": 336.5,
+        "boardW": 336.5,
+        "boardH": 336.5,
+        "truncatedBotCount": 0,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 78,
+            "scrollW": 78,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 71,
+            "scrollW": 71,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 90,
+            "scrollW": 90,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 55,
+            "scrollW": 55,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 92,
+            "scrollW": 92,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 68,
+            "scrollW": 68,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 83,
+            "scrollW": 83,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 69,
+            "scrollW": 69,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 90,
+            "scrollW": 90,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 76,
+            "scrollW": 76,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 73,
+            "scrollW": 73,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      }
+    },
+    "iphone15_390x844": {
+      "baseline": {
+        "modeLabel": "A_current_text_only",
+        "stripH": 20,
+        "stripW": 350.59,
+        "boardW": 350.59,
+        "boardH": 350.59,
+        "truncatedBotCount": 0,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 103,
+            "scrollW": 103,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 87,
+            "scrollW": 87,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 118,
+            "scrollW": 118,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 74,
+            "scrollW": 74,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 123,
+            "scrollW": 123,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 84,
+            "scrollW": 84,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 109,
+            "scrollW": 109,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 98,
+            "scrollW": 98,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 117,
+            "scrollW": 117,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 99,
+            "scrollW": 99,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 97,
+            "scrollW": 97,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      },
+      "proto24KeepBadge": {
+        "modeLabel": "B_24px_plus_XO_uppercase",
+        "stripH": 28,
+        "stripW": 350.59,
+        "boardW": 350.59,
+        "boardH": 350.59,
+        "truncatedBotCount": 3,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 103,
+            "scrollW": 103,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 87,
+            "scrollW": 87,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 109,
+            "scrollW": 118,
+            "truncated": true,
+            "overflowPx": 9
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 74,
+            "scrollW": 74,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 109,
+            "scrollW": 123,
+            "truncated": true,
+            "overflowPx": 14
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 84,
+            "scrollW": 84,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 109,
+            "scrollW": 109,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 98,
+            "scrollW": 98,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 109,
+            "scrollW": 117,
+            "truncated": true,
+            "overflowPx": 8
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 99,
+            "scrollW": 99,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 97,
+            "scrollW": 97,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      },
+      "proto24CornerNormalCase": {
+        "modeLabel": "C_24px_replace_box_normalcase",
+        "stripH": 28,
+        "stripW": 350.59,
+        "boardW": 350.59,
+        "boardH": 350.59,
+        "truncatedBotCount": 0,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 78,
+            "scrollW": 78,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 71,
+            "scrollW": 71,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 90,
+            "scrollW": 90,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 55,
+            "scrollW": 55,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 92,
+            "scrollW": 92,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 68,
+            "scrollW": 68,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 83,
+            "scrollW": 83,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 69,
+            "scrollW": 69,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 90,
+            "scrollW": 90,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 76,
+            "scrollW": 76,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 73,
+            "scrollW": 73,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      }
+    },
+    "safari_375x555": {
+      "baseline": {
+        "modeLabel": "A_current_text_only",
+        "stripH": 20,
+        "stripW": 336.5,
+        "boardW": 336.5,
+        "boardH": 336.5,
+        "truncatedBotCount": 0,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 103,
+            "scrollW": 103,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 87,
+            "scrollW": 87,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 118,
+            "scrollW": 118,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 74,
+            "scrollW": 74,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 123,
+            "scrollW": 123,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 84,
+            "scrollW": 84,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 109,
+            "scrollW": 109,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 98,
+            "scrollW": 98,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 117,
+            "scrollW": 117,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 99,
+            "scrollW": 99,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 97,
+            "scrollW": 97,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      },
+      "proto24KeepBadge": {
+        "modeLabel": "B_24px_plus_XO_uppercase",
+        "stripH": 28,
+        "stripW": 336.5,
+        "boardW": 336.5,
+        "boardH": 336.5,
+        "truncatedBotCount": 5,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 102,
+            "scrollW": 103,
+            "truncated": true,
+            "overflowPx": 1
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 87,
+            "scrollW": 87,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 102,
+            "scrollW": 118,
+            "truncated": true,
+            "overflowPx": 16
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 74,
+            "scrollW": 74,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 102,
+            "scrollW": 123,
+            "truncated": true,
+            "overflowPx": 21
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 84,
+            "scrollW": 84,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 102,
+            "scrollW": 109,
+            "truncated": true,
+            "overflowPx": 7
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 98,
+            "scrollW": 98,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 102,
+            "scrollW": 117,
+            "truncated": true,
+            "overflowPx": 15
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 99,
+            "scrollW": 99,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 97,
+            "scrollW": 97,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      },
+      "proto24CornerNormalCase": {
+        "modeLabel": "C_24px_replace_box_normalcase",
+        "stripH": 28,
+        "stripW": 336.5,
+        "boardW": 336.5,
+        "boardH": 336.5,
+        "truncatedBotCount": 0,
+        "totalBots": 11,
+        "bots": [
+          {
+            "name": "PatlamisMisirci",
+            "len": 15,
+            "clientW": 78,
+            "scrollW": 78,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "SeansGezgini",
+            "len": 12,
+            "clientW": 71,
+            "scrollW": 71,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "PopcornCanavari",
+            "len": 15,
+            "clientW": 90,
+            "scrollW": 90,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "NolanZihni",
+            "len": 10,
+            "clientW": 55,
+            "scrollW": 55,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "AltinMakaraAvcisi",
+            "len": 17,
+            "clientW": 92,
+            "scrollW": 92,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "DuneSeyyahi",
+            "len": 11,
+            "clientW": 68,
+            "scrollW": 68,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "FincherDedektif",
+            "len": 15,
+            "clientW": 83,
+            "scrollW": 83,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "TarantinoKult",
+            "len": 13,
+            "clientW": 69,
+            "scrollW": 69,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "BesYildizEfsanesi",
+            "len": 17,
+            "clientW": 90,
+            "scrollW": 90,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "ScorseseAilesi",
+            "len": 14,
+            "clientW": 76,
+            "scrollW": 76,
+            "truncated": false,
+            "overflowPx": 0
+          },
+          {
+            "name": "KubrickBakisli",
+            "len": 14,
+            "clientW": 73,
+            "scrollW": 73,
+            "truncated": false,
+            "overflowPx": 0
+          }
+        ]
+      }
+    },
+    "portraitLuminanceMetrics": [
+      {
+        "bot": "PatlamisMisirci",
+        "avatarId": "avatar_popcorn",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1698,
+        "L_p90": 0.3696,
+        "L_rmsContrast": 0.1274,
+        "contrastP90vsBg": 7.77,
+        "contrastMeanVsBg": 4.07
+      },
+      {
+        "bot": "PatlamisMisirci",
+        "avatarId": "avatar_popcorn",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0654,
+        "L_p90": 0.136,
+        "L_rmsContrast": 0.0442,
+        "contrastP90vsBg": 3.44,
+        "contrastMeanVsBg": 2.14
+      },
+      {
+        "bot": "SeansGezgini",
+        "avatarId": "avatar_ticket",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1509,
+        "L_p90": 0.4545,
+        "L_rmsContrast": 0.175,
+        "contrastP90vsBg": 9.34,
+        "contrastMeanVsBg": 3.72
+      },
+      {
+        "bot": "SeansGezgini",
+        "avatarId": "avatar_ticket",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0581,
+        "L_p90": 0.1636,
+        "L_rmsContrast": 0.0607,
+        "contrastP90vsBg": 3.95,
+        "contrastMeanVsBg": 2
+      },
+      {
+        "bot": "PopcornCanavari",
+        "avatarId": "avatar_3dglasses",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1111,
+        "L_p90": 0.3375,
+        "L_rmsContrast": 0.149,
+        "contrastP90vsBg": 7.17,
+        "contrastMeanVsBg": 2.98
+      },
+      {
+        "bot": "PopcornCanavari",
+        "avatarId": "avatar_3dglasses",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0433,
+        "L_p90": 0.1239,
+        "L_rmsContrast": 0.0526,
+        "contrastP90vsBg": 3.22,
+        "contrastMeanVsBg": 1.73
+      },
+      {
+        "bot": "NolanZihni",
+        "avatarId": "avatar_totem",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1317,
+        "L_p90": 0.3959,
+        "L_rmsContrast": 0.1584,
+        "contrastP90vsBg": 8.25,
+        "contrastMeanVsBg": 3.36
+      },
+      {
+        "bot": "NolanZihni",
+        "avatarId": "avatar_totem",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0516,
+        "L_p90": 0.1439,
+        "L_rmsContrast": 0.0549,
+        "contrastP90vsBg": 3.59,
+        "contrastMeanVsBg": 1.88
+      },
+      {
+        "bot": "AltinMakaraAvcisi",
+        "avatarId": "avatar_oscar",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1992,
+        "L_p90": 0.505,
+        "L_rmsContrast": 0.1856,
+        "contrastP90vsBg": 10.27,
+        "contrastMeanVsBg": 4.61
+      },
+      {
+        "bot": "AltinMakaraAvcisi",
+        "avatarId": "avatar_oscar",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0753,
+        "L_p90": 0.1797,
+        "L_rmsContrast": 0.0635,
+        "contrastP90vsBg": 4.25,
+        "contrastMeanVsBg": 2.32
+      },
+      {
+        "bot": "DuneSeyyahi",
+        "avatarId": "avatar_scifi",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.0564,
+        "L_p90": 0.114,
+        "L_rmsContrast": 0.0407,
+        "contrastP90vsBg": 3.04,
+        "contrastMeanVsBg": 1.97
+      },
+      {
+        "bot": "DuneSeyyahi",
+        "avatarId": "avatar_scifi",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0251,
+        "L_p90": 0.0469,
+        "L_rmsContrast": 0.0151,
+        "contrastP90vsBg": 1.79,
+        "contrastMeanVsBg": 1.39
+      },
+      {
+        "bot": "FincherDedektif",
+        "avatarId": "avatar_noir",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.0469,
+        "L_p90": 0.1086,
+        "L_rmsContrast": 0.0447,
+        "contrastP90vsBg": 2.94,
+        "contrastMeanVsBg": 1.79
+      },
+      {
+        "bot": "FincherDedektif",
+        "avatarId": "avatar_noir",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0217,
+        "L_p90": 0.0449,
+        "L_rmsContrast": 0.0167,
+        "contrastP90vsBg": 1.76,
+        "contrastMeanVsBg": 1.33
+      },
+      {
+        "bot": "TarantinoKult",
+        "avatarId": "avatar_vhs",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.0652,
+        "L_p90": 0.1686,
+        "L_rmsContrast": 0.0767,
+        "contrastP90vsBg": 4.05,
+        "contrastMeanVsBg": 2.13
+      },
+      {
+        "bot": "TarantinoKult",
+        "avatarId": "avatar_vhs",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0279,
+        "L_p90": 0.0656,
+        "L_rmsContrast": 0.0277,
+        "contrastP90vsBg": 2.14,
+        "contrastMeanVsBg": 1.44
+      },
+      {
+        "bot": "BesYildizEfsanesi",
+        "avatarId": "avatar_actor",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1553,
+        "L_p90": 0.3942,
+        "L_rmsContrast": 0.1514,
+        "contrastP90vsBg": 8.22,
+        "contrastMeanVsBg": 3.8
+      },
+      {
+        "bot": "BesYildizEfsanesi",
+        "avatarId": "avatar_actor",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.06,
+        "L_p90": 0.1442,
+        "L_rmsContrast": 0.053,
+        "contrastP90vsBg": 3.59,
+        "contrastMeanVsBg": 2.04
+      },
+      {
+        "bot": "ScorseseAilesi",
+        "avatarId": "avatar_director",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.1246,
+        "L_p90": 0.3802,
+        "L_rmsContrast": 0.1585,
+        "contrastP90vsBg": 7.96,
+        "contrastMeanVsBg": 3.23
+      },
+      {
+        "bot": "ScorseseAilesi",
+        "avatarId": "avatar_director",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0488,
+        "L_p90": 0.1378,
+        "L_rmsContrast": 0.0552,
+        "contrastP90vsBg": 3.48,
+        "contrastMeanVsBg": 1.83
+      },
+      {
+        "bot": "KubrickBakisli",
+        "avatarId": "avatar_lens",
+        "renderPx": 24,
+        "opacity": 1,
+        "L_mean": 0.0596,
+        "L_p90": 0.1955,
+        "L_rmsContrast": 0.0887,
+        "contrastP90vsBg": 4.54,
+        "contrastMeanVsBg": 2.03
+      },
+      {
+        "bot": "KubrickBakisli",
+        "avatarId": "avatar_lens",
+        "renderPx": 24,
+        "opacity": 0.6,
+        "L_mean": 0.0253,
+        "L_p90": 0.0758,
+        "L_rmsContrast": 0.0323,
+        "contrastP90vsBg": 2.33,
+        "contrastMeanVsBg": 1.39
+      }
+    ]
+  },
+  "shotClockAlignment": {
+    "se_375x667": {
+      "boardCardW": 336.5,
+      "boardCardH": 336.5,
+      "timerGridW": 336.5,
+      "widthDiffPx": 0,
+      "playable3x3CenterX": 228.31,
+      "timerCenterX": 230.06,
+      "centerShiftPx": -1.75
+    },
+    "iphone15_390x844": {
+      "boardCardW": 350.59,
+      "boardCardH": 350.59,
+      "timerGridW": 350.59,
+      "widthDiffPx": 0,
+      "playable3x3CenterX": 237.57,
+      "timerCenterX": 239.32,
+      "centerShiftPx": -1.75
+    },
+    "safari_375x555": {
+      "boardCardW": 336.5,
+      "boardCardH": 336.5,
+      "timerGridW": 335,
+      "widthDiffPx": 1.5,
+      "playable3x3CenterX": 228.31,
+      "timerCenterX": 229.88,
+      "centerShiftPx": -1.56
+    },
+    "safari_375x555_after_fix": {
+      "boardCardW": 336.5,
+      "timerGridW": 336.5,
+      "widthDiffPx": 0,
+      "centerShiftPx": -1.75
+    }
+  },
+  "iconEqualCondition": [
+    {
+      "key": "v1_0_main",
+      "label": "Mevcut v1.0 (main d34312a)",
+      "activeFillPct": 26.1,
+      "foregroundBBoxPx": "88x104",
+      "foregroundBBoxPctOf120x120": 63.6,
+      "meanRelativeLuminance": 0.0311,
+      "perimeterContrastVsPureBlack": 1.13
+    },
+    {
+      "key": "aday1_3A_v101",
+      "label": "Aday 1 / 3A (release/v1.0.1 aktif)",
+      "activeFillPct": 51.5,
+      "foregroundBBoxPx": "98x106",
+      "foregroundBBoxPctOf120x120": 72.1,
+      "meanRelativeLuminance": 0.0847,
+      "perimeterContrastVsPureBlack": 1.05
+    },
+    {
+      "key": "aday2_editorial",
+      "label": "Aday 2 (Tam-Taşma Editoryal)",
+      "activeFillPct": 27.7,
+      "foregroundBBoxPx": "120x111",
+      "foregroundBBoxPctOf120x120": 92.5,
+      "meanRelativeLuminance": 0.1367,
+      "perimeterContrastVsPureBlack": 4.34
+    },
+    {
+      "key": "filmedup",
+      "label": "FilmedUp (US App Store)",
+      "activeFillPct": 90.9,
+      "foregroundBBoxPx": "120x120",
+      "foregroundBBoxPctOf120x120": 100,
+      "meanRelativeLuminance": 0.0531,
+      "perimeterContrastVsPureBlack": 1.47
+    },
+    {
+      "key": "cinemaxox",
+      "label": "CinemaXOX (US App Store)",
+      "activeFillPct": 38.9,
+      "foregroundBBoxPx": "98x104",
+      "foregroundBBoxPctOf120x120": 70.8,
+      "meanRelativeLuminance": 0.0694,
+      "perimeterContrastVsPureBlack": 1.09
+    },
+    {
+      "key": "actorle",
+      "label": "Actorle (US App Store)",
+      "activeFillPct": 100,
+      "foregroundBBoxPx": "120x120",
+      "foregroundBBoxPctOf120x120": 100,
+      "meanRelativeLuminance": 0.2992,
+      "perimeterContrastVsPureBlack": 6.69
+    },
+    {
+      "key": "callback",
+      "label": "Callback (US App Store)",
+      "activeFillPct": 100,
+      "foregroundBBoxPx": "120x120",
+      "foregroundBBoxPctOf120x120": 100,
+      "meanRelativeLuminance": 0.2454,
+      "perimeterContrastVsPureBlack": 3.83
+    },
+    {
+      "key": "nyt_games",
+      "label": "NYT Games (US App Store)",
+      "activeFillPct": 56.9,
+      "foregroundBBoxPx": "120x120",
+      "foregroundBBoxPctOf120x120": 100,
+      "meanRelativeLuminance": 0.2265,
+      "perimeterContrastVsPureBlack": 5.87
+    }
+  ],
+  "brandForensics": {
+    "ogImageDiff": {
+      "dimensions": "1200x630",
+      "totalPixels": 756000,
+      "changedPixels": 745,
+      "changedPct": 0.0985,
+      "changedRegionBBox": {
+        "x": 897,
+        "y": 242,
+        "w": 127,
+        "h": 55
+      }
+    }
+  }
+}

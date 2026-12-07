@@ -1,0 +1,8 @@
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Vertical Film Strip -->
+    <rect x="7.5" y="2.5" width="9" height="19" rx="1.8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.75"/>
+    <!-- Horizontal Film Strip -->
+    <rect x="2.5" y="7.5" width="19" height="9" rx="1.8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.75"/>
+    <!-- Shared Intersection Core (The Common Actor!) -->
+    <rect x="8.8" y="8.8" width="6.4" height="6.4" rx="1.2" fill="currentColor"/>
+  </svg>

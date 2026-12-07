@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, RefreshCw, Sparkles, AlertCircle } from "lucide-react";
+import { Check, RefreshCw, AlertCircle } from "lucide-react";
 import { generateCuratedHandle, validateHandle } from "../shared/handle";
 import type { IdentityPlayer } from "../shared/protocol";
 import { checkHandle, ensureSession, setHandle } from "./identityClient";
@@ -150,19 +150,18 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
   return (
     <section
       data-testid="quick-identity-card"
-      className="rounded-2xl border border-xo-x/35 bg-board p-4 flex flex-col gap-3 text-left"
+      className="rounded-2xl border border-white/10 bg-board p-4 flex flex-col gap-3 text-left"
       aria-label={isEn ? "Quick player identity" : "Hızlı oyuncu kimliği"}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-xo-x">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isEn ? "Your Cinephile Handle" : "Sinefil Adın Hazır"}</span>
-          </p>
-          <p className="text-xs text-muted mt-0.5">
+          <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
+            {isEn ? "Your handle" : "Kullanıcı adın"}
+          </h2>
+          <p className="text-[13px] text-muted mt-0.5">
             {isEn
-              ? "Keep this curated handle or pick a unique ASCII @handle (3–18 chars)."
-              : "Önerilen isimle tek tıkla devam et ya da benzersiz ASCII @handle seç."}
+              ? "Keep this one or choose your own, 3 to 18 letters or digits."
+              : "Bunu kullan ya da kendininkini seç, 3 ile 18 harf veya rakam."}
           </p>
         </div>
         {player && <span className="font-mono text-[11px] text-muted shrink-0">{player.publicCode}</span>}

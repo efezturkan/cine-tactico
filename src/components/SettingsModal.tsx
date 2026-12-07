@@ -76,7 +76,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div>
-            <h2 className="font-serif text-lg font-bold text-fg">
+            <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
               {dict.settings.title}
             </h2>
             <p className="text-xs text-muted mt-0.5">
