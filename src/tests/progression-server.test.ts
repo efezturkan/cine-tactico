@@ -109,7 +109,8 @@ async function main() {
   // Görev ödülü: tamamlanmadan alınamaz, çift alınamaz
   const view = (await call(db, store, "progress", { method: "GET", cookie: a.cookie })).body.progress;
   const q = view.quests.find((x: any) => x.progress >= x.target && !x.claimed);
-  const notDone = view.quests.find((x: any) => x.progress < x.target);
+  // Günlük görevler rastgele seçilir: hepsi bitmişse haftalık görev aynı kuralı sınar (kontrol hiç atlanmaz)
+  const notDone = view.quests.find((x: any) => x.progress < x.target) ?? (view.weekly && view.weekly.progress < view.weekly.target ? view.weekly : undefined);
   if (notDone) {
     const nd = await call(db, store, "quest-claim", { cookie: a.cookie, body: { id: notDone.id } });
     assert(nd.status === 409 && nd.body.code === "not_done", "bitmemiş görev ödülü alınamaz");
@@ -182,6 +183,15 @@ async function main() {
     assert(rwHi.body.reward && rwHi.body.reward.xp === 30 && rwHi.body.reward.makara === 10 && rwHi.body.reward.ranked === true, "oyuncu kendi ödülünü görür");
     assert(rwLo.body.reward === undefined, "sıfır ödül satırı gösterilmez ve rakibin ödülü sızmaz");
     assert(!/mmr/.test(JSON.stringify(rwHi.body)), "ödül yanıtında ham puan yok");
+
+    // Avatar: iki taraf için kimlik gelir, yalnız avatar_ biçimi, başka alan sızmaz
+    assert(rwHi.body.avatars && /^avatar_/.test(rwHi.body.avatars.X) && /^avatar_/.test(rwHi.body.avatars.O), "maç görünümünde iki tarafın avatarı var");
+    assert(Object.keys(rwHi.body.avatars).sort().join() === "O,X", "avatars yalnız X ve O taşır");
+    const upd = await call(odb, ost, "profile-update", { cookie: lo.cookie, body: { avatarId: "avatar_noir" } });
+    assert(upd.status === 200, "oyuncu avatarını değiştirir");
+    const rwAfter = await getMatch(hi.cookie, "10.70.0.8");
+    const loSide = rwAfter.body.me === "X" ? "O" : "X";
+    assert(typeof rwAfter.body.avatars[loSide] === "string", "rakip avatarı görünümde kalır (önbellek en çok 60 sn eski olabilir)");
   }
 
   console.log(`\n${passed} geçti, ${failed} kaldı`);

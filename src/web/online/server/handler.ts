@@ -448,6 +448,10 @@ async function handleCore(
           return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)]);
         }
         authoritativeName = rec.player.handle;
+        // Avatar kimliği bu tek doğrulama sorgusundan store'a yazılır; maç yoklaması DB'ye gitmez.
+        if (/^avatar_[a-z0-9_]{1,40}$/.test(rec.player.avatarId)) {
+          await store.set(`av:${playerId}`, rec.player.avatarId, 6 * 3600).catch(() => {});
+        }
       }
     }
   } else if (allowLegacy) {
@@ -605,6 +609,21 @@ async function handleCore(
         return undefined;
       }
     };
+    /** Oyuncunun avatar kimliği: yalnız store'dan okunur (join'de yazılır); canlı yoklama DB'ye gitmez. */
+    const avatarOf = async (playerId: string | undefined): Promise<string | undefined> => {
+      if (!playerId) return undefined;
+      try {
+        return (await store.get(`av:${playerId}`)) ?? undefined;
+      } catch {
+        return undefined;
+      }
+    };
+    const withAvatars = async (base: PublicMatch, m: MatchState): Promise<PublicMatch> => {
+      if (!m.playerIds) return base;
+      const [ax, ao] = await Promise.all([avatarOf(m.playerIds.X), avatarOf(m.playerIds.O)]);
+      if (ax || ao) base.avatars = { ...(ax ? { X: ax } : {}), ...(ao ? { O: ao } : {}) };
+      return base;
+    };
     const withCosmetics = async (base: PublicMatch, m: MatchState): Promise<PublicMatch> => {
       if (m.playerIds) {
         const [cx, co] = await Promise.all([equippedOf(m.playerIds.X), equippedOf(m.playerIds.O)]);
@@ -622,7 +641,7 @@ async function handleCore(
       return base;
     };
     const enrichMatch = async (m: MatchState, side: Side): Promise<PublicMatch> => {
-      const base = await withReward(await withCosmetics(toPublic(m, side, now), m), m, side);
+      const base = await withReward(await withAvatars(await withCosmetics(toPublic(m, side, now), m), m), m, side);
       if (!m.roomCode) return base;
       const raw = await store.get(`room:${m.roomCode}`);
       if (!raw) return base;

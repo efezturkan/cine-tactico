@@ -57,6 +57,18 @@ function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; bus
   );
 }
 
+/** Henüz çevrimiçi kimliği olmayan oyuncu için tek satır: Sahne'nin neyi açacağını söyler. */
+export function SahneGuestHint({ isEn }: { isEn: boolean }) {
+  return (
+    <section aria-label={isEn ? "Season progress" : "Sezon ilerlemesi"} className="mb-3 rounded-xl bg-board border border-white/10 p-3.5 text-left" data-testid="sahne-guest-hint">
+      <p className="text-xs font-bold text-fg">{isEn ? "Unlocks with online play" : "Online oynayınca açılır"}</p>
+      <p className="mt-1 text-[11px] text-muted leading-snug">
+        {isEn ? "Level, rank, quests and Makara start with your first online match. Bot duels and the daily reel stay offline." : "Seviye, rütbe, görevler ve Makara ilk online maçınla başlar. Bot düellosu ve günün kadrajı çevrimdışı kalır."}
+      </p>
+    </section>
+  );
+}
+
 export function SahnePanel({ isEn }: { isEn: boolean }) {
   const [p, setP] = useState<ProgressView | null>(null);
   const [dash, setDash] = useState<DashboardView | null>(null);

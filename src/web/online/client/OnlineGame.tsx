@@ -1142,7 +1142,7 @@ export function OnlineGame(props: Props) {
     name: match.names[oppSide],
     rankTitle: "",
     level: 1,
-    avatarId: "",
+    avatarId: match.avatars?.[oppSide] ?? "",
     difficulty: "MEDIUM",
     rating: 0,
     style: "BALANCED",

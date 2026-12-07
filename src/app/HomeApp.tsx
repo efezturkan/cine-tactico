@@ -56,7 +56,7 @@ import { OnlineEntryGate } from "@/web/online/client/OnlineEntryGate";
 import { getMe, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
 import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorage";
 import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
-import { SahnePanel } from "@/web/identity/client/SahnePanel";
+import { SahnePanel, SahneGuestHint } from "@/web/identity/client/SahnePanel";
 import { LeaderboardPanel } from "@/web/identity/client/LeaderboardPanel";
 import { LevelUpHost } from "@/web/identity/client/LevelUpHost";
 import { useAppIconSync } from "@/features/profile/cosmetics/appIcon";
@@ -1545,7 +1545,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             webIdentitySlot={
               process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
                 <>
-                {identityPlayer && <SahnePanel isEn={locale === "en"} />}
+                {identityPlayer ? <SahnePanel isEn={locale === "en"} /> : <SahneGuestHint isEn={locale === "en"} />}
                 <LeaderboardPanel isEn={locale === "en"} signedIn={identityPlayer?.accountTier === "verified"} />
                 <AccountClaimCard
                   isEn={locale === "en"}
