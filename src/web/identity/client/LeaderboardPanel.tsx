@@ -26,7 +26,7 @@ function Row({ e, isEn }: { e: LeaderboardEntry; isEn: boolean }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-fg truncate">@{e.handle}{e.you ? ` (${isEn ? "you" : "sen"})` : ""}</p>
-        <p className="text-[10px] text-muted truncate">{`${rankName} ${div}`.trim()}</p>
+        <p className="text-[11px] text-muted truncate">{`${rankName} ${div}`.trim()}</p>
       </div>
       <span className="text-[11px] text-muted shrink-0 tabular-nums">{isEn ? "Lv" : "Sv"} {e.level}</span>
     </li>
@@ -48,7 +48,7 @@ export function LeaderboardPanel({ isEn, signedIn }: { isEn: boolean; signedIn: 
 
   return (
     <section aria-label={isEn ? "Leaderboard" : "Sıralama"} className="mb-3 rounded-xl bg-board border border-white/10 p-3.5 text-left">
-      <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className="min-h-[40px] w-full flex items-center justify-between text-xs font-bold text-fg">
+      <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg">
         <span>{isEn ? "Leaderboard" : "Sıralama"}</span>
         <span className="text-[11px] text-muted font-normal">{open ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
       </button>
@@ -71,7 +71,7 @@ export function LeaderboardPanel({ isEn, signedIn }: { isEn: boolean; signedIn: 
             </p>
           )}
           {v && !signedIn && (
-            <p className="mt-2 text-[10px] text-muted leading-snug">{isEn ? "Link an account to appear here." : "Listede görünmek için hesabını bağla."}</p>
+            <p className="mt-2 text-[11px] text-muted leading-snug">{isEn ? "Link an account to appear here." : "Listede görünmek için hesabını bağla."}</p>
           )}
         </div>
       )}

@@ -45,6 +45,16 @@ Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Pri
 
 ---
 
+### 2b. Progression, Makara & Alternate App Icons (Guidelines 3.1.1, 2.3)
+
+- **Level, rank and leaderboard:** Playing ranked online matches earns XP and a hidden skill rating shown to players only as a rank name. A public top-10 leaderboard lists players who linked an account and keep a public profile; no raw rating is shown or sent to the client.
+- **Makara (in-game currency):** Earned only by playing (wins, daily and weekly quests, level-ups). It **cannot be bought** with real money: the app has no in-app purchases, no StoreKit, no ads and no external payment links, and Makara has no cash value. It only unlocks **cosmetics** (avatar frames, seals, themes, titles and alternate app icons) and never gives a competitive advantage.
+- **Alternate app icons:** Four icons (Light, Noir, Gold, Tech) are unlocked with Makara and switched with the system `setAlternateIconName` API, which shows the standard iOS confirmation alert. The default icon is always available.
+- **Where to see it:** Cinephile Card / Sinefil Kartı → Season progress (level, rank, quests, Makara shop) and Leaderboard. These need an online session; offline Bot Duels and Daily Reel are unaffected.
+- **Account deletion** also removes progression, rating and shop records (`POST /api/identity?op=delete`).
+
+---
+
 ### 3. Account Deletion & Privacy Manifest Parity (Guidelines 5.1.1(v) & 5.1.2)
 
 - **In-App Deletion (guest, email, & Apple accounts):** Open **Cinephile Card / Sinefil Kartı → Account and Data / Hesap ve Veri Yönetimi → Close account / Hesabı kapat**, type DELETE (SİL) and confirm. The same screen is reachable from Settings → Advanced → Account and Data, which opens the web deletion page describing these steps. This terminates any active queue/room, revokes any stored Sign in with Apple authorization via Apple's ES256 `/auth/revoke` endpoint, anonymizes and removes linked identity/stats records on the server (`POST /api/identity?op=delete`), clears the Keychain Bearer token, and resets local data in one flow.
@@ -57,7 +67,7 @@ Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Pri
 
 - **Zero Copyrighted Posters or Stills:** Crosscut bundles **0 movie posters, 0 photographs, and 0 studio stills**, and connects to **0 external image CDNs**.
 - **12 Bundled Avatar Illustrations:** Stylized original archetypes bundled locally (`256×256` WebP).
-- **Factual Metadata & Fonts:** Film/cast intersection metadata is factual historical trivia (Wikidata CC0 1.0); bundled fonts (`Inter`, `Newsreader`, `Barlow Condensed`) use SIL OFL 1.1.
+- **Factual Metadata & Fonts:** Film/cast intersection metadata is factual historical trivia (Wikidata CC0 1.0); the app uses the system font (SF) and bundles no font files.
 
 ---
 

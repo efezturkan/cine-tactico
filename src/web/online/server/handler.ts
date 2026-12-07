@@ -1257,46 +1257,29 @@ async function handleCore(
           await syncRoomAfterMatchFinish(m);
         }
 
-        if (m0.winner === null && m.winner !== null && deps?.identityDb && m.playerIds && m.winner !== "DRAW") {
-          const winSide = m.winner;
-          const loseSide: Side = winSide === "X" ? "O" : "X";
-          const endedReason =
-            m.endedBy === "abandoned" && m.usedMovieIds.length < 2
-              ? "aborted"
-              : (m.endedBy ?? "line");
-          await deps.identityDb
-            .recordMatchProgress({
-              matchId: m.id,
-              queueType: m.queueType ?? "quick",
-              utcDay: new Date(now).toISOString().slice(0, 10),
-              winnerId: m.playerIds[winSide],
-              loserId: m.playerIds[loseSide],
-              validMoves: m.usedMovieIds.length,
-              durationMs: Math.max(0, now - m.createdAt),
-              endedBy: endedReason,
-              now,
-            })
-            .catch(() => {});
-        }
-
         if (m0.winner === null && m.winner !== null && deps?.identityDb && m.playerIds) {
-          const endedForProg =
-            m.endedBy === "abandoned" && m.usedMovieIds.length < 2 ? "aborted" : (m.endedBy ?? "line");
-          await deps.identityDb
-            .recordMatchProgression({
-              matchId: m.id,
-              queueType: m.queueType ?? "quick",
-              utcDay: new Date(now).toISOString().slice(0, 10),
-              xId: m.playerIds.X,
-              oId: m.playerIds.O,
-              winner: m.winner,
-              validMoves: m.usedMovieIds.length,
-              durationMs: Math.max(0, now - m.createdAt),
-              endedBy: endedForProg,
-              mode: m.mode,
-              now,
-            })
-            .catch(() => {});
+          // İki yazım birbirinden bağımsız ve maç kimliğiyle idempotent; kilit süresi (4 sn) içinde art arda beklemek yerine birlikte çalışır.
+          const idb = deps.identityDb;
+          const pids = m.playerIds;
+          const utcDay = new Date(now).toISOString().slice(0, 10);
+          const validMoves = m.usedMovieIds.length;
+          const durationMs = Math.max(0, now - m.createdAt);
+          const endedBy = m.endedBy === "abandoned" && validMoves < 2 ? "aborted" : (m.endedBy ?? "line");
+          const winner = m.winner;
+          const writes: Promise<unknown>[] = [
+            idb
+              .recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now })
+              .catch(() => {}),
+          ];
+          if (winner !== "DRAW") {
+            const loseSide: Side = winner === "X" ? "O" : "X";
+            writes.push(
+              idb
+                .recordMatchProgress({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, winnerId: pids[winner], loserId: pids[loseSide], validMoves, durationMs, endedBy, now })
+                .catch(() => {}),
+            );
+          }
+          await Promise.all(writes);
         }
 
         const enriched = await enrichMatch(m, side);

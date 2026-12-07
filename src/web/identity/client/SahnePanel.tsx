@@ -37,7 +37,7 @@ function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; bus
         <div className="mt-1.5 h-1 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
           <div className="h-full bg-xo-x" style={{ width: `${pct}%` }} />
         </div>
-        <p className="mt-1 text-[10px] text-muted">
+        <p className="mt-1 text-[11px] text-muted">
           {Math.min(q.progress, q.target)}/{q.target} · {q.xp} XP · {q.makara} Makara
         </p>
       </div>
@@ -48,7 +48,7 @@ function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; bus
           type="button"
           disabled={!done || busy}
           onClick={onClaim}
-          className="min-h-[40px] min-w-[64px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0"
+          className="min-h-[44px] min-w-[64px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0"
         >
           {isEn ? "Claim" : "Al"}
         </button>
@@ -125,7 +125,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
       </div>
 
       <div>
-        <button type="button" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen} className="min-h-[40px] w-full flex items-center justify-between text-xs font-bold text-fg">
+        <button type="button" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg">
           <span>{isEn ? "Cosmetics" : "Kozmetikler"}</span>
           <span className="text-[11px] text-muted font-normal">{shopOpen ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
         </button>
@@ -146,15 +146,15 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-fg truncate">{isEn ? it.en : it.tr}</p>
-                    <p className="text-[10px] text-muted">{isEn ? SLOT_LABEL[it.slot].en : SLOT_LABEL[it.slot].tr}{lockedLevel ? ` · ${isEn ? "Level" : "Seviye"} ${it.minLevel}` : ""}</p>
+                    <p className="text-[11px] text-muted">{isEn ? SLOT_LABEL[it.slot].en : SLOT_LABEL[it.slot].tr}{lockedLevel ? ` · ${isEn ? "Level" : "Seviye"} ${it.minLevel}` : ""}</p>
                   </div>
                   {owned ? (
-                    <button type="button" disabled={busy} onClick={() => run(() => equipCosmetic(it.slot, equipped ? null : it.id))} className="min-h-[40px] px-3 rounded-lg bg-white/10 text-xs font-bold text-fg shrink-0 inline-flex items-center gap-1">
+                    <button type="button" disabled={busy} onClick={() => run(() => equipCosmetic(it.slot, equipped ? null : it.id))} className="min-h-[44px] px-3 rounded-lg bg-white/10 text-xs font-bold text-fg shrink-0 inline-flex items-center gap-1">
                       {equipped && <Award className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />}
                       {equipped ? (isEn ? "Equipped" : "Takılı") : (isEn ? "Equip" : "Tak")}
                     </button>
                   ) : (
-                    <button type="button" disabled={busy || lockedLevel} onClick={() => run(() => buyCosmetic(it.id))} className="min-h-[40px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0 inline-flex items-center gap-1">
+                    <button type="button" disabled={busy || lockedLevel} onClick={() => run(() => buyCosmetic(it.id))} className="min-h-[44px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0 inline-flex items-center gap-1">
                       {lockedLevel && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
                       {it.price}
                     </button>
@@ -165,7 +165,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
           </ul>
         )}
       </div>
-      <p className="text-[10px] text-muted leading-snug">{isEn ? "Makara is earned by playing and only buys cosmetics. It has no cash value." : "Makara oynayarak kazanılır ve yalnızca kozmetik alır. Nakit değeri yoktur."}</p>
+      <p className="text-[11px] text-muted leading-snug">{isEn ? "Makara is earned by playing and only buys cosmetics. It has no cash value." : "Makara oynayarak kazanılır ve yalnızca kozmetik alır. Nakit değeri yoktur."}</p>
       <p role="status" aria-live="polite" className="text-[11px] text-xo-x min-h-[1em]">{msg}</p>
     </section>
   );
