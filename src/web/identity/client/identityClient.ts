@@ -286,3 +286,26 @@ export async function deleteIdentityAccount(): Promise<RevokeOrDeleteResponse> {
   await clearSessionToken();
   return (await res.json()) as RevokeOrDeleteResponse;
 }
+
+// ── Sahne: seviye, rütbe, görevler, Makara (sunucu hesaplar; ham puan istemciye gelmez) ──
+import type { ProgressView } from "../../../core/progression/view";
+
+export async function getProgress(): Promise<ProgressView> {
+  const res = await apiFetch("?op=progress", { method: "GET" });
+  if (!res.ok) await parseErr(res);
+  return ((await res.json()) as { progress: ProgressView }).progress;
+}
+
+async function progressPost(op: string, body: Record<string, unknown>): Promise<{ progress: ProgressView; reward?: { xp: number; makara: number; levelsGained: number[] } }> {
+  const res = await apiFetch(`?op=${op}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) await parseErr(res);
+  return (await res.json()) as { progress: ProgressView; reward?: { xp: number; makara: number; levelsGained: number[] } };
+}
+
+export const claimQuest = (id: string) => progressPost("quest-claim", { id });
+export const buyCosmetic = (id: string) => progressPost("shop-buy", { id });
+export const equipCosmetic = (slot: string, id: string | null) => progressPost("shop-equip", { slot, id });

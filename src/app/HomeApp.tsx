@@ -56,6 +56,7 @@ import { OnlineEntryGate } from "@/web/online/client/OnlineEntryGate";
 import { getMe, syncLegacyProgress, updateIdentityProfile } from "@/web/identity/client/identityClient";
 import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorage";
 import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
+import { SahnePanel } from "@/web/identity/client/SahnePanel";
 import { effectiveWins, type IdentityPlayer } from "@/web/identity/shared/protocol";
 import { wipeAllLocalData } from "@/utils/durableStore";
 import { LanguageProvider, useTranslation } from "@/i18n";
@@ -1532,6 +1533,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             effectiveWinsOverride={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && identityPlayer ? effectiveWins(identityPlayer) : undefined}
             webIdentitySlot={
               process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
+                <>
+                {identityPlayer && <SahnePanel isEn={locale === "en"} />}
                 <AccountClaimCard
                   isEn={locale === "en"}
                   player={identityPlayer}
@@ -1572,6 +1575,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
                   }}
                   onAccountDeleted={wipeAllLocalData}
                 />
+                </>
               ) : undefined
             }
           />
