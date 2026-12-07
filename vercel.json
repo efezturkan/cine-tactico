@@ -175,5 +175,11 @@
       "destination": "/robots.txt",
       "statusCode": 307
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/identity?op=purge",
+      "schedule": "17 3 * * *"
+    }
   ]
 }

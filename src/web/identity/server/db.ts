@@ -123,6 +123,8 @@ export interface IdentityDb {
   }): Promise<RecordMatchProgressResult>;
   revokeSession(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
   deleteAccount(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
+  /** Saklama süresi dolan kayıtları siler (gizlilik sözü: şikayet 30 gün, ödül günlüğü 90 gün, kullanılmayan misafir 400 gün). */
+  purgeExpired(args: { now: number }): Promise<{ reports: number; nonces: number; awards: number; guests: number }>;
   saveIdentityRefreshToken(args: {
     playerId: string;
     provider: "apple";
@@ -571,6 +573,25 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
       });
     },
 
+    async purgeExpired({ now }) {
+      return withTx(() => {
+        const before = { reports: reports.length, nonces: nonces.size, awards: awards.size };
+        for (let i = reports.length - 1; i >= 0; i--) if (reports[i].expiresAt <= now) reports.splice(i, 1);
+        for (const [k, n] of Array.from(nonces.entries())) if (n.expiresAt <= now) nonces.delete(k);
+        for (const [k, a] of Array.from(awards.entries())) if (a.createdAt < now - 90 * 86_400_000) awards.delete(k);
+        let guests = 0;
+        for (const [id, p] of Array.from(players.entries())) {
+          if (p.deletedAt === null && p.accountTier === "guest" && p.careerMatches === 0 && p.careerWins === 0 && p.updatedAt < now - 400 * 86_400_000) {
+            players.delete(id);
+            for (let i = identities.length - 1; i >= 0; i--) if (identities[i].playerId === id) identities.splice(i, 1);
+            for (let i = audits.length - 1; i >= 0; i--) if (audits[i].playerId === id) audits.splice(i, 1);
+            guests++;
+          }
+        }
+        return { reports: before.reports - reports.length, nonces: before.nonces - nonces.size, awards: before.awards - awards.size, guests };
+      });
+    },
+
     async deleteAccount({ playerId, tokenVersion, now }) {
       return withTx(() => {
         const p = players.get(playerId);
@@ -582,6 +603,12 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
         p.handleCanonical = anon;
         p.handleIsCustom = false;
         p.handleChangedAt = null;
+        p.publicCode = `DEL-${playerId.replace(/-/g, "").slice(20)}`;
+        for (const a of Array.from(awards.values())) {
+          if (a.winnerId === playerId) a.winnerId = null;
+          if (a.loserId === playerId) a.loserId = null;
+          if (a.winnerId === null || a.loserId === null) a.pairKey = "deleted";
+        }
         p.favoriteDirector = null;
         p.avatarId = "avatar_director";
         p.profileVisibility = "private";
@@ -839,6 +866,9 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      // Asılı kilit/sorgu tüm işlevi tutmasın (maxDuration 10 sn): işlem başına sert zaman aşımı.
+      await client.query("SET LOCAL lock_timeout = '3s'");
+      await client.query("SET LOCAL statement_timeout = '5s'");
       const out = await fn((text, params) => client.query(text, params));
       await client.query("COMMIT");
       return out;
@@ -1171,6 +1201,28 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
       return rows.length > 0;
     },
 
+    async purgeExpired({ now }) {
+      const nowIso = new Date(now).toISOString();
+      return withPgTx(async (q) => {
+        const reports = await q("DELETE FROM moderation_reports WHERE expires_at <= $1::timestamptz", [nowIso]);
+        const nonces = await q("DELETE FROM session_creation_nonces WHERE expires_at <= $1::timestamptz", [nowIso]);
+        const awards = await q("DELETE FROM room_progress_awards WHERE created_at < $1::timestamptz - interval '90 days'", [nowIso]);
+        const stale = await q(
+          `SELECT id FROM players
+           WHERE deleted_at IS NULL AND account_tier = 'guest' AND career_matches = 0 AND career_wins = 0
+             AND updated_at < $1::timestamptz - interval '400 days'
+           LIMIT 500`,
+          [nowIso]
+        );
+        const ids = stale.rows.map((r) => String(r.id));
+        if (ids.length > 0) {
+          await q("DELETE FROM handle_audit_log WHERE player_id = ANY($1::uuid[])", [ids]);
+          await q("DELETE FROM players WHERE id = ANY($1::uuid[])", [ids]);
+        }
+        return { reports: reports.rowCount ?? 0, nonces: nonces.rowCount ?? 0, awards: awards.rowCount ?? 0, guests: ids.length };
+      });
+    },
+
     async deleteAccount({ playerId, tokenVersion, now }) {
       const nowIso = new Date(now).toISOString();
       const anon = `deleted_${playerId.replace(/-/g, "").slice(-12)}`;
@@ -1188,6 +1240,7 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
                handle_canonical = $2,
                handle_is_custom = false,
                handle_changed_at = NULL,
+               public_code = 'DEL-' || substr(replace(id::text, '-', ''), 21),
                favorite_director = NULL,
                avatar_id = 'avatar_director',
                profile_visibility = 'private',
@@ -1207,6 +1260,15 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         await q("DELETE FROM session_creation_nonces WHERE player_id = $1::uuid", [playerId]);
         await q("DELETE FROM email_auth_challenges WHERE target_player_id = $1::uuid", [playerId]);
         await q("DELETE FROM handle_audit_log WHERE player_id = $1::uuid", [playerId]);
+        // Ödül günlüğündeki oyuncu kimlikleri ve çift anahtarı (iki UUID içerir) silinir; satır yalnızca günlük sınır sayımı için kalır.
+        await q(
+          `UPDATE room_progress_awards
+           SET winner_id = CASE WHEN winner_id = $1::uuid THEN NULL ELSE winner_id END,
+               loser_id  = CASE WHEN loser_id  = $1::uuid THEN NULL ELSE loser_id  END,
+               pair_key  = 'deleted'
+           WHERE winner_id = $1::uuid OR loser_id = $1::uuid`,
+          [playerId]
+        );
         await q(
           `INSERT INTO handle_audit_log (player_id, old_handle, new_handle, old_canonical, new_canonical, reason, created_at)
            VALUES ($1::uuid, NULL, $2, NULL, $2, 'account_deleted', $3::timestamptz)`,
