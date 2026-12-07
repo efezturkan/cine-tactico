@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import Capacitor
 
 @UIApplicationMain
@@ -7,6 +8,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Oyun sesi kullanıcının müziğini kesmez ve sessiz anahtarına uyar: ortam oturumu, diğer sesle karışır.
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         // Klavye kapanınca WKWebView, odaktaki alanı göstermek için yaptığı kaydırmayı geri almaz;
         // oyun ekranı ~200 px yukarıda kalır. Klavye kapandığında yerel kaydırma ofsetini sıfırla.
         NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidHideNotification, object: nil, queue: .main) { _ in

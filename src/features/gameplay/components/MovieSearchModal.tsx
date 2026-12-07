@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHandle } from "@/components/ui/SheetHandle";
 import React, { useState, useMemo, useEffect, useRef, useLayoutEffect } from "react";
 import { Criterion, Movie, ContentPoolType, CellAnswer } from "@/core";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
@@ -137,7 +138,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         }}
       >
         {/* Tutamaç Çizgisi (Handle Line) */}
-        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+        <SheetHandle onClose={onClose} />
 
         <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
 

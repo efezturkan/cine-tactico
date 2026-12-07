@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHandle } from "@/components/ui/SheetHandle";
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -71,7 +72,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     >
       <div className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-5 flex flex-col shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
         {/* Handle bar */}
-        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+        <SheetHandle onClose={onClose} />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10">

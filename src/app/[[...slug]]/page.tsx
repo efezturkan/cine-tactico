@@ -46,9 +46,9 @@ export function generateMetadata({ params }: Props): Metadata {
       url,
       locale: "en_US",
       alternateLocale: ["tr_TR"],
-      images: [{ url: "/og-image.png?v=102", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
+      images: [{ url: "/og-image.png?v=103", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
     },
-    twitter: { card: "summary_large_image", title: meta.title, description: meta.description, images: ["/og-image.png?v=102"] },
+    twitter: { card: "summary_large_image", title: meta.title, description: meta.description, images: ["/og-image.png?v=103"] },
   };
 }
 

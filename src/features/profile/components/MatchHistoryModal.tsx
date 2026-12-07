@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHandle } from "@/components/ui/SheetHandle";
 import React, { useState } from "react";
 import { MatchRecord, UserProfile } from "@/types/profile";
 import { audio } from "@/utils/audio";
@@ -71,7 +72,7 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
     >
       {/* 2.4 & 7E Alt Sheet (mobilde alttan, masaüstünde ortalanmış pencere) */}
       <div className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[82vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
-        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+        <SheetHandle onClose={onClose} />
 
         {/* 7E.1 Başlık: Serif 'Arşiv', altında 'Son düellolar' */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">

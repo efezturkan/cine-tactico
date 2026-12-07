@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHandle } from "@/components/ui/SheetHandle";
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { Criterion, normalizeActorName, normalizeCinemaString } from "@/core";
 import { X, User, ShieldAlert } from "lucide-react";
@@ -147,7 +148,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
         }}
       >
         {/* Tutamaç Çizgisi */}
-        <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
+        <SheetHandle onClose={onClose} />
 
         <SearchClock secondsRemaining={secondsRemaining} shotClock={shotClock} />
 
