@@ -12,14 +12,14 @@
 
 Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Private/Open Rooms** (`crosscutgame.vercel.app`) alongside the existing **100% offline Bot Duels and Daily Reel**.
 
-- **Not used:** Push notifications, local network access, ads, cross-app tracking (`NSPrivacyTracking = false`), in-app purchases, third-party ad/analytics SDKs, Google OAuth (physically excluded on iOS — no third-party social login is presented on iOS, so Guideline 4.8 is not triggered).
+- **Not used:** Push notifications, local network access, ads, cross-app tracking (`NSPrivacyTracking = false`), in-app purchases, third-party ad/analytics SDKs, Google OAuth (physically excluded on iOS; when `APPLE_AUTH_ENABLED=1` is enabled, native Sign in with Apple uses server-side single-use nonce verification and ES256 token revocation on account deletion, satisfying Guideline 4.8).
 - **Encryption:** Standard HTTPS / TLS only (`ITSAppUsesNonExemptEncryption = false`).
 
 ---
 
 ### 1. Online Matchmaking, Offline Parity & Reviewer Flow (Guideline 2.1)
 
-1. Launch **Crosscut** — play starts immediately without mandatory sign-in (anonymous guest session via Keychain + `Authorization: Bearer`, or optional 6-digit email OTP).
+1. Launch **Crosscut** — play starts immediately without mandatory sign-in (anonymous guest session via Keychain + `Authorization: Bearer`, optional 6-digit email OTP, or optional native Sign in with Apple when `APPLE_AUTH_ENABLED=1` is active).
 2. **Online Quick Match / Rooms:**
    - Tap **FIND OPPONENT / RAKİP BUL** (or **Rooms / Salonlar**).
    - On first online entry, a Terms of Use & Community Rules gate is shown (linking to `/terms` and `/privacy`; offline bot play remains available if declined).
@@ -47,7 +47,7 @@ Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Pri
 
 ### 3. Account Deletion & Privacy Manifest Parity (Guidelines 5.1.1(v) & 5.1.2)
 
-- **In-App Deletion (both guest & email accounts):** Open **Cinephile Card / Sinefil Kartı → Account → Delete account / Hesabı Sil** and confirm. This terminates any active queue/room, anonymizes and removes linked identity/stats records on the server (`POST /api/identity?op=delete`), clears the Keychain Bearer token, and resets local data in one flow.
+- **In-App Deletion (guest, email, & Apple accounts):** Open **Cinephile Card / Sinefil Kartı → Account → Delete account / Hesabı Sil** and confirm. This terminates any active queue/room, revokes any stored Sign in with Apple authorization via Apple's ES256 `/auth/revoke` endpoint, anonymizes and removes linked identity/stats records on the server (`POST /api/identity?op=delete`), clears the Keychain Bearer token, and resets local data in one flow.
 - **Web Deletion Resource:** `https://crosscutgame.vercel.app/delete-account`
 - **Privacy Manifest (`PrivacyInfo.xcprivacy`):** The `ios-online` build swaps in `PrivacyInfo.ios-online.xcprivacy`, declaring `NSPrivacyTracking = false`, `UserDefaults (CA92.1)`, and `NSPrivacyCollectedDataTypes`: `OtherUserContent` (nickname/room title/reports), `UserID`, `EmailAddress` (optional OTP claim), and `GameplayContent` (match outcomes), matching the App Store Connect App Privacy form and `https://crosscutgame.vercel.app/privacy`.
 

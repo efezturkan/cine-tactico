@@ -317,6 +317,28 @@ async function main() {
     "support ve delete-account çevrimiçi/çevrimdışı dallanması ve 30 gün saklama beyanı tutarlı"
   );
 
+  // ── 13. Sign in with Apple yetkisi ve misafir bağlama butonu ─────────────
+  console.log("\n13. Sign in with Apple entitlement & misafir bağlama UI:");
+  const onlineEnt = readFileSync("ios/entitlements/App.ios-online.entitlements", "utf8");
+  const offlineEnt = readFileSync("ios/entitlements/App.ios-offline.entitlements", "utf8");
+  assert(
+    onlineEnt.includes("com.apple.developer.applesignin") && onlineEnt.includes("<string>Default</string>"),
+    "ios-online entitlements com.apple.developer.applesignin (Default) içerir"
+  );
+  assert(
+    !offlineEnt.includes("applesignin"),
+    "ios-offline entitlements applesignin içermez"
+  );
+  const claimCardSrc = readFileSync("src/web/identity/client/AccountClaimCard.tsx", "utf8");
+  const linkProvidersIdx = claimCardSrc.indexOf('data-testid="profile-link-providers"');
+  const linkProvidersSeg = claimCardSrc.slice(linkProvidersIdx, linkProvidersIdx + 1200);
+  assert(
+    claimCardSrc.includes('const canLinkApple = native && appleAuthEnabled && !linkedSet.has("apple")') &&
+      linkProvidersIdx > 0 &&
+      linkProvidersSeg.includes('data-testid="claim-apple-btn"'),
+    "AccountClaimCard aktif misafir oturumunda profile-link-providers içinde Apple bağlama butonunu (claim-apple-btn) gösterir"
+  );
+
   console.log(`\niOS ONLINE RESULT: ${passed}/${passed + failed} PASSED`);
   if (failed) process.exit(1);
 }
