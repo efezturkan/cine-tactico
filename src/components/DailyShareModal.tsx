@@ -3,7 +3,7 @@
 import { getDailyEditionNumber } from "@/utils/dateUtils";
 import React, { useState } from "react";
 import { CellAnswer } from "@/core";
-import { X, Share2, Copy, Check, CalendarDays, Film, Image as ImageIcon } from "lucide-react";
+import { X, Share2, Copy, Check, CalendarDays, Film, AlignLeft } from "lucide-react";
 import { audio } from "@/utils/audio";
 import { Button } from "@/components/ui/Button";
 import { MiniKadrajPreview } from "@/components/ui/MiniKadrajPreview";
@@ -154,33 +154,29 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
 
         {/* PNG Biçim Seçici (9:16 Story / 1:1 Kare) + Aksiyonlar */}
         <div className="flex flex-col gap-2 mt-1">
-          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-white/5">
-            <span className="text-[11px] font-mono text-muted flex items-center gap-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-xo-x" />
-              {isEn ? "PNG card" : "PNG kart"}
-            </span>
-            <div className="inline-flex rounded-lg bg-cell border border-white/10 p-0.5">
-              <button
-                type="button"
-                data-testid="daily-card-aspect-story"
-                onClick={() => setCardAspect("story")}
-                className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-md transition ${
-                  cardAspect === "story" ? "bg-xo-x text-canvas" : "text-muted"
-                }`}
-              >
-                9:16 Story
-              </button>
-              <button
-                type="button"
-                data-testid="daily-card-aspect-square"
-                onClick={() => setCardAspect("square")}
-                className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-md transition ${
-                  cardAspect === "square" ? "bg-xo-x text-canvas" : "text-muted"
-                }`}
-              >
-                1:1 Kare
-              </button>
-            </div>
+          <div className="grid grid-cols-2 rounded-xl bg-canvas border border-white/10 p-0.5" role="group" aria-label={isEn ? "Card format" : "Kart biçimi"}>
+            <button
+              type="button"
+              data-testid="daily-card-aspect-story"
+              onClick={() => setCardAspect("story")}
+              aria-pressed={cardAspect === "story"}
+              className={`py-1.5 text-xs font-semibold rounded-[10px] transition ${
+                cardAspect === "story" ? "bg-cell text-fg" : "text-muted"
+              }`}
+            >
+              Story 9:16
+            </button>
+            <button
+              type="button"
+              data-testid="daily-card-aspect-square"
+              onClick={() => setCardAspect("square")}
+              aria-pressed={cardAspect === "square"}
+              className={`py-1.5 text-xs font-semibold rounded-[10px] transition ${
+                cardAspect === "square" ? "bg-cell text-fg" : "text-muted"
+              }`}
+            >
+              {isEn ? "Square 1:1" : "Kare 1:1"}
+            </button>
           </div>
 
           <Button
@@ -194,14 +190,14 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
             <span>
               {isRenderingCard
                 ? (isEn ? "Rendering card..." : "Kart hazırlanıyor...")
-                : (isEn ? "Share card (PNG)" : "Kartı paylaş (PNG)")}
+                : (isEn ? "Share card" : "Kartı paylaş")}
             </span>
           </Button>
 
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" onClick={handleNativeShare} className="w-full gap-1.5 text-xs px-2">
-              <Share2 className="w-3.5 h-3.5 text-xo-x" />
-              <span>{isEn ? "Share Text" : "Metin"}</span>
+              <AlignLeft className="w-3.5 h-3.5 text-muted" />
+              <span>{isEn ? "Share text" : "Metni paylaş"}</span>
             </Button>
 
             <Button variant="secondary" onClick={handleCopyScore} className="w-full gap-1.5 text-xs px-2">

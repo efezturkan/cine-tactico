@@ -17,17 +17,17 @@ SERIF = SANS = "/System/Library/Fonts/SFNS.ttf"  # system font (SF), Bold instan
 
 # (raw file, output name, headline line 1, headline line 2 in gold)
 SETS = {
-    "en": [("01", "01-twelve-seconds", "Twelve seconds.", "No excuses."),
+    "en": [("01", "01-two-clues", "Two clues.", "One film."),
            ("02", "02-reverse-frame", "Name the", "shared star."),
-           ("03", "03-daily-reel", "Today's board.", "Same for all."),
+           ("03", "03-daily-reel", "A new board", "every day."),
            ("04", "04-instant-search", "850+ films.", "Instant search."),
-           ("05", "05-offline", "No ads. No login.", "Offline."),
+           ("05", "05-offline", "No account.", "No signal needed."),
            ("06", "06-choose-opponent", "Pick your rival.", "Read their style.")],
-    "tr": [("01", "01-on-iki-saniye", "On iki saniye.", "Bahane yok."),
+    "tr": [("01", "01-iki-ipucu", "İki ipucu.", "Tek film."),
            ("02", "02-ters-kadraj", "Ortak yıldızı", "bul."),
-           ("03", "03-gunun-kadraji", "Bugünün tahtası.", "Herkese aynı."),
+           ("03", "03-gunun-kadraji", "Her gün", "yeni tahta."),
            ("04", "04-aninda-arama", "850+ film.", "Anında arama."),
-           ("05", "05-cevrimdisi", "Reklamsız. Hesapsız.", "Çevrimdışı."),
+           ("05", "05-cevrimdisi", "Hesap yok.", "Sinyal gerekmez."),
            ("06", "06-rakibini-sec", "Rakibini seç.", "Tarzını çöz.")],
 }
 
@@ -44,11 +44,13 @@ def font(path, size):
 def frame(lang, raw_id, name, l1, l2, size):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    wm = "CROSSCUT"
-    f = font(SANS, 38)
-    d.text(((W - d.textlength(wm, font=f)) / 2, 120), wm, font=f, fill=GOLD)
+    # brand mark: the app icon itself, small, centred (no wordmark text)
+    mark = Image.open(os.path.join(HERE, "icon-mark.png")).convert("RGB").resize((112, 112), Image.LANCZOS)
+    mm = Image.new("L", (112, 112), 0)
+    ImageDraw.Draw(mm).rounded_rectangle((0, 0, 111, 111), 25, fill=255)
+    img.paste(mark, ((W - 112) // 2, 92), mm)
     hf = font(SERIF, size)
-    y = 215
+    y = 250
     d.text(((W - d.textlength(l1, font=hf)) / 2, y), l1, font=hf, fill=CREAM)
     d.text(((W - d.textlength(l2, font=hf)) / 2, y + int(size * 1.22)), l2, font=hf, fill=GOLD)
     top = y + int(size * 2.45) + 60

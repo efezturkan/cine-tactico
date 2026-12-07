@@ -177,7 +177,7 @@ export const en: TranslationDictionary = {
     shareTitle: "Crosscut Daily Reel NO.{n}",
     shareHeader: "Crosscut · Daily Reel NO.{n}",
     share: "Share",
-    copy: "Copy to clipboard",
+    copy: "Copy",
     copied: "Copied",
     close: "Close",
     headlineCount: "{n}/9 Frames",

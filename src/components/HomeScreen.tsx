@@ -11,7 +11,6 @@ import {
   Flame,
   Settings,
   Ticket,
-  CheckCircle2,
   RotateCcw,
   Globe,
   Bot,
@@ -308,10 +307,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             {/* 7A.5 Seri Sayısı (Pill'siz) */}
             <div
-              className="flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-cell border border-white/10 text-xs font-mono font-bold text-xo-x"
+              className={`flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-cell border border-white/10 text-xs font-mono font-bold ${(profile.dailyStreak || 0) > 0 ? "text-xo-x" : "text-muted"}`}
               title={`${isEn ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
             >
-              <Flame className="w-4 h-4 fill-xo-x text-xo-x" />
+              <Flame className={`w-4 h-4 ${(profile.dailyStreak || 0) > 0 ? "fill-xo-x text-xo-x" : "text-muted"}`} />
               <span>{profile.dailyStreak || 0}</span>
             </div>
 
@@ -648,11 +647,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Sol Kupür İkon ve Kod */}
               <div className="flex items-center gap-3 pl-2 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
-                  {isDailyDone ? (
-                    <CheckCircle2 className="w-4 h-4 text-valid" />
-                  ) : (
-                    <Ticket className="w-4 h-4 text-xo-x" />
-                  )}
+                  <Ticket className="w-4 h-4 text-xo-x" />
                   <span className="text-[9px] font-mono text-xo-x font-bold">
                     NO.{dailyEditionNo}
                   </span>
@@ -667,8 +662,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       {dict.home.dailyBoardTitle}
                     </span>
                     {isDailyDone && (
-                      <span className="text-[10px] font-mono font-bold text-valid bg-valid/10 border border-valid/30 rounded px-1.5 py-0.5 shrink-0">
-                        {dailyMineCount}/9 · {isEn ? "Done" : "Bitti"}
+                      <span className="text-[10px] font-mono font-bold tabular-nums text-muted bg-white/5 border border-white/10 rounded px-1.5 py-0.5 shrink-0">
+                        {dailyMineCount}/9
                       </span>
                     )}
                   </div>

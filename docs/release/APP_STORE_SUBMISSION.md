@@ -150,12 +150,14 @@ Herhangi bir stüdyo, film veritabanı veya bulmacalarda adı geçen kişilerle 
 ### Vitrin kareleri (6 adet, sıra dönüşüm sırasıdır)
 | # | EN başlık | TR başlık | Ekran |
 |---|---|---|---|
-| 1 | Twelve seconds. No excuses. | On iki saniye. Bahane yok. | Klasik düello, sayaç son saniyede |
+| 1 | Two clues. One film. | İki ipucu. Tek film. | Klasik düello |
 | 2 | Name the shared star. | Ortak yıldızı bul. | Ters Kadraj |
-| 3 | Today's board. Same for all. | Bugünün tahtası. Herkese aynı. | Günlük Kadraj ve paylaşım kartı |
+| 3 | A new board every day. | Her gün yeni tahta. | Günün Kadrajı |
 | 4 | 850+ films. Instant search. | 850+ film. Anında arama. | Hızlı arama |
-| 5 | No ads. No login. Offline. | Reklamsız. Hesapsız. Çevrimdışı. | Ana ekran |
-| 6 | Pick your rival. Read their style. | Rakibini seç. Tarzını çöz. | Rakip seçimi (3 portre kartı) |
+| 5 | No account. No signal needed. | Hesap yok. Sinyal gerekmez. | Ana ekran |
+| 6 | Pick your rival. Read their style. | Rakibini seç. Tarzını çöz. | Rakip seçimi |
+
+Güncel metin, ikon gerekçesi ve önizleme videosu planı: `docs/release/store/STORE_PAGE_v2.md`.
 
 Her başlık en fazla 5 kelime. Başlıklar özellik değil gerilim ve fark satar.
 

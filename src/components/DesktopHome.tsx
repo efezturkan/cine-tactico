@@ -9,7 +9,6 @@ import {
   Compass,
   Globe,
   Bot,
-  CheckCircle2,
   Share2,
   ArrowRight,
   RotateCcw,
@@ -559,9 +558,8 @@ function DesktopHomeImpl({
                       {dict.home.dailyBoardTitle}
                     </span>
                     {dailyResult && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        <CheckCircle2 className="w-3 h-3" />
-                        {t("Tamamlandı", "Completed")}
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums text-muted bg-white/5 border border-white/10">
+                        {dailySolvedCount}/9
                       </span>
                     )}
                   </div>

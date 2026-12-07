@@ -177,7 +177,7 @@ export const tr: TranslationDictionary = {
     shareTitle: "Crosscut Günün Kadrajı NO.{n}",
     shareHeader: "Crosscut · Günün Kadrajı NO.{n}",
     share: "Paylaş",
-    copy: "Panoya Kopyala",
+    copy: "Kopyala",
     copied: "Kopyalandı",
     close: "Kapat",
     headlineCount: "{n}/9 Kare",

@@ -95,10 +95,10 @@ function WebTopNavImpl({
         <div className="flex items-center gap-1.5 shrink-0">
           {profile && (
             <div
-              className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-board border border-white/10 text-sm font-mono font-bold text-xo-x"
+              className={`flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-board border border-white/10 text-sm font-mono font-bold ${(profile.dailyStreak || 0) > 0 ? "text-xo-x" : "text-muted"}`}
               title={`${en ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
             >
-              <Flame className="w-3.5 h-3.5 fill-xo-x" />
+              <Flame className={`w-3.5 h-3.5 ${(profile.dailyStreak || 0) > 0 ? "fill-xo-x" : ""}`} />
               <span className="tabular-nums">{profile.dailyStreak || 0}</span>
             </div>
           )}
