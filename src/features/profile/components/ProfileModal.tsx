@@ -83,6 +83,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   const { dict, locale, tBot } = useTranslation();
   const isEn = locale === "en";
+  const cosmetics = useCosmetics();
 
   const displayName = profile.guestName || profile.username;
   const playerTag = profile.playerTag;
@@ -155,7 +156,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowDirectorPicker(false);
   };
 
-  const cosmetics = useCosmetics();
   const content = (
     <div className={`w-full max-w-[430px] ${isPage ? "lg:max-w-[920px]" : ""} mx-auto flex flex-col select-none text-fg p-4 sm:p-5`}>
       {/* 7D.1 Başlık: Serif 'Sinefil Kartı', mikro etiket yok, X yok */}

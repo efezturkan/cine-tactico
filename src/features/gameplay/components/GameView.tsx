@@ -1,6 +1,9 @@
 "use client";
 
-import { SealBadge, OpponentTitle } from "@/features/profile/cosmetics/CosmeticArt";
+import { SealBadge } from "@/features/profile/cosmetics/CosmeticArt";
+
+// Katalog (mağaza adları) yalnızca çevrimiçi hedeflerde pakete girer; ios-offline 1.0.x paketinde mağaza izi olmaz.
+const OpponentTitle: React.FC<{ id: string; isEn: boolean }> = process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? require("@/features/profile/cosmetics/OpponentTitle").OpponentTitle : () => null;
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   GameBoard,

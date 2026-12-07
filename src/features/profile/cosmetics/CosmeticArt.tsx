@@ -1,6 +1,5 @@
 import React from "react";
 import { TIERS } from "@/core/progression/rating";
-import { CATALOG } from "@/core/progression/shop";
 import { useCosmetics, type CosmeticLabel } from "./cosmeticsStore";
 
 /** Halka: kutunun dışına 3-4 px'lik bir kuşak çizer, içi boş (mask). Kutunun köşe yarıçapını `rounded` sınıfı belirler. */
@@ -101,7 +100,7 @@ export function themeStyle(themeId?: string): React.CSSProperties | undefined {
   return undefined;
 }
 
-function seasonTitle(id: string, isEn: boolean): string | null {
+export function seasonTitle(id: string, isEn: boolean): string | null {
   const m = /^title_s(\d+)_t([1-6])$/.exec(id);
   if (!m) return null;
   const t = TIERS[Number(m[2]) - 1];
@@ -122,12 +121,4 @@ export function EquippedTitle({ isEn, className = "" }: { isEn: boolean; classNa
   const text = titleText(equipped.title, labels, isEn);
   if (!text) return null;
   return <span data-cosmetic-title={equipped.title} className={`text-[11px] font-serif italic text-[#e8c060] leading-tight ${className}`}>{text}</span>;
-}
-
-/** Rakibin unvanı: etiket tablosu yerine katalogdan okunur (sunucu yalnız öğe kimliği yollar). */
-export function OpponentTitle({ id, isEn }: { id: string; isEn: boolean }) {
-  const item = CATALOG.find((i) => i.id === id);
-  const text = item ? (isEn ? item.en : item.tr) : seasonTitle(id, isEn);
-  if (!text) return null;
-  return <span data-cosmetic-title={id} className="block text-[10px] font-serif italic text-[#e8c060] leading-tight">{text}</span>;
 }
