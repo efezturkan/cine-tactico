@@ -4,9 +4,6 @@ import React, { useEffect, useState } from "react";
 import {
   Play,
   Ticket,
-  Clapperboard,
-  Users,
-  Compass,
   Globe,
   Bot,
   Share2,
@@ -52,7 +49,6 @@ export interface DesktopHomeProps {
   onToggleMute?: () => void;
 }
 
-const MODE_ICONS = { CLASSIC: Clapperboard, REVERSE_CAST: Users, CINE_CONCEPT: Compass } as const;
 
 /** Oyunun kendisi hero görseli: 3×3 tahta, kriter başlıkları, kazanma çaprazı (uygulama ikonuyla aynı dil). Süs: ekran okuyuculardan gizli. */
 function HeroBoard({ isEn, accent }: { isEn: boolean; accent: string }) {
@@ -293,16 +289,6 @@ function DesktopHomeImpl({
       className="hidden lg:flex w-full h-app overflow-y-auto overscroll-contain flex-col text-fg font-sans relative select-none antialiased transition-colors duration-500"
       style={{ backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))" }}
     >
-      {/* 35mm kenar perforasyonları + mod renginde ince üst çizgi */}
-      <div className="absolute left-0 top-0 bottom-0 w-3 film-sprockets-left pointer-events-none z-0 opacity-35" />
-      <div className="absolute right-0 top-0 bottom-0 w-3 film-sprockets-right pointer-events-none z-0 opacity-35" />
-      <div
-        className="absolute top-14 left-8 right-8 h-px pointer-events-none z-10 transition-colors duration-500"
-        style={{
-          background: `linear-gradient(to right, transparent, ${activeColor} 30%, ${activeColor} 70%, transparent)`,
-        }}
-      />
-
       <WebTopNav
         active="HOME"
         onHome={() => {}}
@@ -432,10 +418,9 @@ function DesktopHomeImpl({
         </section>
 
         {/* Modlar ve Günün Kadrajı: tek sıra, aynı aile */}
-        <section className="grid grid-cols-4 gap-3" aria-label={t("Modlar", "Modes")}>
-          <div role="group" aria-label={t("Oyun Modu Seçimi", "Select Game Mode")} className="contents">
+        <section className="flex items-center justify-between gap-6" aria-label={t("Modlar", "Modes")}>
+          <div role="group" aria-label={t("Oyun Modu Seçimi", "Select Game Mode")} className="flex items-center gap-2">
             {modes.map((m) => {
-              const Icon = MODE_ICONS[m.id];
               const isSelected = m.id === activeMode;
               return (
                 <button
@@ -447,23 +432,11 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     onSelectMode(isSelected ? null : m.id);
                   }}
-                  className={`p-4 rounded-2xl text-left flex items-center gap-3 min-w-0 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                    isSelected ? "border border-xo-x bg-board" : "border border-white/10 bg-board hover:border-white/25"
+                  className={`h-10 px-4 rounded-full text-[14px] font-medium whitespace-nowrap transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                    isSelected ? "bg-elevated text-fg" : "text-muted hover:text-fg"
                   }`}
                 >
-                  <span
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                    style={{
-                      backgroundColor: isSelected ? "rgb(var(--c-xo-x)/0.15)" : "rgba(255,255,255,0.05)",
-                      color: isSelected ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))",
-                    }}
-                  >
-                    <Icon className="w-[18px] h-[18px]" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold text-fg leading-tight truncate">{m.title}</span>
-                    <span className="block text-[13px] text-muted mt-0.5 leading-snug truncate">{m.subLabel}</span>
-                  </span>
+                  {m.title}
                 </button>
               );
             })}
@@ -472,7 +445,7 @@ function DesktopHomeImpl({
           <section
             data-testid="desktop-daily-card"
             aria-label={dict.home.dailyBoardTitle}
-            className="relative p-4 rounded-2xl flex items-center gap-3 min-w-0 overflow-hidden bg-board border border-dashed border-xo-x/40"
+            className="relative flex items-center gap-3 min-w-0 shrink-0"
           >
             <div
               className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0 leading-none"

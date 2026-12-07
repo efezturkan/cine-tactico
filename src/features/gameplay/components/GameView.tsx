@@ -322,15 +322,6 @@ export function GameView(props: GameViewProps) {
     const tail = fullTitle.slice(colonIdx + 1).trim();
     return MODE_PREFIXES.has(head.toLowerCase()) && tail ? tail : head;
   })();
-  const filledCount = props.cells.filter((c) => c !== null).length;
-  const xCount = props.cells.filter((c) => c?.answeredBy === "X").length;
-  const oCount = props.cells.filter((c) => c?.answeredBy === "O").length;
-  const infoRuleLine =
-    props.mode === "DAILY_SOLO"
-      ? (isEn ? "Claim 5 cells in 9 moves." : "9 hakta en az 5 kare al.")
-      : props.board.boardMode === "REVERSE_CAST"
-      ? (isEn ? "Name the shared actor. Most cells wins." : "İki filmin ortak oyuncusunu yaz. Çok kare kazanır.")
-      : (isEn ? "Three in a row wins the duel." : "Satır, sütun ya da çaprazda 3 kare kazanır.");
 
   return (
     <div
@@ -622,35 +613,6 @@ export function GameView(props: GameViewProps) {
         </div>
       </div>
 
-      {/* Web Masaüstü Sağ Bilgi Paneli (iOS paketinde ayıklanır) */}
-      {(process.env.NEXT_PUBLIC_APP_TARGET === "web") && (
-        <aside
-          aria-label={isEn ? "Match info" : "Düello bilgisi"}
-          data-testid="desktop-game-info-panel"
-          className="hidden lg:flex flex-col w-[240px] shrink-0 rounded-2xl bg-board border border-white/10 p-4 gap-3.5 text-left"
-        >
-          <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl bg-cell border border-white/5 py-2.5 px-2">
-              <span className="block text-[10px] font-bold uppercase text-muted">{isEn ? "You (X)" : "Sen (X)"}</span>
-              <span className="block text-lg font-mono font-bold text-xo-x tabular-nums">{xCount}</span>
-            </div>
-            <div className="rounded-xl bg-cell border border-white/5 py-2.5 px-2">
-              <span className="block text-[10px] font-bold uppercase text-muted">
-                {props.mode === "DAILY_SOLO" ? (isEn ? "Filled" : "Dolu") : (isEn ? "Opp (O)" : "Rakip (O)")}
-              </span>
-              <span className="block text-lg font-mono font-bold text-xo-o tabular-nums">
-                {props.mode === "DAILY_SOLO" ? `${filledCount}/9` : oCount}
-              </span>
-            </div>
-          </div>
-          {(props.mode === "DAILY_SOLO" || props.board.boardMode === "REVERSE_CAST") && (
-            <p className="text-xs text-muted leading-relaxed">{infoRuleLine}</p>
-          )}
-          <p className="pt-2.5 border-t border-white/10 text-xs text-muted whitespace-nowrap">
-            1-9 · ←↑↓→ · Enter · Esc
-          </p>
-        </aside>
-      )}
       </div>
 
       {/* Film Arama / Ortak Oyuncu Arama (Alt Sheet - Review Modunda Asla Açılmaz) */}

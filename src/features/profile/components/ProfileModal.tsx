@@ -14,7 +14,6 @@ import {
   X,
   Camera,
   ChevronRight,
-  ShieldCheck,
   RotateCcw,
   CalendarDays,
   BarChart3,
@@ -325,6 +324,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </div>
 
       <div className="flex flex-col">
+      <div className="rounded-xl bg-board border border-white/10 divide-y divide-white/10 overflow-hidden mb-4">
       {/* 7D.5 Son 5 Düello (Dokununca Arşiv açılır) */}
       <button
         type="button"
@@ -334,7 +334,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             onOpenArchive();
           }
         }}
-        className="w-full p-3.5 rounded-xl bg-board border border-white/10 hover:border-white/20 transition mb-3 flex items-center justify-between text-left"
+        className="w-full p-3.5 hover:bg-white/5 transition flex items-center justify-between text-left"
       >
         <div>
           <span className="text-[15px] font-semibold text-fg block">
@@ -368,7 +368,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </button>
 
       {(onOpenDailyArchive || onOpenWebStats) && (
-        <div className="grid grid-cols-1 gap-2.5 mb-3">
+        <>
           {onOpenDailyArchive && (
             <button
               type="button"
@@ -377,7 +377,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 audio.playSelect();
                 onOpenDailyArchive();
               }}
-              className="w-full p-3.5 rounded-xl bg-board border border-white/10 hover:border-xo-x/40 transition flex items-center justify-between text-left"
+              className="w-full p-3.5 hover:bg-white/5 transition flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <CalendarDays className="w-[18px] h-[18px] text-muted shrink-0" />
@@ -401,7 +401,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 audio.playSelect();
                 onOpenWebStats();
               }}
-              className="w-full p-3.5 rounded-xl bg-board border border-white/10 hover:border-xo-x/40 transition flex items-center justify-between text-left"
+              className="w-full p-3.5 hover:bg-white/5 transition flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <BarChart3 className="w-[18px] h-[18px] text-muted shrink-0" />
@@ -417,28 +417,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <ChevronRight className="w-4 h-4 text-muted shrink-0" />
             </button>
           )}
-        </div>
+        </>
       )}
+      </div>
 
-      {/* Veri ve Gizlilik Yönetimi (Apple 5.1.1(v) Uyumlu) */}
-      <div className="p-3.5 rounded-xl bg-board border border-white/5 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-muted" />
-            <span className="text-[15px] font-semibold text-fg">
-              {dict.profile.dataPrivacy}
-            </span>
-          </div>
+      {/* Veri ve Gizlilik: sessiz alt bağlantılar; temizleme işlemi iki adım derinde (Apple 5.1.1(v)) */}
+      <div className="flex flex-col items-center">
+        <div className="flex items-center justify-center gap-5 text-[13px] text-muted">
           <Link
             href="/privacy"
             onClick={() => audio.playSelect()}
-            className="inline-flex items-center min-h-[44px] -my-3 pl-3 text-[13px] font-medium text-muted hover:text-fg"
+            className="inline-flex items-center min-h-[44px] hover:text-fg"
           >
-            {dict.profile.readPolicy}
+            {dict.profile.dataPrivacy}
           </Link>
-        </div>
-
-        <div className="grid gap-2 pt-1 grid-cols-1">
           <button
             type="button"
             aria-expanded={showDataMgmt}
@@ -446,25 +438,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               audio.playSelect();
               setShowDataMgmt(!showDataMgmt);
             }}
-            className="flex items-center justify-between min-h-[44px] -my-1 text-[12px] text-muted text-left"
+            className="inline-flex items-center min-h-[44px] hover:text-fg"
           >
-            <span>{isEn ? "Account and Data" : "Hesap ve Veri Yönetimi"}</span>
-            <ChevronRight className={`w-4 h-4 transition-transform ${showDataMgmt ? "rotate-90" : ""}`} />
+            {isEn ? "Account and Data" : "Hesap ve Veri"}
           </button>
-          {showDataMgmt && (
-            <button
-              type="button"
-              onClick={() => {
-                audio.playSelect();
-                setShowResetLocalModal(true);
-              }}
-              className="min-h-[44px] text-[11px] text-muted text-left underline underline-offset-2"
-            >
-              {isEn ? "Clear data on this device…" : "Bu cihazdaki verileri temizle…"}
-            </button>
-          )}
-
         </div>
+        {showDataMgmt && (
+          <button
+            type="button"
+            onClick={() => {
+              audio.playSelect();
+              setShowResetLocalModal(true);
+            }}
+            className="min-h-[44px] text-[12px] text-muted underline underline-offset-2"
+          >
+            {isEn ? "Clear data on this device…" : "Bu cihazdaki verileri temizle…"}
+          </button>
+        )}
       </div>
       </div>
       </div>

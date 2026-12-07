@@ -24,13 +24,13 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
         {storeUrl ? (
           <div className="flex justify-center">
             <a
-              className="px-4 py-2 rounded-xl border border-xo-x/50 bg-xo-x/12 hover:bg-xo-x/20 text-xs sm:text-sm font-semibold text-xo-x-light inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
+              className="min-h-[44px] px-3 text-xs text-muted hover:text-fg inline-flex items-center justify-center gap-2 transition rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
               href={storeUrl}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="app-store-link"
             >
-              <AppleLogo className="w-4 h-4 text-xo-x" />
+              <AppleLogo className="w-3.5 h-3.5" />
               <span>{en ? "Get the iOS app" : "iOS uygulamasını indir"}</span>
             </a>
           </div>

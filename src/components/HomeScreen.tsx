@@ -254,23 +254,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))",
       }}
     >
-      {/* ── 35mm Sprocket Borders ─── */}
-      <div
-        className="absolute left-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-left"
-        style={{
-          width: 13,
-          backgroundColor: "rgb(var(--c-canvas))",
-          borderRight: "1px solid rgb(var(--c-elevated))",
-        }}
-      />
-      <div
-        className="absolute right-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-right"
-        style={{
-          width: 13,
-          backgroundColor: "rgb(var(--c-canvas))",
-          borderLeft: "1px solid rgb(var(--c-elevated))",
-        }}
-      />
 
       {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 
@@ -384,12 +367,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-xo-x/10 to-transparent gpu-sheen-once motion-reduce:hidden"
           />
-          {/* Viewfinder Framing Brackets (İmza Öğesi 2: Köşe boşluğu >= 12px) */}
-          <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t border-l rounded-tl-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
-          <div className="absolute top-2.5 right-2.5 w-3 h-3 border-t border-r rounded-tr-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
-          <div className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l rounded-bl-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
-          <div className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r rounded-br-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
-
           {activeMode !== null && (
           <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
             {(
@@ -534,67 +511,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         {/* ── 4. 3'LÜ İSTEĞE BAĞLI MOD KARTLARI (Başlangıçta nötr, dokununca aktif / tekrar dokununca rastgele) ─── */}
-        <div className="w-full space-y-1.5">
-          <div className="flex items-center justify-between gap-2 px-1 [@media(max-height:700px)]:hidden">
-            <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
-              {isEn ? "MODES" : "MODLAR"}
-            </span>
-          </div>
-
-          <div
-            className="grid grid-cols-3 gap-2 py-0.5"
-            role="group"
-            aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"}
-          >
-            {dynamicModes.map((m) => {
-              const Icon = m.icon;
-              const isSelected = activeMode === m.id;
-
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  data-testid={`mode-card-${m.id}`}
-                  onClick={() => handleSelectModeCard(m.id)}
-                  className={`px-2 py-2.5 min-h-[92px] [@media(max-height:700px)]:min-h-[72px] [@media(max-height:600px)]:min-h-[64px] [@media(max-height:700px)]:py-1.5 rounded-2xl flex flex-col items-center justify-start pt-3 text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
-                    isSelected
-                      ? "border-[1.5px] border-xo-x"
-                      : "border border-white/10 hover:border-white/20"
-                  }`}
-                  style={{
-                    background: isSelected
-                      ? "linear-gradient(180deg, rgb(var(--c-elevated)) 0%, rgb(var(--c-board)) 100%)"
-                      : "rgb(var(--c-board))",
-                  }}
-                >
-                  <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                    style={{
-                      backgroundColor: isSelected
-                        ? "rgb(var(--c-xo-x)/0.15)"
-                        : "rgba(255, 255, 255, 0.04)",
-                      color: isSelected ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))",
-                    }}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
-
-                  <span
-                    className="text-[11.5px] sm:text-xs font-serif font-bold leading-tight text-balance"
-                    style={{
-                      color: isSelected ? "rgb(var(--c-fg))" : "rgb(var(--c-fg))",
-                    }}
-                  >
-                    {m.title}
-                  </span>
-                  <span className="text-[11px] font-sans text-muted leading-tight [@media(max-height:600px)]:hidden">
-                    {m.subLabel}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div
+          className="w-full grid grid-cols-3 gap-1 p-1 rounded-2xl bg-board border border-white/10"
+          role="group"
+          aria-label={isEn ? "Select Game Mode" : "Oyun Modu Seçimi"}
+        >
+          {dynamicModes.map((m) => {
+            const isSelected = activeMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={isSelected}
+                data-testid={`mode-card-${m.id}`}
+                onClick={() => handleSelectModeCard(m.id)}
+                className={`min-h-[44px] px-1.5 rounded-xl text-center text-[13px] font-medium leading-tight text-balance transition active:scale-[0.98] select-none ${
+                  isSelected ? "bg-elevated text-fg" : "text-muted"
+                }`}
+              >
+                {m.title}
+              </button>
+            );
+          })}
         </div>
 
         {/* ── 5. GÜNÜN KADRAJI (Tek hak bileti, tamamlandı + UTC geri sayım durumu) ─── */}
@@ -612,24 +550,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 haptic.light();
                 onOpenDaily();
               }}
-              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-board border border-dashed border-xo-x/35 hover:border-xo-x/60"
+              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-board border border-white/10 hover:border-white/20"
             >
-              {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
-              <div
-                className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
-                style={{
-                  background: "rgb(var(--c-canvas))",
-                  border: "1px solid rgb(var(--c-xo-x)/0.35)",
-                }}
-              />
-              <div
-                className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
-                style={{
-                  background: "rgb(var(--c-canvas))",
-                  border: "1px solid rgb(var(--c-xo-x)/0.35)",
-                }}
-              />
-
               {/* Sol Kupür İkon ve Kod */}
               <div className="flex items-center gap-3 pl-2 min-w-0">
                 <div
@@ -644,9 +566,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </span>
                 </div>
 
-                {/* Perfore Delikli Ayrım Çizgisi */}
-                <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
-
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs sm:text-sm font-serif font-bold text-fg truncate">
@@ -658,11 +577,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted font-medium mt-0.5 leading-snug truncate">
-                    {isDailyDone && utcCountdown
-                      ? (isEn ? `Next reel in ${utcCountdown}` : `Yeni kadraj ${utcCountdown} sonra`)
-                      : dict.home.dailyBoardSub}
-                  </p>
+                  {isDailyDone && utcCountdown && (
+                    <p className="text-[12px] text-muted mt-0.5 leading-snug truncate">
+                      {isEn ? `Next reel in ${utcCountdown}` : `Yeni kadraj ${utcCountdown} sonra`}
+                    </p>
+                  )}
                 </div>
               </div>
 
