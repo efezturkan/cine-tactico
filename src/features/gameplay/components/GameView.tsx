@@ -118,7 +118,8 @@ export function GameView(props: GameViewProps) {
   // Kazanma animasyonu (hat kilidi + etiket) tamamlandıktan sonra sonuç kartı nefes payıyla gelir
   useEffect(() => {
     if (props.winner !== null) {
-      const delayMs = props.winningLine ? 620 : 420;
+      // Etiket animasyonu (170 ms gecikme + 620 ms) bitsin; kart ancak ondan sonra gelir
+      const delayMs = props.winningLine ? 900 : 800;
       const timer = setTimeout(() => {
         setDelayedWinner(props.winner);
       }, delayMs);
@@ -383,7 +384,7 @@ export function GameView(props: GameViewProps) {
           {/* Orta: kısa ad. Klaket sürerken gizlenir; 320 px'te iki satıra iner, çıkış düğmesine binmez */}
           <h1
             aria-hidden={isIntro || undefined}
-            className={`font-serif font-bold text-[13px] min-[360px]:text-sm sm:text-base md:text-lg text-fg text-center leading-tight line-clamp-2 px-1 transition-opacity duration-150 ${
+            className={`font-serif font-bold text-[13px] min-[360px]:text-sm sm:text-base md:text-lg text-fg text-center leading-tight line-clamp-2 px-1 [text-wrap:balance] transition-opacity duration-150 ${
               isIntro ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -670,7 +671,11 @@ export function GameView(props: GameViewProps) {
         profile={props.profile}
         opponentName={props.mode === "DAILY_SOLO" ? undefined : props.pendingOpponent?.name}
         totalArcadeScore={props.totalArcadeScore}
-        onPlayAgain={props.onPlayAgain}
+        onPlayAgain={() => {
+          // Kart, tahta sıfırlanırken eski sayılarla ekranda kalmasın
+          setDelayedWinner(null);
+          props.onPlayAgain();
+        }}
         playAgainLabel={props.playAgainLabel}
         onNextBoard={props.onNextBoard}
         onBackToHome={props.onBackToHome}

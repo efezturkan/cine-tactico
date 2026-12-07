@@ -512,7 +512,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         className="w-[74px] h-[74px] sm:w-[80px] sm:h-[80px] rounded-2xl"
                       />
                     </div>
-                    <span className="sr-only">{isEn ? a.labelEn : a.label}</span>
+                    <span
+                      className={`text-xs font-sans truncate max-w-full ${
+                        isSelected ? "font-bold text-fg" : "font-medium text-muted"
+                      }`}
+                    >
+                      {isEn ? a.labelEn : a.label}
+                    </span>
                   </button>
                 );
               })}

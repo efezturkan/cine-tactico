@@ -17,3 +17,23 @@ export function stripCommonPrefix(label: string, prefixWords: number): string {
   const rest = label.trim().split(/\s+/).slice(prefixWords).join(" ");
   return rest || label;
 }
+
+/**
+ * Karışık tahtalarda (ör. üç Harry Potter filmi + "The King's Speech") tüm etiketlerin ortak öneki yoktur,
+ * ama seri filmleri yine kırpılınca ayırt edilemez. Etiketler ilk iki kelimeye göre gruplanır; yalnızca
+ * en az iki üyeli bir grubun kendi ortak öneki atılır. Tek kalan etiket olduğu gibi kalır.
+ */
+export function stripSeriesPrefixes(labels: string[]): Map<string, string> {
+  const groups = new Map<string, string[]>();
+  for (const label of labels) {
+    const key = label.trim().split(/\s+/).slice(0, 2).join(" ").toLowerCase();
+    const g = groups.get(key);
+    if (g) { if (!g.includes(label)) g.push(label); } else groups.set(key, [label]);
+  }
+  const out = new Map<string, string>();
+  Array.from(groups.values()).forEach((members) => {
+    const n = commonWordPrefixLength(members);
+    members.forEach((m) => out.set(m, stripCommonPrefix(m, n)));
+  });
+  return out;
+}

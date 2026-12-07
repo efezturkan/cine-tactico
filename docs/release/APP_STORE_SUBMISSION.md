@@ -53,7 +53,7 @@ Ek: gizlilik/destek adresi artık `crosscutgame.vercel.app` (eski `cine-tactico.
 - **Export compliance**: `ITSAppUsesNonExemptEncryption = false`.
 - **Tamamen çevrimdışı**: ağ isteği yok, hesap yok, reklam/analitik yok. Yazı tipleri uygulamanın içine gömülü.
 - Gizlilik URL'si ve destek URL'si canlı (Vercel).
-- **Telifli afiş / fotoğraf yok**: pakette 0 film afişi, 0 gerçek kişi fotoğrafı ve 0 dış görsel CDN vardır; hiçbir görsel avatar dosyası yoktur; avatarlar adın baş harfi ve renk halkası olarak koddan çizilir. Veri Wikidata (CC0), yazı tipleri SIL OFL.
+- **Telifli afiş / fotoğraf yok**: pakette 0 film afişi, 0 gerçek kişi fotoğrafı ve 0 dış görsel CDN vardır; yalnızca geliştiriciye ait 12 özgün stilize arketip avatar illüstrasyonu (256×256 WebP, yerel) bulunur. Veri Wikidata (CC0), yazı tipleri SIL OFL.
 - Testler: motor, anti-cheat, saldırgan oyuncu/fuzz, bot kalibrasyonu, üretilen tahtalar, yerelleştirme (hepsi `npm test`).
 
 ---
@@ -171,7 +171,7 @@ Her başlık en fazla 5 kelime. Başlıklar özellik değil gerilim ve fark sata
 ## D. Yanıtlanacak formlar
 
 ### Yaş derecelendirme (sonuç: **4+**)
-Tüm sorulara **None / Hayır**: şiddet, cinsellik, küfür, korku, kumar, alkol-uyuşturucu, tıbbi bilgi, sınırsız web erişimi, kullanıcı üretimli içerik. (Filmler yalnızca ad olarak anılır; avatarlar koddan çizilen baş harf ve renk halkasıdır.)
+Tüm sorulara **None / Hayır**: şiddet, cinsellik, küfür, korku, kumar, alkol-uyuşturucu, tıbbi bilgi, sınırsız web erişimi, kullanıcı üretimli içerik. (Filmler yalnızca ad olarak anılır; pakette yalnızca 12 özgün stilize avatar illüstrasyonu bulunur.)
 
 ### App Privacy (gizlilik "beslenme etiketi")
 - **Data Collection:** **"No, we do not collect data from this app"** (Veri Toplanmıyor)
@@ -204,7 +204,7 @@ Tüm sorulara **None / Hayır**: şiddet, cinsellik, küfür, korku, kumar, alko
 | 4.2 Minimum işlev (web sarmalayıcı) | Yerel motor, bot AI, haptik (Capacitor Haptics, gerçek cihazda doğrulanacak), çevrimdışı oyun, özgün tasarım. Notlarda belirtildi. |
 | 5.1.1(v) Hesap silme | Hesap yok → silinecek veri yok. Yerel veriler Profil'den silinir. |
 | 5.1.2 Veri kullanımı | Hiç veri toplanmıyor, ağ isteği yok. Etiket ve politika tutarlı. |
-| 4.1 Taklit / marka | IMDb/TMDb adı, logosu ve verisi yok. Telifli afiş veya fotoğraf yok; Avatarlar koddan çizilir (baş harf + renk halkası). Veri Wikidata (CC0). |
+| 4.1 Taklit / marka | IMDb/TMDb adı, logosu ve verisi yok. Telifli afiş veya fotoğraf yok; 12 özgün stilize avatar geliştiriciye aittir. Veri Wikidata (CC0). |
 | 2.3.7 Ekran görüntüleri | Gerçek uygulama ekranları, yanıltıcı öğe yok. |
 | 1.2 Kullanıcı içeriği | Kullanıcı üretimli içerik yok (yalnızca kendi takma adı, cihazda). |
 | Çevrimiçi/sahte oyuncu | Rakipler açıkça "Sinefil Botu" olarak etiketli. Çevrimiçi mod v1.0'da kapalı. |
