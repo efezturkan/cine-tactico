@@ -292,19 +292,19 @@ function DesktopHomeImpl({
 
             {/* Viewfinder vizör köşe işaretleri */}
             <div
-              className="absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 rounded-tl-sm transition-colors duration-500 pointer-events-none"
+              className="absolute top-3.5 left-3.5 w-4 h-4 border-t border-l rounded-tl-sm opacity-70 transition-colors duration-500 pointer-events-none"
               style={{ borderColor: activeColor }}
             />
             <div
-              className="absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 rounded-tr-sm transition-colors duration-500 pointer-events-none"
+              className="absolute top-3.5 right-3.5 w-4 h-4 border-t border-r rounded-tr-sm opacity-70 transition-colors duration-500 pointer-events-none"
               style={{ borderColor: activeColor }}
             />
             <div
-              className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 rounded-bl-sm transition-colors duration-500 pointer-events-none"
+              className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b border-l rounded-bl-sm opacity-70 transition-colors duration-500 pointer-events-none"
               style={{ borderColor: activeColor }}
             />
             <div
-              className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 rounded-br-sm transition-colors duration-500 pointer-events-none"
+              className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b border-r rounded-br-sm opacity-70 transition-colors duration-500 pointer-events-none"
               style={{ borderColor: activeColor }}
             />
 
@@ -324,7 +324,7 @@ function DesktopHomeImpl({
                   <span>{t("Rastgele dön", "Back to random")}</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-muted uppercase">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted uppercase">
                   <span className="w-1.5 h-1.5 rounded-full bg-danger" />
                   <span>REC · 35MM</span>
                 </span>
