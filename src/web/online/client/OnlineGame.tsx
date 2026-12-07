@@ -25,6 +25,7 @@ import {
   POLL_OWN_TURN_MS,
   POLL_GOLDEN_MS,
   READY_WAIT_HINT_MS,
+  REMATCH_TIMEOUT_MS,
   DEFAULT_ROOM,
   ClockSeconds,
   OnlineMode,
@@ -39,7 +40,7 @@ import {
 } from "../shared/protocol";
 
 const QUICK_AUTO_BOT_S = 7;
-const ROOM_LOBBY_POLL_MS = 2000;
+const ROOM_LOBBY_POLL_MS = 3000;
 
 export type OnlineStartIntent =
   | { kind: "quick"; mode?: QuickQueueMode }
@@ -299,7 +300,11 @@ export function OnlineGame(props: Props) {
         if (typeof document !== "undefined" && !document.hidden) tickStatus();
       };
       document.addEventListener("visibilitychange", onVisible);
-      removeVis = () => document.removeEventListener("visibilitychange", onVisible);
+      document.addEventListener("resume", onVisible);
+      removeVis = () => {
+        document.removeEventListener("visibilitychange", onVisible);
+        document.removeEventListener("resume", onVisible);
+      };
       uiTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - started) / 1000);
         setWaited(sec);
@@ -417,9 +422,11 @@ export function OnlineGame(props: Props) {
       if (!document.hidden) fetchMatchNow();
     };
     document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("resume", onVisible);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("resume", onVisible);
     };
   }, [phase, matchId, matchWinner, me, fetchMatchNow]);
 
@@ -445,12 +452,22 @@ export function OnlineGame(props: Props) {
       });
   }, []);
 
-  // Maç sonu yoklaması: rövanş veya lobiye dönüş sinyali gelirse otomatik geçiş yapar (gizli sekmede durur)
+  // Maç sonu yoklaması: rövanş veya lobiye dönüş sinyali gelirse geçer; rövanş süresi + 5 sn aşılınca durur.
   const rematchNextId = match?.rematch?.nextMatchId;
   const returnedToLobby = match?.rematch?.roomReturnedToLobby;
   useEffect(() => {
     if (phase !== "playing" || !matchId || matchWinner === null || rematchNextId || returnedToLobby) return;
+    const startedAt = Date.now();
+    const maxPollMs = REMATCH_TIMEOUT_MS + 5000;
+    let timer: ReturnType<typeof setInterval> | null = null;
     const pollPostMatch = () => {
+      if (Date.now() - startedAt > maxPollMs) {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        return;
+      }
       if (typeof document !== "undefined" && document.hidden) return;
       online
         .match(matchId)
@@ -472,14 +489,16 @@ export function OnlineGame(props: Props) {
         })
         .catch(() => {});
     };
-    const t = setInterval(pollPostMatch, 2500);
+    timer = setInterval(pollPostMatch, 2500);
     const onVisible = () => {
       if (!document.hidden) pollPostMatch();
     };
     document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("resume", onVisible);
     return () => {
-      clearInterval(t);
+      if (timer) clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("resume", onVisible);
     };
   }, [phase, matchId, matchWinner, rematchNextId, returnedToLobby, loadMatchById]);
 
@@ -1339,6 +1358,7 @@ export function OnlineGame(props: Props) {
       winner={winner}
       winningLine={match.winningLine}
       decidedByFotoFinish={match.decidedByFotoFinish}
+      consecutiveMisses={match.consecutiveMisses}
       secondsRemaining={seconds}
       customShotClock={match.clockMs ? match.clockMs / 1000 : 12}
       isBotThinking={false}

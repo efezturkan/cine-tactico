@@ -27,7 +27,6 @@ import { computeCultScore } from "@/web/cultScore";
 import { cultCopy } from "@/web/webCopy";
 import { online } from "@/web/online/client/client";
 import type { OnlineStartIntent } from "@/web/online/client/OnlineGame";
-import { POLL_LOBBY_MS } from "@/web/online/shared/protocol";
 import type { ArenaModeKey } from "./HomeScreen";
 
 /**
@@ -104,14 +103,15 @@ function DesktopHomeImpl({
     }
   }, []);
 
-  // Online sunucu sağlığını kontrol et; 503 veya çevrimdışında otomatik Bot'a düş
+  // Online sunucu sağlığını mount, ağ geri dönüşü ve sekmeye dönüş (>=60 sn aralıklı) anında kontrol et; gereksiz 8 sn ping yok.
   useEffect(() => {
     let dead = false;
+    let lastCheckedAt = 0;
     const mql =
       typeof window !== "undefined" && window.matchMedia
         ? window.matchMedia("(min-width: 1024px)")
         : null;
-    const check = () => {
+    const check = (force = false) => {
       if (mql && !mql.matches) return;
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         if (!dead) {
@@ -121,6 +121,9 @@ function DesktopHomeImpl({
         return;
       }
       if (typeof document !== "undefined" && document.hidden) return;
+      const now = Date.now();
+      if (!force && lastCheckedAt > 0 && now - lastCheckedAt < 60_000) return;
+      lastCheckedAt = now;
       online
         .ping()
         .then(() => {
@@ -144,20 +147,20 @@ function DesktopHomeImpl({
       if (mql && !mql.matches) return;
       if (!dead) {
         setOnlineAvailable(true);
-        check();
+        check(true);
       }
     };
-    check();
-    const timer = setInterval(check, POLL_LOBBY_MS);
-    mql?.addEventListener?.("change", check);
-    document.addEventListener("visibilitychange", check);
+    const onVisible = () => check(false);
+    const onMatchMedia = () => check(false);
+    check(true);
+    mql?.addEventListener?.("change", onMatchMedia);
+    document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
     return () => {
       dead = true;
-      clearInterval(timer);
-      mql?.removeEventListener?.("change", check);
-      document.removeEventListener("visibilitychange", check);
+      mql?.removeEventListener?.("change", onMatchMedia);
+      document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
     };
