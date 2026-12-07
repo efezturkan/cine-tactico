@@ -7,6 +7,7 @@
  * 2-3 komut), hız sınırı bellekte tutulur (Redis'e yazmaz), günlük maç ve oda sayısı sınırlıdır, her anahtarın
  * ömrü vardır (terk edilen oda/maç kendiliğinden silinir).
  */
+import { normalizeClientIp } from "../shared/ip";
 import policy from "../../../data/crawlerPolicy.json";
 import { getBoardForMode } from "@/data/boards";
 import { Store } from "./store";
@@ -191,11 +192,13 @@ async function dropFromIndex(store: Store, code: string): Promise<void> {
 /** Maç başlatır; günlük sınır dolduysa null. Sayaç yalnızca maç kurulurken artar (ucuz). */
 async function startMatch(store: Store, limits: Limits, now: number, args: Omit<Parameters<typeof createMatch>[0], "id" | "board" | "now"> & { board: ReturnType<typeof getBoardForMode>["board"] }): Promise<string | null> {
   const day = new Date(now).toISOString().slice(0, 10);
-  // Önce oyuncu başına pay: tek bir hesap çifti forfeit + rematch ile genel günlük kotayı tüketemez.
-  for (const h of Array.from(new Set([args.x.authHash, args.o.authHash]))) {
-    if ((await store.incr(`cap:dayp:${day}:${h}`, 90_000)) > limits.dailyPerPlayer) return null;
-  }
+  // 1) Oyuncu başına pay ÖNCE yalnızca okunur: reddedilen eşleşme, bekleyen masum rakibin sayacını yakmaz.
+  const hashes = Array.from(new Set([args.x.authHash, args.o.authHash]));
+  const used = await store.mget(hashes.map((h) => `cap:dayp:${day}:${h}`));
+  if (used.some((v) => Number(v ?? 0) >= limits.dailyPerPlayer)) return null;
+  // 2) Genel günlük bütçe (Redis komut bütçesi), 3) ancak maç kesinleşince oyuncu sayaçları artar.
   if ((await store.incr(`cap:day:${day}`, 90_000)) > limits.dailyMatches) return null;
+  for (const h of hashes) await store.incr(`cap:dayp:${day}:${h}`, 90_000);
   const id = Array.from(crypto.getRandomValues(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
   await saveMatch(store, createMatch({ ...args, id, now }));
   return id;
@@ -283,6 +286,9 @@ const POST_OPS = new Set([
 ]);
 
 function clientIp(req: Request): string {
+  return normalizeClientIp(clientIpRaw(req));
+}
+function clientIpRaw(req: Request): string {
   const vff = req.headers.get("x-vercel-forwarded-for");
   if (vff) return vff.split(",")[0].trim() || "local";
   const real = req.headers.get("x-real-ip");

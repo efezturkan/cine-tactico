@@ -97,9 +97,9 @@ export function AccountClaimCard({
       }
     };
     if (h.startsWith("#google-switch=")) {
-      const raw = decodeURIComponent(h.slice("#google-switch=".length));
       cleanHash();
       try {
+        const raw = decodeURIComponent(h.slice("#google-switch=".length));
         const parsed = JSON.parse(raw) as {
           switchToken?: string;
           existingPlayer?: ClaimSwitchCandidate;
@@ -124,7 +124,12 @@ export function AccountClaimCard({
       return;
     }
     if (h.startsWith("#google-error=")) {
-      const reason = decodeURIComponent(h.slice("#google-error=".length));
+      let reason = "error";
+      try {
+        reason = decodeURIComponent(h.slice("#google-error=".length));
+      } catch {
+        /* bozuk kodlama: genel hata olarak ele al */
+      }
       cleanHash();
       if (reason && reason !== "cancelled") {
         setErrMsg(
@@ -630,10 +635,18 @@ export function AccountClaimCard({
             <input
               type="email"
               required
+              autoFocus
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               data-testid="claim-email-input"
               placeholder={isEn ? "you@example.com" : "ornek@eposta.com"}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errMsg) setErrMsg(null);
+              }}
               className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-white/15 focus:border-[#D9A441] text-base sm:text-xs text-[#F1EEE7] focus:outline-none"
             />
             <button
@@ -667,13 +680,18 @@ export function AccountClaimCard({
             <input
               type="text"
               inputMode="numeric"
+              autoFocus
+              autoComplete="one-time-code"
               pattern="[0-9]{6}"
               maxLength={6}
               required
               data-testid="claim-otp-input"
               placeholder="123456"
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                if (errMsg) setErrMsg(null);
+              }}
               className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-base sm:text-sm font-mono tracking-[0.25em] text-[#F7D98C] focus:outline-none"
             />
             <button

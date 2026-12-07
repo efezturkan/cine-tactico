@@ -6,6 +6,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 
 const OUT = path.join(process.cwd(), "out");
 const SITE = "https://crosscutgame.vercel.app";
@@ -66,7 +67,7 @@ const CANARY = "crosscut-xover-9f3c";
 fs.writeFileSync(path.join(OUT, "ai.txt"),
   `# Crosscut: AI use policy\nTraining: disallowed\nText and data mining: reserved (TDM-Reservation: 1)\nSearch and answer engines: citation with link allowed\nContact: ${SITE}/support\nProvenance: ${CANARY}\n`);
 fs.writeFileSync(path.join(OUT, "llms.txt"),
-  `# Crosscut\n\n> Crosscut is a free tactical 3x3 movie trivia duel for Web and iOS where each square is the intersection of two cinema clues.\n\nNo login required on web. Modes: Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel (#N every UTC day), Archive, Stats, and Guest Online Rooms.\nAvailable in English and Turkish.\n\n- [Home](${SITE}/)\n- [Daily Reel](${SITE}/daily)\n- [Archive](${SITE}/archive)\n- [Stats](${SITE}/stats)\n- [Privacy](${SITE}/privacy)\n- [Support](${SITE}/support)\n- [AI Policy](${SITE}/ai.txt)\n`);
+  `# Crosscut\n\n> Crosscut is a free tactical 3x3 movie trivia duel for Web and iOS where each square is the intersection of two cinema clues.\n\nNo login required to play. Offline modes keep data on your device. Optional online play uses an anonymous guest identity (and optional email-code or Apple sign-in) stored on our servers. Modes: Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel (#N every UTC day), Archive, Stats, and Guest Online Rooms.\nAvailable in English and Turkish.\n\n- [Home](${SITE}/)\n- [Daily Reel](${SITE}/daily)\n- [Archive](${SITE}/archive)\n- [Stats](${SITE}/stats)\n- [Privacy](${SITE}/privacy)\n- [Terms](${SITE}/terms)\n- [Delete account](${SITE}/delete-account)\n- [Support](${SITE}/support)\n- [AI Policy](${SITE}/ai.txt)\n`);
 fs.mkdirSync(path.join(OUT, ".well-known"), { recursive: true });
 fs.writeFileSync(path.join(OUT, ".well-known", "tdmrep.json"), JSON.stringify([{ location: "/", "tdm-reservation": 1, "tdm-policy": `${SITE}/ai.txt` }], null, 2) + "\n");
 
@@ -93,3 +94,59 @@ let stamped = 0;
   }
 })(OUT);
 console.log(`sertleştirme: .map yok, robots.txt (${TRAINING_BOTS.length} eğitim botu kapalı), ai.txt, tdmrep.json, ${stamped} sayfa imzalandı`);
+
+// ── CSP: satır içi betikler için sayfa başına SHA-256 özeti ('unsafe-inline' yok). Başlık yalnızca sayfadan bağımsız yönergeleri taşır. ──
+// Meta CSP, birden çok CSP'nin kesişimi kuralıyla başlıktaki CSP ile birlikte uygulanır; bu yüzden başlıkta script-src/default-src YOKTUR.
+const INLINE_SCRIPT = /<script(?![^>]*\bsrc\s*=)([^>]*)>([\s\S]*?)<\/script>/gi;
+const inlineHashes = (html) => {
+  const set = new Set();
+  for (const m of html.matchAll(INLINE_SCRIPT)) {
+    const attrs = m[1] || "";
+    const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs)?.[1]?.toLowerCase();
+    if (type && type !== "text/javascript" && type !== "module") continue; // ld+json / json veri bloğu çalıştırılmaz
+    set.add(`'sha256-${crypto.createHash("sha256").update(m[2], "utf8").digest("base64")}'`);
+  }
+  return [...set];
+};
+let cspPages = 0, cspHashes = 0;
+(function injectCsp(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) injectCsp(full);
+    else if (e.name.endsWith(".html")) {
+      let html = fs.readFileSync(full, "utf8");
+      if (html.includes('http-equiv="Content-Security-Policy"')) continue;
+      const hashes = inlineHashes(html);
+      const policy = [
+        "default-src 'self'",
+        `script-src 'self'${hashes.length ? " " + hashes.join(" ") : ""}`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "frame-src 'none'",
+        "manifest-src 'self'",
+        "worker-src 'self'",
+        "object-src 'none'",
+      ].join("; ");
+      const withMeta = html.replace(/<head[^>]*>/i, (h) => `${h}<meta http-equiv="Content-Security-Policy" content="${policy}">`);
+      if (withMeta === html) { console.error(`HATA: <head> yok, CSP eklenemedi: ${full}`); process.exit(1); }
+      fs.writeFileSync(full, withMeta);
+      cspPages++; cspHashes += hashes.length;
+    }
+  }
+})(OUT);
+// Doğrulama: her satır içi betiğin özeti kendi sayfasının meta CSP'sinde olmalı; aksi halde sayfa tarayıcıda çalışmaz.
+(function verifyCsp(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) verifyCsp(full);
+    else if (e.name.endsWith(".html")) {
+      const html = fs.readFileSync(full, "utf8");
+      const meta = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html)?.[1] ?? "";
+      if (/unsafe-inline[^;]*;?/.test(/script-src[^;]*/.exec(meta)?.[0] ?? "")) { console.error(`HATA: script-src unsafe-inline içeriyor: ${full}`); process.exit(1); }
+      for (const h of inlineHashes(html)) if (!meta.includes(h)) { console.error(`HATA: CSP özeti eksik (${h.slice(0, 22)}…): ${full}`); process.exit(1); }
+    }
+  }
+})(OUT);
+console.log(`CSP: ${cspPages} sayfaya meta CSP, ${cspHashes} satır içi betik özeti, unsafe-inline yok`);

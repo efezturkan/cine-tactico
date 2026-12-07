@@ -2,6 +2,7 @@
  * Konsolide Web Kimlik Sunucu İşleyicisi (`/api/identity?op=...`).
  * Vercel Hobby 12 fonksiyon sınırını korumak için tüm kimlik uçları tek fonksiyonda toplanır.
  */
+import { normalizeClientIp } from "../../online/shared/ip";
 import policy from "../../../data/crawlerPolicy.json";
 import { AVATAR_OPTIONS } from "@/types/profile";
 import { applyCorsHeaders, isNativeCorsOrigin, resolveCorsOrigin } from "./cors";
@@ -80,6 +81,9 @@ const POST_OPS = new Set([
 ]);
 
 function clientIp(req: Request): string {
+  return normalizeClientIp(clientIpRaw(req));
+}
+function clientIpRaw(req: Request): string {
   const vff = req.headers.get("x-vercel-forwarded-for");
   if (vff) return vff.split(",")[0].trim() || "local";
   const real = req.headers.get("x-real-ip");
@@ -245,6 +249,21 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const googleClientSecret = envMap.GOOGLE_CLIENT_SECRET?.trim() || "";
   const googleAuthEnabled = Boolean(googleClientId && googleClientSecret);
   const appleAuthEnabled = Boolean(deps.verifyAppleToken || envMap.APPLE_AUTH_ENABLED?.trim() === "1");
+
+  // ── 0. GET ?op=purge: Vercel Cron (günlük). Yalnızca CRON_SECRET (>=16 karakter) ile; saklama sürelerini uygular. ──
+  if (op === "purge") {
+    const cronSecret = envMap.CRON_SECRET?.trim() ?? "";
+    const given = req.headers.get("authorization") ?? "";
+    const want = `Bearer ${cronSecret}`;
+    let diff = given.length ^ want.length;
+    for (let i = 0; i < want.length; i++) diff |= (given.charCodeAt(i) || 0) ^ want.charCodeAt(i);
+    if (req.method !== "GET" || cronSecret.length < 16 || diff !== 0) return json({ error: "unauthorized" }, 401, [], corsOrigin);
+    try {
+      return json({ ok: true, ...(await deps.db.purgeExpired({ now })) }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
 
   if (op === "me") {
     const v = await verifySessionToken(rawToken, deps.secret, now);
@@ -692,25 +711,25 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       return json({ error: "expired" }, 410, [], corsOrigin);
     }
 
-    // Yeni kod isteyerek sayaç sıfırlamayı önlemek için e-posta başına saatlik yanlış tahmin bütçesi (10).
+    // Deneme hakkı karşılaştırmadan ÖNCE atomik olarak rezerve edilir: paralel tahminler
+    // kontrol-sonra-artır (TOCTOU) aralığından sınırı aşamaz. Saatlik e-posta bütçesi (10) de
+    // yeni kod isteyerek sayaç sıfırlamayı önler.
     const failKey = `rl:id:otp:fail:${emailHash}`;
+    let nextAttempts: number;
+    let hourly: number;
     try {
-      const failed = Number((await deps.store.get(failKey)) ?? "0");
-      if (Number.isFinite(failed) && failed >= 10) return json({ error: "locked" }, 429, [], corsOrigin);
+      nextAttempts = await deps.store.incr(`otp:att:${emailHash}`, 600);
+      hourly = await deps.store.incr(failKey, 3600);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+    if (nextAttempts > 5 || hourly > 10) {
+      await deps.store.del(otpKey).catch(() => {});
+      return json({ error: "locked" }, 429, [], corsOrigin);
     }
 
     const expectedHash = await sha256Hex(`${code}:${emailHash}:${deps.secret}`);
     if (parsedOtp.codeHash !== expectedHash) {
-      // Atomik sayaç: paralel yanlış tahminler sınırı aşamaz.
-      let nextAttempts: number;
-      try {
-        nextAttempts = await deps.store.incr(`otp:att:${emailHash}`, 600);
-        await deps.store.incr(failKey, 3600);
-      } catch {
-        return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
-      }
       if (nextAttempts >= 5) {
         await deps.store.del(otpKey).catch(() => {});
         return json({ error: "locked" }, 429, [], corsOrigin);
@@ -981,6 +1000,10 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         appleRevoked = false;
       }
 
+      // Apple 5.1.1(v): iptal yapılandırılmış ve BAŞARISIZ ise hesabı silme; jeton DB'den silinirse yeniden denenemez.
+      if (appleRevoked === false && (deps.revokeAppleRefreshToken || isAppleRevokeConfigured(envMap))) {
+        return json({ error: "apple-revoke-failed" }, 502, [], corsOrigin);
+      }
       const ok = await deps.db.deleteAccount({ playerId: pid, tokenVersion: tv, now });
       if (!ok) return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
       return json(

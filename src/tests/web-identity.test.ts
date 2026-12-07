@@ -2,7 +2,7 @@ import { validateHandle, generateCuratedHandle, generatePublicCode, HANDLE_COOLD
 import { effectiveWins } from "../web/identity/shared/protocol";
 import { memoryIdentityDb, type IdentityDb } from "../web/identity/server/db";
 import { handleIdentity } from "../web/identity/server/handler";
-import { createOtpEmailSender } from "../web/identity/server/email";
+import { createOtpEmailSender, normalizeEmail } from "../web/identity/server/email";
 import { memoryStore, storeFromEnv, type Store } from "../web/online/server/store";
 import { handle as handleOnline } from "../web/online/server/handler";
 import { extractRoomCode } from "../web/online/shared/protocol";
@@ -1523,6 +1523,12 @@ async function main() {
         aDb._debug.identities.length === 0,
       "op=delete şifreli refresh_token'ı çözüp Apple revoke çağırır ve kimliği siler"
     );
+  }
+
+  {
+    assert(normalizeEmail("  Ada.Lovelace+x@Example.COM ") === "ada.lovelace+x@example.com", "normalizeEmail geçerli adresi küçültür");
+    const bad = ["a@b", "a b@c.com", "a@b.com,c@d.com", "a@b.com\r\nBcc:x@y.com", "<a>@b.com", 'a"@b.com', "a@@b.com", "a@b..com", "é@b.com", "a@-b.com"];
+    assert(bad.every((e) => normalizeEmail(e) === null), "normalizeEmail enjeksiyon/CRLF/çoklu adresleri reddeder");
   }
 
   console.log(`\nWEB IDENTITY RESULT: ${passed}/${passed + failed} PASSED`);

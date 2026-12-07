@@ -112,15 +112,14 @@ test("bir oyuncu hamle yapınca sıra rakibin ekranında değişir", async ({ br
   await a.page.locator(".game-root button[aria-label$=\"Empty cell\"], .game-root button[aria-label$=\"Boş kare\"]").first().click();
   const input = a.page.getByRole("textbox").first();
   await input.fill("Inception");
-  await a.page.waitForTimeout(600);
   const result = a.page.locator("[role=dialog] button, [data-testid*=movie-result]").filter({ hasText: /Inception/i }).first();
   // Eşleşme rastgele modda açılır: film modunda sonuç tıklanır, Ters Kadraj'da (oyuncu adı aranır) geçerli oyuncu seçilir
-  if (await result.waitFor({ timeout: 2000 }).then(() => true).catch(() => false)) {
+  if (await result.waitFor({ state: "visible", timeout: 2500 }).then(() => true, () => false)) {
     await result.click();
   } else {
     await input.fill("Vin Diesel");
     const actorBtn = a.page.locator("[role=dialog] button").filter({ hasText: /Vin Diesel/i }).first();
-    await actorBtn.waitFor({ timeout: 3000 });
+    await actorBtn.waitFor({ state: "visible", timeout: 3000 });
     await a.page.keyboard.press("Enter");
   }
   await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });

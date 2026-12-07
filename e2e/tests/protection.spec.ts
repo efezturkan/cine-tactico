@@ -51,8 +51,10 @@ test("vercel.json: güvenlik başlıkları, /api istisnası ve bot yönlendirmes
   expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
   expect(h["Permissions-Policy"]).toMatch(/camera=\(\).*microphone=\(\).*geolocation=\(\)/);
   expect(h["Content-Security-Policy"]).toMatch(/frame-ancestors 'none'/);
-  expect(h["Content-Security-Policy"]).toMatch(/default-src 'self'/);
-  expect(h["Content-Security-Policy"]).not.toMatch(/unsafe-eval|\*/);
+  expect(h["Content-Security-Policy"]).toMatch(/object-src 'none'/);
+  expect(h["Content-Security-Policy"]).toMatch(/upgrade-insecure-requests/);
+  expect(h["Content-Security-Policy"]).not.toMatch(/unsafe-eval|unsafe-inline|\*/);
+  expect(h["Cross-Origin-Opener-Policy"]).toBe("same-origin");
   const srcMatch = v.redirects[0].source.replace(/^\/\(/, "^/(") + "$";
   const pathRe = new RegExp(srcMatch);
   expect(pathRe.test("/api/online")).toBe(false);

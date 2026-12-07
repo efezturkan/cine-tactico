@@ -32,7 +32,7 @@ function readDays(storage: StorageLike): DayMap {
     if (!parsed || typeof parsed.days !== "object" || parsed.days === null || Array.isArray(parsed.days)) return {};
     const safe: DayMap = {};
     for (const [k, v] of Object.entries(parsed.days as Record<string, unknown>)) {
-      if (!ISO_DATE_RE.test(k)) continue;
+      if (!ISO_DATE_RE.test(k) || new Date(`${k}T00:00:00Z`).toISOString().slice(0, 10) !== k) continue;
       safe[k] = v as DayMap[string];
     }
     return safe;

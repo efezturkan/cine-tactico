@@ -17,7 +17,8 @@ export type SendOtpEmailResult =
 
 export type EmailSender = (args: SendOtpEmailArgs) => Promise<SendOtpEmailResult>;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Katı ASCII biçimi: kontrol karakteri, boşluk, virgül, <>"'\\ ve çoklu @ reddedilir (başlık/komut enjeksiyonu).
+const EMAIL_RE = /^[a-z0-9._%+\-]{1,64}@(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 
 export function normalizeEmail(raw: unknown): string | null {
   if (typeof raw !== "string") return null;

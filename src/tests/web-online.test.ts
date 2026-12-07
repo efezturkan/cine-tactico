@@ -3,6 +3,7 @@ import { memoryStore } from "../web/online/server/store";
 import { memoryIdentityDb } from "../web/identity/server/db";
 import { findMatchingMovies, getSharedActors } from "../core";
 import { SHOT_CLOCK_MS, cleanRoomTitle } from "../web/online/shared/protocol";
+import { normalizeClientIp } from "../web/online/shared/ip";
 import type { PublicMatch } from "../web/online/shared/protocol";
 
 let passed = 0, failed = 0;
@@ -298,6 +299,21 @@ async function main() {
     await c("join", "POST", { pid: P(51), name: "A", mode: "CLASSIC" }, pp);
     const pp2 = await c("join", "POST", { pid: P(52), name: "B", mode: "CLASSIC" }, pp);
     assert(pp2.status === 503 && pp2.body.error === "day-full", "oyuncu başı pay dolunca 'day-full' (503)");
+    // Sıra hatası: kotası dolu saldırgan, bekleyen masum oyuncunun sayacını yakmamalı
+    const q1 = { dailyMatches: 99, dailyPerPlayer: 1 };
+    await c("join", "POST", { pid: P(71), name: "A", mode: "CLASSIC" }, q1);
+    await c("join", "POST", { pid: P(72), name: "B", mode: "CLASSIC" }, q1);
+    await c("join", "POST", { pid: P(73), name: "V", mode: "CLASSIC" }, q1);
+    await c("join", "POST", { pid: P(71), name: "A", mode: "CLASSIC" }, q1);
+    await c("join", "POST", { pid: P(74), name: "W", mode: "CLASSIC" }, q1);
+    const vs = await c("status", "GET", { pid: P(73) }, q1);
+    assert(vs.body.status === "matched", "kotası dolu saldırganın denemesi bekleyen kurbanın payını yakmaz (kurban sonra eşleşir)");
+    // IPv6 /64 normalleştirme
+    assert(normalizeClientIp("2001:db8:1:2:aaaa:bbbb:cccc:dddd") === normalizeClientIp("2001:db8:1:2:1111:2222:3333:4444"), "aynı /64'teki IPv6 adresleri tek anahtara düşer");
+    assert(normalizeClientIp("2001:db8:1:2::1") === normalizeClientIp("2001:0db8:0001:0002:ffff::9"), "sıkıştırılmış ve açık IPv6 yazımı aynı /64");
+    assert(normalizeClientIp("2001:db8:1:3::1") !== normalizeClientIp("2001:db8:1:2::1"), "farklı /64 ayrı kalır");
+    assert(normalizeClientIp("::ffff:203.0.113.7") === "203.0.113.7" && normalizeClientIp("203.0.113.7") === "203.0.113.7", "IPv4 ve IPv4-eşlemeli adres IPv4 olarak kalır");
+    assert(normalizeClientIp("garip:değer") === "garip:değer" && normalizeClientIp("") === "local", "tanınmayan değer değişmez, boş 'local'");
     // Kendi odasına katılma
     const so = await c("room-create", "POST", { pid: P(21), name: "S", mode: "CLASSIC", lane: "CAYLAK", clock: 12, public: false }, { dailyMatches: 99 });
     const sj = await c("room-join", "POST", { pid: P(21), name: "S", code: so.body.code }, { dailyMatches: 99 });

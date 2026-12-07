@@ -362,7 +362,10 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
                 typeof item === "object" &&
                 item !== null &&
                 !Array.isArray(item) &&
-                typeof (item as { id?: unknown }).id === "string"
+                typeof (item as { id?: unknown }).id === "string" &&
+                typeof (item as { board?: { title?: unknown } }).board === "object" &&
+                (item as { board?: unknown }).board !== null &&
+                typeof (item as { board: { title?: unknown } }).board.title === "string"
             )
             .slice(0, 20);
           if (safeHistory.length > 0) {

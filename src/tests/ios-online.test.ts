@@ -55,6 +55,8 @@ async function main() {
   assert(parseBootstrap(null) === null && parseBootstrap("x") === null && parseBootstrap({}) === null, "bozuk gövde null");
   assert(parseBootstrap({ ...shipped, api_base_url: "https://evil.example/api" }) === null, "güvenilir listede olmayan https host reddedilir (token yönlendirme koruması)");
   assert(parseBootstrap({ ...shipped, api_base_url: "https://crosscutgame.vercel.app.evil.example/api" }) === null, "önek benzeri host reddedilir");
+  assert(parseBootstrap({ ...shipped, legal: { privacy_url: "https://evil.example/privacy", support_url: "https://evil.example/s", terms_url: "https://evil.example/t" } })?.privacyUrl === BUILTIN_BOOTSTRAP.privacyUrl, "güvenilmeyen yasal bağlantılar gömülü değere düşer");
+  assert(parseBootstrap({ ...shipped, api_base_url: `${BUILTIN_BOOTSTRAP.apiRoot}/?x=1#frag` })?.apiRoot === BUILTIN_BOOTSTRAP.apiRoot, "apiRoot sorgu ve parçadan arındırılır");
   assert(parseBootstrap({ ...shipped, share_base_url: "https://evil.example/room" })?.shareBase === BUILTIN_BOOTSTRAP.shareBase, "güvenilmeyen share host gömülü değere düşer");
   const odd = parseBootstrap({ api_base_url: "https://crosscutgame.vercel.app/api/", min_supported_version: { ios: "abc" }, legal: { privacy_url: "http://x" }, maintenance: "yes" });
   assert(odd !== null && odd.apiRoot === "https://crosscutgame.vercel.app/api" && odd.minVersionIos === "1.0.0" && odd.privacyUrl === BUILTIN_BOOTSTRAP.privacyUrl && odd.maintenance === false, "geçersiz alanlar gömülü değere düşer, sonda / atılır");
@@ -233,6 +235,8 @@ async function main() {
   assert(entOn.includes("<string>applinks:crosscutgame.vercel.app</string>") && entOn.includes("com.apple.developer.associated-domains"), "ios-online yetkisi: applinks:crosscutgame.vercel.app");
   assert(!/associated-domains|applinks/.test(entOff) && /<dict\/>/.test(entOff), "ios-offline yetkisi boş (1.0.x paketi etkilenmez)");
   assert(readFileSync("ios/App/App/App.entitlements", "utf8") === entOff, "depodaki varsayılan App.entitlements ios-offline ile aynı");
+  assert(entOn.includes("com.apple.developer.applesignin"), "ios-online: Sign in with Apple yetkisi var (SceneDelegate ASAuthorization kullanır, 4.8)");
+  assert(!entOff.includes("com.apple.developer.applesignin"), "ios-offline: Apple giriş yetkisi yok (hesapsız 1.0.x paketi)");
   const pbx = readFileSync("ios/App/App.xcodeproj/project.pbxproj", "utf8");
   assert((pbx.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g) ?? []).length === 2, "Debug ve Release yapılandırması App.entitlements'ı kullanır");
   try {

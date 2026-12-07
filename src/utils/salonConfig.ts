@@ -81,7 +81,7 @@ const STORAGE_KEY = "crosscut_salon_config";
 
 export function sanitizeSalonConfig(parsed: unknown): SalonConfig {
   const p = (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown>;
-  const preset = typeof p.preset === "string" && p.preset in SALON_PRESETS ? (p.preset as SalonPresetId) : DEFAULT_SALON_CONFIG.preset;
+  const preset = typeof p.preset === "string" && Object.hasOwn(SALON_PRESETS, p.preset) ? (p.preset as SalonPresetId) : DEFAULT_SALON_CONFIG.preset;
   const num = (v: unknown, min: number, max: number, fallback: number) =>
     typeof v === "number" && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : fallback;
   const grain: SalonGrainOption = p.grain === "off" || p.grain === "film" ? p.grain : "light";
