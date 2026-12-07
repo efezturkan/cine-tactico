@@ -114,7 +114,13 @@ test("bir oyuncu hamle yapınca sıra rakibin ekranında değişir", async ({ br
   await input.fill("Inception");
   await a.page.waitForTimeout(600);
   const result = a.page.locator("[role=dialog] button, [data-testid*=movie-result]").filter({ hasText: /Inception/i }).first();
-  await result.click();
+  // Eşleşme rastgele modda açılır: film modunda sonuç tıklanır, Ters Kadraj'da (oyuncu adı aranır) yanlış cevap sırayı geçirir
+  if (await result.waitFor({ timeout: 2000 }).then(() => true).catch(() => false)) {
+    await result.click();
+  } else {
+    await input.fill("zzzz yok");
+    await a.page.keyboard.press("Enter");
+  }
   await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
   await expect(a.page.locator(".game-root")).not.toContainText(yourTurn);
   await a.ctx.close(); await b.ctx.close();
