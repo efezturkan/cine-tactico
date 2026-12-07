@@ -44,7 +44,13 @@ function TermsPage() {
               <li>{tr ? "Başka bir kişi veya kurumu taklit etmek" : "Impersonating another person or organization"}</li>
               <li>{tr ? "Hile, otomasyon, oyunu bozmaya yönelik davranış" : "Cheating, automation or deliberately disrupting matches"}</li>
               <li>{tr ? "Kişisel bilgi (telefon, adres, sosyal medya hesabı) paylaşmak" : "Sharing personal information (phone, address, social media accounts)"}</li>
+              <li>{tr ? "Puan, XP veya Makara kasmak için sahte maç, anlaşmalı maç ya da birden fazla hesap kullanmak. Bu hesapların puanı ve ödülleri sıfırlanabilir" : "Farming rating, XP or Makara with fake or arranged matches or multiple accounts. Rating and rewards of such accounts may be reset"}</li>
             </ul>
+            <p>
+              {tr
+                ? "Makara, oyunda oynayarak kazanılan puandır. Satın alınamaz, satılamaz, nakde çevrilemez ve devredilemez; yalnızca kozmetik ürünler içindir ve rekabet avantajı vermez."
+                : "Makara is earned by playing. It cannot be bought, sold, cashed out or transferred; it is for cosmetic items only and gives no competitive advantage."}
+            </p>
           </LegalSection>
 
           <LegalSection id="report" heading={tr ? "4. Şikâyet, engelleme ve yaptırım" : "4. Reporting, blocking and enforcement"}>

@@ -952,3 +952,19 @@ Yerleştirmeyi bitirme, `mmr` dağılımı, kuyruk süresi ve bot yedeğine dü�
 - Misafir hesaplar çok kolay açılır; kötüye kullanım tamamen sıfırlanamaz, yalnız maliyeti artırılır (tavan, çift sınırı).
 - Vercel Hobby + Upstash ücretsiz kotaları yük altında yetmeyebilir; yük denemesi P7'de.
 - Hiçbir mağaza kuralı "garanti" değildir; inceleme sonucu belirsizdir (`[D]`).
+
+## 17. Sahne uygulama durumu ve mağaza notları (8 Aralık 2026)
+
+**Yapıldı (kodda, testli):** gizli puan + görünür rütbe, XP/seviye, günlük/haftalık görev, Makara cüzdanı, kozmetik mağaza (`src/core/progression`); sunucu kalıcılığı (`player_progress`, `progression_events`, `rating_events`); maç sonu hattı (idempotent, çift başı günlük sınır, yalnız hızlı eşleşmede iki gerçek insan dereceli); eşleşme bandı (±100, bekledikçe +50/5 sn); uçlar `progress`, `quest-claim`, `shop-buy`, `shop-equip`; profil sayfasında Sahne paneli (320/390 px görüldü); hesap silme yeni tabloların hepsini kapsar; gizlilik, silme ve koşullar sayfaları güncellendi.
+
+**Doğrulama:** `progression.test.ts` 59, `progression-server.test.ts` 43 kontrol; ham puan (`mmr`) hiçbir yanıtta yok (testle sabit).
+
+**Mağaza uyumu (özet):**
+- Apple: Makara satılmaz, IAP yok, kutu/şans mekaniği yok; e-posta kodu kendi hesap sistemimiz (4.8 tetiklenmez); uygulama içi hesap silme var (5.1.1(v)).
+- App Store Connect > Uygulama Gizliliği: "Kullanıcı İçeriği/Kullanım Verisi" ve "Tanımlayıcılar" beyanlarını yeniden gözden geçir (oyun içi ilerleme, rastgele oyuncu kimliği, e-posta); izleme yok.
+- Google Play (hazırlık): Data safety formu aynı alanlarla; Makara gerçek parayla satılmadığı için ödeme politikası tetiklenmez.
+- İnceleme notuna ekle: "Rütbe/seviye/Makara tamamen oyun içi, nakit değeri yok, satılmaz."
+
+**Efe'nin yapacakları (benim yapamadıklarım):** alan adı satın alma ve `EMAIL_FROM` (e-posta girişini canlıya açar; açılana kadar üretimde e-posta girişi kapalı), Apple Developer Portal Associated Domains, ASC Uygulama Gizliliği/Yaş Derecelendirmesi, hukukçu incelemesi, gerçek cihazda deneme.
+
+**Henüz doğrulanmadı:** gerçek Neon üzerinde `schema.sql` uygulaması ve PG yolu (testler bellek deposunda; PG kodu aynı `ProgTx` mantığını kullanır), yük altında davranış, iki cihazlı iOS eşleşme.
