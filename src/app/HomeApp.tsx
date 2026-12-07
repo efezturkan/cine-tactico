@@ -1135,6 +1135,10 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     onCloseWebSettings: () => setShowWebSettings(false),
     showWebSalonLight,
     onOpenWebSalonLight: () => setShowWebSalonLight(true),
+    onOpenAccountData: () => {
+      setProfileInitialTab("CAREER");
+      setCurrentView("PROFILE");
+    },
     onCloseWebSalonLight: () => {
       setShowWebSalonLight(false);
       setShowWebSettings(true);

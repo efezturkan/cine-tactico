@@ -21,6 +21,8 @@ interface SettingsModalProps {
   onToggleMute?: () => void;
   onOpenSalonLight: () => void;
   onOpenHowToPlay: () => void;
+  /** Verilirse "Hesap ve Veri Yönetimi" doğrudan Sinefil Kartı'nı açar; yoksa bilgi sayfasına gider. */
+  onOpenAccountData?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -30,6 +32,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleMute,
   onOpenSalonLight,
   onOpenHowToPlay,
+  onOpenAccountData,
 }) => {
   const [hapticsEnabled, setHapticsEnabledState] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
@@ -252,16 +255,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span className="text-xs text-fg">{dict.settings.howToPlay}</span>
                 <ChevronRight className="w-4 h-4 text-muted" />
               </button>
-              {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
-                <Link
-                  href="/delete-account"
-                  onClick={() => audio.playSelect()}
-                  className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
-                >
-                  <span className="text-xs text-muted">{tr ? "Hesap ve Veri Yönetimi" : "Account and Data"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
-                </Link>
-              )}
+              {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" &&
+                (onOpenAccountData ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audio.playSelect();
+                      onOpenAccountData();
+                    }}
+                    className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+                  >
+                    <span className="text-xs text-muted">{tr ? "Hesap ve Veri Yönetimi" : "Account and Data"}</span>
+                    <ChevronRight className="w-4 h-4 text-muted" />
+                  </button>
+                ) : (
+                  <Link
+                    href="/delete-account"
+                    onClick={() => audio.playSelect()}
+                    className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+                  >
+                    <span className="text-xs text-muted">{tr ? "Hesap ve Veri Yönetimi" : "Account and Data"}</span>
+                    <ChevronRight className="w-4 h-4 text-muted" />
+                  </Link>
+                ))}
             </div>
           )}
 

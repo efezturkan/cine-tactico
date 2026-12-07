@@ -1059,36 +1059,12 @@ export function OnlineGame(props: Props) {
 
             {phase === "searching" && !roomLobby && !isCreateOrWait && (
               <>
-                {/* 35mm Dönen Film Makarası Animasyonu */}
-                <div className="relative my-5 w-36 h-36 flex items-center justify-center shrink-0">
-                  <div
-                    className="absolute w-32 h-32 rounded-full border border-dashed border-xo-x/35 animate-spin"
-                    style={{ animationDuration: "14s" }}
-                  />
-                  <div
-                    className="absolute w-36 h-36 rounded-full border border-white/10 animate-spin"
-                    style={{ animationDuration: "20s", animationDirection: "reverse" }}
-                  />
-                  <div
-                    className="w-24 h-24 rounded-full flex items-center justify-center relative animate-spin"
-                    style={{
-                      animationDuration: "5s",
-                      background: "radial-gradient(circle, rgb(var(--c-elevated)) 0%, rgb(var(--c-canvas)) 80%)",
-                      border: "2px solid rgb(var(--c-xo-x))",
-                    }}
-                  >
-                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-                      <div
-                        key={deg}
-                        className="absolute w-3 h-3 rounded-full bg-canvas border border-xo-x/55"
-                        style={{ transform: `rotate(${deg}deg) translate(31px)` }}
-                      />
-                    ))}
-                    <div className="w-10 h-10 rounded-full bg-xo-x flex items-center justify-center border border-white/20">
-                      <Film className="w-5 h-5 text-canvas" aria-hidden="true" />
-                    </div>
-                  </div>
-                </div>
+                <div
+                  role="status"
+                  aria-label={isEn ? "Searching" : "Aranıyor"}
+                  className="my-5 w-12 h-12 rounded-full border-2 border-xo-x/25 border-t-xo-x animate-spin shrink-0"
+                  style={{ animationDuration: "1.2s" }}
+                />
 
                 {/* 2 Koltuklu VS Şeridi */}
                 <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-left">
@@ -1112,7 +1088,7 @@ export function OnlineGame(props: Props) {
                     {botHandover ? (
                       <Bot className="w-5 h-5 text-xo-o shrink-0" aria-hidden="true" />
                     ) : (
-                      <span className="w-5 h-5 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono font-bold text-muted inline-flex items-center justify-center shrink-0 animate-pulse">
+                      <span className="w-5 h-5 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono font-bold text-muted inline-flex items-center justify-center shrink-0">
                         ?
                       </span>
                     )}
@@ -1224,7 +1200,7 @@ export function OnlineGame(props: Props) {
             <span>
               {myRematch
                 ? (isEn ? "Waiting for opponent…" : "Rakip bekleniyor…")
-                : (isEn ? "Rematch (Swap X/O)" : "Rövanş")}
+                : (isEn ? "Rematch" : "Rövanş")}
             </span>
           </Button>
           <div className="grid grid-cols-2 gap-2">
@@ -1271,7 +1247,7 @@ export function OnlineGame(props: Props) {
                 await online.roomLeave(code).catch(() => {});
                 props.onExit();
               }}
-              className="w-full text-xs px-2 text-danger"
+              className="w-full text-xs px-2"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{isEn ? "Leave" : "Çık"}</span>

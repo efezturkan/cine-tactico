@@ -2,16 +2,18 @@
 
     python compose_v3.py            # needs Pillow
 
-Only a headline and rounded corners are added. No bezel, no 3D, no gradients: the game's own dark editorial UI does the talking (Apple 2.3.7)."""
+Only a headline and rounded corners are added. No bezel, no 3D, no gradients: the game's own dark editorial UI does the talking (Apple 2.3.7).
+Colors and type follow docs/design/DESIGN.md (OLED black, amber, system font). Set STORE_OUT to write somewhere other than this folder."""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "..", "launch-pack", "raw-screens")
 W, H = 1320, 2868
-BG, CREAM, GOLD = (11, 13, 18), (244, 241, 234), (217, 164, 65)
-SERIF = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
-SANS = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+BG, CREAM, GOLD = (0, 0, 0), (245, 245, 247), (255, 159, 10)
+HAIRLINE = (44, 44, 46)
+OUT = os.environ.get("STORE_OUT", HERE)
+SERIF = SANS = "/System/Library/Fonts/SFNS.ttf"  # system font (SF), Bold instance
 
 # (raw file, output name, headline line 1, headline line 2 in gold)
 SETS = {
@@ -31,13 +33,18 @@ SETS = {
 
 
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    f = ImageFont.truetype(path, size)
+    try:
+        f.set_variation_by_name("Bold")
+    except Exception:
+        pass
+    return f
 
 
 def frame(lang, raw_id, name, l1, l2, size):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    wm = "C R O S S · C U T"
+    wm = "CROSSCUT"
     f = font(SANS, 38)
     d.text(((W - d.textlength(wm, font=f)) / 2, 120), wm, font=f, fill=GOLD)
     hf = font(SERIF, size)
@@ -55,25 +62,25 @@ def frame(lang, raw_id, name, l1, l2, size):
         top = top + (H - top - ph) // 2 - 20
         mask = Image.new("L", (pw, ph), 0)
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph - 1), 92, fill=255)
-        border = Image.new("RGB", (pw + 8, ph + 8), (70, 58, 36))
+        border = Image.new("RGB", (pw + 8, ph + 8), HAIRLINE)
         bm = Image.new("L", (pw + 8, ph + 8), 0)
         ImageDraw.Draw(bm).rounded_rectangle((0, 0, pw + 7, ph + 7), 96, fill=255)
     else:
         mask = Image.new("L", (pw, ph), 0)
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph + 400), 96, fill=255)
-        border = Image.new("RGB", (pw + 8, ph + 8), (70, 58, 36))
+        border = Image.new("RGB", (pw + 8, ph + 8), HAIRLINE)
         bm = Image.new("L", (pw + 8, ph + 8), 0)
         ImageDraw.Draw(bm).rounded_rectangle((0, 0, pw + 7, ph + 408), 100, fill=255)
     img.paste(border, (x - 4, top - 4), bm)
     img.paste(shot, (x, top), mask)
-    out_dir = os.path.join(HERE, lang)
+    out_dir = os.path.join(OUT, lang)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, name + ".png")
     img.save(path, optimize=True)
     print("wrote", path)
 
     # Also emit 1206x2622 RGB for App Store Connect medium Dynamic Island slot (ASC_RUNBOOK.md §3)
-    out_med = os.path.join(HERE, f"{lang}-1206x2622")
+    out_med = os.path.join(OUT, f"{lang}-1206x2622")
     os.makedirs(out_med, exist_ok=True)
     med_path = os.path.join(out_med, name + ".png")
     img.resize((1206, 2622), Image.LANCZOS).save(med_path, optimize=True)

@@ -5,10 +5,10 @@ const config: CapacitorConfig = {
   appName: "Crosscut",
   webDir: "out",
   // İlk karede beyaz parlama olmasın: WebView ve pencere koyu zeminle açılır
-  backgroundColor: "#0B0D12",
-  ios: { backgroundColor: "#0B0D12" },
+  backgroundColor: "#000000",
+  ios: { backgroundColor: "#000000" },
   android: {
-    backgroundColor: "#0B0D12",
+    backgroundColor: "#000000",
   },
   server: {
     androidScheme: "https",

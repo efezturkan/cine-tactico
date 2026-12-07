@@ -67,6 +67,7 @@ export interface GlobalModalsProps {
   onCloseWebSettings?: () => void;
   showWebSalonLight?: boolean;
   onOpenWebSalonLight?: () => void;
+  onOpenAccountData?: () => void;
   onCloseWebSalonLight?: () => void;
 }
 
@@ -144,6 +145,10 @@ export function GlobalModals(props: GlobalModalsProps) {
             props.onCloseWebSettings?.();
             props.onOpenHelp?.();
           }}
+          onOpenAccountData={props.onOpenAccountData ? () => {
+            props.onCloseWebSettings?.();
+            props.onOpenAccountData?.();
+          } : undefined}
         />
       )}
 

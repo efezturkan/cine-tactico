@@ -7,7 +7,7 @@ import { rankMoviesForQuery, formatMovieDisplayTitle } from "@/content/search/mo
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { useTranslation } from "@/i18n";
-import { Sparkles, Film, Clock, X, AlertTriangle } from "lucide-react";
+import { Film, Clock, X, AlertTriangle } from "lucide-react";
 
 interface GoldenReelResult {
   success: boolean;
@@ -221,14 +221,12 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
         {/* Dönen Altın Makara Simgesi */}
         <div className="relative my-3 flex items-center justify-center">
           <div
-            className="w-20 h-20 rounded-full border-[3px] border-gold bg-night flex items-center justify-center animate-spin"
-            style={{ animationDuration: "5s" }}
+            className="w-20 h-20 rounded-full border-[3px] border-gold bg-night flex items-center justify-center"
           >
             <div className="w-9 h-9 rounded-full bg-gold flex items-center justify-center">
               <Film className="w-5 h-5 text-night" />
             </div>
           </div>
-          <Sparkles className="w-5 h-5 text-gold absolute -top-1 -right-1 animate-pulse" />
         </div>
 
         {/* Başlık & Kural */}
@@ -246,7 +244,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
 
         {/* 12 Saniye Geri Sayımı */}
         <div className="my-3 flex items-center gap-2 px-4 py-1.5 rounded-full bg-night border border-gold/40">
-          <Clock className={`w-4 h-4 ${effectiveSeconds <= 4 ? "text-missed animate-ping" : "text-gold"}`} />
+          <Clock className={`w-4 h-4 ${effectiveSeconds <= 4 ? "text-missed" : "text-gold"}`} />
           <span className={`text-xl font-bold font-mono ${effectiveSeconds <= 4 ? "text-missed" : "text-gold"}`}>
             00:{effectiveSeconds < 10 ? `0${effectiveSeconds}` : effectiveSeconds}
           </span>

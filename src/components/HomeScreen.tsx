@@ -739,6 +739,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           setShowSalonLight(true);
         }}
         onOpenHowToPlay={onOpenHowToPlay || (() => setShowHowToPlay(true))}
+        onOpenAccountData={() => {
+          setShowSettings(false);
+          onOpenProfileModal();
+        }}
       />
 
       {/* ── 8A. Salon Işığı Alt Sheet ─── */}

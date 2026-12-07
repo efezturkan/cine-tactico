@@ -16,10 +16,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     switch (variant) {
       case "primary":
-        // Ana: altın zemin, koyu yazı, büyük harf sans 700, yükseklik 52, 3 px alt kenar, basınca scale(.97)
+        // Ana: amber düz zemin, koyu yazı, büyük harf sans 700, yükseklik 52, bevelsiz, basınca scale(.97)
         variantStyles = disabled
-          ? "gap-2 h-[52px] px-6 text-sm font-bold uppercase tracking-wider bg-xo-x/40 text-canvas/60 border-b-[3px] border-xo-x-dark/40 cursor-not-allowed rounded-xl"
-          : "gap-2 h-[52px] px-6 text-sm font-bold uppercase tracking-wider bg-xo-x text-canvas border-b-[3px] border-xo-x-dark hover:brightness-[1.03] active:translate-y-[1px] active:border-b-[1.5px] rounded-xl shadow-none";
+          ? "gap-2 h-[52px] px-6 text-sm font-bold uppercase tracking-wider bg-xo-x/40 text-canvas/60 cursor-not-allowed rounded-xl"
+          : "gap-2 h-[52px] px-6 text-sm font-bold uppercase tracking-wider bg-xo-x text-canvas hover:brightness-[1.05] rounded-xl";
         break;
 
       case "secondary":

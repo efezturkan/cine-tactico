@@ -154,43 +154,12 @@ export const MatchmakingQueueModal: React.FC<MatchmakingQueueModalProps> = ({
           </span>
         </div>
 
-        {/* 35mm Dönen Film Makarası Animasyonu (Spinning Film Reel) */}
-        <div className="relative my-4 w-40 h-40 flex items-center justify-center shrink-0">
-          {/* Dış Perde Halka */}
-          <div
-            className="absolute w-36 h-36 rounded-full border border-dashed border-xo-x/30 animate-spin"
-            style={{ animationDuration: "14s" }}
-          />
-          <div
-            className="absolute w-40 h-40 rounded-full border border-white/10 animate-spin"
-            style={{ animationDuration: "20s", animationDirection: "reverse" }}
-          />
-
-          {/* Dönen Film Makarası */}
-          <div
-            className="w-28 h-28 rounded-full flex items-center justify-center relative animate-spin"
-            style={{
-              animationDuration: "5s",
-              background: "radial-gradient(circle, rgb(var(--c-elevated)) 0%, rgb(var(--c-canvas)) 80%)",
-              border: "2px solid rgb(var(--c-xo-x))",
-            }}
-          >
-            {/* Film Perforasyon Delikleri */}
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-              <div
-                key={deg}
-                className="absolute w-3.5 h-3.5 rounded-full bg-canvas border border-xo-x/50"
-                style={{
-                  transform: `rotate(${deg}deg) translate(36px)`,
-                }}
-              />
-            ))}
-            {/* Makara Göbeği */}
-            <div className="w-11 h-11 rounded-full bg-xo-x flex items-center justify-center border border-white/20">
-              <Film className="w-5 h-5 text-canvas" />
-            </div>
-          </div>
-        </div>
+        <div
+                  role="status"
+                  aria-label={isEn ? "Searching" : "Aranıyor"}
+                  className="my-6 w-12 h-12 rounded-full border-2 border-xo-x/25 border-t-xo-x animate-spin shrink-0"
+                  style={{ animationDuration: "1.2s" }}
+                />
 
         {/* Oyuncu Künyesi */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cell border border-white/10 mb-2">

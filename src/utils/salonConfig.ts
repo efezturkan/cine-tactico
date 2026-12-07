@@ -20,8 +20,8 @@ export const SALON_PRESETS: Record<SalonPresetId, SalonPreset> = {
     id: "kadife",
     label: { tr: "Kadife", en: "Velvet" },
     bg: "#000000",
-    beam: "#F2D9A0",
-    tint: "rgba(150, 30, 45, 0.07)",
+    beam: "#FFFFFF",
+    tint: "rgba(255, 255, 255, 0.02)",
   },
   kirmizi: {
     id: "kirmizi",
