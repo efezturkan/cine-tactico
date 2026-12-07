@@ -156,7 +156,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       title: dict.home.modes.classicTitle,
       subLabel: dict.home.modes.classicSub,
       heroSummary: dict.home.modes.classicDesc,
-      color: "#D9A441",
+      color: "rgb(var(--c-xo-x))",
       icon: Clapperboard,
     },
     {
@@ -164,7 +164,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       title: dict.home.modes.reverseTitle,
       subLabel: dict.home.modes.reverseSub,
       heroSummary: dict.home.modes.reverseDesc,
-      color: "#5FB3A8",
+      color: "rgb(var(--c-mode-teal))",
       icon: Users,
     },
     {
@@ -172,7 +172,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       title: dict.home.modes.conceptTitle,
       subLabel: dict.home.modes.conceptSub,
       heroSummary: dict.home.modes.conceptDesc,
-      color: "#9A8FD8",
+      color: "rgb(var(--c-mode-violet))",
       icon: Compass,
     },
   ];
@@ -224,7 +224,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   };
 
-  const effectiveCornerColor = activeModeMeta?.color ?? "#D9A441";
+  const effectiveCornerColor = activeModeMeta?.color ?? "rgb(var(--c-xo-x))";
 
   return (
     <>
@@ -248,9 +248,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
     )}
     <div
-      className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-[#E8E6E1] flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-[#181B22] sm:shadow-2xl`}
+      className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-fg flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-cell sm:shadow-2xl`}
       style={{
-        backgroundColor: "var(--salon-bg, #0B0D12)",
+        backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))",
       }}
     >
       {/* ── 35mm Sprocket Borders ─── */}
@@ -258,16 +258,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         className="absolute left-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-left"
         style={{
           width: 13,
-          backgroundColor: "#080A0E",
-          borderRight: "1px solid #1C2028",
+          backgroundColor: "rgb(var(--c-canvas))",
+          borderRight: "1px solid rgb(var(--c-elevated))",
         }}
       />
       <div
         className="absolute right-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-right"
         style={{
           width: 13,
-          backgroundColor: "#080A0E",
-          borderLeft: "1px solid #1C2028",
+          backgroundColor: "rgb(var(--c-canvas))",
+          borderLeft: "1px solid rgb(var(--c-elevated))",
         }}
       />
 
@@ -289,16 +289,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             title={dict.nav.profile}
           >
             <div
-              className="w-9 h-9 rounded-xl overflow-hidden shrink-0 transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 border border-white/15 bg-[#14171D]"
+              className="w-9 h-9 rounded-xl overflow-hidden shrink-0 transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 border border-white/15 bg-board"
             >
               <AvatarIcon id={profile.avatarId} className="w-full h-full rounded-xl" />
             </div>
 
             <div className="min-w-0 flex flex-col">
-              <span className="text-xs sm:text-sm font-bold text-[#E8E6E1] truncate max-w-[120px] leading-tight">
+              <span className="text-xs sm:text-sm font-bold text-fg truncate max-w-[120px] leading-tight">
                 {profile.guestName || profile.username}
               </span>
-              <span className="text-[11px] text-[#8A8F9A] truncate leading-tight mt-0.5">
+              <span className="text-[11px] text-muted truncate leading-tight mt-0.5">
                 {dict.nav.profile}
               </span>
             </div>
@@ -308,10 +308,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             {/* 7A.5 Seri Sayısı (Pill'siz) */}
             <div
-              className="flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-[#181B22] border border-white/10 text-xs font-mono font-bold text-[#D9A441]"
+              className="flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-cell border border-white/10 text-xs font-mono font-bold text-xo-x"
               title={`${isEn ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
             >
-              <Flame className="w-4 h-4 fill-[#D9A441] text-[#D9A441]" />
+              <Flame className="w-4 h-4 fill-xo-x text-xo-x" />
               <span>{profile.dailyStreak || 0}</span>
             </div>
 
@@ -327,9 +327,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 aria-label={isEn ? "Sound on / off" : "Sesi Aç / Kapat"}
               >
                 {muted ? (
-                  <VolumeX className="w-4 h-4 text-[#8A8F9A]" />
+                  <VolumeX className="w-4 h-4 text-muted" />
                 ) : (
-                  <Volume2 className="w-4 h-4 text-[#D9A441]" />
+                  <Volume2 className="w-4 h-4 text-xo-x" />
                 )}
               </Button>
             )}
@@ -345,7 +345,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               title={dict.settings.title}
               aria-label={dict.settings.title}
             >
-              <Settings className="w-4 h-4 text-[#8A8F9A]" />
+              <Settings className="w-4 h-4 text-muted" />
             </Button>
           </div>
         </header>
@@ -353,41 +353,41 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* ── 2. EDITORIAL CINEMA BRAND HEADER ─── */}
         <div className="text-center my-1">
           {process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
-            <p className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none">
+            <p className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-fg leading-none">
               {BRAND_WORDMARK[0]}
               <span
                 style={{ color: effectiveCornerColor }}
-                className="italic font-serif"
+                className="font-serif"
               >
                 ·
               </span>
               {BRAND_WORDMARK[1]}
             </p>
           ) : (
-            <h1 className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none">
+            <h1 className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-fg leading-none">
               {BRAND_WORDMARK[0]}
               <span
                 style={{ color: effectiveCornerColor }}
-                className="italic font-serif"
+                className="font-serif"
               >
                 ·
               </span>
               {BRAND_WORDMARK[1]}
             </h1>
           )}
-          <p className="text-xs text-[#A5A8B0] font-medium mt-1">
+          <p className="text-xs text-muted font-medium mt-1">
             {dict.home.subTagline}
           </p>
         </div>
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}
         <div
-          className="w-full pt-4 px-4 pb-5 rounded-2xl relative overflow-hidden transition bg-[#14171D] border border-white/10"
+          className="w-full pt-4 px-4 pb-5 rounded-2xl relative overflow-hidden transition bg-board border border-white/10"
         >
           {/* Tek geçişli GPU sheen yansıması (Reduce Motion destekli) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#D9A441]/10 to-transparent gpu-sheen-once motion-reduce:hidden"
+            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-xo-x/10 to-transparent gpu-sheen-once motion-reduce:hidden"
           />
           {/* Viewfinder Framing Brackets (İmza Öğesi 2: Köşe boşluğu >= 12px) */}
           <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 rounded-tl-sm pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
@@ -401,20 +401,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 type="button"
                 data-testid="hero-reset-random-btn"
                 onClick={() => handleSelectModeCard(null)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A5A8B0] hover:text-[#D9A441] transition px-1.5 py-0.5 rounded-lg"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-xo-x transition px-1.5 py-0.5 rounded-lg"
               >
                 <RotateCcw className="w-3 h-3 shrink-0" />
                 <span>{isEn ? "Back to random" : "Rastgele dön"}</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-[#8A8F9A] uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E5484D]" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-muted uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
                 <span>REC · 35MM</span>
               </span>
             )}
             <span
               data-testid="hero-mode-badge"
-              className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0B0D12]/80 border border-white/10 shrink-0"
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-canvas/80 border border-white/10 shrink-0"
               style={{ color: effectiveCornerColor }}
             >
               {activeModeMeta
@@ -428,7 +428,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="relative z-10 flex flex-col items-center text-center">
             <h2
               data-testid="hero-mode-title"
-              className="text-xl sm:text-2xl font-serif font-bold text-[#E8E6E1] tracking-wide leading-tight"
+              className="text-xl sm:text-2xl font-serif font-bold text-fg tracking-wide leading-tight"
             >
               {activeModeMeta
                 ? activeModeMeta.title
@@ -439,7 +439,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <p
               data-testid="hero-mode-summary"
-              className="text-xs sm:text-[13px] text-[#8A8F9A] font-medium mt-1 leading-snug max-w-sm"
+              className="text-xs sm:text-[13px] text-muted font-medium mt-1 leading-snug max-w-sm"
             >
               {activeModeMeta
                 ? activeModeMeta.heroSummary
@@ -453,7 +453,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div
                 role="group"
                 aria-label={isEn ? "Opponent type" : "Rakip seçimi"}
-                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0B0D12] border border-white/10 w-full mt-3"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-canvas border border-white/10 w-full mt-3"
               >
                 <button
                   type="button"
@@ -465,11 +465,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }}
                   className={`h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
                     webPlaySource === "online"
-                      ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
-                      : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                      ? "bg-cell text-fg border border-white/15"
+                      : "text-muted hover:text-fg"
                   }`}
                 >
-                  <Globe className="w-3 h-3 text-[#D9A441] shrink-0" />
+                  <Globe className="w-3 h-3 text-xo-x shrink-0" />
                   <span>{isEn ? "Online Match" : "Online Eşleşme"}</span>
                 </button>
                 <button
@@ -482,11 +482,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }}
                   className={`h-8 px-2.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition ${
                     webPlaySource === "offline"
-                      ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
-                      : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                      ? "bg-cell text-fg border border-white/15"
+                      : "text-muted hover:text-fg"
                   }`}
                 >
-                  <Bot className="w-3 h-3 text-[#4FA3C7] shrink-0" />
+                  <Bot className="w-3 h-3 text-xo-o shrink-0" />
                   <span>{isEn ? "Play vs Bot" : "Botla Oyna"}</span>
                 </button>
               </div>
@@ -522,7 +522,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   audio.playSelect();
                   onOpenOnline();
                 }}
-                className="mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#A5A8B0] hover:text-[#D9A441] inline-flex items-center gap-1 transition"
+                className="mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-xo-x inline-flex items-center gap-1 transition"
               >
                 <span>{isEn ? "Private Room / Play a Friend" : "Özel Oda / Arkadaşla Oyna"}</span>
                 <ArrowRight className="w-3 h-3 shrink-0" />
@@ -538,11 +538,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   haptic.light();
                   onOpenOpponentPicker();
                 }}
-                className="mt-2 min-h-[34px] px-3 py-1 rounded-full bg-[#181B22] border border-white/10 hover:border-[#D9A441]/40 text-[11px] font-sans text-[#A5A8B0] inline-flex items-center gap-1.5 transition"
+                className="mt-2 min-h-[34px] px-3 py-1 rounded-full bg-cell border border-white/10 hover:border-xo-x/40 text-[11px] font-sans text-muted inline-flex items-center gap-1.5 transition"
               >
                 <span>{isEn ? "Rival:" : "Rakip:"}</span>
-                <span className="font-bold text-[#E8E6E1]">{tBotName(activeOpponent.name)}</span>
-                <span className="text-[#D9A441] font-semibold">· {isEn ? "Change" : "Değiştir"}</span>
+                <span className="font-bold text-fg">{tBotName(activeOpponent.name)}</span>
+                <span className="text-xo-x font-semibold">· {isEn ? "Change" : "Değiştir"}</span>
               </button>
             )}
           </div>
@@ -551,14 +551,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* ── 4. 3'LÜ İSTEĞE BAĞLI MOD KARTLARI (Başlangıçta nötr, dokununca aktif / tekrar dokununca rastgele) ─── */}
         <div className="w-full space-y-1.5">
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
+            <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
               {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
             </span>
             {activeMode !== null && (
               <button
                 type="button"
                 onClick={() => handleSelectModeCard(null)}
-                className="text-[10px] font-mono font-semibold text-[#A5A8B0] hover:text-[#D9A441] bg-[#14171D] border border-white/10 rounded-md px-2 py-0.5 whitespace-nowrap transition"
+                className="text-[10px] font-mono font-semibold text-muted hover:text-xo-x bg-board border border-white/10 rounded-md px-2 py-0.5 whitespace-nowrap transition"
               >
                 {isEn ? "Back to Random" : "Rastgeleye dön"}
               </button>
@@ -583,22 +583,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   onClick={() => handleSelectModeCard(m.id)}
                   className={`px-2 py-2.5 min-h-[92px] rounded-2xl flex flex-col items-center justify-center text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
                     isSelected
-                      ? "border-[1.5px] border-[#D9A441]"
+                      ? "border-[1.5px] border-xo-x"
                       : "border border-white/10 hover:border-white/20"
                   }`}
                   style={{
                     background: isSelected
-                      ? "linear-gradient(180deg, #1C2028 0%, #14171D 100%)"
-                      : "#14171D",
+                      ? "linear-gradient(180deg, rgb(var(--c-elevated)) 0%, rgb(var(--c-board)) 100%)"
+                      : "rgb(var(--c-board))",
                   }}
                 >
                   <div
                     className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
                     style={{
                       backgroundColor: isSelected
-                        ? "rgba(217, 164, 65, 0.15)"
+                        ? "rgb(var(--c-xo-x)/0.15)"
                         : "rgba(255, 255, 255, 0.04)",
-                      color: isSelected ? "#D9A441" : "#8A8F9A",
+                      color: isSelected ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))",
                     }}
                   >
                     <Icon className="w-4 h-4" />
@@ -607,12 +607,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <span
                     className="text-[11.5px] sm:text-xs font-serif font-bold leading-tight text-balance"
                     style={{
-                      color: isSelected ? "#F1EEE7" : "#C9CCD3",
+                      color: isSelected ? "rgb(var(--c-fg))" : "rgb(var(--c-fg))",
                     }}
                   >
                     {m.title}
                   </span>
-                  <span className="text-[10px] font-sans text-[#8A8F9A] leading-tight">
+                  <span className="text-[10px] font-sans text-muted leading-tight">
                     {m.subLabel}
                   </span>
                 </button>
@@ -636,33 +636,33 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 haptic.light();
                 onOpenDaily();
               }}
-              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-[#14171D] border border-dashed border-[#D9A441]/35 hover:border-[#D9A441]/60"
+              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-board border border-dashed border-xo-x/35 hover:border-xo-x/60"
             >
               {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
               <div
                 className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
                 style={{
-                  background: "#0B0D12",
-                  border: "1px solid rgba(217, 164, 65, 0.35)",
+                  background: "rgb(var(--c-canvas))",
+                  border: "1px solid rgb(var(--c-xo-x)/0.35)",
                 }}
               />
               <div
                 className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
                 style={{
-                  background: "#0B0D12",
-                  border: "1px solid rgba(217, 164, 65, 0.35)",
+                  background: "rgb(var(--c-canvas))",
+                  border: "1px solid rgb(var(--c-xo-x)/0.35)",
                 }}
               />
 
               {/* Sol Kupür İkon ve Kod */}
               <div className="flex items-center gap-3 pl-2 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex flex-col items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
                   {isDailyDone ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#8EBB70]" />
+                    <CheckCircle2 className="w-4 h-4 text-valid" />
                   ) : (
-                    <Ticket className="w-4 h-4 text-[#D9A441]" />
+                    <Ticket className="w-4 h-4 text-xo-x" />
                   )}
-                  <span className="text-[9px] font-mono text-[#D9A441] font-bold">
+                  <span className="text-[9px] font-mono text-xo-x font-bold">
                     NO.{dailyEditionNo}
                   </span>
                 </div>
@@ -672,16 +672,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-xs sm:text-sm font-serif font-bold text-[#F1EEE7] truncate">
+                    <span className="text-xs sm:text-sm font-serif font-bold text-fg truncate">
                       {dict.home.dailyBoardTitle}
                     </span>
                     {isDailyDone && (
-                      <span className="text-[10px] font-mono font-bold text-[#8EBB70] bg-[#8EBB70]/10 border border-[#8EBB70]/30 rounded px-1.5 py-0.5 shrink-0">
+                      <span className="text-[10px] font-mono font-bold text-valid bg-valid/10 border border-valid/30 rounded px-1.5 py-0.5 shrink-0">
                         {dailyMineCount}/9 · {isEn ? "Done" : "Bitti"}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#8A8F9A] font-medium mt-0.5 leading-snug truncate">
+                  <p className="text-[11px] text-muted font-medium mt-0.5 leading-snug truncate">
                     {isDailyDone && utcCountdown
                       ? (isEn ? `Next reel in ${utcCountdown}` : `Yeni kadraj ${utcCountdown} sonra`)
                       : dict.home.dailyBoardSub}
@@ -690,7 +690,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
 
               <div className="pl-3 pr-2 shrink-0">
-                <span className="text-xs font-bold text-[#D9A441] font-sans flex items-center gap-0.5">
+                <span className="text-xs font-bold text-xo-x font-sans flex items-center gap-0.5">
                   {isDailyDone ? (isEn ? "View Card" : "Sonucu Gör") : (isEn ? "Open Ticket" : "Bileti Aç")}
                 </span>
               </div>
@@ -701,7 +701,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
         {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && (
           <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
-            <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#E8E6E1]/30">
+            <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-fg/30">
               35MM · 24 FPS
             </p>
           </div>

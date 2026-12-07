@@ -138,7 +138,7 @@ export function useGameSession(
   const burstConfetti = useCallback((particleCount: number, extra: Record<string, unknown> = {}) => {
     try {
       if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-      confetti({ particleCount, spread: 70, origin: { y: 0.6 }, colors: ["#D9A441", "#C9A27A", "#E8E6E1"], ...extra });
+      confetti({ particleCount, spread: 70, origin: { y: 0.6 }, colors: ["#FF9F0A", "#C9A27A", "#F5F5F7"], ...extra });
     } catch {
       // Confetti env fallback
     }
@@ -156,7 +156,7 @@ export function useGameSession(
     if (fb.confettiParticles > 0) burstConfetti(fb.confettiParticles);
     for (let i = 0; i < fb.sideBursts; i++) {
       const left = i % 2 === 0;
-      burstConfetti(70, { angle: left ? 60 : 120, spread: 55, origin: { x: left ? 0.1 : 0.9, y: 0.7 }, colors: ["#D9A441", "#F2C96B", "#E8E6E1"] });
+      burstConfetti(70, { angle: left ? 60 : 120, spread: 55, origin: { x: left ? 0.1 : 0.9, y: 0.7 }, colors: ["#FF9F0A", "#F2C96B", "#F5F5F7"] });
     }
   }, [burstConfetti]);
 

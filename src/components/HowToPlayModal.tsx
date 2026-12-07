@@ -31,9 +31,9 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) handleDismiss();
       }}
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#0B0D12]/90 select-none animate-in fade-in duration-150"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-canvas/90 select-none animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-sm max-h-[92dvh] rounded-2xl bg-[#14171D] border border-white/10 p-5 sm:p-6 flex flex-col shadow-2xl relative">
+      <div className="w-full max-w-sm max-h-[92dvh] rounded-2xl bg-board border border-white/10 p-5 sm:p-6 flex flex-col shadow-2xl relative">
         {/* Viewfinder corner brackets */}
         <div className="absolute top-2.5 left-2.5 w-2 h-2 border-t border-l border-white/20 pointer-events-none" />
         <div className="absolute top-2.5 right-2.5 w-2 h-2 border-t border-r border-white/20 pointer-events-none" />
@@ -43,7 +43,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
 
         {/* Title (Serif, Alt başlık kaldırıldı) */}
         <div className="text-center my-1.5">
-          <h2 className="font-serif text-2xl font-bold text-[#E8E6E1]">
+          <h2 className="font-serif text-2xl font-bold text-fg">
             {isEn ? "How to play?" : "Nasıl oynanır?"}
           </h2>
         </div>
@@ -54,42 +54,42 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
           <div className="pb-3.5 border-b border-white/5 flex flex-col items-center">
             <div className="grid grid-cols-2 gap-1.5 w-full max-w-[210px] items-center justify-center">
               {/* Boş köşe */}
-              <div className="h-9 rounded-lg border border-transparent flex items-center justify-center opacity-30 text-[#8A8F9A] font-mono text-xs">
+              <div className="h-9 rounded-lg border border-transparent flex items-center justify-center opacity-30 text-muted font-mono text-xs">
                 ✕
               </div>
               {/* Sütun Kriteri */}
-              <div className="h-9 px-2 rounded-lg bg-[#0B0D12] border border-white/10 flex items-center justify-center text-center">
-                <span className="text-[11px] font-sans font-bold text-[#8A8F9A] truncate">
+              <div className="h-9 px-2 rounded-lg bg-canvas border border-white/10 flex items-center justify-center text-center">
+                <span className="text-[11px] font-sans font-bold text-muted truncate">
                   C. Nolan
                 </span>
               </div>
               {/* Satır Kriteri */}
-              <div className="h-9 px-2 rounded-lg bg-[#0B0D12] border border-white/10 flex items-center justify-center text-center">
-                <span className="text-[11px] font-sans font-bold text-[#8A8F9A] truncate">
+              <div className="h-9 px-2 rounded-lg bg-canvas border border-white/10 flex items-center justify-center text-center">
+                <span className="text-[11px] font-sans font-bold text-muted truncate">
                   L. DiCaprio
                 </span>
               </div>
               {/* Kesişim Hücresi (Altın çerçeveli, içinde film adı) */}
-              <div className="h-9 px-2 rounded-lg bg-[#181B22] border border-[#D9A441] shadow-[0_0_12px_rgba(217,164,65,0.12)] flex items-center justify-center text-center">
-                <span className="text-[11px] font-serif font-bold text-[#D9A441] truncate">
+              <div className="h-9 px-2 rounded-lg bg-cell border border-xo-x shadow-[0_0_12px_rgb(var(--c-xo-x)/0.12)] flex items-center justify-center text-center">
+                <span className="text-[11px] font-serif font-bold text-xo-x truncate">
                   Inception
                 </span>
               </div>
             </div>
-            <p className="text-xs text-[#8A8F9A] text-center mt-2.5">
+            <p className="text-xs text-muted text-center mt-2.5">
               {isEn ? "Find the film shared by row and column." : "Satır ve sütunun ortak filmini bul."}
             </p>
           </div>
 
           {/* b) İnce Altın Süre Çubuğu (%72 Dolu) */}
           <div className="py-3.5 border-b border-white/5 flex flex-col items-center">
-            <div className="w-full max-w-[200px] h-1.5 bg-[#0B0D12] rounded-full overflow-hidden border border-white/5">
+            <div className="w-full max-w-[200px] h-1.5 bg-canvas rounded-full overflow-hidden border border-white/5">
               <div
-                className="h-full bg-[#D9A441] rounded-full"
+                className="h-full bg-xo-x rounded-full"
                 style={{ width: "72%" }}
               />
             </div>
-            <p className="text-xs text-[#8A8F9A] text-center mt-2">
+            <p className="text-xs text-muted text-center mt-2">
               {isEn ? "You have 12 seconds." : "12 saniyen var."}
             </p>
           </div>
@@ -98,65 +98,65 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
           <div className="pt-3.5 flex flex-col items-center">
             <div className="flex items-center justify-center gap-3 sm:gap-4">
               {/* 1. Yatay Hat */}
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B0D12] border border-white/10 shrink-0">
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-canvas border border-white/10 shrink-0">
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-o/65" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-o/65" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
               </div>
 
               {/* 2. Dikey Hat */}
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B0D12] border border-white/10 shrink-0">
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-canvas border border-white/10 shrink-0">
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-o/65" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-o/65" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
               </div>
 
               {/* 3. Çapraz Hat */}
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B0D12] border border-white/10 shrink-0">
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#4FA3C7]/65" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#181B22]" />
-                <div className="w-3.5 h-3.5 rounded-[2px] bg-[#D9A441] anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-canvas border border-white/10 shrink-0">
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "0ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-o/65" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "180ms" }} />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-o/65" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-cell" />
+                <div className="w-3.5 h-3.5 rounded-[2px] bg-xo-x anim-mini-win-pulse" style={{ animationDelay: "360ms" }} />
               </div>
             </div>
-            <p className="text-xs text-[#8A8F9A] text-center mt-2.5">
+            <p className="text-xs text-muted text-center mt-2.5">
               {isEn ? "Three cells in a row, column, or diagonal: Scene's yours!" : "Yatay, dikey ya da çapraz üç kare: Sahne senin!"}
             </p>
           </div>
 
           {/* d) Diğer modlar: mod başına tek cümle */}
-          <ul className="mt-3.5 pt-3.5 border-t border-white/5 space-y-1.5 text-[11px] leading-snug text-[#8A8F9A]">
+          <ul className="mt-3.5 pt-3.5 border-t border-white/5 space-y-1.5 text-[11px] leading-snug text-muted">
             <li>
-              <span className="font-bold text-[#E8E6E1]">{isEn ? "Wrong / Timeout: " : "Yanlış / Süre dolumu: "}</span>
+              <span className="font-bold text-fg">{isEn ? "Wrong / Timeout: " : "Yanlış / Süre dolumu: "}</span>
               {isEn ? "turn passes without burning the square. 6 misses in a row ends the duel." : "kare yanmaz, sıra rakibe geçer. Art arda 6 boş hamle düelloyu bitirir."}
             </li>
             <li>
-              <span className="font-bold text-[#E8E6E1]">{isEn ? "Reverse Frame: " : "Ters Kadraj: "}</span>
+              <span className="font-bold text-fg">{isEn ? "Reverse Frame: " : "Ters Kadraj: "}</span>
               {isEn ? "name the actor in both films. No lines, most squares wins." : "iki filmin ortak oyuncusunu yaz. Çizgi yok, çok kare alan kazanır."}
             </li>
             <li>
-              <span className="font-bold text-[#E8E6E1]">{isEn ? "Daily Reel: " : "Günün Kadrajı: "}</span>
+              <span className="font-bold text-fg">{isEn ? "Daily Reel: " : "Günün Kadrajı: "}</span>
               {isEn ? "solo, one try per square. Five squares are enough." : "tek başına, kare başına tek hak. Beş kare yeter."}
             </li>
             <li>
-              <span className="font-bold text-[#E8E6E1]">{isEn ? "Golden Reel: " : "Altın Makara: "}</span>
+              <span className="font-bold text-fg">{isEn ? "Golden Reel: " : "Altın Makara: "}</span>
               {isEn ? "if nobody makes a line, one last question decides." : "hat çıkmazsa tek bir soru belirler."}
             </li>
           </ul>

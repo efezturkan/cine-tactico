@@ -70,7 +70,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     if (diff === "EASY") {
       return {
         label: isEn ? "Easy" : "Kolay",
-        cls: "text-[#8EBB70] bg-[#8EBB70]/12 border-[#8EBB70]/30",
+        cls: "text-valid bg-valid/12 border-valid/30",
       };
     }
     if (diff === "HARD") {
@@ -81,7 +81,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     }
     return {
       label: isEn ? "Medium" : "Orta",
-      cls: "text-[#D9A441] bg-[#D9A441]/12 border-[#D9A441]/30",
+      cls: "text-xo-x bg-xo-x/12 border-xo-x/30",
     };
   };
 
@@ -95,13 +95,13 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     <div
       className={`w-full max-w-[430px] lg:max-w-[1040px] ${
         process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "min-h-0 flex-[1_0_auto]" : "min-h-app"
-      } flex flex-col font-sans bg-[#0B0D12] select-none`}
+      } flex flex-col font-sans bg-canvas select-none`}
     >
       <header className="relative flex flex-col items-center justify-center px-4 pt-7 pb-3">
-        <h1 className="text-3xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center">
+        <h1 className="text-3xl font-serif font-bold text-fg tracking-wide text-center">
           {dict.nav.gameSelect}
         </h1>
-        <p className="text-xs text-[#8A8F9A] mt-1 text-center">
+        <p className="text-xs text-muted mt-1 text-center">
           {isEn
             ? "Curated thematic boards · pick any lineup to duel"
             : "Özel tematik tahtalar · dilediğin seçkiyle düelloya başla"}
@@ -110,7 +110,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
           <button
             type="button"
             onClick={tap(onOpenHowToPlay)}
-            className={`absolute right-3 top-7 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] transition-colors ${
+            className={`absolute right-3 top-7 w-11 h-11 flex items-center justify-center text-muted hover:text-fg transition-colors ${
               process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden" : ""
             }`}
             aria-label={isEn ? "How to play" : "Nasıl oynanır"}
@@ -128,10 +128,10 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
         <div className="h-px bg-white/10 mx-2" />
 
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8A8F9A]">
+          <span className="text-[11px] font-semibold tracking-wider uppercase text-muted">
             {isEn ? "Curated Boards" : "Özel Tahtalar"}
           </span>
-          <span className="text-[11px] font-mono text-[#8A8F9A]">
+          <span className="text-[11px] font-mono text-muted">
             {solvedIds.length}/{boards.length} {isEn ? "solved" : "çözüldü"}
           </span>
         </div>
@@ -162,17 +162,17 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
                 type="button"
                 data-testid={`vizyon-board-${board.id}`}
                 onClick={tap(() => onSelectBoard(index, "VS_BOT"))}
-                className={`w-full p-3.5 rounded-2xl flex items-center gap-3 text-left transition active:scale-[0.99] bg-[#14171D] border ${
+                className={`w-full p-3.5 rounded-2xl flex items-center gap-3 text-left transition active:scale-[0.99] bg-board border ${
                   isSolved
-                    ? "border-[#8EBB70]/35 hover:border-[#8EBB70]/60"
+                    ? "border-valid/35 hover:border-valid/60"
                     : featuredSet.has(board.id)
-                    ? "border-[#D9A441]/30 hover:border-[#D9A441]/55"
-                    : "border-white/10 hover:border-[#D9A441]/45"
+                    ? "border-xo-x/30 hover:border-xo-x/55"
+                    : "border-white/10 hover:border-xo-x/45"
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-[#A5A8B0]">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-muted">
                       {modeLabel(board.boardMode)}
                     </span>
                     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${diff.cls}`}>
@@ -181,7 +181,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
                     {isSolved && (
                       <span
                         data-testid={`vizyon-solved-${board.id}`}
-                        className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#8EBB70]/15 text-[#8EBB70] border border-[#8EBB70]/35"
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-valid/15 text-valid border border-valid/35"
                       >
                         <CheckCircle2 className="w-3 h-3 shrink-0" />
                         <span>{isEn ? "Solved" : "Çözüldü"}</span>
@@ -190,18 +190,18 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
                   </div>
 
                   <div>
-                    <span className="block font-serif font-bold text-[15px] leading-snug text-[#F1EEE7] break-words">
+                    <span className="block font-serif font-bold text-[15px] leading-snug text-fg break-words">
                       {displayTitle}
                     </span>
                     {displaySubtitle && (
-                      <span className="block text-[11px] text-[#8A8F9A] mt-0.5 leading-snug break-words">
+                      <span className="block text-[11px] text-muted mt-0.5 leading-snug break-words">
                         {displaySubtitle}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <ArrowRight className="w-4 h-4 text-[#D9A441] shrink-0" />
+                <ArrowRight className="w-4 h-4 text-xo-x shrink-0" />
               </button>
             );
           })}

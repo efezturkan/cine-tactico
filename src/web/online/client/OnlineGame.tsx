@@ -773,11 +773,11 @@ export function OnlineGame(props: Props) {
       : (isEn ? "Checking active duelists in queue…" : "Aktif oyuncular kontrol ediliyor…");
 
     return (
-      <div className="relative min-h-app w-full flex flex-col bg-[#0B0D12] text-[#E8E6E1] overflow-x-hidden" data-testid="online-lobby">
+      <div className="relative min-h-app w-full flex flex-col bg-canvas text-fg overflow-x-hidden" data-testid="online-lobby">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(640px 440px at 50% 42%, rgba(217,164,65,0.09) 0%, transparent 72%)" }}
+          style={{ background: "radial-gradient(640px 440px at 50% 42%, rgb(var(--c-xo-x)/0.09) 0%, transparent 72%)" }}
         />
         {props.desktopNav}
         <nav
@@ -795,34 +795,34 @@ export function OnlineGame(props: Props) {
         </nav>
         <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-4 py-6 text-center">
           <div
-            className="w-full max-w-md rounded-2xl bg-[#14171D]/95 border border-[#D9A441]/30 p-5 sm:p-7 flex flex-col items-center relative overflow-hidden shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-board/95 border border-xo-x/30 p-5 sm:p-7 flex flex-col items-center relative overflow-hidden shadow-2xl"
           >
             {/* Vizör Köşe Çerçeveleri */}
-            <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
-            <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
-            <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
-            <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
+            <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-xo-x/60 pointer-events-none" />
+            <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-xo-x/60 pointer-events-none" />
+            <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-xo-x/60 pointer-events-none" />
+            <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-xo-x/60 pointer-events-none" />
 
             {phase === "searching" && !roomLobby && !isCreateOrWait && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#181B22] border border-[#D9A441]/40 text-[#D9A441] mb-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md bg-cell border border-xo-x/40 text-xo-x mb-3">
                 <QuickModeIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{quickModeMeta.label}</span>
               </span>
             )}
 
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance text-[#F1EEE7]">{heading}</h1>
-            <p className="mt-2 text-xs sm:text-sm text-[#A5A8B0] max-w-sm text-pretty">{subcopy}</p>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-balance text-fg">{heading}</h1>
+            <p className="mt-2 text-xs sm:text-sm text-muted max-w-sm text-pretty">{subcopy}</p>
 
             {phase === "searching" && roomLobby && (
               <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-ready-lobby">
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <p className="text-sm font-serif font-bold text-[#F7D98C] px-3 py-1 rounded-full border border-[#D9A441]/30 bg-[#D9A441]/10">
+                  <p className="text-sm font-serif font-bold text-xo-x-light px-3 py-1 rounded-full border border-xo-x/30 bg-xo-x/10">
                     {roomLobby.title || roomTitle || (isEn ? `@${roomLobby.hostName}'s Salon` : `@${roomLobby.hostName} Salonu`)}
                   </p>
                   {(roomLobby.seriesScore.X + roomLobby.seriesScore.O + roomLobby.seriesScore.draws > 0) && (
                     <span
                       data-testid="lobby-series-score"
-                      className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border border-white/15 bg-[#0B0D12] text-[#F1EEE7]"
+                      className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border border-white/15 bg-canvas text-fg"
                     >
                       {isEn ? "Series" : "Seri"} {roomLobby.isHost ? roomLobby.seriesScore.X : roomLobby.seriesScore.O} - {roomLobby.isHost ? roomLobby.seriesScore.O : roomLobby.seriesScore.X}
                       {roomLobby.seriesScore.draws > 0 ? ` (${roomLobby.seriesScore.draws}D)` : ""}
@@ -840,22 +840,22 @@ export function OnlineGame(props: Props) {
                       className={`rounded-xl border px-3 py-2.5 transition-colors ${
                         s.ready
                           ? "border-emerald-500/50 bg-emerald-500/10"
-                          : "border-white/15 bg-[#0B0D12]/80"
+                          : "border-white/15 bg-canvas/80"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441]">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-xo-x">
                           {s.roleLabel}
                         </span>
                         <span
                           className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                            s.ready ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-[#8A8F9A]"
+                            s.ready ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-muted"
                           }`}
                         >
                           {s.ready ? (isEn ? "Ready" : "Hazır") : (isEn ? "Waiting" : "Bekliyor")}
                         </span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block mt-1">
+                      <span className="text-xs font-mono font-bold text-fg truncate block mt-1">
                         @{s.seatName}{s.side === roomLobby.me ? (isEn ? " (You)" : " (Sen)") : ""}
                       </span>
                     </div>
@@ -863,12 +863,12 @@ export function OnlineGame(props: Props) {
                 </div>
 
                 {roomLobby.isHost ? (
-                  <div className="w-full rounded-xl border border-white/10 bg-[#0B0D12]/65 p-3 space-y-2 text-left" data-testid="lobby-host-config">
+                  <div className="w-full rounded-xl border border-white/10 bg-canvas/65 p-3 space-y-2 text-left" data-testid="lobby-host-config">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8A8F9A]">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                         {isEn ? "Room Mode & Clock" : "Mod & Süre (Hazır sıfırlanır)"}
                       </span>
-                      <span className="text-[11px] font-mono text-[#D9A441]">
+                      <span className="text-[11px] font-mono text-xo-x">
                         {clockLabel(roomLobby.clock, isEn)}
                       </span>
                     </div>
@@ -895,8 +895,8 @@ export function OnlineGame(props: Props) {
                           }}
                           className={`min-h-[34px] px-2 rounded-lg border text-xs font-medium transition ${
                             roomLobby.mode === m
-                              ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7]"
-                              : "border-white/10 bg-[#14171D] text-[#8A8F9A] hover:text-[#E8E6E1]"
+                              ? "border-xo-x bg-xo-x/15 text-fg"
+                              : "border-white/10 bg-board text-muted hover:text-fg"
                           }`}
                         >
                           {MODE_LABEL[m][isEn ? "en" : "tr"]}
@@ -926,8 +926,8 @@ export function OnlineGame(props: Props) {
                           }}
                           className={`min-h-[30px] px-2 rounded-lg border text-[11px] font-mono transition ${
                             roomLobby.clock === c
-                              ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7]"
-                              : "border-white/10 bg-[#14171D] text-[#8A8F9A] hover:text-[#E8E6E1]"
+                              ? "border-xo-x bg-xo-x/15 text-fg"
+                              : "border-white/10 bg-board text-muted hover:text-fg"
                           }`}
                         >
                           {clockLabel(c, isEn)}
@@ -936,14 +936,14 @@ export function OnlineGame(props: Props) {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#A5A8B0]">
+                  <p className="text-xs text-muted">
                     {MODE_LABEL[roomLobby.mode][isEn ? "en" : "tr"]}
                     {roomLobby.mode === "CLASSIC" ? ` · ${LANE_LABEL[roomLobby.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(roomLobby.clock, isEn)}
                   </p>
                 )}
 
                 {roomLobby.waitingSince && Date.now() + skew - roomLobby.waitingSince >= READY_WAIT_HINT_MS && !(roomLobby.readyX && roomLobby.readyO) && (
-                  <p data-testid="lobby-ready-timeout-hint" className="text-[11px] text-[#D9A441]/90 bg-[#D9A441]/10 border border-[#D9A441]/25 rounded-lg px-3 py-1.5">
+                  <p data-testid="lobby-ready-timeout-hint" className="text-[11px] text-xo-x/90 bg-xo-x/10 border border-xo-x/25 rounded-lg px-3 py-1.5">
                     {isEn ? "Waiting for ready — you can keep waiting or leave anytime." : "Hazır bekleniyor — bekleyebilir veya çıkabilirsin."}
                   </p>
                 )}
@@ -985,8 +985,8 @@ export function OnlineGame(props: Props) {
 
             {phase === "searching" && !roomLobby && isCreateOrWait && !roomCode && (
               <div className="mt-6 flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-full border-2 border-[#D9A441]/30 border-t-[#D9A441] animate-spin" />
-                <p className="text-xs font-mono uppercase tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-creating-spinner">
+                <div className="w-12 h-12 rounded-full border-2 border-xo-x/30 border-t-xo-x animate-spin" />
+                <p className="text-xs font-mono uppercase tracking-widest text-xo-x" aria-live="polite" data-testid="online-creating-spinner">
                   {isEn ? "Creating room…" : "Oda hazırlanıyor…"}
                 </p>
               </div>
@@ -995,18 +995,18 @@ export function OnlineGame(props: Props) {
               {phase === "searching" && !roomLobby && isCreateOrWait && roomCode && (
               <div className="mt-5 w-full flex flex-col items-center gap-3.5" data-testid="online-room">
                 {(intent.kind === "create" ? intent.title : roomTitle) && (
-                  <p className="text-sm font-serif font-bold text-[#F7D98C]">
+                  <p className="text-sm font-serif font-bold text-xo-x-light">
                     {roomTitle || (intent.kind === "create" ? intent.title : "")}
                   </p>
                 )}
                 {waitingSeriesScore && (waitingSeriesScore.X + waitingSeriesScore.O + waitingSeriesScore.draws > 0) && (
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border border-white/15 bg-[#0B0D12] text-[#F1EEE7]">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border border-white/15 bg-canvas text-fg">
                     {isEn ? "Series" : "Seri"} {waitingSeriesScore.X} - {waitingSeriesScore.O}
                     {waitingSeriesScore.draws > 0 ? ` (${waitingSeriesScore.draws}D)` : ""}
                   </span>
                 )}
                 <div className="flex items-center gap-2">
-                  <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.35em] text-[#D9A441]" data-testid="online-room-code">
+                  <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.35em] text-xo-x" data-testid="online-room-code">
                     {maskCode ? "●●●●●●" : roomCode}
                   </p>
                   <button
@@ -1014,7 +1014,7 @@ export function OnlineGame(props: Props) {
                     onClick={() => setMaskCode((m) => !m)}
                     data-testid="online-mask-toggle"
                     aria-label={maskCode ? (isEn ? "Show room code" : "Oda kodunu göster") : (isEn ? "Hide room code" : "Oda kodunu gizle")}
-                    className="w-9 h-9 rounded-lg border border-white/10 bg-[#0B0D12] text-[#8A8F9A] hover:text-[#F1EEE7] inline-flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg border border-white/10 bg-canvas text-muted hover:text-fg inline-flex items-center justify-center"
                   >
                     {maskCode ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </button>
@@ -1022,26 +1022,26 @@ export function OnlineGame(props: Props) {
 
                 {/* 2 Koltuklu Bekleme Odası Kartı */}
                 <div className="w-full grid grid-cols-2 gap-2 text-left" data-testid="online-room-seats">
-                  <div className="rounded-xl border border-[#D9A441]/35 bg-[#0B0D12]/85 px-3 py-2.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D9A441] block">
+                  <div className="rounded-xl border border-xo-x/35 bg-canvas/85 px-3 py-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-xo-x block">
                       {isEn ? "Host · X" : "Kurucu · X"}
                     </span>
-                    <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block mt-0.5">
+                    <span className="text-xs font-mono font-bold text-fg truncate block mt-0.5">
                       @{playName}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-dashed border-white/15 bg-[#0B0D12]/50 px-3 py-2.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8A8F9A] block">
+                  <div className="rounded-xl border border-dashed border-white/15 bg-canvas/50 px-3 py-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted block">
                       {isEn ? "Empty Seat · O" : "Boş Koltuk · O"}
                     </span>
-                    <span className="text-xs text-[#8A8F9A] truncate block mt-0.5">
+                    <span className="text-xs text-muted truncate block mt-0.5">
                       {isEn ? "Waiting for opponent…" : "Rakip bekleniyor…"}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center gap-2.5 w-full rounded-2xl border border-white/10 bg-[#0B0D12]/80 p-3.5 text-center">
-                  <p className="text-xs text-[#A5A8B0] break-all" data-testid="online-room-link">
+                <div className="flex flex-col items-center gap-2.5 w-full rounded-2xl border border-white/10 bg-canvas/80 p-3.5 text-center">
+                  <p className="text-xs text-muted break-all" data-testid="online-room-link">
                     {maskCode ? buildInviteUrl("●●●●●●") : inviteUrl}
                   </p>
                   <Button variant="primary" onClick={copyInvite} data-testid="online-share" className="w-full sm:w-auto">
@@ -1049,7 +1049,7 @@ export function OnlineGame(props: Props) {
                   </Button>
                 </div>
 
-                <p className="text-xs text-[#A5A8B0]" data-testid="online-room-summary">
+                <p className="text-xs text-muted" data-testid="online-room-summary">
                   {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
                   {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
                   {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
@@ -1062,7 +1062,7 @@ export function OnlineGame(props: Props) {
                 {/* 35mm Dönen Film Makarası Animasyonu */}
                 <div className="relative my-5 w-36 h-36 flex items-center justify-center shrink-0">
                   <div
-                    className="absolute w-32 h-32 rounded-full border border-dashed border-[#D9A441]/35 animate-spin"
+                    className="absolute w-32 h-32 rounded-full border border-dashed border-xo-x/35 animate-spin"
                     style={{ animationDuration: "14s" }}
                   />
                   <div
@@ -1073,52 +1073,52 @@ export function OnlineGame(props: Props) {
                     className="w-24 h-24 rounded-full flex items-center justify-center relative animate-spin"
                     style={{
                       animationDuration: "5s",
-                      background: "radial-gradient(circle, #252932 0%, #0F1115 80%)",
-                      border: "2px solid #D9A441",
+                      background: "radial-gradient(circle, rgb(var(--c-elevated)) 0%, rgb(var(--c-canvas)) 80%)",
+                      border: "2px solid rgb(var(--c-xo-x))",
                     }}
                   >
                     {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
                       <div
                         key={deg}
-                        className="absolute w-3 h-3 rounded-full bg-[#0F1115] border border-[#D9A441]/55"
+                        className="absolute w-3 h-3 rounded-full bg-canvas border border-xo-x/55"
                         style={{ transform: `rotate(${deg}deg) translate(31px)` }}
                       />
                     ))}
-                    <div className="w-10 h-10 rounded-full bg-[#D9A441] flex items-center justify-center border border-white/20">
-                      <Film className="w-5 h-5 text-[#0F1115]" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-full bg-xo-x flex items-center justify-center border border-white/20">
+                      <Film className="w-5 h-5 text-canvas" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
 
                 {/* 2 Koltuklu VS Şeridi */}
                 <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-left">
-                  <div className="rounded-xl border border-[#D9A441]/35 bg-[#0B0D12]/85 px-2.5 py-2 flex items-center gap-2 min-w-0">
-                    <AvatarIcon id={props.profile.avatarId} className="w-5 h-5 text-[#D9A441] shrink-0" />
+                  <div className="rounded-xl border border-xo-x/35 bg-canvas/85 px-2.5 py-2 flex items-center gap-2 min-w-0">
+                    <AvatarIcon id={props.profile.avatarId} className="w-5 h-5 text-xo-x shrink-0" />
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441] block">X</span>
-                      <span className="text-xs font-mono font-bold text-[#F1EEE7] truncate block">@{playName}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-xo-x block">X</span>
+                      <span className="text-xs font-mono font-bold text-fg truncate block">@{playName}</span>
                     </div>
                   </div>
-                  <span className="px-2 py-1 rounded-md bg-[#181B22] border border-white/10 text-[10px] font-mono font-bold text-[#D9A441]">
+                  <span className="px-2 py-1 rounded-md bg-cell border border-white/10 text-[10px] font-mono font-bold text-xo-x">
                     VS
                   </span>
                   <div
                     className={`rounded-xl px-2.5 py-2 flex items-center gap-2 min-w-0 transition-colors ${
                       botHandover
-                        ? "border border-[#4FA3C7]/60 bg-[#4FA3C7]/10"
-                        : "border border-dashed border-white/15 bg-[#0B0D12]/50"
+                        ? "border border-xo-o/60 bg-xo-o/10"
+                        : "border border-dashed border-white/15 bg-canvas/50"
                     }`}
                   >
                     {botHandover ? (
-                      <Bot className="w-5 h-5 text-[#4FA3C7] shrink-0" aria-hidden="true" />
+                      <Bot className="w-5 h-5 text-xo-o shrink-0" aria-hidden="true" />
                     ) : (
-                      <span className="w-5 h-5 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono font-bold text-[#8A8F9A] inline-flex items-center justify-center shrink-0 animate-pulse">
+                      <span className="w-5 h-5 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono font-bold text-muted inline-flex items-center justify-center shrink-0 animate-pulse">
                         ?
                       </span>
                     )}
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#4FA3C7] block">O</span>
-                      <span className={`text-xs truncate block ${botHandover ? "font-bold text-[#F1EEE7]" : "text-[#8A8F9A]"}`}>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-xo-o block">O</span>
+                      <span className={`text-xs truncate block ${botHandover ? "font-bold text-fg" : "text-muted"}`}>
                         {botHandover ? "Sinefil Bot" : (isEn ? "Searching…" : "Taranıyor…")}
                       </span>
                     </div>
@@ -1126,10 +1126,10 @@ export function OnlineGame(props: Props) {
                 </div>
 
                 {/* Zaman Sayacı & Sinematik Durum Metni */}
-                <p className="mt-4 font-mono text-2xl font-bold tabular-nums tracking-widest text-[#D9A441]" aria-live="polite" data-testid="online-waited">
+                <p className="mt-4 font-mono text-2xl font-bold tabular-nums tracking-widest text-xo-x" aria-live="polite" data-testid="online-waited">
                   {String(Math.floor(waited / 60)).padStart(2, "0")}:{String(waited % 60).padStart(2, "0")}
                 </p>
-                <p className="mt-1 text-xs text-[#A5A8B0] min-h-[20px]">{queueStatusCopy}</p>
+                <p className="mt-1 text-xs text-muted min-h-[20px]">{queueStatusCopy}</p>
               </>
             )}
 
@@ -1189,13 +1189,13 @@ export function OnlineGame(props: Props) {
       return (
         <div className="flex flex-col gap-2" data-testid="room-post-match-actions">
           {sc && (
-            <div className="text-[11px] font-mono text-[#D9A441] bg-[#0F1115] border border-white/10 rounded-lg py-1.5 px-3 text-center">
+            <div className="text-[11px] font-mono text-xo-x bg-canvas border border-white/10 rounded-lg py-1.5 px-3 text-center">
               {isEn ? "Room Series:" : "Oda Serisi:"} {mySeries} — {oppSeries}
               {sc.draws > 0 ? ` (${sc.draws} ${isEn ? "draw" : "ber."})` : ""}
             </div>
           )}
           {oppRematch && !myRematch && (
-            <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/35 rounded-lg py-1.5 px-3">
+            <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-xo-x bg-xo-x/10 border border-xo-x/35 rounded-lg py-1.5 px-3">
               {isEn ? "Opponent wants a rematch!" : "Rakibin rövanş istiyor!"}
             </p>
           )}
@@ -1271,7 +1271,7 @@ export function OnlineGame(props: Props) {
                 await online.roomLeave(code).catch(() => {});
                 props.onExit();
               }}
-              className="w-full text-xs px-2 text-[#E5484D]"
+              className="w-full text-xs px-2 text-danger"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{isEn ? "Leave" : "Çık"}</span>
@@ -1285,7 +1285,7 @@ export function OnlineGame(props: Props) {
     return (
       <div className="flex flex-col gap-2" data-testid="quick-post-match-actions">
         {oppRematch && !myRematch && (
-          <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/35 rounded-lg py-1.5 px-3">
+          <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-xo-x bg-xo-x/10 border border-xo-x/35 rounded-lg py-1.5 px-3">
             {isEn ? "Opponent wants a rematch!" : "Rakibin rövanş istiyor!"}
           </p>
         )}
@@ -1340,7 +1340,7 @@ export function OnlineGame(props: Props) {
             }}
             className="w-full text-xs px-2"
           >
-            <Home className="w-3.5 h-3.5 text-[#8A8F9A]" />
+            <Home className="w-3.5 h-3.5 text-muted" />
             <span>{isEn ? "Main Menu" : "Ana Menü"}</span>
           </Button>
         </div>

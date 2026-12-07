@@ -70,16 +70,16 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
       className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/75 select-none"
     >
       {/* 2.4 & 7E Alt Sheet (mobilde alttan, masaüstünde ortalanmış pencere) */}
-      <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[82vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+      <div className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[82vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
         <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
 
         {/* 7E.1 Başlık: Serif 'Arşiv', altında 'Son düellolar' */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#E8E6E1] tracking-wide">
+            <h2 className="text-xl sm:text-2xl font-serif font-bold text-fg tracking-wide">
               {isEn ? "Archive" : "Arşiv"}
             </h2>
-            <p className="text-xs text-[#8A8F9A] mt-0.5 font-sans">
+            <p className="text-xs text-muted mt-0.5 font-sans">
               {isEn ? "Recent duels" : "Son düellolar"}
             </p>
           </div>
@@ -100,7 +100,7 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                     audio.playSelect();
                     setSelectedMatch(null);
                   }}
-                  className="text-xs font-bold text-[#D9A441] hover:underline"
+                  className="text-xs font-bold text-xo-x hover:underline"
                 >
                   &larr; {isEn ? "Back to list" : "Listeye Dön"}
                 </button>
@@ -114,11 +114,11 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                 </Button>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#181B22] border border-white/10">
-                <span className="font-serif text-sm font-bold text-[#E8E6E1] block">
+              <div className="p-3.5 rounded-xl bg-cell border border-white/10">
+                <span className="font-serif text-sm font-bold text-fg block">
                   {tBoardTitle(selectedMatch.board.title)}
                 </span>
-                <span className="text-xs text-[#8A8F9A] mt-0.5 block">
+                <span className="text-xs text-muted mt-0.5 block">
                   vs {selectedMatch.opponent?.name ? tBotName(selectedMatch.opponent.name) : isEn ? "Cinephile Bot" : "Sinefil Botu"} · {formatDateShort(selectedMatch.timestamp)}
                 </span>
               </div>
@@ -130,9 +130,9 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
             </div>
           ) : matches.length === 0 ? (
             /* 7E.5 Boş Durum */
-            <div className="py-16 text-center text-[#8A8F9A]">
-              <Film className="w-8 h-8 text-[#D9A441]/40 mx-auto mb-2" />
-              <p className="font-serif text-sm font-bold text-[#E8E6E1]">
+            <div className="py-16 text-center text-muted">
+              <Film className="w-8 h-8 text-xo-x/40 mx-auto mb-2" />
+              <p className="font-serif text-sm font-bold text-fg">
                 {isEn ? "No records in the archive yet." : "Arşivde henüz kayıt yok."}
               </p>
             </div>
@@ -150,17 +150,17 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
               return (
                 <div
                   key={m.id}
-                  className="p-3.5 rounded-xl bg-[#181B22] border border-white/10 flex flex-col gap-2.5 transition-colors"
+                  className="p-3.5 rounded-xl bg-cell border border-white/10 flex flex-col gap-2.5 transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-sans font-bold uppercase tracking-wider border ${
                           isWin
-                            ? "bg-[#D9A441]/15 text-[#D9A441] border-[#D9A441]/40"
+                            ? "bg-xo-x/15 text-xo-x border-xo-x/40"
                             : isDraw
-                            ? "bg-white/5 text-[#8A8F9A] border-white/10"
-                            : "bg-white/[0.03] text-[#8A8F9A] border-white/10"
+                            ? "bg-white/5 text-muted border-white/10"
+                            : "bg-white/[0.03] text-muted border-white/10"
                         }`}
                       >
                         {isWin
@@ -175,7 +175,7 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                           ? "Not this take"
                           : "Bu çekim olmadı"}
                       </span>
-                      <span className="text-xs text-[#8A8F9A] font-sans">
+                      <span className="text-xs text-muted font-sans">
                         {formatDateShort(m.timestamp)}
                       </span>
                     </div>
@@ -183,10 +183,10 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
 
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 pr-2">
-                      <div className="font-serif font-bold text-sm text-[#E8E6E1] truncate">
+                      <div className="font-serif font-bold text-sm text-fg truncate">
                         {tBoardTitle(dTitle)}
                       </div>
-                      <div className="text-xs text-[#8A8F9A] truncate mt-0.5">
+                      <div className="text-xs text-muted truncate mt-0.5">
                         vs {oppName}
                       </div>
                     </div>

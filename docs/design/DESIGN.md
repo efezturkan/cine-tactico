@@ -1,4 +1,4 @@
-# CineXOX Tasarım Anayasası (v2 - Nihai Kilit)
+# Crosscut Tasarım Anayasası (v3: OLED + kehribar + sistem yazı tipi)
 
 CineXOX bir sinema oyunudur; form, panel, dashboard, SaaS veya "web uygulaması" hissi KESİNLİKLE barındırmaz.
 Geliştirici veya tasarımcı değil, **yönetmen** gibi hissettirir. Ekranlar tek dilden konuşur: tek renk sistemi, tek buton, tek modal mantığı, tek ses tonu.
@@ -59,18 +59,17 @@ Parantezli İngilizce eklemeler YASAK ("Aksiyon", "Marvel", "Karakter × Karakte
 ## 2. TASARIM SİSTEMİ & BİLEŞEN STANDARTLARI
 
 ### 2.1 Renk Sistemi
-Sabit inline renk yok, tek kaynak tokenlardır:
-- Zemin: `#0B0D12` (varsayılan), yüzey `#14171D`, kart/ikincil `#181B22`
-- Metin: `#E8E6E1`, soluk metin: `#8A8F9A`
-- Altın (tek ana vurgu): `#D9A441`
-- Muted mavi (sadece O oyuncusu ve rakip): `#4FA3C7`
-- REC kırmızısı (sadece REC noktası ve hata): `#E5484D`
-- Mod köşe vurguları: Klasik Düello (`#D9A441`), Ters Kadraj (`#5FB3A8`), Sinefil Konsept (`#9A8FD8`), Günün Kadrası (`#C9A27A`).
+Sabit inline renk yok. Tek kaynak `src/app/globals.css` `:root` içindeki `--c-*` kanallarıdır; Tailwind adları (`bg-cell`, `text-xo-x`, `border-danger/40`) bunlara bağlıdır. Derinlik gölgeyle değil, yüzey parlaklığıyla verilir.
+- Zemin `canvas` `#000000` (OLED), `board` `#141416`, `cell` `#1C1C1E`, `elevated` `#2C2C2E` (sheet, seçili hücre)
+- Metin `fg` `#F5F5F7`, soluk metin `muted` `#98989D`
+- X oyuncusu ve tek ana vurgu `xo-x` kehribar `#FF9F0A` (parlak `#FFBD59`, koyu `#A86400`)
+- O oyuncusu ve rakip `xo-o` `#38BDF8`
+- `danger` `#FF453A` (yalnız hata, REC, son saniyeler), `valid` `#30D158` (doğru, bağlı)
+- Mod vurguları: Klasik Düello `xo-x`, Ters Kadraj `mode-teal` `#5FB3A8`, Sinefil Konsept `mode-violet` `#9A8FD8`.
+- Kural: `bg-[#hex]` yazma; yeni renk gerekiyorsa önce token ekle.
 
 ### 2.2 Tipografi
-- Serif (Newsreader): Ekran başlıkları, afiş başlıkları, büyük anlar (Sahne senin!, AKSİYON!).
-- Sans (Inter): Gövde metinleri, butonlar, sekmeler, filtre çipleri.
-- Mono (JetBrains Mono): Sayaç, timecode, oda kodları, mikro etiketler ("35MM · 24 FPS").
+Tek yığın: sistem yazı tipi (iOS'ta SF Pro), `--font-sans`. Font dosyası indirilmez. `font-serif` ve `font-display` sınıfları eski kod için aynı yığına bağlıdır. Mono (`ui-monospace`) yalnız sayaç, timecode ve oda kodu için. Sahte italik yok. Sayılar `tabular-nums`.
 
 ### 2.3 Buton Sistemi (`Button.tsx`)
 1. **Primary (`variant="primary"`)**: 52px yükseklik, 3px alt bevel (`border-b-[3px] border-[#a07420]`), altın zemin (`#D9A441`), siyah yazı, sans font-black, büyük harf.

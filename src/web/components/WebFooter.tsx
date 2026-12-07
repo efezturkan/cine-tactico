@@ -15,22 +15,22 @@ function AppleLogo({ className = "w-3.5 h-3.5" }: { className?: string }) {
 function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { onOpenHowToPlay?: () => void; className?: string; compact?: boolean }) {
   const { locale, setLocale } = useTranslation();
   const en = locale === "en";
-  const link = "hover:text-[#E8E6E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] rounded";
+  const link = "hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded";
   const storeUrl = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "https://apps.apple.com/app/id6840294898";
   return (
-    <footer className={`border-t border-white/10 bg-[#0B0D12] shrink-0 ${compact ? "py-2.5" : "py-6"} ${className}`} data-testid="web-footer">
-      <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-3 text-xs text-[#8A8F9A]">
+    <footer className={`border-t border-white/10 bg-canvas shrink-0 ${compact ? "py-2.5" : "py-6"} ${className}`} data-testid="web-footer">
+      <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-3 text-xs text-muted">
         <span translate="no" className="text-center md:text-left">© Crosscut</span>
         {storeUrl ? (
           <div className="flex justify-center">
             <a
-              className="px-4 py-2 rounded-xl border border-[#D9A441]/50 bg-[#D9A441]/12 hover:bg-[#D9A441]/20 text-xs sm:text-sm font-semibold text-[#F7D98C] inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              className="px-4 py-2 rounded-xl border border-xo-x/50 bg-xo-x/12 hover:bg-xo-x/20 text-xs sm:text-sm font-semibold text-xo-x-light inline-flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
               href={storeUrl}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="app-store-link"
             >
-              <AppleLogo className="w-4 h-4 text-[#D9A441]" />
+              <AppleLogo className="w-4 h-4 text-xo-x" />
               <span>{en ? "Now on iOS · Get the App" : "iOS Uygulamamız Yayında · App Store'dan İndir"}</span>
             </a>
           </div>
@@ -54,8 +54,8 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
                 lang={l}
                 aria-pressed={locale === l}
                 onClick={() => setLocale(l)}
-                className={`min-h-[44px] min-w-[44px] lg:min-h-[32px] lg:min-w-[32px] lg:h-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
-                  locale === l ? "bg-[#181B22] text-[#D9A441]" : "hover:text-[#E8E6E1]"
+                className={`min-h-[44px] min-w-[44px] lg:min-h-[32px] lg:min-w-[32px] lg:h-8 px-2 rounded-md font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                  locale === l ? "bg-cell text-xo-x" : "hover:text-fg"
                 }`}
               >
                 {l}

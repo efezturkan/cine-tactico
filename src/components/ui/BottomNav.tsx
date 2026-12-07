@@ -58,7 +58,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       aria-label={locale === "en" ? "Main navigation" : "Ana gezinme çubuğu"}
       className={`${process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? "lg:hidden gap-0.5 px-1 sm:px-2 " : "px-2 sm:px-3 "}fixed bottom-0 left-0 right-0 flex items-center justify-around z-40 max-w-[430px] mx-auto w-full`}
       style={{
-        background: "rgba(11, 13, 18, 0.96)",
+        background: "rgb(var(--c-canvas)/0.96)",
         borderTop: "1px solid rgba(255, 255, 255, 0.08)",
         paddingTop: "0.45rem",
         paddingBottom: "max(0.55rem, env(safe-area-inset-bottom))",
@@ -81,17 +81,17 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             }}
             className={`${process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? "flex-1 min-w-0 px-0.5 sm:px-2 " : "min-w-[56px] px-3 "}flex flex-col items-center justify-center min-h-[44px] transition active:scale-95 py-1 rounded-xl ${
               isActive
-                ? "bg-[#181B22] border border-[#D9A441]/40"
+                ? "bg-cell border border-xo-x/40"
                 : "hover:bg-white/5 border border-transparent"
             }`}
           >
             <Icon
               className="w-4 h-4 stroke-[1.8] shrink-0"
-              style={{ color: isActive ? "#D9A441" : "#8A8F9A" }}
+              style={{ color: isActive ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))" }}
             />
             <span
               className={`${process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? "text-[10px] max-[359px]:text-[9px] tracking-normal leading-tight truncate max-w-full " : "text-[11px] tracking-wide "}font-bold mt-0.5`}
-              style={{ color: isActive ? "#D9A441" : "#8A8F9A" }}
+              style={{ color: isActive ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))" }}
             >
               {tab.label}
             </span>

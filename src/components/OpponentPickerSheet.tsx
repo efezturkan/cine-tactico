@@ -19,9 +19,9 @@ interface OpponentPickerSheetProps {
 }
 
 const TIERS: { id: BotDifficulty; color: string }[] = [
-  { id: "EASY", color: "#8A8F9A" },
+  { id: "EASY", color: "rgb(var(--c-muted))" },
   { id: "MEDIUM", color: "#C9A27A" },
-  { id: "HARD", color: "#D9A441" },
+  { id: "HARD", color: "rgb(var(--c-xo-x))" },
 ];
 
 let lastSelectedTier: BotDifficulty = "MEDIUM";
@@ -115,10 +115,10 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-sm max-h-full overflow-y-auto overscroll-contain bg-[#14171D] border border-white/10 rounded-[24px] p-4 shadow-2xl animate-in zoom-in-95 fade-in duration-200 motion-reduce:animate-none">
+      <div className="w-full max-w-sm max-h-full overflow-y-auto overscroll-contain bg-board border border-white/10 rounded-[24px] p-4 shadow-2xl animate-in zoom-in-95 fade-in duration-200 motion-reduce:animate-none">
         {/* Başlık + Kapat */}
         <div className="flex items-center justify-between pl-1 pb-3">
-          <h2 className="font-serif text-xl font-bold text-[#E8E6E1] text-balance">
+          <h2 className="font-serif text-xl font-bold text-fg text-balance">
             {dict.opponent.title}
           </h2>
           <Button
@@ -171,10 +171,10 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
                   lastSelectedTier = bot.difficulty;
                   setSelectedTier(bot.difficulty);
                 }}
-                className={`rounded-2xl p-2 sm:p-2.5 flex flex-col items-center text-center touch-manipulation transition-[transform,opacity,border-color,background-color] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A441] ${
+                className={`rounded-2xl p-2 sm:p-2.5 flex flex-col items-center text-center touch-manipulation transition-[transform,opacity,border-color,background-color] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-xo-x ${
                   isSelected
-                    ? "bg-[#181B22] border-[1.5px] border-[#D9A441]"
-                    : "bg-[#0B0D12] border border-white/[0.08] opacity-75 hover:opacity-100 hover:border-white/20"
+                    ? "bg-cell border-[1.5px] border-xo-x"
+                    : "bg-canvas border border-white/[0.08] opacity-75 hover:opacity-100 hover:border-white/20"
                 }`}
               >
                 <span
@@ -186,10 +186,10 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
                 <AvatarIcon
                   id={bot.avatarId}
                   className={`w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-xl ${
-                    isSelected ? "ring-1 ring-[#D9A441]/50" : "ring-1 ring-white/10"
+                    isSelected ? "ring-1 ring-xo-x/50" : "ring-1 ring-white/10"
                   }`}
                 />
-                <span className="font-mono text-xs text-[#E8E6E1] mt-2 leading-none tabular-nums">
+                <span className="font-mono text-xs text-fg mt-2 leading-none tabular-nums">
                   {bot.rating}
                 </span>
               </button>
@@ -200,14 +200,14 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
         {/* Seçili Rakip Özeti ve Repliği */}
         <div
           aria-live="polite"
-          className="mt-3 px-3.5 py-2.5 rounded-xl bg-[#0B0D12] border border-white/[0.07]"
+          className="mt-3 px-3.5 py-2.5 rounded-xl bg-canvas border border-white/[0.07]"
         >
           <div className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="font-serif font-bold text-base text-[#E8E6E1] truncate">
+            <span className="font-serif font-bold text-base text-fg truncate">
               {tBotName(activeBot.name)}
             </span>
             {activePlayed && activeRec && (
-              <span className="shrink-0 font-mono text-[11px] text-[#8A8F9A] tabular-nums">
+              <span className="shrink-0 font-mono text-[11px] text-muted tabular-nums">
                 {dict.opponent.record} {activeRec.w}
                 {dict.opponent.wins}–{activeRec.l}
                 {dict.opponent.losses}
@@ -215,10 +215,10 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
               </span>
             )}
           </div>
-          <div className="text-xs text-[#8A8F9A] mt-0.5 truncate">
+          <div className="text-xs text-muted mt-0.5 truncate">
             {tBot(activeBot.rankTitle)} · {styleLabel[activeBot.style]}
           </div>
-          <p className="text-xs italic text-[#E8E6E1]/80 mt-1 leading-snug line-clamp-2">
+          <p className="text-xs text-fg/80 mt-1 leading-snug line-clamp-2">
             “{isEn ? activeBot.quote.en : activeBot.quote.tr}”
           </p>
         </div>

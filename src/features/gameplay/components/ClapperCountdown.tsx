@@ -158,13 +158,13 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
     <>
       {/* ── 1. GÜVENLİ ALAN: 2.39:1 SİNEMATİK SİYAH BANTLAR (max-h-[20px]) ─── */}
       <div
-        className="fixed top-0 left-0 right-0 bg-[#07080B] z-20 pointer-events-none transition-transform duration-200 ease-out border-b border-[#D9A441]/20 h-[3vh] max-h-[20px] overflow-hidden"
+        className="fixed top-0 left-0 right-0 bg-canvas z-20 pointer-events-none transition-transform duration-200 ease-out border-b border-xo-x/20 h-[3vh] max-h-[20px] overflow-hidden"
         style={{
           transform: isLetterboxOpen ? "translateY(0)" : "translateY(-100%)",
         }}
       />
       <div
-        className="fixed bottom-0 left-0 right-0 bg-[#07080B] z-20 pointer-events-none transition-transform duration-200 ease-out border-t border-[#D9A441]/20 h-[3vh] max-h-[20px] overflow-hidden"
+        className="fixed bottom-0 left-0 right-0 bg-canvas z-20 pointer-events-none transition-transform duration-200 ease-out border-t border-xo-x/20 h-[3vh] max-h-[20px] overflow-hidden"
         style={{
           transform: isLetterboxOpen ? "translateY(0)" : "translateY(100%)",
         }}
@@ -194,20 +194,20 @@ export const ClapperCountdown: React.FC<ClapperCountdownProps> = ({
         {modeBadge && (
           <div
             data-testid="clapper-mode-banner"
-            className="pointer-events-none absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-4 right-4 mx-auto max-w-sm rounded-2xl border border-[#D9A441]/45 bg-[#14171D]/95 px-4 py-2 text-center shadow-2xl"
+            className="pointer-events-none absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-4 right-4 mx-auto max-w-sm rounded-2xl border border-xo-x/45 bg-board/95 px-4 py-2 text-center shadow-2xl"
           >
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider text-[#D9A441] bg-[#D9A441]/15 border border-[#D9A441]/30">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider text-xo-x bg-xo-x/15 border border-xo-x/30">
               {modeBadge}
             </span>
             {modeHint && (
-              <p className="mt-1 text-xs sm:text-[13px] font-medium text-[#F1EEE7] leading-snug">
+              <p className="mt-1 text-xs sm:text-[13px] font-medium text-fg leading-snug">
                 {modeHint}
               </p>
             )}
           </div>
         )}
         {skippable && (
-          <span className="hidden lg:block absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center text-xs tracking-widest uppercase text-[#E8E6E1]/60">
+          <span className="hidden lg:block absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center text-xs tracking-widest uppercase text-fg/60">
             {skipLabel}
           </span>
         )}

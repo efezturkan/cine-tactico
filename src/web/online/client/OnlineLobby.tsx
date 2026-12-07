@@ -55,7 +55,7 @@ function Segment<T extends string | number>({
 }) {
   return (
     <div className="text-left">
-      <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">{label}</p>
+      <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted">{label}</p>
       <div
         className="grid gap-1.5"
         style={{ gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(0, 1fr))` }}
@@ -69,10 +69,10 @@ function Segment<T extends string | number>({
             aria-pressed={value === o.v}
             onClick={() => onPick(o.v)}
             data-testid={`${testid}-${o.v}`}
-            className={`min-h-[44px] lg:min-h-[36px] rounded-lg border px-2.5 py-1.5 text-xs sm:text-sm font-medium leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+            className={`min-h-[44px] lg:min-h-[36px] rounded-lg border px-2.5 py-1.5 text-xs sm:text-sm font-medium leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
               value === o.v
-                ? "border-[#D9A441] bg-[#D9A441]/15 text-[#F1EEE7]"
-                : "border-white/10 bg-[#0B0D12]/60 text-[#A5A8B0] hover:border-white/25 hover:text-[#E8E6E1]"
+                ? "border-xo-x bg-xo-x/15 text-fg"
+                : "border-white/10 bg-canvas/60 text-muted hover:border-white/25 hover:text-fg"
             }`}
           >
             {o.text}
@@ -186,18 +186,18 @@ export function LobbyPanel({
       {/* SOL SÜTUN: Hızlı Eşleşme + Özel Gösterim (Oda Kur & Kodla Katıl) */}
       <div className="flex flex-col gap-3.5 min-w-0">
         {/* 1. Hızlı Eşleşme */}
-        <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3">
+        <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-serif text-lg font-bold text-[#F1EEE7]">
+                <h2 className="font-serif text-lg font-bold text-fg">
                   {t("Sinema Düellosu", "Cinema Duel")}
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border border-[#D9A441]/30 bg-[#D9A441]/10 text-[#D9A441]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border border-xo-x/30 bg-xo-x/10 text-xo-x">
                   {t("Online · 12 sn", "Online · 12 s")}
                 </span>
               </div>
-              <p className="text-xs text-[#8A8F9A] mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 {t("Hesapsız misafir düellosu · 3 moddan biri", "Guest duel · all 3 modes supported")}
               </p>
             </div>
@@ -205,10 +205,10 @@ export function LobbyPanel({
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${
                 onlineAvailable
                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-white/10 bg-white/[0.04] text-[#8A8F9A]"
+                  : "border-white/10 bg-white/[0.04] text-muted"
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${onlineAvailable ? "bg-emerald-400" : "bg-[#8A8F9A]"}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${onlineAvailable ? "bg-emerald-400" : "bg-muted"}`} />
               {onlineAvailable ? t("Çevrimiçi", "Online") : t("Çevrimdışı", "Offline")}
             </span>
           </div>
@@ -216,7 +216,7 @@ export function LobbyPanel({
           <div
             role="group"
             aria-label={t("Eşleşme modu", "Matchmaking mode")}
-            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D12] border border-white/10"
+            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-canvas border border-white/10"
           >
             {QUICK_MODES.map((m) => {
               const selected = quickMode === m.id;
@@ -227,10 +227,10 @@ export function LobbyPanel({
                   aria-pressed={selected}
                   data-testid={`lobby-quick-${m.id}`}
                   onClick={() => setQuickMode(m.id)}
-                  className={`min-h-[44px] lg:min-h-[36px] rounded-lg px-2.5 text-xs sm:text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                  className={`min-h-[44px] lg:min-h-[36px] rounded-lg px-2.5 text-xs sm:text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                     selected
-                      ? "bg-[#181B22] text-[#F1EEE7] border border-[#D9A441]/60"
-                      : "text-[#8A8F9A] hover:text-[#E8E6E1] border border-transparent"
+                      ? "bg-cell text-fg border border-xo-x/60"
+                      : "text-muted hover:text-fg border border-transparent"
                   }`}
                 >
                   {isEn ? m.en : m.tr}
@@ -253,17 +253,17 @@ export function LobbyPanel({
         </section>
 
         {/* 2. Özel Gösterim (Oda Kur / Kodla Katıl) */}
-        <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3">
+        <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-serif text-base font-bold text-[#F1EEE7]">
+              <h2 className="font-serif text-base font-bold text-fg">
                 {t("Özel Gösterim", "Private Screening")}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider border border-white/10 bg-white/[0.04] text-[#A5A8B0]">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider border border-white/10 bg-white/[0.04] text-muted">
                 {t("Özel · Derecesiz", "Casual · Unranked")}
               </span>
             </div>
-            <p className="text-xs text-[#8A8F9A] mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               {t("Arkadaşınla oda kur ya da 6 haneli kodla katıl", "Host a room or join with a 6-character code")}
             </p>
           </div>
@@ -274,23 +274,23 @@ export function LobbyPanel({
             disabled={!onlineAvailable}
             aria-expanded={creating}
             data-testid="online-create-room"
-            className={`w-full min-h-[44px] lg:h-10 px-4 rounded-xl border font-medium text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-45 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+            className={`w-full min-h-[44px] lg:h-10 px-4 rounded-xl border font-medium text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-45 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
               creating
-                ? "border-[#D9A441]/60 bg-[#D9A441]/10 text-[#F1EEE7]"
-                : "border-white/15 bg-[#181B22] hover:border-white/30 text-[#E8E6E1]"
+                ? "border-xo-x/60 bg-xo-x/10 text-fg"
+                : "border-white/15 bg-cell hover:border-white/30 text-fg"
             }`}
           >
-            <Plus className="w-4 h-4 text-[#D9A441]" />
+            <Plus className="w-4 h-4 text-xo-x" />
             <span>{t("Oda Kur", "Create Private Room")}</span>
           </button>
 
           {creating && (
             <div
-              className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#0B0D12]/70 p-3.5"
+              className="flex flex-col gap-3 rounded-xl border border-white/10 bg-canvas/70 p-3.5"
               data-testid="online-room-form"
             >
               <div className="text-left">
-                <label htmlFor="opt-room-title-input" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">
+                <label htmlFor="opt-room-title-input" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted">
                   {t("Oda Adı (İsteğe Bağlı)", "Room Name (Optional)")}
                 </label>
                 <input
@@ -302,7 +302,7 @@ export function LobbyPanel({
                   autoComplete="off"
                   data-testid="opt-room-title"
                   placeholder={t("Örn. Nolan Gecesi (küfür & link engelli)", "e.g. Nolan Night (profanity filtered)")}
-                  className="w-full h-10 rounded-lg border border-white/15 bg-[#0B0D12] px-3 text-base sm:text-sm text-[#E8E6E1] placeholder:text-[#8A8F9A]/60 focus:border-[#D9A441] focus:outline-none"
+                  className="w-full h-10 rounded-lg border border-white/15 bg-canvas px-3 text-base sm:text-sm text-fg placeholder:text-muted/60 focus:border-xo-x focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 gap-3">
@@ -338,13 +338,13 @@ export function LobbyPanel({
                 />
               )}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#C9CCD3] cursor-pointer min-h-[44px] sm:min-h-0">
+                <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-fg cursor-pointer min-h-[44px] sm:min-h-0">
                   <input
                     type="checkbox"
                     checked={isPublic}
                     onChange={(e) => setIsPublic(e.target.checked)}
                     data-testid="opt-public"
-                    className="w-4 h-4 accent-[#D9A441] rounded"
+                    className="w-4 h-4 accent-xo-x rounded"
                   />
                   <span>{t("Açık Salonlar listesinde göster", "List in Open Rooms")}</span>
                 </label>
@@ -352,7 +352,7 @@ export function LobbyPanel({
                   type="button"
                   onClick={() => onCreate(cfg, isPublic, roomTitle)}
                   data-testid="online-room-create-go"
-                  className="min-h-[44px] lg:h-9 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] text-[#0B0D12] font-semibold text-sm transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                  className="min-h-[44px] lg:h-9 px-4 rounded-lg bg-xo-x hover:bg-xo-x text-canvas font-semibold text-sm transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
                 >
                   {t("Odayı Kur", "Create Room")}
                 </button>
@@ -383,16 +383,16 @@ export function LobbyPanel({
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-[#0B0D12] px-3 font-mono text-base sm:text-sm uppercase tracking-[0.22em] text-[#E8E6E1] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#8A8F9A] focus:border-[#D9A441] focus:outline-none"
+              className="min-w-0 flex-1 h-11 lg:h-9 rounded-lg border border-white/15 bg-canvas px-3 font-mono text-base sm:text-sm uppercase tracking-[0.22em] text-fg placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-xo-x focus:outline-none"
               data-testid="online-code-input"
             />
             <button
               type="submit"
               disabled={!codeOk || !onlineAvailable}
               data-testid="online-join-room"
-              className="min-h-[44px] lg:h-9 px-4 rounded-lg border border-white/15 bg-[#181B22] hover:border-[#D9A441]/60 hover:text-[#F1EEE7] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              className="min-h-[44px] lg:h-9 px-4 rounded-lg border border-white/15 bg-cell hover:border-xo-x/60 hover:text-fg disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-fg inline-flex items-center gap-1.5 shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#D9A441]" />
+              <LogIn className="w-3.5 h-3.5 text-xo-x" />
               <span>{t("Katıl", "Join")}</span>
             </button>
           </form>
@@ -411,13 +411,13 @@ export function LobbyPanel({
             }}
           />
         ) : (
-          <section className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-2">
+          <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                 {t("Sinefil Kimliğin", "Your Handle")}
               </span>
               {identityPlayer && (
-                <span className="font-mono text-[11px] text-[#6F7480]">{identityPlayer.publicCode}</span>
+                <span className="font-mono text-[11px] text-muted">{identityPlayer.publicCode}</span>
               )}
             </div>
 
@@ -432,7 +432,7 @@ export function LobbyPanel({
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={t("ASCII @handle (3-18)", "ASCII @handle (3-18)")}
-                    className="min-w-0 flex-1 h-10 rounded-lg border border-[#D9A441] bg-[#0B0D12] px-3 font-mono text-base sm:text-sm text-[#E8E6E1] focus:outline-none"
+                    className="min-w-0 flex-1 h-10 rounded-lg border border-xo-x bg-canvas px-3 font-mono text-base sm:text-sm text-fg focus:outline-none"
                     data-testid="online-nick"
                   />
                   <button
@@ -462,7 +462,7 @@ export function LobbyPanel({
                         setSavingHandle(false);
                       }
                     }}
-                    className="h-10 px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold disabled:opacity-45 shrink-0"
+                    className="h-10 px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-45 shrink-0"
                   >
                     {t("Kaydet", "Save")}
                   </button>
@@ -472,7 +472,7 @@ export function LobbyPanel({
                       setEditingHandle(false);
                       setDraftHandle(identityPlayer?.handle ?? name);
                     }}
-                    className="h-10 px-2.5 rounded-lg border border-white/10 text-xs text-[#8A8F9A] shrink-0"
+                    className="h-10 px-2.5 rounded-lg border border-white/10 text-xs text-muted shrink-0"
                   >
                     {t("İptal", "Cancel")}
                   </button>
@@ -486,7 +486,7 @@ export function LobbyPanel({
               </div>
             ) : (
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-base font-bold text-[#F1EEE7] truncate" data-testid="online-nick-display">
+                <span className="font-mono text-base font-bold text-fg truncate" data-testid="online-nick-display">
                   @{identityPlayer?.handle ?? name}
                 </span>
                 {identityPlayer && (
@@ -495,9 +495,9 @@ export function LobbyPanel({
                     disabled={cooldownLeftMs > 0}
                     onClick={() => setEditingHandle(true)}
                     data-testid="online-nick-edit"
-                    className="h-9 px-3 rounded-lg border border-white/15 bg-[#181B22] hover:border-white/30 disabled:opacity-45 text-xs font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition"
+                    className="h-9 px-3 rounded-lg border border-white/15 bg-cell hover:border-white/30 disabled:opacity-45 text-xs font-medium text-fg inline-flex items-center gap-1.5 shrink-0 transition"
                   >
-                    <Edit3 className="w-3.5 h-3.5 text-[#D9A441]" />
+                    <Edit3 className="w-3.5 h-3.5 text-xo-x" />
                     <span>
                       {cooldownLeftMs > 0
                         ? t(`Kilitli (${cooldownDays}g)`, `Locked (${cooldownDays}d)`)
@@ -512,23 +512,23 @@ export function LobbyPanel({
 
         {/* Açık Salonlar */}
         <section
-          className="rounded-2xl border border-white/10 bg-[#14171D] p-4 lg:p-5 flex flex-col gap-3"
+          className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3"
           aria-label={t("Açık Salonlar", "Open Rooms")}
           data-testid="open-rooms"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A8F9A] inline-flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#D9A441]" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted inline-flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-xo-x" />
               <span>{t("Açık Salonlar", "Open Rooms")}</span>
             </h3>
             {onlineAvailable && rooms.length > 0 && (
-              <span className="text-xs font-mono tabular-nums text-[#8A8F9A]">{rooms.length}</span>
+              <span className="text-xs font-mono tabular-nums text-muted">{rooms.length}</span>
             )}
           </div>
 
           {!onlineAvailable ? (
-            <div className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-              <p className="text-xs sm:text-sm text-[#8A8F9A] leading-snug">
+            <div className="min-h-[64px] rounded-xl border border-white/10 bg-canvas/50 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <p className="text-xs sm:text-sm text-muted leading-snug">
                 {t(
                   "Online salona şu an ulaşılamıyor — botla hemen düello açabilirsin.",
                   "Online rooms are currently unreachable — jump straight into a bot duel."
@@ -546,12 +546,12 @@ export function LobbyPanel({
               )}
             </div>
           ) : loadingRooms ? (
-            <p className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 text-xs sm:text-sm text-[#8A8F9A] flex items-center" data-testid="rooms-loading">
+            <p className="min-h-[64px] rounded-xl border border-white/10 bg-canvas/50 px-3.5 py-3 text-xs sm:text-sm text-muted flex items-center" data-testid="rooms-loading">
               {t("Açık salonlar yükleniyor…", "Loading open rooms…")}
             </p>
           ) : rooms.length === 0 ? (
-            <div className="min-h-[64px] rounded-xl border border-white/10 bg-[#0B0D12]/50 px-3.5 py-3 flex items-center justify-between gap-3">
-              <p className="text-xs sm:text-sm text-[#8A8F9A]">
+            <div className="min-h-[64px] rounded-xl border border-white/10 bg-canvas/50 px-3.5 py-3 flex items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm text-muted">
                 {t("Şu an bekleyen açık salon yok", "No open rooms right now")}
               </p>
               <button
@@ -560,14 +560,14 @@ export function LobbyPanel({
                   setIsPublic(true);
                   setCreating(true);
                 }}
-                className="min-h-[44px] lg:min-h-[32px] px-2 rounded text-xs font-semibold text-[#D9A441] hover:text-[#e4b04e] whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                className="min-h-[44px] lg:min-h-[32px] px-2 rounded text-xs font-semibold text-xo-x hover:text-xo-x whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
               >
                 {t("İlk odayı sen kur →", "Create one →")}
               </button>
             </div>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-[#0B0D12]/50 overflow-hidden">
-              <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] gap-2 px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-[#8A8F9A]">
+            <div className="rounded-xl border border-white/10 bg-canvas/50 overflow-hidden">
+              <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] gap-2 px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-muted">
                 <span>{t("Oda Sahibi", "Host")}</span>
                 <span>{t("Mod", "Mode")}</span>
                 <span>{t("Zorluk", "Difficulty")}</span>
@@ -581,27 +581,27 @@ export function LobbyPanel({
                       type="button"
                       onClick={() => onJoin(r.code)}
                       data-testid="open-room"
-                      className="w-full min-h-[44px] px-3.5 py-2 text-left hover:bg-white/[0.04] transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-left hover:bg-white/[0.04] transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-[#F1EEE7]">
+                        <span className="block truncate text-sm font-medium text-fg">
                           {r.title ? `${r.title} · @${r.name}` : `@${r.name}`}
                         </span>
-                        <span className="sm:hidden block truncate text-xs text-[#8A8F9A]">
+                        <span className="sm:hidden block truncate text-xs text-muted">
                           {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
                           {r.mode === "CLASSIC" ? ` · ${LANE_LABEL[r.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(r.clock, isEn)}
                         </span>
                       </span>
-                      <span className="hidden sm:block truncate text-xs text-[#C9CCD3]">
+                      <span className="hidden sm:block truncate text-xs text-fg">
                         {MODE_LABEL[r.mode][isEn ? "en" : "tr"]}
                       </span>
-                      <span className="hidden sm:block truncate text-xs text-[#8A8F9A]">
+                      <span className="hidden sm:block truncate text-xs text-muted">
                         {r.mode === "CLASSIC" ? LANE_LABEL[r.lane][isEn ? "en" : "tr"] : "—"}
                       </span>
-                      <span className="hidden sm:block text-xs font-mono tabular-nums text-[#8A8F9A]">
+                      <span className="hidden sm:block text-xs font-mono tabular-nums text-muted">
                         {clockLabel(r.clock, isEn)}
                       </span>
-                      <span className="text-right text-xs font-semibold text-[#D9A441]">{t("Katıl", "Join")}</span>
+                      <span className="text-right text-xs font-semibold text-xo-x">{t("Katıl", "Join")}</span>
                     </button>
                   </li>
                 ))}
@@ -609,9 +609,9 @@ export function LobbyPanel({
             </div>
           )}
 
-          <div className="hidden lg:flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-[#8A8F9A]">
+          <div className="hidden lg:flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-muted">
             <span>{t("Oda süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
-            <span className="font-mono text-[#6F7480]">{t("Üyelik gerekmez", "No account")}</span>
+            <span className="font-mono text-muted">{t("Üyelik gerekmez", "No account")}</span>
           </div>
         </section>
 
@@ -621,7 +621,7 @@ export function LobbyPanel({
               type="button"
               onClick={onExit}
               data-testid="online-cancel"
-              className="min-h-[44px] lg:min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition"
+              className="min-h-[44px] lg:min-h-[36px] px-3 rounded-lg text-xs font-medium text-muted hover:text-fg hover:bg-white/[0.05] transition"
             >
               {t("Geri", "Back")}
             </button>
@@ -703,10 +703,10 @@ export function OnlineLobby(p: Props) {
   }, []);
 
   return (
-    <div className="relative h-app w-full overflow-y-auto overscroll-contain bg-[#0B0D12] text-[#E8E6E1] flex flex-col">
+    <div className="relative h-app w-full overflow-y-auto overscroll-contain bg-canvas text-fg flex flex-col">
       {p.desktopNav}
       <main className="mx-auto flex flex-[1_0_auto] w-full max-w-[430px] lg:max-w-[1040px] flex-col lg:justify-center px-4 lg:px-8 pt-8 lg:pt-6 pb-28 lg:py-6">
-        <h1 className="text-3xl lg:text-2xl font-serif font-bold text-[#F1EEE7] tracking-wide text-center lg:text-left pb-3">
+        <h1 className="text-3xl lg:text-2xl font-serif font-bold text-fg tracking-wide text-center lg:text-left pb-3">
           {p.isEn ? "Rooms & Salons" : "Odalar & Salonlar"}
         </h1>
         <div className="lg:hidden h-px bg-white/10 mx-6 mb-5" />

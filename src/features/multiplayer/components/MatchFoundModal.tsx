@@ -97,27 +97,27 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
       className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-200 select-none${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? " cursor-pointer" : ""}`}
     >
       <div
-        className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center relative text-[#F1EEE7] overflow-hidden"
+        className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center relative text-fg overflow-hidden"
         style={{
-          background: "#14171D",
-          border: "1px solid rgba(217, 164, 65, 0.4)",
+          background: "rgb(var(--c-board))",
+          border: "1px solid rgb(var(--c-xo-x)/0.4)",
         }}
       >
         {/* Viewfinder Corner Brackets */}
-        <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-[#D9A441]/70 pointer-events-none" />
-        <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-[#D9A441]/70 pointer-events-none" />
-        <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-[#D9A441]/70 pointer-events-none" />
-        <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-[#D9A441]/70 pointer-events-none" />
+        <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-xo-x/70 pointer-events-none" />
+        <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-xo-x/70 pointer-events-none" />
+        <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-xo-x/70 pointer-events-none" />
+        <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-xo-x/70 pointer-events-none" />
 
         {/* 1. BAŞLIK */}
         <div className="flex items-center gap-2 mb-1.5">
-          <Swords className="w-4 h-4 text-[#D9A441]" />
-          <h2 className="text-xl font-bold font-serif text-[#F1EEE7] tracking-wide">
+          <Swords className="w-4 h-4 text-xo-x" />
+          <h2 className="text-xl font-bold font-serif text-fg tracking-wide">
             {isEn ? "Session Starting" : "Seans Başlıyor"}
           </h2>
         </div>
-        <p className="text-[11px] font-medium text-[#A5A8B0] mb-5 flex items-center gap-1.5 bg-[#181B22] px-3 py-1 rounded-md border border-white/10 max-w-full truncate">
-          <Film className="w-3.5 h-3.5 text-[#D9A441] shrink-0" />
+        <p className="text-[11px] font-medium text-muted mb-5 flex items-center gap-1.5 bg-cell px-3 py-1 rounded-md border border-white/10 max-w-full truncate">
+          <Film className="w-3.5 h-3.5 text-xo-x shrink-0" />
           <span className="truncate">{tBoardTitle(boardTitle)}</span>
         </p>
 
@@ -127,27 +127,27 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
           <div className="flex flex-col items-center flex-1">
             <div className="relative">
               <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center border border-[#D9A441]"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center border border-xo-x"
                 style={{ backgroundColor: userAvatar.iconBg }}
               >
                 <AvatarIcon id={userAvatar.id} className="w-full h-full rounded-2xl" />
               </div>
-              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-[#D9A441] text-[#0F1115] font-sans font-bold text-xs flex items-center justify-center border border-[#0F1115]">
+              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-xo-x text-canvas font-sans font-bold text-xs flex items-center justify-center border border-canvas">
                 X
               </span>
             </div>
-            <span className="text-xs font-bold text-[#D9A441] mt-2.5 truncate max-w-[100px]">
+            <span className="text-xs font-bold text-xo-x mt-2.5 truncate max-w-[100px]">
               {userProfile.username}
             </span>
-            <span className="text-[11px] font-medium text-[#A5A8B0] mt-0.5 font-mono">
+            <span className="text-[11px] font-medium text-muted mt-0.5 font-mono">
               {isEn ? `Level ${calculateRank(userProfile.wins).level}` : `Seviye ${calculateRank(userProfile.wins).level}`}
             </span>
           </div>
 
           {/* Orta: VS */}
           <div className="flex flex-col items-center px-2 pt-[26px]">
-            <div className="w-9 h-9 rounded-lg bg-[#181B22] border border-white/10 flex items-center justify-center">
-              <span className="text-xs font-bold text-[#A5A8B0] font-mono tracking-widest">
+            <div className="w-9 h-9 rounded-lg bg-cell border border-white/10 flex items-center justify-center">
+              <span className="text-xs font-bold text-muted font-mono tracking-widest">
                 VS
               </span>
             </div>
@@ -162,43 +162,43 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
               >
                 <AvatarIcon id={opponentAvatarId} className="w-full h-full rounded-2xl" />
               </div>
-              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-[#4FA3C7] text-[#0F1115] font-sans font-bold text-xs flex items-center justify-center border border-[#0F1115]">
+              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-xo-o text-canvas font-sans font-bold text-xs flex items-center justify-center border border-canvas">
                 O
               </span>
             </div>
-            <span className="text-xs font-bold text-[#F1EEE7] mt-2.5 truncate max-w-[100px]">
+            <span className="text-xs font-bold text-fg mt-2.5 truncate max-w-[100px]">
               {tBotName(opponentName)}
             </span>
-            <span className="text-[11px] font-bold text-[#4FA3C7] mt-0.5 font-mono">
+            <span className="text-[11px] font-bold text-xo-o mt-0.5 font-mono">
               {isEn ? "Cinephile Bot" : "Sinefil Botu"}
             </span>
-            <span className="text-[11px] font-medium text-[#A5A8B0] font-mono">
+            <span className="text-[11px] font-medium text-muted font-mono">
               {opponent ? `${dict.opponent.rating} ${opponent.rating}` : isEn ? `Level ${opponentLevel}` : `Seviye ${opponentLevel}`}
             </span>
             {record && record.w + record.l + record.d > 0 && (
-              <span className="text-[11px] font-medium text-[#8A8F9A] font-mono">
+              <span className="text-[11px] font-medium text-muted font-mono">
                 {dict.opponent.record} {record.w}{dict.opponent.wins} {record.l}{dict.opponent.losses}
               </span>
             )}
           </div>
         </div>
         {opponent && (
-          <p className="text-[11px] italic text-[#A5A8B0] text-center mb-3 px-2 leading-snug">
+          <p className="text-[11px] text-muted text-center mb-3 px-2 leading-snug">
             “{isEn ? opponent.quote.en : opponent.quote.tr}”
           </p>
         )}
 
         {/* 3. GERİ SAYIM ÇEMBERİ (3... 2... 1...) */}
-        <div className="relative w-16 h-16 rounded-full border-2 border-[#D9A441]/30 bg-[#181B22] flex items-center justify-center mb-2">
-          <div className="absolute inset-0 rounded-full border-2 border-t-[#D9A441] border-r-[#D9A441] border-b-transparent border-l-transparent animate-spin" />
-          <Film className="w-5 h-5 text-[#D9A441]" aria-hidden="true" />
+        <div className="relative w-16 h-16 rounded-full border-2 border-xo-x/30 bg-cell flex items-center justify-center mb-2">
+          <div className="absolute inset-0 rounded-full border-2 border-t-xo-x border-r-xo-x border-b-transparent border-l-transparent animate-spin" />
+          <Film className="w-5 h-5 text-xo-x" aria-hidden="true" />
         </div>
 
-        <p className="text-[10px] font-medium text-[#A5A8B0] uppercase tracking-[0.2em] mt-1 font-mono">
+        <p className="text-[10px] font-medium text-muted uppercase tracking-[0.2em] mt-1 font-mono">
           {isEn ? "35MM Curtain Opening..." : "35MM Perde Açılıyor..."}
         </p>
         {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
-          <p className="text-[10px] text-[#8A8F9A] mt-2 font-mono">
+          <p className="text-[10px] text-muted mt-2 font-mono">
             {isEn ? "Click or press Enter to skip" : "Atlamak için dokun ya da Enter"}
           </p>
         )}

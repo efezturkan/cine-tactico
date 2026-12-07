@@ -1344,11 +1344,11 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     return (
       <>
         {webEffects}
-        <div className="fixed inset-0 z-50 bg-[#0B0D12] flex flex-col items-center justify-center select-none animate-in fade-in duration-300">
-          <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-[#D9A441] uppercase mb-1">
+        <div className="fixed inset-0 z-50 bg-canvas flex flex-col items-center justify-center select-none animate-in fade-in duration-300">
+          <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-xo-x uppercase mb-1">
             35MM · 24 FPS
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#E8E6E1] tracking-wider">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-fg tracking-wider">
             {BRAND_NAME}
           </h1>
         </div>
@@ -1516,7 +1516,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // 4. PROFILE (SİNEFİL KARTI) SCREEN VIEW
   if (currentView === "PROFILE") {
     return (
-      <div className={`relative ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-[#0B0D12] flex flex-col items-center tab-fade-in w-full`}>
+      <div className={`relative ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "h-app overflow-y-auto overscroll-contain" : "min-h-app"} bg-canvas flex flex-col items-center tab-fade-in w-full`}>
         {webEffects}
         {renderDesktopNav("PROFILE")}
         <main className="w-full flex-[1_0_auto] flex flex-col items-center">

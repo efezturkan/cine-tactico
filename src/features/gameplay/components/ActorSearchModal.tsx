@@ -139,7 +139,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
     >
       {/* 2.4 Alt Sheet (mobilde alttan, masaüstünde ortalanmış sinema penceresi) */}
       <div
-        className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
+        className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
         style={{
           maxHeight:
             vpStyle.height !== undefined
@@ -155,15 +155,15 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
         {/* 6E.1 Başlık & İki Film Kesişimi (Ters Kadraj Soluk Teal #5FB3A8, Işıltı Yok) */}
         <div className="flex items-start justify-between pb-3 border-b border-white/10 shrink-0">
           <div className="min-w-0">
-            <span className="text-[11px] font-sans uppercase font-bold tracking-wider text-[#5FB3A8] block mb-1">
+            <span className="text-[11px] font-sans uppercase font-bold tracking-wider text-mode-teal block mb-1">
               {isEn ? "REVERSE FRAME · SHARED ACTOR" : "TERS KADRAJ · ORTAK OYUNCU"}
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#181B22] text-[#E8E6E1] border border-white/10">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cell text-fg border border-white/10">
                 {tCriterion(rowCrit.label)}
               </span>
-              <span className="text-[#8A8F9A] font-bold text-xs">×</span>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#181B22] text-[#E8E6E1] border border-white/10">
+              <span className="text-muted font-bold text-xs">×</span>
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cell text-fg border border-white/10">
                 {tCriterion(colCrit.label)}
               </span>
             </div>
@@ -183,8 +183,8 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
 
         {/* Hata Bildirimi */}
         {activeError && (
-          <div className="mt-3 p-2.5 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
-            <ShieldAlert className="w-4 h-4 text-[#E5484D] shrink-0" />
+          <div className="mt-3 p-2.5 rounded-xl bg-danger/15 border border-danger/50 text-fg text-xs font-semibold flex items-center gap-2 shrink-0">
+            <ShieldAlert className="w-4 h-4 text-danger shrink-0" />
             <span>{activeError}</span>
           </div>
         )}
@@ -195,7 +195,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
           className="mt-3 flex-1 min-h-0 flex flex-col gap-3"
         >
           <div className="relative shrink-0">
-            <User className="w-4 h-4 text-[#5FB3A8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <User className="w-4 h-4 text-mode-teal absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
@@ -216,7 +216,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
               }}
               placeholder={isEn ? "Shared actor name" : "Ortak oyuncunun adı"}
               enterKeyHint="done"
-              className="w-full bg-[#0B0D12] border border-white/10 focus:border-[#5FB3A8] rounded-xl pl-10 pr-11 py-2.5 sm:py-3 text-base font-medium text-[#E8E6E1] placeholder:text-[#8A8F9A]/50 outline-none transition-colors"
+              className="w-full bg-canvas border border-white/10 focus:border-mode-teal rounded-xl pl-10 pr-11 py-2.5 sm:py-3 text-base font-medium text-fg placeholder:text-muted/50 outline-none transition-colors"
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
@@ -226,7 +226,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
                 type="button"
                 aria-label={isEn ? "Clear search" : "Aramayı temizle"}
                 onClick={() => setQuery("")}
-                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-muted hover:text-fg"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -235,16 +235,16 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
 
           {/* Oyuncu Önerileri */}
           {query.trim().length >= 2 && suggestedActors.length === 0 ? (
-            <div className="flex-1 min-h-[90px] flex flex-col items-center justify-center p-4 rounded-xl bg-[#0B0D12] border border-white/10 text-center text-[#8A8F9A]">
-              <p className="font-serif text-sm font-bold text-[#E8E6E1] mb-0.5">
+            <div className="flex-1 min-h-[90px] flex flex-col items-center justify-center p-4 rounded-xl bg-canvas border border-white/10 text-center text-muted">
+              <p className="font-serif text-sm font-bold text-fg mb-0.5">
                 {isEn ? "This name is not in the archive." : "Bu isim arşivde yok."}
               </p>
-              <p className="text-xs text-[#8A8F9A]">
+              <p className="text-xs text-muted">
                 {isEn ? "Check spelling." : "Yazımı kontrol et."}
               </p>
             </div>
           ) : suggestedActors.length > 0 ? (
-            <div className="flex-1 min-h-0 flex flex-col gap-1.5 p-2 rounded-xl bg-[#0B0D12] border border-white/10 overflow-y-auto overscroll-contain custom-scrollbar">
+            <div className="flex-1 min-h-0 flex flex-col gap-1.5 p-2 rounded-xl bg-canvas border border-white/10 overflow-y-auto overscroll-contain custom-scrollbar">
               {suggestedActors.map((actor, idx) => {
                 const isUsed = Boolean(usedActors?.has(normalizeActorName(actor.primaryName)));
                 const isEnterTarget = !isUsed && idx === 0 && (suggestedActors.length === 1 || actor.normalizedName === normalizeCinemaString(query.trim()) || actor.normalizedAliases.includes(normalizeCinemaString(query.trim())));
@@ -273,21 +273,21 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
                   }}
                   className={`flex items-center justify-between p-2.5 rounded-lg border transition text-left shrink-0 ${
                     isUsed
-                      ? "opacity-40 bg-[#0B0D12] border-white/5 cursor-not-allowed"
+                      ? "opacity-40 bg-canvas border-white/5 cursor-not-allowed"
                       : isEnterTarget
-                      ? "bg-[#181B22] hover:bg-[#1E222B] border-[#5FB3A8]/70 ring-1 ring-[#5FB3A8]/40 disabled:opacity-50"
-                      : "bg-[#181B22] hover:bg-[#1E222B] border-white/10 hover:border-[#5FB3A8]/50 disabled:opacity-50"
+                      ? "bg-cell hover:bg-elevated border-mode-teal/70 ring-1 ring-mode-teal/40 disabled:opacity-50"
+                      : "bg-cell hover:bg-elevated border-white/10 hover:border-mode-teal/50 disabled:opacity-50"
                   }`}
                 >
-                  <span className="text-xs font-bold text-[#E8E6E1]">
+                  <span className="text-xs font-bold text-fg">
                     {actor.primaryName}
                   </span>
                   {isUsed ? (
-                    <span className="text-[11px] text-[#8A8F9A]">
+                    <span className="text-[11px] text-muted">
                       {isEn ? "Used" : "Kullanıldı"}
                     </span>
                   ) : (
-                    <span className="text-[#5FB3A8] font-bold text-sm">
+                    <span className="text-mode-teal font-bold text-sm">
                       &rarr;
                     </span>
                   )}

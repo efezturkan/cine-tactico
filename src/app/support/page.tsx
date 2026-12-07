@@ -69,18 +69,18 @@ export default function SupportPage() {
       ];
 
   return (
-    <div className="min-h-app bg-[#0B0D12] text-[#E8E6E1] py-10 px-4 max-w-xl mx-auto">
+    <div className="min-h-app bg-canvas text-fg py-10 px-4 max-w-xl mx-auto">
       <nav aria-label={tr ? "Üst gezinme" : "Top navigation"} className="flex items-center justify-between mb-8">
-        <Link href="/" className="min-h-[44px] inline-flex items-center gap-2 text-xs font-bold text-[#D9A441]">
+        <Link href="/" className="min-h-[44px] inline-flex items-center gap-2 text-xs font-bold text-xo-x">
           <ArrowLeft className="w-4 h-4" /> {tr ? "Oyuna Dön" : "Back to Game"}
         </Link>
-        <div className="inline-flex rounded-lg bg-[#14171D] border border-white/10 p-0.5">
+        <div className="inline-flex rounded-lg bg-board border border-white/10 p-0.5">
           {(["TR", "EN"] as const).map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md ${lang === l ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"}`}
+              className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md ${lang === l ? "bg-xo-x text-canvas" : "text-muted"}`}
             >
               {l}
             </button>
@@ -90,38 +90,38 @@ export default function SupportPage() {
 
       <main>
       <h1 className="font-serif text-3xl font-bold mb-2">{tr ? "Destek" : "Support"}</h1>
-      <p className="text-sm text-[#8A8F9A] mb-6">Crosscut · {tr ? "Sinema Düellosu" : "Cinema Duel"}</p>
+      <p className="text-sm text-muted mb-6">Crosscut · {tr ? "Sinema Düellosu" : "Cinema Duel"}</p>
 
       <a
         href={`mailto:${SUPPORT_EMAIL}?subject=Crosscut`}
-        className="flex items-center gap-3 p-4 rounded-2xl bg-[#14171D] border border-white/10 mb-8"
+        className="flex items-center gap-3 p-4 rounded-2xl bg-board border border-white/10 mb-8"
       >
-        <Mail className="w-5 h-5 text-[#D9A441]" />
+        <Mail className="w-5 h-5 text-xo-x" />
         <div>
           <div className="text-sm font-bold">{tr ? "Bize yaz" : "Email us"}</div>
-          <div className="text-xs text-[#8A8F9A]">{SUPPORT_EMAIL}</div>
+          <div className="text-xs text-muted">{SUPPORT_EMAIL}</div>
         </div>
       </a>
 
       <div className="space-y-4">
         {faqs.map(([q, a]) => (
-          <div key={q} className="p-4 rounded-2xl bg-[#14171D] border border-white/5">
+          <div key={q} className="p-4 rounded-2xl bg-board border border-white/5">
             <div className="text-sm font-bold mb-1">{q}</div>
-            <div className="text-xs text-[#8A8F9A] leading-relaxed">{a}</div>
+            <div className="text-xs text-muted leading-relaxed">{a}</div>
           </div>
         ))}
       </div>
 
-      <p className="text-xs text-[#8A8F9A] mt-8">
-        <Link href="/privacy" className="text-[#D9A441] underline">
+      <p className="text-xs text-muted mt-8">
+        <Link href="/privacy" className="text-xo-x underline">
           {tr ? "Gizlilik Politikası" : "Privacy Policy"}
         </Link>
         {" · "}
-        <Link href="/terms" className="text-[#D9A441] underline">
+        <Link href="/terms" className="text-xo-x underline">
           {tr ? "Kullanım Koşulları" : "Terms of Use"}
         </Link>
         {" · "}
-        <Link href="/delete-account" className="text-[#D9A441] underline">
+        <Link href="/delete-account" className="text-xo-x underline">
           {tr ? "Hesabı sil" : "Delete account"}
         </Link>
       </p>

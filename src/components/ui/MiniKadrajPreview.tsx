@@ -26,13 +26,13 @@ export function MiniKadrajPreview({
 
   return (
     <div
-      className={`grid grid-cols-3 ${gapSizes[size]} bg-[#0B0D12] border border-white/10 shrink-0 ${className}`}
+      className={`grid grid-cols-3 ${gapSizes[size]} bg-canvas border border-white/10 shrink-0 ${className}`}
       aria-label="3×3 Mini Kadraj"
     >
       {safeCells.slice(0, 9).map((c, i) => {
-        let bg = "#181B22";
-        if (c?.answeredBy === "X") bg = "#D9A441";
-        else if (c?.answeredBy === "O") bg = "#4FA3C7";
+        let bg = "rgb(var(--c-cell))";
+        if (c?.answeredBy === "X") bg = "rgb(var(--c-xo-x))";
+        else if (c?.answeredBy === "O") bg = "rgb(var(--c-xo-o))";
 
         // Renk dışı ipucu: O yuvarlak, X kare (renk körlüğü). Boş kare kare kalır.
         const shape = c?.answeredBy === "O" ? "!rounded-full" : "";

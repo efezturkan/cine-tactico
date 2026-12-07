@@ -76,7 +76,7 @@ function DesktopHomeImpl({
   const isEn = locale === "en";
   const t = (tr: string, en: string) => (isEn ? en : tr);
   const active = activeMode ? modes.find((m) => m.id === activeMode) ?? null : null;
-  const activeColor = active?.color ?? "#D9A441";
+  const activeColor = active?.color ?? "#FF9F0A";
   const heroTitle = active ? active.title : t("Sinema Düellosu", "Cinema Duel");
   const heroBadge = active
     ? `${active.subLabel} · ${isEn ? "12 s" : "12 sn"}`
@@ -227,8 +227,8 @@ function DesktopHomeImpl({
   return (
     <div
       data-testid="desktop-home"
-      className="hidden lg:flex w-full h-app overflow-y-auto overscroll-contain flex-col text-[#E8E6E1] font-sans relative select-none antialiased transition-colors duration-500"
-      style={{ backgroundColor: "var(--salon-bg, #0B0D12)" }}
+      className="hidden lg:flex w-full h-app overflow-y-auto overscroll-contain flex-col text-fg font-sans relative select-none antialiased transition-colors duration-500"
+      style={{ backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))" }}
     >
       {/* 35mm kenar perforasyonları + mod renginde ince üst çizgi */}
       <div className="absolute left-0 top-0 bottom-0 w-3 film-sprockets-left pointer-events-none z-0 opacity-35" />
@@ -256,20 +256,20 @@ function DesktopHomeImpl({
       <main className="flex-[1_0_auto] w-full max-w-[1060px] mx-auto px-8 py-4 flex flex-col justify-center gap-4 relative z-10">
         {/* Kompakt Sinema Başlığı */}
         <header className="text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#8A8F9A] mb-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted mb-1">
             35MM · 24 FPS
           </p>
           <h1
             translate="no"
-            className="text-3xl xl:text-4xl font-serif tracking-[0.16em] text-[#F1EEE7] leading-none"
+            className="text-3xl xl:text-4xl font-serif tracking-[0.16em] text-fg leading-none"
           >
             {BRAND_WORDMARK[0]}
-            <span style={{ color: activeColor }} className="italic font-serif">
+            <span style={{ color: activeColor }} className="font-serif">
               ·
             </span>
             {BRAND_WORDMARK[1]}
           </h1>
-          <p className="text-xs text-[#A5A8B0] font-medium mt-1.5">
+          <p className="text-xs text-muted font-medium mt-1.5">
             {dict.home.subTagline}
           </p>
         </header>
@@ -279,7 +279,7 @@ function DesktopHomeImpl({
           {/* SOL: Vizörlü Tek Odak Düello Sahnesi */}
           <section
             aria-label={t("Gişe", "Box Office")}
-            className="rounded-2xl border border-white/10 bg-[#14171D] p-6 xl:p-8 relative overflow-hidden shadow-2xl flex flex-col justify-between"
+            className="rounded-2xl border border-white/10 bg-board p-6 xl:p-8 relative overflow-hidden shadow-2xl flex flex-col justify-between"
           >
             {/* Mod renginde yumuşak üst projeksiyon ışıltısı */}
             <div
@@ -318,20 +318,20 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     onSelectMode(null);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A5A8B0] hover:text-[#D9A441] transition px-2 py-1 rounded-lg hover:bg-white/[0.04]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-xo-x transition px-2 py-1 rounded-lg hover:bg-white/[0.04]"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>{t("Rastgele dön", "Back to random")}</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-[#8A8F9A] uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E5484D]" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-muted uppercase">
+                  <span className="w-1.5 h-1.5 rounded-full bg-danger" />
                   <span>REC · 35MM</span>
                 </span>
               )}
               <span
                 data-testid="desktop-hero-badge"
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0B0D12]/80 border border-white/10"
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-canvas/80 border border-white/10"
                 style={{ color: activeColor }}
               >
                 {heroBadge}
@@ -343,13 +343,13 @@ function DesktopHomeImpl({
               <div>
                 <h2
                   data-testid="desktop-hero-title"
-                  className="text-3xl xl:text-4xl font-serif font-bold text-[#F1EEE7] tracking-wide leading-tight"
+                  className="text-3xl xl:text-4xl font-serif font-bold text-fg tracking-wide leading-tight"
                 >
                   {heroTitle}
                 </h2>
                 <p
                   data-testid="desktop-hero-summary"
-                  className="text-sm text-[#A5A8B0] mt-2 max-w-md mx-auto leading-relaxed"
+                  className="text-sm text-muted mt-2 max-w-md mx-auto leading-relaxed"
                 >
                   {heroSummary}
                 </p>
@@ -358,7 +358,7 @@ function DesktopHomeImpl({
               <div
                 role="group"
                 aria-label={t("Rakip seçimi", "Opponent type")}
-                className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D12] border border-white/10 w-full max-w-sm"
+                className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-canvas border border-white/10 w-full max-w-sm"
               >
                 <button
                   type="button"
@@ -369,13 +369,13 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     setPlaySource("online");
                   }}
-                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition disabled:opacity-40 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                     effectiveSource === "online"
-                      ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
-                      : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                      ? "bg-cell text-fg border border-white/15"
+                      : "text-muted hover:text-fg"
                   }`}
                 >
-                  <Globe className="w-3.5 h-3.5 text-[#D9A441] shrink-0" />
+                  <Globe className="w-3.5 h-3.5 text-xo-x shrink-0" />
                   <span>{t("Online Eşleşme", "Online Match")}</span>
                 </button>
 
@@ -387,19 +387,19 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     setPlaySource("offline");
                   }}
-                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                  className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                     effectiveSource === "offline"
-                      ? "bg-[#181B22] text-[#F1EEE7] border border-white/15"
-                      : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                      ? "bg-cell text-fg border border-white/15"
+                      : "text-muted hover:text-fg"
                   }`}
                 >
-                  <Bot className="w-3.5 h-3.5 text-[#4FA3C7] shrink-0" />
+                  <Bot className="w-3.5 h-3.5 text-xo-o shrink-0" />
                   <span>{t("Botla Oyna", "Play vs Bot")}</span>
                 </button>
               </div>
 
               {!onlineAvailable ? (
-                <p className="text-[11px] text-[#8A8F9A] -mt-1" data-testid="offline-fallback-note">
+                <p className="text-[11px] text-muted -mt-1" data-testid="offline-fallback-note">
                   {t(
                     "Bağlantı yok — otomatik olarak Botla Oyna seçildi.",
                     "No connection — Play vs Bot selected automatically."
@@ -432,7 +432,7 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     onOpenOnline();
                   }}
-                  className="text-xs font-medium text-[#A5A8B0] hover:text-[#D9A441] inline-flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] rounded px-2 py-1"
+                  className="text-xs font-medium text-muted hover:text-xo-x inline-flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x rounded px-2 py-1"
                 >
                   <span>{t("Özel oda kur veya açık salonlara bak", "Create a private room or browse open rooms")}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -441,18 +441,18 @@ function DesktopHomeImpl({
 
               <p
                 aria-hidden="true"
-                className="hidden xl:flex items-center gap-2 text-[10px] font-mono text-[#8A8F9A]/70 [@media(pointer:coarse)]:hidden"
+                className="hidden xl:flex items-center gap-2 text-[10px] font-mono text-muted/70 [@media(pointer:coarse)]:hidden"
               >
-                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">0–3</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">0–3</kbd>
                 <span>{t("Mod", "Mode")}</span>
                 <span>·</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">Enter</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">Enter</kbd>
                 <span>{t("Başla", "Start")}</span>
                 <span>·</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">D</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">D</kbd>
                 <span>{t("Günlük", "Daily")}</span>
                 <span>·</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#A5A8B0]">?</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted">?</kbd>
                 <span>{t("Rehber", "Rules")}</span>
               </p>
             </div>
@@ -462,11 +462,11 @@ function DesktopHomeImpl({
           <div className="flex flex-col justify-between gap-3.5 min-w-0">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2 px-1">
-                <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
+                <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
                   {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
                 </span>
                 {activeMode === null ? (
-                  <span className="text-[10px] font-mono font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/30 rounded-md px-2 py-0.5 whitespace-nowrap">
+                  <span className="text-[10px] font-mono font-semibold text-xo-x bg-xo-x/10 border border-xo-x/30 rounded-md px-2 py-0.5 whitespace-nowrap">
                     {isEn ? "3 Modes Random" : "3 Mod Rastgele"}
                   </span>
                 ) : (
@@ -476,7 +476,7 @@ function DesktopHomeImpl({
                       audio.playSelect();
                       onSelectMode(null);
                     }}
-                    className="text-[10px] font-mono font-semibold text-[#A5A8B0] hover:text-[#D9A441] bg-[#14171D] border border-white/10 hover:border-[#D9A441]/40 rounded-md px-2 py-0.5 whitespace-nowrap transition"
+                    className="text-[10px] font-mono font-semibold text-muted hover:text-xo-x bg-board border border-white/10 hover:border-xo-x/40 rounded-md px-2 py-0.5 whitespace-nowrap transition"
                   >
                     {isEn ? "Back to Random" : "Rastgeleye dön"}
                   </button>
@@ -501,18 +501,18 @@ function DesktopHomeImpl({
                         audio.playSelect();
                         onSelectMode(isSelected ? null : m.id);
                       }}
-                      className={`p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                      className={`p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                         isSelected
-                          ? "border-[1.5px] border-[#D9A441] bg-gradient-to-b from-[#1C2028] to-[#14171D]"
-                          : "border border-white/10 bg-[#14171D] hover:border-white/25"
+                          ? "border-[1.5px] border-xo-x bg-gradient-to-b from-elevated to-board"
+                          : "border border-white/10 bg-board hover:border-white/25"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
                           style={{
-                            backgroundColor: isSelected ? "rgba(217,164,65,0.15)" : "rgba(255,255,255,0.04)",
-                            color: isSelected ? "#D9A441" : "#8A8F9A",
+                            backgroundColor: isSelected ? "rgb(var(--c-xo-x)/0.15)" : "rgba(255,255,255,0.04)",
+                            color: isSelected ? "rgb(var(--c-xo-x))" : "rgb(var(--c-muted))",
                           }}
                         >
                           <Icon className="w-4 h-4" />
@@ -520,18 +520,18 @@ function DesktopHomeImpl({
                         <span className="min-w-0">
                           <span
                             className={`block text-sm font-serif font-bold leading-tight ${
-                              isSelected ? "text-[#F1EEE7]" : "text-[#C9CCD3]"
+                              isSelected ? "text-fg" : "text-fg"
                             }`}
                           >
                             {m.title}
                           </span>
-                          <span className="block text-[11px] text-[#8A8F9A] mt-0.5 leading-snug truncate">
+                          <span className="block text-[11px] text-muted mt-0.5 leading-snug truncate">
                             {m.subLabel}
                           </span>
                         </span>
                       </div>
 
-                      <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0B0D12] border border-white/10 text-[#8A8F9A] shrink-0">
+                      <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-canvas border border-white/10 text-muted shrink-0">
                         {idx + 1}
                       </kbd>
                     </button>
@@ -544,29 +544,29 @@ function DesktopHomeImpl({
             <section
               data-testid="desktop-daily-card"
               aria-label={dict.home.dailyBoardTitle}
-              className="relative px-4 py-3.5 rounded-2xl flex flex-col gap-3 overflow-hidden bg-[#14171D] border border-dashed border-[#D9A441]/35 hover:border-[#D9A441]/60 transition"
+              className="relative px-4 py-3.5 rounded-2xl flex flex-col gap-3 overflow-hidden bg-board border border-dashed border-xo-x/35 hover:border-xo-x/60 transition"
             >
               {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
               <div
                 className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full pointer-events-none"
-                style={{ background: "var(--salon-bg, #0B0D12)", border: "1px solid rgba(217, 164, 65, 0.35)" }}
+                style={{ background: "var(--salon-bg, rgb(var(--c-canvas)))", border: "1px solid rgb(var(--c-xo-x)/0.35)" }}
               />
               <div
                 className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full pointer-events-none"
-                style={{ background: "var(--salon-bg, #0B0D12)", border: "1px solid rgba(217, 164, 65, 0.35)" }}
+                style={{ background: "var(--salon-bg, rgb(var(--c-canvas)))", border: "1px solid rgb(var(--c-xo-x)/0.35)" }}
               />
 
               <div className="flex items-center gap-3 pl-2 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#181B22] border border-[#D9A441]/40 flex flex-col items-center justify-center shrink-0">
-                  <Ticket className="w-4 h-4 text-[#D9A441]" />
-                  <span className="text-[9px] font-mono text-[#D9A441] font-bold">
+                <div className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
+                  <Ticket className="w-4 h-4 text-xo-x" />
+                  <span className="text-[9px] font-mono text-xo-x font-bold">
                     NO.{edition}
                   </span>
                 </div>
                 <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-serif font-bold text-[#F1EEE7]">
+                    <span className="text-sm font-serif font-bold text-fg">
                       {dict.home.dailyBoardTitle}
                     </span>
                     {dailyResult && (
@@ -576,7 +576,7 @@ function DesktopHomeImpl({
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#8A8F9A] mt-0.5 leading-snug">
+                  <p className="text-[11px] text-muted mt-0.5 leading-snug">
                     {dailyResult && cult
                       ? `${copy.title}: ${cult.score} (${dailySolvedCount}/9) · ${copy.band(cult.band)}`
                       : dict.home.dailyBoardSub}
@@ -593,7 +593,7 @@ function DesktopHomeImpl({
                       audio.playSelect();
                       onOpenArchive();
                     }}
-                    className="h-9 px-2.5 rounded-lg text-xs font-medium text-[#A5A8B0] hover:text-[#F1EEE7] hover:bg-white/[0.05] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                    className="h-9 px-2.5 rounded-lg text-xs font-medium text-muted hover:text-fg hover:bg-white/[0.05] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
                   >
                     {t("Arşiv", "Archive")}
                   </button>
@@ -607,7 +607,7 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     onOpenDaily();
                   }}
-                  className="h-9 px-4 rounded-lg bg-[#181B22] hover:bg-[#1f232c] border border-[#D9A441]/45 text-[#D9A441] text-xs font-bold inline-flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+                  className="h-9 px-4 rounded-lg bg-cell hover:bg-cell border border-xo-x/45 text-xo-x text-xs font-bold inline-flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
                 >
                   {dailyResult ? (
                     <>

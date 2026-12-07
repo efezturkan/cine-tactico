@@ -94,7 +94,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
 
       {/* Kompakt Alt Sheet (masaüstünde ortalanmış pencere) */}
       <div
-        className="fixed inset-x-0 bottom-0 lg:inset-0 lg:m-auto lg:h-fit z-40 max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-[#D9A441]/30 rounded-t-2xl lg:rounded-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.9)] p-4 pb-6 sm:pb-5 animate-in slide-in-from-bottom duration-200 select-none flex flex-col max-h-[46vh] lg:max-h-[65vh]"
+        className="fixed inset-x-0 bottom-0 lg:inset-0 lg:m-auto lg:h-fit z-40 max-w-lg mx-auto bg-board border-t border-x lg:border border-xo-x/30 rounded-t-2xl lg:rounded-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.9)] p-4 pb-6 sm:pb-5 animate-in slide-in-from-bottom duration-200 select-none flex flex-col max-h-[46vh] lg:max-h-[65vh]"
         role="dialog"
         aria-label={t("game.validAlternativesTitle")}
       >
@@ -104,18 +104,18 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
         {/* Başlık Alanı */}
         <div className="flex items-start justify-between gap-2 mb-3 shrink-0">
           <div className="min-w-0 flex-1">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#D9A441] font-bold block mb-0.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-xo-x font-bold block mb-0.5">
               {t("game.validAlternativesTitle")}
             </span>
-            <h3 className="font-serif text-sm sm:text-base font-bold text-[#E8E6E1] truncate leading-snug">
-              {cellDetails.rowLabel} <span className="text-[#D9A441]/75">×</span> {cellDetails.colLabel}
+            <h3 className="font-serif text-sm sm:text-base font-bold text-fg truncate leading-snug">
+              {cellDetails.rowLabel} <span className="text-xo-x/75">×</span> {cellDetails.colLabel}
             </h3>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 -mt-1 -mr-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 text-[#8A8F9A] hover:text-[#E8E6E1] flex items-center justify-center shrink-0 transition-colors"
+            className="w-11 h-11 -mt-1 -mr-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 text-muted hover:text-fg flex items-center justify-center shrink-0 transition-colors"
             title={t("common.close")}
             aria-label={t("common.close")}
           >
@@ -126,7 +126,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
         {/* Alternatif Cevap Listesi */}
         <div className="flex-1 overflow-y-auto min-h-0 pr-1">
           {cellDetails.items.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#8A8F9A]">
+            <div className="text-center py-6 text-xs text-muted">
               {t("game.noAlternativesFound")}
             </div>
           ) : cellDetails.isReverseCast ? (
@@ -134,10 +134,10 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
               {(cellDetails.items as string[]).map((actor, idx) => (
                 <div
                   key={`${actor}-${idx}`}
-                  className="p-2 rounded-lg bg-[#0B0D12] border border-white/10 flex items-center gap-2 select-none min-w-0"
+                  className="p-2 rounded-lg bg-canvas border border-white/10 flex items-center gap-2 select-none min-w-0"
                 >
-                  <User className="w-3.5 h-3.5 text-[#D9A441]/70 shrink-0" />
-                  <span className="font-serif text-xs font-semibold text-[#E8E6E1] truncate">
+                  <User className="w-3.5 h-3.5 text-xo-x/70 shrink-0" />
+                  <span className="font-serif text-xs font-semibold text-fg truncate">
                     {actor}
                   </span>
                 </div>
@@ -148,22 +148,22 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
               {(cellDetails.items as Movie[]).map((movie) => (
                 <div
                   key={movie.id}
-                  className="p-2 rounded-lg bg-[#0B0D12] border border-white/10 flex flex-col justify-between select-none min-w-0 gap-1"
+                  className="p-2 rounded-lg bg-canvas border border-white/10 flex flex-col justify-between select-none min-w-0 gap-1"
                 >
                   <div className="flex items-start justify-between gap-1">
-                    <span className="font-serif text-xs font-semibold text-[#E8E6E1] line-clamp-2 leading-tight">
+                    <span className="font-serif text-xs font-semibold text-fg line-clamp-2 leading-tight">
                       {formatMovieDisplayTitle(movie, locale)}
                     </span>
                     {movie.hasOscar && (
                       <span title={locale === "en" ? "Won an Oscar" : "Oscar'lı"} className="shrink-0 mt-0.5">
-                        <Award className="w-3 h-3 text-[#D9A441]" />
+                        <Award className="w-3 h-3 text-xo-x" />
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#8A8F9A]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-muted">
                     <span>{movie.year > 0 ? movie.year : ""}</span>
                     {movie.mediaType === "SERIES" && (
-                      <span className="text-[11px] uppercase tracking-wider text-[#4FA3C7]">
+                      <span className="text-[11px] uppercase tracking-wider text-xo-o">
                         {isEn ? "Series" : "Dizi"}
                       </span>
                     )}
@@ -176,7 +176,7 @@ export const ReviewAnswersSheet: React.FC<ReviewAnswersSheetProps> = ({
           {/* 8'den Fazla Sonuç Varsa Ek Metin (Sonuç <= 8 ise gösterilmez) */}
           {cellDetails.remainingCount > 0 && (
             <div className="text-center py-2 shrink-0">
-              <span className="text-[11px] font-mono font-medium text-[#D9A441]/85 tracking-wide">
+              <span className="text-[11px] font-mono font-medium text-xo-x/85 tracking-wide">
                 {cellDetails.isReverseCast
                   ? t("game.moreActorsAvailable").replace("{count}", String(cellDetails.remainingCount))
                   : t("game.moreTitlesAvailable").replace("{count}", String(cellDetails.remainingCount))}

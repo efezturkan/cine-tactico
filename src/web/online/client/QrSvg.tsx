@@ -234,10 +234,10 @@ export function QrSvg({ value, size = 128, label }: { value: string; size?: numb
       role="img"
       aria-label={label ?? "QR"}
       shapeRendering="crispEdges"
-      className="rounded-xl bg-[#F1EEE7] p-1.5 shadow-inner"
+      className="rounded-xl bg-fg p-1.5 shadow-inner"
     >
-      <rect x={-2} y={-2} width={SIZE + 4} height={SIZE + 4} fill="#F1EEE7" />
-      <path d={path} fill="#0B0D12" />
+      <rect x={-2} y={-2} width={SIZE + 4} height={SIZE + 4} fill="rgb(var(--c-fg))" />
+      <path d={path} fill="rgb(var(--c-canvas))" />
     </svg>
   );
 }

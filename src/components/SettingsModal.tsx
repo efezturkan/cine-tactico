@@ -70,17 +70,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }}
       className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 bg-black/60 select-none animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-5 flex flex-col shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+      <div className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-5 flex flex-col shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
         {/* Handle bar */}
         <div className="lg:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 shrink-0" />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div>
-            <h2 className="font-serif text-lg font-bold text-[#E8E6E1]">
+            <h2 className="font-serif text-lg font-bold text-fg">
               {dict.settings.title}
             </h2>
-            <p className="text-xs text-[#8A8F9A] mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               {dict.settings.subtitle}
             </p>
           </div>
@@ -89,14 +89,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Settings List */}
         <div className="flex flex-col gap-2 py-4 overflow-y-auto max-h-[60vh] lg:max-h-[78vh]">
           {/* 1. Ses Anahtarı */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
-                {muted ? <VolumeX className="w-4 h-4 text-[#EB5258]" /> : <Volume2 className="w-4 h-4 text-[#D9A441]" />}
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
+                {muted ? <VolumeX className="w-4 h-4 text-danger" /> : <Volume2 className="w-4 h-4 text-xo-x" />}
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.soundEffects}</span>
-                <span className="text-[11px] text-[#8A8F9A]">{muted ? dict.common.off : dict.common.on}</span>
+                <span className="text-xs font-medium text-fg block">{dict.settings.soundEffects}</span>
+                <span className="text-[11px] text-muted">{muted ? dict.common.off : dict.common.on}</span>
               </div>
             </div>
             <button
@@ -109,11 +109,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               aria-checked={!muted}
               aria-label={dict.settings.soundEffects}
               className={`w-11 h-6 shrink-0 rounded-full transition-colors relative before:content-[''] before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center px-0.5 ${
-                !muted ? "bg-[#D9A441]" : "bg-white/10"
+                !muted ? "bg-xo-x" : "bg-white/10"
               }`}
             >
               <div
-                className={`w-5 h-5 rounded-full bg-[#0B0D12] transition-transform ${
+                className={`w-5 h-5 rounded-full bg-canvas transition-transform ${
                   !muted ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -121,10 +121,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* 1b. Ses düzeyi (ana kanal kazancı) */}
-          <div className={`p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 transition-opacity ${muted ? "opacity-40" : ""}`}>
+          <div className={`p-3.5 rounded-xl bg-canvas border border-white/5 transition-opacity ${muted ? "opacity-40" : ""}`}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-[#E8E6E1]">{locale === "en" ? "Volume" : "Ses düzeyi"}</span>
-              <span className="text-[11px] font-mono text-[#8A8F9A]">{locale === "en" ? `${volume}%` : `%${volume}`}</span>
+              <span className="text-xs font-medium text-fg">{locale === "en" ? "Volume" : "Ses düzeyi"}</span>
+              <span className="text-[11px] font-mono text-muted">{locale === "en" ? `${volume}%` : `%${volume}`}</span>
             </div>
             <input
               type="range"
@@ -141,19 +141,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }}
               onPointerUp={() => audio.playChessMove()}
               onKeyUp={() => audio.playChessMove()}
-              className="w-full h-6 accent-[#D9A441]"
+              className="w-full h-6 accent-xo-x"
             />
           </div>
 
           {/* 2. Titreşim Anahtarı */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
-                <Smartphone className="w-4 h-4 text-[#8A8F9A]" />
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
+                <Smartphone className="w-4 h-4 text-muted" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.haptics}</span>
-                <span className="text-[11px] text-[#8A8F9A]">{hapticsEnabled ? dict.common.on : dict.common.off}</span>
+                <span className="text-xs font-medium text-fg block">{dict.settings.haptics}</span>
+                <span className="text-[11px] text-muted">{hapticsEnabled ? dict.common.on : dict.common.off}</span>
               </div>
             </div>
             <button
@@ -163,11 +163,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               aria-checked={hapticsEnabled}
               aria-label={dict.settings.haptics}
               className={`w-11 h-6 shrink-0 rounded-full transition-colors relative before:content-[''] before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center px-0.5 ${
-                hapticsEnabled ? "bg-[#D9A441]" : "bg-white/10"
+                hapticsEnabled ? "bg-xo-x" : "bg-white/10"
               }`}
             >
               <div
-                className={`w-5 h-5 rounded-full bg-[#0B0D12] transition-transform ${
+                className={`w-5 h-5 rounded-full bg-canvas transition-transform ${
                   hapticsEnabled ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -175,17 +175,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* 3. Dil / Language Seçici */}
-          <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
+          <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas border border-white/5">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 shrink-0 rounded-lg bg-[#181B22] flex items-center justify-center text-[#D9A441]">
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-cell flex items-center justify-center text-xo-x">
                 <Globe className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.language}</span>
-                <span className="text-[11px] text-[#8A8F9A]">{dict.settings.languageSub}</span>
+                <span className="text-xs font-medium text-fg block">{dict.settings.language}</span>
+                <span className="text-[11px] text-muted">{dict.settings.languageSub}</span>
               </div>
             </div>
-            <div className="inline-flex items-center shrink-0 rounded-lg bg-[#14171d] border border-white/10 p-0.5">
+            <div className="inline-flex items-center shrink-0 rounded-lg bg-board border border-white/10 p-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -196,7 +196,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   }
                 }}
                 className={`px-3 min-h-[44px] text-xs font-medium rounded-md transition ${
-                  locale === "tr" ? "bg-[#D9A441] text-[#0B0D12] font-semibold shadow-sm" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                  locale === "tr" ? "bg-xo-x text-canvas font-semibold shadow-sm" : "text-muted hover:text-fg"
                 }`}
               >
                 Türkçe
@@ -211,7 +211,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   }
                 }}
                 className={`px-3 min-h-[44px] text-xs font-medium rounded-md transition ${
-                  locale === "en" ? "bg-[#D9A441] text-[#0B0D12] font-semibold shadow-sm" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+                  locale === "en" ? "bg-xo-x text-canvas font-semibold shadow-sm" : "text-muted hover:text-fg"
                 }`}
               >
                 English
@@ -226,18 +226,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               audio.playSelect();
               onOpenSalonLight();
             }}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition active:scale-[0.99] text-left"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition active:scale-[0.99] text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#D9A441]">
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-xo-x">
                 <Sliders className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.salonLight}</span>
-                <span className="text-[11px] text-[#8A8F9A]">{dict.settings.salonLightSub}</span>
+                <span className="text-xs font-medium text-fg block">{dict.settings.salonLight}</span>
+                <span className="text-[11px] text-muted">{dict.settings.salonLightSub}</span>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+            <ChevronRight className="w-4 h-4 text-muted" />
           </button>
 
           {/* 5. Nasıl Oynanır Satırı */}
@@ -247,36 +247,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               audio.playSelect();
               onOpenHowToPlay();
             }}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition active:scale-[0.99] text-left"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition active:scale-[0.99] text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
                 <HelpCircle className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.howToPlay}</span>
-                <span className="text-[11px] text-[#8A8F9A]">{dict.settings.howToPlaySub}</span>
+                <span className="text-xs font-medium text-fg block">{dict.settings.howToPlay}</span>
+                <span className="text-[11px] text-muted">{dict.settings.howToPlaySub}</span>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+            <ChevronRight className="w-4 h-4 text-muted" />
           </button>
 
           {/* 6. Gizlilik Politikası (Capacitor WKWebView uyumlu Next.js Link) */}
           <Link
             href="/privacy"
             onClick={() => audio.playSelect()}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
                 <Shield className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">{dict.settings.privacyPolicy}</span>
-                <span className="text-[11px] text-[#8A8F9A]">{dict.settings.privacyPolicySub}</span>
+                <span className="text-xs font-medium text-fg block">{dict.settings.privacyPolicy}</span>
+                <span className="text-[11px] text-muted">{dict.settings.privacyPolicySub}</span>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+            <ChevronRight className="w-4 h-4 text-muted" />
           </Link>
 
           {/* 6. Kullanım Koşulları */}
@@ -286,26 +286,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               audio.playSelect();
               setShowTerms(!showTerms);
             }}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">
+                <span className="text-xs font-medium text-fg block">
                   {locale === "tr" ? "Kullanım Koşulları" : "Terms of Use"}
                 </span>
-                <span className="text-[11px] text-[#8A8F9A]">
+                <span className="text-[11px] text-muted">
                   {locale === "tr" ? "Hizmet şartları ve kurallar" : "Service terms and rules"}
                 </span>
               </div>
             </div>
-            <ChevronRight className={`w-4 h-4 text-[#8A8F9A] transition-transform ${showTerms ? "rotate-90" : ""}`} />
+            <ChevronRight className={`w-4 h-4 text-muted transition-transform ${showTerms ? "rotate-90" : ""}`} />
           </button>
 
           {showTerms && (
-            <div className="p-3 rounded-xl bg-[#07080B] border border-white/5 text-[11px] text-[#8A8F9A] leading-relaxed">
+            <div className="p-3 rounded-xl bg-canvas border border-white/5 text-[11px] text-muted leading-relaxed">
               {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
                 ? locale === "tr"
                   ? "Crosscut, sinemaseverler için geliştirilmiş taktik bir sinema oyunudur. Profilin ve günlük kayıtların kendi tarayıcında saklanır; isteğe bağlı çevrimiçi odalarda yalnızca geçici maç verisi işlenir. Bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
@@ -314,7 +314,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ? "Crosscut, sinemaseverler için geliştirilmiş çevrimdışı bir taktik oyunudur. Profilin ve oyun kayıtların yalnızca kendi cihazında saklanır; bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
                 : "Crosscut is an offline tactical cinema game. Your profile and game records stay solely on your device; it is not affiliated with or endorsed by any studio, film, or person named in its puzzles."}
               {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
-                <Link href="/terms" className="block mt-2 text-[#D9A441] underline">
+                <Link href="/terms" className="block mt-2 text-xo-x underline">
                   {locale === "tr" ? "Tam metin ve topluluk kuralları" : "Full text and community rules"}
                 </Link>
               )}
@@ -325,72 +325,67 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <Link
             href="/support"
             onClick={() => audio.playSelect()}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
                 <Mail className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-medium text-[#E8E6E1] block">
+                <span className="text-xs font-medium text-fg block">
                   {locale === "tr" ? "Destek ve İletişim" : "Support & Contact"}
                 </span>
-                <span className="text-[11px] text-[#8A8F9A]">
+                <span className="text-[11px] text-muted">
                   {locale === "tr" ? "Yardım, hata bildirimi ve geri bildirim" : "Help, bug reports, and feedback"}
                 </span>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+            <ChevronRight className="w-4 h-4 text-muted" />
           </Link>
 
           {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
             <Link
               href="/delete-account"
               onClick={() => audio.playSelect()}
-              className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
+              className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+                <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
                   <Trash2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-xs font-medium text-[#E8E6E1] block">
+                  <span className="text-xs font-medium text-fg block">
                     {locale === "tr" ? "Hesap ve Veri Silme" : "Delete Account"}
                   </span>
-                  <span className="text-[11px] text-[#8A8F9A]">
+                  <span className="text-[11px] text-muted">
                     {locale === "tr" ? "Çevrimiçi hesabını kalıcı olarak kapat" : "Permanently close your online account"}
                   </span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+              <ChevronRight className="w-4 h-4 text-muted" />
             </Link>
           )}
 
           {/* 7. Lisanslar: yalnızca paketteki yazı tipleri ve veri kaynağı. Görsel/portre atfı yoktur. */}
-          <div className="p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 space-y-1.5">
-            <span className="text-[11px] font-bold text-[#E8E6E1] block">
+          <div className="p-3.5 rounded-xl bg-canvas border border-white/5 space-y-1.5">
+            <span className="text-[11px] font-bold text-fg block">
               {locale === "tr" ? "Lisanslar" : "Licenses"}
             </span>
-            <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
-              {locale === "tr"
-                ? "Yazı tipleri: Inter, Newsreader, Barlow Condensed (SIL Open Font License 1.1)."
-                : "Fonts: Inter, Newsreader, Barlow Condensed (SIL Open Font License 1.1)."}
-            </p>
-            <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
+            <p className="text-[11px] text-muted leading-relaxed">
               {locale === "tr" ? "Film ve kişi verisi: ağırlıklı olarak Wikidata (CC0 1.0)." : "Film and person data: mainly Wikidata (CC0 1.0)."}
             </p>
-            <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
+            <p className="text-[11px] text-muted leading-relaxed">
               {locale === "tr" ? "Uygulama kabuğu: Capacitor (MIT)." : "App shell: Capacitor (MIT)."}
             </p>
           </div>
 
           {/* 8. Hakkında */}
-          <div className="p-3.5 rounded-xl bg-[#0B0D12] border border-white/5">
+          <div className="p-3.5 rounded-xl bg-canvas border border-white/5">
             <div className="flex items-center gap-2 mb-1">
-              <Info className="w-3.5 h-3.5 text-[#8A8F9A]" />
-              <span className="text-[11px] font-bold text-[#E8E6E1]">Crosscut v1.1.0 (35MM)</span>
+              <Info className="w-3.5 h-3.5 text-muted" />
+              <span className="text-[11px] font-bold text-fg">Crosscut v1.1.0 (35MM)</span>
             </div>
-            <p className="text-[11px] text-[#8A8F9A] leading-relaxed">
+            <p className="text-[11px] text-muted leading-relaxed">
               {locale === "tr"
                 ? "Film verileri açık kaynaklardan derlenmiştir. Crosscut, adı geçen kişi, marka ve yapımlarla bağlantılı veya onaylı değildir."
                 : "Film metadata is compiled from open sources. Crosscut is not affiliated with or endorsed by the individuals, brands, or productions mentioned."}

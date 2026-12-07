@@ -40,18 +40,18 @@ export function CultPanel({ cells }: { cells: readonly (CellAnswer | null)[] }) 
       data-testid="cult-panel"
       role="group"
       aria-label={copy.title}
-      className="w-full my-2 py-3 px-4 rounded-xl bg-[#0F1115] border border-white/5 flex items-center justify-between gap-3"
+      className="w-full my-2 py-3 px-4 rounded-xl bg-canvas border border-white/5 flex items-center justify-between gap-3"
     >
       <div className="min-w-0">
-        <span className="block text-[11px] font-semibold text-[#8A8F9A]">{copy.title}</span>
-        <span className="block text-sm font-serif font-bold text-[#F1EEE7] mt-0.5">
+        <span className="block text-[11px] font-semibold text-muted">{copy.title}</span>
+        <span className="block text-sm font-serif font-bold text-fg mt-0.5">
           {copy.band(cultBand(shown))}
         </span>
-        <span className="block text-[11px] text-[#8A8F9A] mt-0.5">
+        <span className="block text-[11px] text-muted mt-0.5">
           {`${copy.fromCells(summary.owned)}${summary.rarest ? ` · ${copy.rarest}: ${copy.tier(summary.rarest)}` : ""}`}
         </span>
       </div>
-      <span className="text-3xl font-mono font-bold tabular-nums text-[#D9A441] shrink-0" aria-live="polite">
+      <span className="text-3xl font-mono font-bold tabular-nums text-xo-x shrink-0" aria-live="polite">
         {shown}
       </span>
     </div>

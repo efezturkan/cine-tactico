@@ -73,19 +73,19 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
       }}
       className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/85 animate-in fade-in duration-200 select-none"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-[#14171D] border border-[#D9A441]/40 p-6 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
+      <div className="w-full max-w-sm rounded-2xl bg-board border border-xo-x/40 p-6 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
         {/* Vizör köşe çerçeveleri */}
-        <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
-        <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
-        <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-[#D9A441]/60 pointer-events-none" />
-        <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-[#D9A441]/60 pointer-events-none" />
+        <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-xo-x/60 pointer-events-none" />
+        <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-xo-x/60 pointer-events-none" />
+        <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-xo-x/60 pointer-events-none" />
+        <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-xo-x/60 pointer-events-none" />
 
         <button
           type="button"
           onClick={dismiss}
           aria-label={en ? "Close" : "Kapat"}
           data-testid="ios-launch-close"
-          className="absolute top-2.5 right-2.5 w-10 h-10 rounded-lg bg-[#181B22] border border-white/10 text-[#A5A8B0] hover:text-[#F1EEE7] inline-flex items-center justify-center transition"
+          className="absolute top-2.5 right-2.5 w-10 h-10 rounded-lg bg-cell border border-white/10 text-muted hover:text-fg inline-flex items-center justify-center transition"
         >
           <X className="w-4 h-4" />
         </button>
@@ -98,21 +98,21 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
           height={64}
           loading="eager"
           decoding="sync"
-          className="w-16 h-16 rounded-2xl border border-[#D9A441]/50 bg-[#181B22] shadow-lg mb-3 mt-1"
+          className="w-16 h-16 rounded-2xl border border-xo-x/50 bg-cell shadow-lg mb-3 mt-1"
         />
 
-        <span className="inline-flex items-center px-3 py-1 rounded-full border border-[#D9A441]/40 bg-[#D9A441]/10 font-mono text-[10px] font-bold tracking-[0.16em] text-[#F7D98C] uppercase">
+        <span className="inline-flex items-center px-3 py-1 rounded-full border border-xo-x/40 bg-xo-x/10 font-mono text-[10px] font-bold tracking-[0.16em] text-xo-x-light uppercase">
           {en ? "NOW ON THE APP STORE" : "APP STORE'DA YAYINDA"}
         </span>
 
         <h2
           id="ios-launch-title"
-          className="mt-3 font-serif text-2xl font-bold text-[#F1EEE7] leading-tight text-balance"
+          className="mt-3 font-serif text-2xl font-bold text-fg leading-tight text-balance"
         >
           {en ? "Crosscut is now on iPhone!" : "Crosscut artık iPhone'da!"}
         </h2>
 
-        <p className="mt-2 text-xs sm:text-sm text-[#A5A8B0] leading-relaxed text-pretty">
+        <p className="mt-2 text-xs sm:text-sm text-muted leading-relaxed text-pretty">
           {en
             ? "Play 12-second cinema duels offline anywhere on iPhone. Free with zero ads."
             : "Uçakta, metroda, internet olmadan da 12 saniyelik sinema düellosu. Ücretsiz ve reklamsız."}
@@ -125,7 +125,7 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
             rel="noopener noreferrer"
             onClick={dismiss}
             data-testid="ios-launch-cta"
-            className="w-full min-h-[46px] px-4 rounded-xl bg-[#D9A441] hover:bg-[#e5b14d] text-[#0B0D12] font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg transition"
+            className="w-full min-h-[46px] px-4 rounded-xl bg-xo-x hover:bg-xo-x-light text-canvas font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg transition"
           >
             <AppleLogo className="w-4 h-4" />
             <span>{en ? "Download on the App Store" : "App Store'dan İndir"}</span>
@@ -135,7 +135,7 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
             type="button"
             onClick={dismiss}
             data-testid="ios-launch-dismiss"
-            className="w-full min-h-[44px] px-4 rounded-xl border border-white/10 bg-[#181B22] hover:border-white/25 text-xs font-semibold text-[#E8E6E1] transition"
+            className="w-full min-h-[44px] px-4 rounded-xl border border-white/10 bg-cell hover:border-white/25 text-xs font-semibold text-fg transition"
           >
             {en ? "Continue on Web" : "Web'de Devam Et"}
           </button>

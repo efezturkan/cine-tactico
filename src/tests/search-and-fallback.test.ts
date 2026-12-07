@@ -83,7 +83,7 @@ assert(revNull < 60 * 0.4, `ters kadraj üretici 60 tohumun çoğunda tahta veri
 
 console.log("\nAYARLAR: LİSANS BÖLÜMÜ");
 const settings = fs.readFileSync(path.join(__dirname, "..", "components", "SettingsModal.tsx"), "utf8");
-assert(settings.includes("SIL Open Font License 1.1") && settings.includes("Wikidata (CC0 1.0)"), "Ayarlar'da yazı tipi ve Wikidata CC0 lisansı var");
+assert(!settings.includes("SIL Open Font License") && settings.includes("Wikidata (CC0 1.0)"), "Ayarlar'da gömülü font lisansı yok (sistem yazı tipi), Wikidata CC0 lisansı var");
 assert(!/Wikimedia|Görsel Atıfları|Portre/.test(settings), "Ayarlar'da portre/Wikimedia atfı yok");
 
 console.log(`\nSEARCH AND FALLBACK RESULT: ${passed}/${passed + failed} PASSED`);

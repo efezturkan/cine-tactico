@@ -254,17 +254,17 @@ export function AccountClaimCard({
     return (
       <div
         data-testid="claim-switch-confirm-card"
-        className="mb-3 rounded-xl bg-[#14171D] border border-[#D9A441]/55 p-3.5 text-left space-y-2.5"
+        className="mb-3 rounded-xl bg-board border border-xo-x/55 p-3.5 text-left space-y-2.5"
       >
         <div className="flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#D9A441] shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-xo-x shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-serif font-bold text-[#F1EEE7]">
+            <p className="text-xs font-serif font-bold text-fg">
               {isEn
                 ? `Existing account found (@${switchPrompt.existing.handle})`
                 : `Mevcut hesabın bulundu (@${switchPrompt.existing.handle})`}
             </p>
-            <p className="text-[11px] text-[#A5A8B0] mt-1 leading-snug">
+            <p className="text-[11px] text-muted mt-1 leading-snug">
               {isEn
                 ? `Loading your cloud account (${switchPrompt.existing.careerMatches} matches) will replace ${switchPrompt.localMatchCount ?? localMatches} local guest matches on this device.`
                 : `Bu cihazdaki ${switchPrompt.localMatchCount ?? localMatches} misafir maçı yerine kayıtlı hesabın (${switchPrompt.existing.careerMatches} maç) yüklenecek.`}
@@ -291,7 +291,7 @@ export function AccountClaimCard({
                 setBusy(false);
               }
             }}
-            className="flex-1 min-h-[40px] px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold"
+            className="flex-1 min-h-[40px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold"
           >
             {isEn ? `Switch to @${switchPrompt.existing.handle}` : `Hesabıma Geç (@${switchPrompt.existing.handle})`}
           </button>
@@ -303,12 +303,12 @@ export function AccountClaimCard({
               setSwitchPrompt(null);
               setStep("idle");
             }}
-            className="min-h-[40px] px-3 rounded-lg bg-white/5 border border-white/15 text-xs text-[#E8E6E1]"
+            className="min-h-[40px] px-3 rounded-lg bg-white/5 border border-white/15 text-xs text-fg"
           >
             {isEn ? "Cancel" : "Vazgeç"}
           </button>
         </div>
-        {errMsg && <p className="text-[11px] text-[#E5484D] mt-2">{errMsg}</p>}
+        {errMsg && <p className="text-[11px] text-danger mt-2">{errMsg}</p>}
       </div>
     );
   }
@@ -332,12 +332,12 @@ export function AccountClaimCard({
     return (
       <div
         data-testid="claimed-identity-card"
-        className="mb-3 rounded-xl bg-[#14171D] border border-[#D9A441]/35 p-3.5 text-left space-y-2.5"
+        className="mb-3 rounded-xl bg-board border border-xo-x/35 p-3.5 text-left space-y-2.5"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
-            <ShieldCheck className={`w-4 h-4 shrink-0 ${isVerified ? "text-[#8EBB70]" : "text-[#D9A441]"}`} />
-            <span className="text-xs font-serif font-bold text-[#F1EEE7] truncate">@{player.handle}</span>
+            <ShieldCheck className={`w-4 h-4 shrink-0 ${isVerified ? "text-valid" : "text-xo-x"}`} />
+            <span className="text-xs font-serif font-bold text-fg truncate">@{player.handle}</span>
           </div>
           <button
             type="button"
@@ -347,10 +347,10 @@ export function AccountClaimCard({
               setCopiedCode(true);
               setTimeout(() => setCopiedCode(false), 1500);
             }}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#0B0D12] border border-white/10 text-[10px] font-mono text-[#D9A441] shrink-0"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-canvas border border-white/10 text-[10px] font-mono text-xo-x shrink-0"
           >
             <span>#{player.publicCode}</span>
-            {copiedCode ? <Check className="w-3 h-3 text-[#8EBB70]" /> : <Copy className="w-3 h-3" />}
+            {copiedCode ? <Check className="w-3 h-3 text-valid" /> : <Copy className="w-3 h-3" />}
           </button>
         </div>
 
@@ -362,15 +362,15 @@ export function AccountClaimCard({
                 key={p.id}
                 className={`px-2 py-0.5 rounded-full border font-medium ${
                   p.id === "guest"
-                    ? "border-white/10 bg-[#0B0D12] text-[#A5A8B0]"
-                    : "border-[#8EBB70]/40 bg-[#8EBB70]/10 text-[#8EBB70]"
+                    ? "border-white/10 bg-canvas text-muted"
+                    : "border-valid/40 bg-valid/10 text-valid"
                 }`}
               >
                 {p.label}
               </span>
             ))}
           </div>
-          <span className="font-mono text-[#A5A8B0]">
+          <span className="font-mono text-muted">
             {effectiveMatches(player)}M · {effectiveWins(player)}W · {player.dailyStreak || 0}S
           </span>
         </div>
@@ -384,7 +384,7 @@ export function AccountClaimCard({
                 disabled={busy}
                 data-testid="claim-apple-btn"
                 onClick={handleAppleSignIn}
-                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-[#F1EEE7] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-fg text-canvas text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 <svg viewBox="0 0 170 170" className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true">
                   <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.14-8.04-9.36-17.27-12.66-27.68C18.42 106.7 16.77 95.88 16.77 85.39c0-12.14 3.04-22.43 9.13-30.86 6.08-8.43 13.92-12.83 23.51-13.19 4.71 0 10.22 1.43 16.54 4.3 6.31 2.86 10.38 4.33 12.2 4.39 1.49 0 5.95-1.69 13.37-5.06 7.42-3.36 13.68-4.76 18.78-4.2 13.87 1.12 24.3 6.62 31.29 16.49-12.41 7.52-18.49 18.08-18.26 31.66.23 10.56 4.07 19.34 11.53 26.35 5.14 4.88 11.02 8.05 17.64 9.52-1.42 4.13-2.92 7.99-4.5 11.59zm-31.96-116.5c0 8.21-3.01 15.89-9.03 23.03-7.25 8.48-16.01 13.37-25.51 12.6-.13-.95-.2-1.96-.2-3.02 0-7.88 3.44-16.32 9.55-23.22 3.05-3.49 6.93-6.4 11.63-8.71 4.7-2.31 9.14-3.59 13.32-3.83.16 1.07.24 2.13.24 3.15z" />
@@ -396,7 +396,7 @@ export function AccountClaimCard({
               <a
                 href={getGoogleSignInUrl(localMatches, "/profile")}
                 data-testid="claim-google-btn"
-                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-[#F1EEE7] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-fg text-canvas text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 <span>{isEn ? "Link Google" : "Google ile Bağla"}</span>
               </a>
@@ -407,7 +407,7 @@ export function AccountClaimCard({
                 disabled={busy}
                 data-testid="claim-open-email-btn"
                 onClick={() => setStep("email")}
-                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[140px] min-h-[38px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>{isEn ? "Link Email" : "E-posta ile Bağla"}</span>
@@ -424,7 +424,7 @@ export function AccountClaimCard({
                 value={handleDraft}
                 onChange={(e) => setHandleDraft(e.target.value)}
                 maxLength={18}
-                className="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-base sm:text-xs font-mono text-[#F1EEE7] focus:outline-none"
+                className="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-canvas border border-xo-x/50 text-base sm:text-xs font-mono text-fg focus:outline-none"
               />
               <button
                 type="button"
@@ -445,20 +445,20 @@ export function AccountClaimCard({
                     setBusy(false);
                   }
                 }}
-                className="h-9 px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold"
+                className="h-9 px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold"
               >
                 {isEn ? "Save" : "Kaydet"}
               </button>
               <button
                 type="button"
                 onClick={() => setEditingHandle(false)}
-                className="h-9 px-2.5 rounded-lg bg-white/5 text-xs text-[#8A8F9A]"
+                className="h-9 px-2.5 rounded-lg bg-white/5 text-xs text-muted"
               >
                 {isEn ? "Cancel" : "İptal"}
               </button>
             </div>
             {handleMsg && (
-              <p className={`text-[11px] ${handleMsg.ok ? "text-[#8EBB70]" : "text-[#E5484D]"}`}>
+              <p className={`text-[11px] ${handleMsg.ok ? "text-valid" : "text-danger"}`}>
                 {handleMsg.text}
               </p>
             )}
@@ -468,7 +468,7 @@ export function AccountClaimCard({
             <button
               type="button"
               onClick={() => setEditingHandle(true)}
-              className="text-[#D9A441] hover:underline font-medium"
+              className="text-xo-x hover:underline font-medium"
             >
               {isEn ? "Change @handle" : "@handle değiştir"}
             </button>
@@ -486,7 +486,7 @@ export function AccountClaimCard({
                     setBusy(false);
                   }
                 }}
-                className="inline-flex items-center gap-1 text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="inline-flex items-center gap-1 text-muted hover:text-fg"
               >
                 <LogOut className="w-3 h-3" />
                 <span>{isEn ? "Sign out" : "Çıkış Yap"}</span>
@@ -496,7 +496,7 @@ export function AccountClaimCard({
                   type="button"
                   data-testid="claim-delete-start-btn"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1 text-[#8A8F9A] hover:text-[#E5484D]"
+                  className="inline-flex items-center gap-1 text-muted hover:text-danger"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>{isEn ? "Delete account" : "Hesabı Sil"}</span>
@@ -519,7 +519,7 @@ export function AccountClaimCard({
                       setBusy(false);
                     }
                   }}
-                  className="px-2 py-0.5 rounded bg-[#E5484D] text-white font-bold"
+                  className="px-2 py-0.5 rounded bg-danger text-white font-bold"
                 >
                   {isEn ? "Confirm permanent delete" : "Kalıcı Silmeyi Onayla"}
                 </button>
@@ -527,7 +527,7 @@ export function AccountClaimCard({
             </div>
           </div>
         )}
-        {errMsg && <p className="text-[11px] text-[#E5484D]">{errMsg}</p>}
+        {errMsg && <p className="text-[11px] text-danger">{errMsg}</p>}
       </div>
     );
   }
@@ -536,14 +536,14 @@ export function AccountClaimCard({
   return (
     <div
       data-testid="account-claim-card"
-      className="mb-3 rounded-xl bg-[#14171D] border border-white/10 p-3.5 text-left space-y-2.5"
+      className="mb-3 rounded-xl bg-board border border-white/10 p-3.5 text-left space-y-2.5"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-serif font-bold text-[#F1EEE7]">
+          <p className="text-xs font-serif font-bold text-fg">
             {isEn ? "Keep your progress" : "İlerlemeni kaybetme"}
           </p>
-          <p className="text-[11px] text-[#8A8F9A] mt-0.5 leading-snug">
+          <p className="text-[11px] text-muted mt-0.5 leading-snug">
             {isEn
               ? "Save your handle and match stats across devices and sessions."
               : "Kimliğini ve maç serilerini tek profilde güvenle sakla."}
@@ -566,7 +566,7 @@ export function AccountClaimCard({
                 setBusy(false);
               }
             }}
-            className="min-h-[44px] px-3.5 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center gap-1 shrink-0"
+            className="min-h-[44px] px-3.5 rounded-lg bg-xo-x text-canvas text-xs font-bold inline-flex items-center gap-1 shrink-0"
           >
             <span>{busy ? "..." : isEn ? "Activate Profile" : "Profili Aç"}</span>
             {!busy && <ArrowRight className="w-3.5 h-3.5" />}
@@ -580,7 +580,7 @@ export function AccountClaimCard({
             <a
               href={getGoogleSignInUrl(localMatches, "/profile")}
               data-testid="claim-google-btn"
-              className="w-full min-h-[42px] px-3 rounded-lg bg-[#F1EEE7] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[42px] px-3 rounded-lg bg-fg text-canvas text-xs font-bold inline-flex items-center justify-center gap-2"
             >
               <span>{isEn ? "Continue with Google" : "Google ile Devam Et"}</span>
             </a>
@@ -591,7 +591,7 @@ export function AccountClaimCard({
               disabled={busy}
               data-testid="claim-open-email-btn"
               onClick={() => setStep("email")}
-              className="w-full min-h-[38px] px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+              className="w-full min-h-[38px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold inline-flex items-center justify-center gap-1.5"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{isEn ? "Continue with 6-digit Email Code" : "6 Haneli E-posta Kodu ile Devam Et"}</span>
@@ -607,7 +607,7 @@ export function AccountClaimCard({
             disabled={busy}
             data-testid="claim-apple-btn"
             onClick={handleAppleSignIn}
-            className="w-full min-h-[42px] px-3 rounded-lg bg-[#F1EEE7] text-[#0B0D12] text-xs font-bold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[42px] px-3 rounded-lg bg-fg text-canvas text-xs font-bold inline-flex items-center justify-center gap-2"
           >
             <svg viewBox="0 0 170 170" className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true">
               <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.14-8.04-9.36-17.27-12.66-27.68C18.42 106.7 16.77 95.88 16.77 85.39c0-12.14 3.04-22.43 9.13-30.86 6.08-8.43 13.92-12.83 23.51-13.19 4.71 0 10.22 1.43 16.54 4.3 6.31 2.86 10.38 4.33 12.2 4.39 1.49 0 5.95-1.69 13.37-5.06 7.42-3.36 13.68-4.76 18.78-4.2 13.87 1.12 24.3 6.62 31.29 16.49-12.41 7.52-18.49 18.08-18.26 31.66.23 10.56 4.07 19.34 11.53 26.35 5.14 4.88 11.02 8.05 17.64 9.52-1.42 4.13-2.92 7.99-4.5 11.59zm-31.96-116.5c0 8.21-3.01 15.89-9.03 23.03-7.25 8.48-16.01 13.37-25.51 12.6-.13-.95-.2-1.96-.2-3.02 0-7.88 3.44-16.32 9.55-23.22 3.05-3.49 6.93-6.4 11.63-8.71 4.7-2.31 9.14-3.59 13.32-3.83.16 1.07.24 2.13.24 3.15z" />
@@ -620,9 +620,9 @@ export function AccountClaimCard({
               disabled={busy}
               data-testid="claim-open-email-btn"
               onClick={() => setStep("email")}
-              className="w-full min-h-[38px] px-3 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-[#E8E6E1] inline-flex items-center justify-center gap-1.5"
+              className="w-full min-h-[38px] px-3 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-fg inline-flex items-center justify-center gap-1.5"
             >
-              <Mail className="w-3.5 h-3.5 text-[#D9A441]" />
+              <Mail className="w-3.5 h-3.5 text-xo-x" />
               <span>{isEn ? "Continue with 6-digit Email Code" : "6 Haneli E-posta Kodu ile Devam Et"}</span>
             </button>
           )}
@@ -647,13 +647,13 @@ export function AccountClaimCard({
                 setEmail(e.target.value);
                 if (errMsg) setErrMsg(null);
               }}
-              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-white/15 focus:border-[#D9A441] text-base sm:text-xs text-[#F1EEE7] focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-canvas border border-white/15 focus:border-xo-x text-base sm:text-xs text-fg focus:outline-none"
             />
             <button
               type="submit"
               disabled={busy}
               data-testid="claim-send-otp-btn"
-              className="h-10 px-3 rounded-lg bg-[#D9A441] text-[#0B0D12] text-xs font-bold shrink-0"
+              className="h-10 px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold shrink-0"
             >
               {busy ? "..." : isEn ? "Send Code" : "Kod Gönder"}
             </button>
@@ -664,7 +664,7 @@ export function AccountClaimCard({
               setStep("idle");
               setErrMsg(null);
             }}
-            className="text-[11px] text-[#8A8F9A] hover:text-[#E8E6E1]"
+            className="text-[11px] text-muted hover:text-fg"
           >
             {isEn ? "Cancel" : "Vazgeç"}
           </button>
@@ -673,7 +673,7 @@ export function AccountClaimCard({
 
       {step === "code" && (
         <form onSubmit={handleVerifyOtp} className="space-y-2">
-          <p className="text-[11px] text-[#A5A8B0]">
+          <p className="text-[11px] text-muted">
             {isEn ? `6-digit code sent to ${email}` : `${email} adresine 6 haneli kod gönderildi.`}
           </p>
           <div className="flex gap-1.5">
@@ -692,23 +692,23 @@ export function AccountClaimCard({
                 setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
                 if (errMsg) setErrMsg(null);
               }}
-              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B0D12] border border-[#D9A441]/50 text-base sm:text-sm font-mono tracking-[0.25em] text-[#F7D98C] focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-canvas border border-xo-x/50 text-base sm:text-sm font-mono tracking-[0.25em] text-xo-x-light focus:outline-none"
             />
             <button
               type="submit"
               disabled={busy || code.length !== 6}
               data-testid="claim-verify-otp-btn"
-              className="h-10 px-3 rounded-lg bg-[#D9A441] disabled:opacity-50 text-[#0B0D12] text-xs font-bold shrink-0"
+              className="h-10 px-3 rounded-lg bg-xo-x disabled:opacity-50 text-canvas text-xs font-bold shrink-0"
             >
               {busy ? "..." : isEn ? "Verify" : "Doğrula"}
             </button>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-[#8A8F9A]">
+          <div className="flex items-center justify-between text-[11px] text-muted">
             <button
               type="button"
               disabled={cooldown > 0 || busy}
               onClick={handleSendOtp}
-              className="hover:text-[#D9A441] disabled:opacity-50"
+              className="hover:text-xo-x disabled:opacity-50"
             >
               {cooldown > 0
                 ? isEn ? `Resend in ${cooldown}s` : `Tekrar gönder (${cooldown} sn)`
@@ -721,7 +721,7 @@ export function AccountClaimCard({
                 setCode("");
                 setErrMsg(null);
               }}
-              className="hover:text-[#E8E6E1]"
+              className="hover:text-fg"
             >
               {isEn ? "Change email" : "E-posta değiştir"}
             </button>
@@ -729,7 +729,7 @@ export function AccountClaimCard({
         </form>
       )}
 
-      {errMsg && <p className="text-[11px] text-[#E5484D]">{errMsg}</p>}
+      {errMsg && <p className="text-[11px] text-danger">{errMsg}</p>}
     </div>
   );
 }

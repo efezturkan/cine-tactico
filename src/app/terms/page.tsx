@@ -27,7 +27,7 @@ function TermsPage() {
               {tr
                 ? "Çevrimiçi oynamak için hesap şart değildir; anonim bir misafir kimliği otomatik oluşturulur (çevrimdışı modlarda hiçbir veri gönderilmez). Çevrimiçi oyun ve isteğe bağlı e-posta sahiplenme en az 13 yaş (veya bulunduğunuz ülkedeki yasal dijital rıza yaşı) için uygundur. Hesabını ya da misafir kimliğini istediğin zaman silebilirsin."
                 : "An account is not required to play online; an anonymous guest identity is created automatically (offline modes send no data). Online play and optional email claiming require users to be at least 13 years old (or the local age of digital consent). You can delete your account or guest identity at any time."}{" "}
-              <Link href="/delete-account" className="text-[#D9A441] underline">
+              <Link href="/delete-account" className="text-xo-x underline">
                 {tr ? "Hesabı silme adımları" : "How to delete your account"}
               </Link>
             </p>
@@ -80,12 +80,12 @@ function TermsPage() {
           <LegalSection heading={tr ? "7. İletişim" : "7. Contact"}>
             <p>
               {DEVELOPER_NAME} ·{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}?subject=Crosscut`} className="text-[#D9A441] underline">
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=Crosscut`} className="text-xo-x underline">
                 {SUPPORT_EMAIL}
               </a>
             </p>
             <p>
-              <Link href="/privacy" className="text-[#D9A441] underline">
+              <Link href="/privacy" className="text-xo-x underline">
                 {tr ? "Gizlilik Politikası" : "Privacy Policy"}
               </Link>
             </p>

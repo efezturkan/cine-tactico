@@ -40,7 +40,7 @@ const ModalSprocketColumn = ({ count = 12 }: { count?: number }) => (
     {Array.from({ length: count }).map((_, i) => (
       <div
         key={i}
-        className="w-2 h-3 rounded-[2px] bg-[#07080b] border border-white/10 shrink-0"
+        className="w-2 h-3 rounded-[2px] bg-canvas border border-white/10 shrink-0"
       />
     ))}
   </div>
@@ -135,7 +135,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 animate-in fade-in duration-200 select-none">
       <div
-        className="w-full max-w-sm rounded-2xl p-6 flex flex-col relative text-[#E8E6E1] bg-[#14171D] border border-white/10 shadow-2xl max-h-[90dvh] overflow-y-auto overflow-x-hidden"
+        className="w-full max-w-sm rounded-2xl p-6 flex flex-col relative text-fg bg-board border border-white/10 shadow-2xl max-h-[90dvh] overflow-y-auto overflow-x-hidden"
       >
         {/* Left & Right 35mm Film Edge Perforations */}
         <div className="absolute left-1.5 top-0 bottom-0 w-2.5 flex flex-col items-center overflow-hidden opacity-30 pointer-events-none">
@@ -156,10 +156,10 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           <h2
             className={`font-serif font-bold text-3xl sm:text-4xl tracking-tight leading-tight ${
               isVictory
-                ? "text-[#D9A441]"
+                ? "text-xo-x"
                 : isDraw
-                ? "text-[#4FA3C7]"
-                : "text-[#E8E6E1]"
+                ? "text-xo-o"
+                : "text-fg"
             }`}
           >
             {isVictory
@@ -176,18 +176,18 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           </h2>
 
           {isDraw && (
-            <p className="text-xs text-[#8A8F9A] font-sans mt-0.5">
+            <p className="text-xs text-muted font-sans mt-0.5">
               {isEn ? "Even score." : "Eşit skor."}
             </p>
           )}
 
           {!isVictory && !isDraw && (
-            <p className="text-xs text-[#8A8F9A] font-sans mt-0.5">
+            <p className="text-xs text-muted font-sans mt-0.5">
               {lossSubtitle}
             </p>
           )}
 
-          <p className="text-xs text-[#8A8F9A] font-sans truncate mt-1 px-4">
+          <p className="text-xs text-muted font-sans truncate mt-1 px-4">
             {displayTitle}
           </p>
         </div>
@@ -200,20 +200,20 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
         <CultPanel cells={cells} />
 
         {/* Clean Match Summary Card (2 sütun: SEN | RAKİP) */}
-        <div className="w-full my-3 py-3 px-2 rounded-xl bg-[#0F1115] border border-white/5 grid grid-cols-2 divide-x divide-white/5 text-center">
+        <div className="w-full my-3 py-3 px-2 rounded-xl bg-canvas border border-white/5 grid grid-cols-2 divide-x divide-white/5 text-center">
           <div>
-            <span className="text-[10px] font-sans font-bold text-[#8A8F9A] uppercase block">
+            <span className="text-[10px] font-sans font-bold text-muted uppercase block">
               {isEn ? "YOU (X)" : "SEN (X)"}
             </span>
-            <span className="text-base font-mono font-bold text-[#D9A441] mt-0.5 block">
+            <span className="text-base font-mono font-bold text-xo-x mt-0.5 block">
               {playerAnswers.length} {isEn ? "Cells" : "Kare"}
             </span>
           </div>
           <div>
-            <span className="text-[10px] font-sans font-bold text-[#8A8F9A] uppercase block">
+            <span className="text-[10px] font-sans font-bold text-muted uppercase block">
               {isEn ? "OPPONENT (O)" : "RAKİP (O)"}
             </span>
-            <span className="text-base font-mono font-bold text-[#4FA3C7] mt-0.5 block">
+            <span className="text-base font-mono font-bold text-xo-o mt-0.5 block">
               {opponentAnswers.length} {isEn ? "Cells" : "Kare"}
             </span>
           </div>
@@ -228,7 +228,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           return (
             <p
               data-testid="foto-finish-reason"
-              className="text-[11px] text-[#8A8F9A] text-center font-sans leading-snug -mt-1 mb-2"
+              className="text-[11px] text-muted text-center font-sans leading-snug -mt-1 mb-2"
             >
               {isEn
                 ? `No line, Golden Reel unanswered · Avg/cell ${fmt(b.avgX)} ↔ ${fmt(b.avgO)}${exactTie ? " · 2nd-player tiebreak" : ""}`
@@ -249,12 +249,12 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
               >
                 {copiedShare ? (
                   <>
-                    <Check className="w-4 h-4 text-[#D9A441] shrink-0" />
-                    <span className="text-[#D9A441] truncate">{dict.common.copied}</span>
+                    <Check className="w-4 h-4 text-xo-x shrink-0" />
+                    <span className="text-xo-x truncate">{dict.common.copied}</span>
                   </>
                 ) : (
                   <>
-                    <Share2 className="w-4 h-4 text-[#D9A441] shrink-0" />
+                    <Share2 className="w-4 h-4 text-xo-x shrink-0" />
                     <span className="truncate">{isEn ? "Share" : "Paylaş"}</span>
                   </>
                 )}
@@ -268,9 +268,9 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
                     audio.playSelect();
                     onReviewKadraj();
                   }}
-                  className="w-full gap-1.5 text-xs px-2 border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10"
+                  className="w-full gap-1.5 text-xs px-2 border border-xo-x/40 text-xo-x hover:bg-xo-x/10"
                 >
-                  <Film className="w-4 h-4 text-[#D9A441] shrink-0" />
+                  <Film className="w-4 h-4 text-xo-x shrink-0" />
                   <span className="truncate">{dict.game.reviewKadraj}</span>
                 </Button>
               )}
@@ -310,7 +310,7 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
                     }}
                     className="w-full"
                   >
-                    <Home className="w-4 h-4 text-[#8A8F9A]" />
+                    <Home className="w-4 h-4 text-muted" />
                     <span>{dict.game.backToHome}</span>
                   </Button>
                 </>

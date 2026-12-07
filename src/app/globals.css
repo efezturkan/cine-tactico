@@ -2,32 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── CINE-XOX: CineXOX Tasarım Anayasası Tokenları ─── */
+/* ─── Crosscut tasarım tokenları: tek kaynak ───
+   Kanallar "R G B" biçiminde: Tailwind `bg-cell/50`, CSS `rgb(var(--c-cell) / .5)` ikisi de çalışır.
+   Derinlik koyu zeminde gölgeyle değil, yüzey parlaklığı basamağıyla verilir: canvas < board < cell < elevated. */
 :root {
-  --background: #0B0D12;
-  --surface: #14171D;
-  --surface-secondary: #181B22;
-  --surface-2: #181B22;
-  --surface-raised: #1C2029;
-  --foreground: #E8E6E1;
-  --muted-silver: #8A8F9A;
-  --cinematic-amber: #D9A441;
-  --electric-cyan: #4FA3C7;
-  --crimson-alert: #E5484D;
-  --success-green: #8EBB70;
+  --c-canvas: 0 0 0;            /* #000000 OLED zemin */
+  --c-board: 20 20 22;          /* #141416 tahta çerçevesi, kart */
+  --c-cell: 28 28 30;           /* #1C1C1E boş hücre, girdi */
+  --c-elevated: 44 44 46;       /* #2C2C2E sheet, seçili hücre */
+  --c-fg: 245 245 247;          /* #F5F5F7 ana metin */
+  --c-muted: 152 152 157;       /* #98989D ikincil metin */
+  --c-xo-x: 255 159 10;         /* #FF9F0A X oyuncusu, ana vurgu */
+  --c-xo-x-light: 255 189 89;   /* #FFBD59 vurgu parlak ton */
+  --c-xo-x-dark: 168 100 0;     /* #A86400 alt kenar, koyu ton */
+  --c-xo-o: 56 189 248;         /* #38BDF8 O oyuncusu */
+  --c-danger: 255 69 58;        /* #FF453A hata, REC, son saniyeler */
+  --c-valid: 48 209 88;         /* #30D158 doğru, bağlı */
+  --c-mode-teal: 95 179 168;    /* Ters Kadraj modu */
+  --c-mode-violet: 154 143 216; /* Sinefil Konsept modu */
 
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Eski adlar yeni tokenlara bağlı kalır */
+  --background: rgb(var(--c-canvas));
+  --surface: rgb(var(--c-board));
+  --surface-secondary: rgb(var(--c-cell));
+  --surface-2: rgb(var(--c-cell));
+  --surface-raised: rgb(var(--c-elevated));
+  --foreground: rgb(var(--c-fg));
+  --muted-silver: rgb(var(--c-muted));
+  --cinematic-amber: rgb(var(--c-xo-x));
+  --electric-cyan: rgb(var(--c-xo-o));
+  --crimson-alert: rgb(var(--c-danger));
+  --success-green: rgb(var(--c-valid));
+  --film-amber: rgb(var(--c-xo-x));
+  --film-gold: rgb(var(--c-xo-x));
+  --cinema-gold: rgb(var(--c-xo-x));
+  --film-dark: rgb(var(--c-canvas));
+  --frame-mount: rgb(var(--c-cell));
+  --player-one: rgb(var(--c-xo-x));
+  --player-two: rgb(var(--c-xo-o));
+  --state-neutral-lock: rgb(var(--c-elevated));
+  --state-error: rgb(var(--c-danger));
+  --rec-red: rgb(var(--c-danger));
   --cinema-red: #8b151b;
   --cinema-red-light: #b01e25;
-  --film-amber: #D9A441;
-  --film-gold: #D9A441;
-  --cinema-gold: #D9A441;
-  --film-dark: #0B0D12;
-  --frame-mount: #181B22;
-  --player-one: #D9A441;
-  --player-two: #4FA3C7;
-  --state-neutral-lock: #2A2F3A;
-  --state-error: #E5484D;
-  --rec-red: #E5484D;
 }
 
 /* Salon Işığı: maç sırasında hiç çizilmez (okunabilirlik + iOS WebView'da dört tam ekran katman tasarrufu) */
@@ -48,7 +67,7 @@ html[data-view="STATS"] .salon-beam {
 html {
   height: 100%;
   overscroll-behavior: none;
-  background-color: #0B0D12;
+  background-color: rgb(var(--c-canvas));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -96,7 +115,7 @@ html[data-view="GAME"] body {
 
 body {
   color: var(--foreground);
-  background: #0B0D12;
+  background: rgb(var(--c-canvas));
   font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -139,28 +158,28 @@ body {
 
 /* ─── Flat Card Surfaces & 3D Tactile Buttons (DESIGN.md) ─────── */
 .tactile-card {
-  background: #14171D;
+  background: rgb(var(--c-board));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: none;
 }
 
 .tactile-card-interactive {
-  background: #14171D;
+  background: rgb(var(--c-board));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: none;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .tactile-card-interactive:active {
-  background: #181B22;
-  border-color: rgba(217, 164, 65, 0.4);
+  background: rgb(var(--c-cell));
+  border-color: rgb(var(--c-xo-x)/0.4);
 }
 
 .tactile-btn-amber {
-  background: linear-gradient(180deg, #E5B253 0%, #D9A441 100%);
-  color: #0B0D12;
-  border: 1.5px solid #F0C475;
-  border-bottom: 3.5px solid #8E651B;
-  box-shadow: 0 3px 0 #8E651B;
+  background: linear-gradient(180deg, rgb(var(--c-xo-x)) 0%, rgb(var(--c-xo-x)) 100%);
+  color: rgb(var(--c-canvas));
+  border: 1.5px solid rgb(var(--c-xo-x-light));
+  border-bottom: 3.5px solid rgb(var(--c-xo-x-dark));
+  box-shadow: 0 3px 0 rgb(var(--c-xo-x-dark));
   transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
 }
 .tactile-btn-amber:hover {
@@ -172,8 +191,8 @@ body {
 }
 
 .tactile-btn-cyan {
-  background: linear-gradient(180deg, #6BB8D9 0%, #4FA3C7 100%);
-  color: #0B0D12;
+  background: linear-gradient(180deg, #6BB8D9 0%, rgb(var(--c-xo-o)) 100%);
+  color: rgb(var(--c-canvas));
   border: 1.5px solid #99D1EB;
   border-bottom: 3.5px solid #23617D;
   box-shadow: 0 3px 0 #23617D;
@@ -185,8 +204,8 @@ body {
 }
 
 .tactile-btn-surface {
-  background: linear-gradient(180deg, #2A2F3A 0%, #1F232C 100%);
-  color: #F1EEE7;
+  background: linear-gradient(180deg, rgb(var(--c-elevated)) 0%, #1F232C 100%);
+  color: rgb(var(--c-fg));
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   border-bottom: 3px solid #090A0D;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
@@ -200,15 +219,15 @@ body {
 /* ─── Custom Scrollbar (35mm edition) ────────────────────────── */
 .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #0B0D12;
+  background: rgb(var(--c-canvas));
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #181B22;
+  background: rgb(var(--c-cell));
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #D9A441;
+  background: rgb(var(--c-xo-x));
 }
 
 /* ─── Prevent text selection during fast tap gaming ─────────── */
@@ -254,9 +273,9 @@ input, textarea {
 
 /* ─── Winning line indicator ─────────────────────────────────── */
 @keyframes winning-pulse {
-  0%   { border-color: #D9A441; }
-  50%  { border-color: #F0C475; }
-  100% { border-color: #D9A441; }
+  0%   { border-color: rgb(var(--c-xo-x)); }
+  50%  { border-color: rgb(var(--c-xo-x-light)); }
+  100% { border-color: rgb(var(--c-xo-x)); }
 }
 
 .winning-beam {
@@ -458,8 +477,8 @@ button[aria-label$="(O)"]::after {
   line-height: 1;
   pointer-events: none;
 }
-button[aria-label$="(X)"]::after { content: "X"; color: #D9A441; }
-button[aria-label$="(O)"]::after { content: "O"; color: #4FA3C7; }
+button[aria-label$="(X)"]::after { content: "X"; color: rgb(var(--c-xo-x)); }
+button[aria-label$="(O)"]::after { content: "O"; color: rgb(var(--c-xo-o)); }
 
 /* Açık bir pencere/sheet varken projeksiyon konisi çizilmez: perde arkadaki ışığı keser (iOS 15.4+ :has) */
 body:has([role="dialog"]) .salon-beam {

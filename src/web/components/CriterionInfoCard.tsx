@@ -30,22 +30,22 @@ export function CriterionInfoCard({ crit, onClose }: { crit: Criterion; onClose:
         aria-label={`${info.kind}: ${tCriterion(crit.label)}`}
         data-testid="criterion-info"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-[340px] rounded-2xl bg-[#14171D] border border-white/10 p-5 shadow-2xl"
+        className="relative w-full max-w-[340px] rounded-2xl bg-board border border-white/10 p-5 shadow-2xl"
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label={en ? "Close" : "Kapat"}
-          className="absolute top-2 right-2 w-11 h-11 rounded-lg flex items-center justify-center text-[#8A8F9A] hover:text-[#F1EEE7] hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+          className="absolute top-2 right-2 w-11 h-11 rounded-lg flex items-center justify-center text-muted hover:text-fg hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
         >
           <X className="w-4 h-4" />
         </button>
-        <p className="text-[11px] font-semibold text-[#8A8F9A]">{info.kind}</p>
-        <h2 className="mt-1 text-xl font-serif font-bold text-[#F1EEE7] text-balance pr-8">{tCriterion(crit.label)}</h2>
-        {sub && <p className="mt-1 text-xs text-[#8A8F9A]">{sub}</p>}
-        <p className="mt-3 text-sm text-[#E8E6E1]">{info.rule}</p>
-        <p className="mt-2 text-xs text-[#8A8F9A]">{info.tip}</p>
+        <p className="text-[11px] font-semibold text-muted">{info.kind}</p>
+        <h2 className="mt-1 text-xl font-serif font-bold text-fg text-balance pr-8">{tCriterion(crit.label)}</h2>
+        {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
+        <p className="mt-3 text-sm text-fg">{info.rule}</p>
+        <p className="mt-2 text-xs text-muted">{info.tip}</p>
       </div>
     </div>
   );

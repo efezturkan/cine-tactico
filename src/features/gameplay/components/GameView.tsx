@@ -342,9 +342,9 @@ export function GameView(props: GameViewProps) {
 
   return (
     <div
-      className={`game-root${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " game-fit" : ""} h-app text-[#E8E6E1] flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden`}
+      className={`game-root${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " game-fit" : ""} h-app text-fg flex flex-col font-sans select-none antialiased transition-colors duration-500 relative overflow-hidden`}
       style={{
-        backgroundColor: "var(--salon-bg, #0B0D12)",
+        backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))",
         // Kadraj genişliği: web'de max 560px keskin sahne; yükseklikten taşmaz
         ["--game-arena-size" as string]:
           process.env.NEXT_PUBLIC_APP_TARGET === "web"
@@ -397,15 +397,15 @@ export function GameView(props: GameViewProps) {
           {/* Sol: REC işareti. Statik ve küçük (yanıp sönmez); sağdaki 44 px çıkış düğmesiyle aynı genişlikte sütun, başlığı ortada tutar */}
           <div className="flex items-center gap-1.5 justify-self-start" aria-hidden="true">
             <span
-              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-[#E5484D]" : "bg-[#8A8F9A]/40"}`}
+              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-danger" : "bg-muted/40"}`}
             />
-            <span className="font-mono text-[10px] font-bold text-[#8A8F9A] uppercase tracking-wider">REC</span>
+            <span className="font-mono text-[10px] font-bold text-muted uppercase tracking-wider">REC</span>
           </div>
 
           {/* Orta: kısa ad. Klaket sürerken gizlenir; 320 px'te iki satıra iner, çıkış düğmesine binmez */}
           <h1
             aria-hidden={isIntro || undefined}
-            className={`font-serif font-bold text-[13px] min-[360px]:text-sm sm:text-base md:text-lg text-[#E8E6E1] text-center leading-tight line-clamp-2 px-1 transition-opacity duration-150 ${
+            className={`font-serif font-bold text-[13px] min-[360px]:text-sm sm:text-base md:text-lg text-fg text-center leading-tight line-clamp-2 px-1 transition-opacity duration-150 ${
               isIntro ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -432,10 +432,10 @@ export function GameView(props: GameViewProps) {
               isPlayerTurn ? "opacity-100 font-bold" : "opacity-60"
             }`}
           >
-            <span className="w-4 h-4 rounded bg-[#D9A441]/20 border border-[#D9A441]/50 text-[#D9A441] font-sans font-bold flex items-center justify-center text-[10px] leading-none shrink-0">
+            <span className="w-4 h-4 rounded bg-xo-x/20 border border-xo-x/50 text-xo-x font-sans font-bold flex items-center justify-center text-[10px] leading-none shrink-0">
               X
             </span>
-            <span className="text-[#D9A441] tracking-[0.06em] uppercase text-[11px] truncate">
+            <span className="text-xo-x tracking-[0.06em] uppercase text-[11px] truncate">
               {props.profile?.username || (isEn ? "YOU" : "SEN")}
             </span>
           </div>
@@ -449,10 +449,10 @@ export function GameView(props: GameViewProps) {
               !isPlayerTurn ? "opacity-100 font-bold" : "opacity-60"
             }`}
           >
-            <span className="text-[#4FA3C7] tracking-[0.06em] uppercase text-[11px] truncate">
+            <span className="text-xo-o tracking-[0.06em] uppercase text-[11px] truncate">
               {props.pendingOpponent?.name ? tBotName(props.pendingOpponent.name) : isEn ? "Opponent" : "Rakip"}
             </span>
-            <span className="w-4 h-4 rounded bg-[#4FA3C7]/20 border border-[#4FA3C7]/50 text-[#4FA3C7] font-sans font-bold flex items-center justify-center text-[10px] leading-none shrink-0">
+            <span className="w-4 h-4 rounded bg-xo-o/20 border border-xo-o/50 text-xo-o font-sans font-bold flex items-center justify-center text-[10px] leading-none shrink-0">
               O
             </span>
           </div>
@@ -469,16 +469,16 @@ export function GameView(props: GameViewProps) {
           {/* ── SAYAÇ / İNCELEME BAŞLIĞI: eşit 14px iç boşluk + harf aralığı telafisi (-mr-[0.18em]) ─── */}
           <div className="w-full flex items-center justify-center mb-1.5 shrink-0 min-h-[26px]">
             {isReviewMode ? (
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D9A441]/10 border border-[#D9A441]/30 text-[#D9A441] font-mono text-[10px] sm:text-xs font-bold tracking-wider animate-in fade-in duration-150">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D9A441]" />
+              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-xo-x/10 border border-xo-x/30 text-xo-x font-mono text-[10px] sm:text-xs font-bold tracking-wider animate-in fade-in duration-150">
+                <span className="w-1.5 h-1.5 rounded-full bg-xo-x" />
                 <span>{t("game.reviewModeHeader")}</span>
               </div>
             ) : props.winner === null ? (
               <div
                 className={`inline-flex items-center justify-center tabular-nums font-mono text-xs sm:text-sm font-bold px-3.5 py-0.5 rounded-md border transition duration-300 ${
                   props.secondsRemaining >= 0 && props.secondsRemaining <= 3
-                    ? "text-[#E5484D] border-[#E5484D]/40 bg-[#E5484D]/15 animate-pulse shadow-[0_0_12px_rgba(229,72,77,0.3)]"
-                    : "text-[#D9A441] border-[#D9A441]/25 bg-[#14171D] shadow-[0_0_8px_rgba(217,164,65,0.08)]"
+                    ? "text-danger border-danger/40 bg-danger/15 animate-pulse shadow-[0_0_12px_rgb(var(--c-danger)/0.3)]"
+                    : "text-xo-x border-xo-x/25 bg-board shadow-[0_0_8px_rgb(var(--c-xo-x)/0.08)]"
                 }`}
               >
                 <span className="tracking-[0.18em] -mr-[0.18em]">
@@ -511,7 +511,7 @@ export function GameView(props: GameViewProps) {
         <div className="w-full flex flex-col items-center gap-1.5 px-3 pt-3 select-none shrink-0 min-h-[96px] justify-start">
           {isReviewMode ? (
             <div className="w-full flex flex-col items-center gap-1.5 select-none animate-in fade-in duration-150">
-              <span className="text-[11px] text-[#8A8F9A] font-sans">
+              <span className="text-[11px] text-muted font-sans">
                 {props.cells.some(c => c === null) ? t("game.reviewTapBlankCellHint") : (isEn ? "Review the board and the answers" : "Kadrajı ve yazılan adları incele")}
               </span>
               <div className="flex items-stretch gap-2 w-full max-w-sm justify-center">
@@ -519,7 +519,7 @@ export function GameView(props: GameViewProps) {
                   variant="secondary"
                   data-testid="review-mode-back-to-result-btn"
                   onClick={handleReturnToResult}
-                  className="flex-1 min-w-0 !h-auto min-h-[44px] !px-2 border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10 text-xs py-1.5 leading-tight"
+                  className="flex-1 min-w-0 !h-auto min-h-[44px] !px-2 border border-xo-x/40 text-xo-x hover:bg-xo-x/10 text-xs py-1.5 leading-tight"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 mr-1 shrink-0" />
                   <span className="min-w-0 text-center">{t("game.backToResult")}</span>
@@ -528,9 +528,9 @@ export function GameView(props: GameViewProps) {
                   variant="secondary"
                   data-testid="review-mode-back-to-home-btn"
                   onClick={props.onBackToHome}
-                  className="flex-1 min-w-0 !h-auto min-h-[44px] !px-2 border border-white/10 text-[#E8E6E1] text-xs py-1.5 leading-tight"
+                  className="flex-1 min-w-0 !h-auto min-h-[44px] !px-2 border border-white/10 text-fg text-xs py-1.5 leading-tight"
                 >
-                  <X className="w-3.5 h-3.5 mr-1 shrink-0 text-[#8A8F9A]" />
+                  <X className="w-3.5 h-3.5 mr-1 shrink-0 text-muted" />
                   <span className="min-w-0 text-center">{t("game.backToHome")}</span>
                 </Button>
               </div>
@@ -539,16 +539,16 @@ export function GameView(props: GameViewProps) {
             <>
               {/* İnce Süre Çubuğu (Son 3 saniyede kırmızıya döner) */}
               {props.winner === null && props.secondsRemaining >= 0 && (
-                <div className="w-full max-w-sm h-1 bg-[#181B22] rounded-full overflow-hidden border border-white/5">
+                <div className="w-full max-w-sm h-1 bg-cell rounded-full overflow-hidden border border-white/5">
                   <div
-                    className={`h-full transition-all duration-1000 ease-linear rounded-full ${
-                      props.secondsRemaining <= 3 ? "bg-[#E5484D]" : "bg-[#D9A441]"
+                    className={`h-full w-full origin-left transition-transform duration-1000 ease-linear rounded-full ${
+                      props.secondsRemaining <= 3 ? "bg-danger" : "bg-xo-x"
                     }`}
                     style={{
-                      width: `${Math.max(
+                      transform: `scaleX(${Math.max(
                         0,
-                        Math.min(100, (props.secondsRemaining / (props.customShotClock || 12)) * 100)
-                      )}%`,
+                        Math.min(1, props.secondsRemaining / (props.customShotClock || 12))
+                      )})`,
                     }}
                   />
                 </div>
@@ -558,12 +558,12 @@ export function GameView(props: GameViewProps) {
               {props.winner !== null ? (
                 delayedWinner !== null && showPostGameModal ? null : props.winner === "DRAW" ? (
                   <div className="flex flex-col items-center text-center">
-                    <span className="font-serif text-base font-bold text-[#D9A441] tracking-wider">
+                    <span className="font-serif text-base font-bold text-xo-x tracking-wider">
                       {isEn ? "Tied duel" : "Berabere"}
                     </span>
                   </div>
                 ) : (
-                  <span className="font-serif text-base sm:text-lg font-bold text-[#D9A441] tracking-wider">
+                  <span className="font-serif text-base sm:text-lg font-bold text-xo-x tracking-wider">
                     {props.winner === "X"
                       ? isEn
                         ? "Scene's yours!"
@@ -578,7 +578,7 @@ export function GameView(props: GameViewProps) {
                   role="status"
                   aria-live="polite"
                   data-testid="game-hint-message"
-                  className="text-xs font-sans font-semibold tracking-wide text-[#E5484D] text-center px-3 animate-in fade-in duration-150"
+                  className="text-xs font-sans font-semibold tracking-wide text-danger text-center px-3 animate-in fade-in duration-150"
                 >
                   {props.hintMessage}
                 </p>
@@ -587,14 +587,14 @@ export function GameView(props: GameViewProps) {
                   role="status"
                   aria-live="polite"
                   data-testid="game-mode-hint"
-                  className="text-xs font-sans font-semibold tracking-wide text-[#D9A441] text-center px-3 animate-in fade-in duration-150"
+                  className="text-xs font-sans font-semibold tracking-wide text-xo-x text-center px-3 animate-in fade-in duration-150"
                 >
                   {modeHint}
                 </p>
               ) : (
                 <p
                   className={`text-xs font-sans font-semibold tracking-wider ${
-                    isPlayerTurn ? "text-[#D9A441]" : "text-[#4FA3C7]"
+                    isPlayerTurn ? "text-xo-x" : "text-xo-o"
                   }`}
                 >
                   {props.isGoldenReelActive
@@ -616,7 +616,7 @@ export function GameView(props: GameViewProps) {
                 (props.consecutiveMisses ?? 0) >= 4 && (
                   <p
                     data-testid="stalemate-warning-pill"
-                    className="text-[11px] font-mono text-[#E5484D] bg-[#E5484D]/10 border border-[#E5484D]/30 rounded-full px-2.5 py-0.5 mt-0.5"
+                    className="text-[11px] font-mono text-danger bg-danger/10 border border-danger/30 rounded-full px-2.5 py-0.5 mt-0.5"
                   >
                     {isEn
                       ? `${props.consecutiveMisses} misses in a row · duel ends at 6`
@@ -634,34 +634,34 @@ export function GameView(props: GameViewProps) {
         <aside
           aria-label={isEn ? "Match info" : "Düello bilgisi"}
           data-testid="desktop-game-info-panel"
-          className="hidden lg:flex flex-col w-[240px] shrink-0 rounded-2xl bg-[#14171D] border border-white/10 p-4 gap-3.5 text-left"
+          className="hidden lg:flex flex-col w-[240px] shrink-0 rounded-2xl bg-board border border-white/10 p-4 gap-3.5 text-left"
         >
           <div>
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#D9A441]">
+            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-xo-x">
               {infoModeTitle}
             </p>
-            <p className="font-serif text-base font-bold text-[#F1EEE7] mt-1 leading-snug">
+            <p className="font-serif text-base font-bold text-fg mt-1 leading-snug">
               {displayTitle}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl bg-[#181B22] border border-white/5 py-2.5 px-2">
-              <span className="block text-[10px] font-bold uppercase text-[#8A8F9A]">{isEn ? "You (X)" : "Sen (X)"}</span>
-              <span className="block text-lg font-mono font-bold text-[#D9A441] tabular-nums">{xCount}</span>
+            <div className="rounded-xl bg-cell border border-white/5 py-2.5 px-2">
+              <span className="block text-[10px] font-bold uppercase text-muted">{isEn ? "You (X)" : "Sen (X)"}</span>
+              <span className="block text-lg font-mono font-bold text-xo-x tabular-nums">{xCount}</span>
             </div>
-            <div className="rounded-xl bg-[#181B22] border border-white/5 py-2.5 px-2">
-              <span className="block text-[10px] font-bold uppercase text-[#8A8F9A]">
+            <div className="rounded-xl bg-cell border border-white/5 py-2.5 px-2">
+              <span className="block text-[10px] font-bold uppercase text-muted">
                 {props.mode === "DAILY_SOLO" ? (isEn ? "Filled" : "Dolu") : (isEn ? "Opp (O)" : "Rakip (O)")}
               </span>
-              <span className="block text-lg font-mono font-bold text-[#4FA3C7] tabular-nums">
+              <span className="block text-lg font-mono font-bold text-xo-o tabular-nums">
                 {props.mode === "DAILY_SOLO" ? `${filledCount}/9` : oCount}
               </span>
             </div>
           </div>
-          <p className="text-xs text-[#A5A8B0] leading-relaxed">{infoRuleLine}</p>
-          <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-[11px] text-[#8A8F9A]">
+          <p className="text-xs text-muted leading-relaxed">{infoRuleLine}</p>
+          <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-[11px] text-muted">
             <p>{isEn ? "Click any clue header for details." : "İpucuna tıklayarak kural kartını aç."}</p>
-            <p className="font-mono text-[10px] text-[#8A8F9A]/90">
+            <p className="font-mono text-[10px] text-muted/90">
               {isEn ? "1-9 cell · ←↑↓→ · Enter · ESC" : "1-9 kare · ←↑↓→ · Enter · ESC"}
             </p>
           </div>
@@ -747,18 +747,18 @@ export function GameView(props: GameViewProps) {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 select-none animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center text-center text-[#E8E6E1] bg-[#14171D] border border-white/10 shadow-2xl relative">
-            <div className="w-12 h-12 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/30 flex items-center justify-center text-[#E5484D] mb-3">
+          <div className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center text-center text-fg bg-board border border-white/10 shadow-2xl relative">
+            <div className="w-12 h-12 rounded-xl bg-danger/15 border border-danger/30 flex items-center justify-center text-danger mb-3">
               <Film className="w-6 h-6" />
             </div>
 
-            <h3 className="font-serif text-lg font-bold text-[#E8E6E1] mb-1">
+            <h3 className="font-serif text-lg font-bold text-fg mb-1">
               {props.mode === "DAILY_SOLO"
                 ? isEn ? "End today's reel?" : "Bugünün kadrajı bitsin mi?"
                 : isEn ? "Abandon Duel" : "Düellodan Çekil"}
             </h3>
 
-            <p className="text-xs text-[#8A8F9A] leading-relaxed mb-4">
+            <p className="text-xs text-muted leading-relaxed mb-4">
               {props.mode === "DAILY_SOLO"
                 ? isEn
                   ? "Your reel ends with the frames you have. You can't replay it today."
@@ -769,9 +769,9 @@ export function GameView(props: GameViewProps) {
             </p>
 
             {props.pendingOpponent && props.mode !== "DAILY_SOLO" && (
-              <div className="w-full p-2.5 rounded-lg bg-[#0B0D12] border border-white/5 text-[11px] text-[#8A8F9A] mb-5 flex items-center justify-between">
+              <div className="w-full p-2.5 rounded-lg bg-canvas border border-white/5 text-[11px] text-muted mb-5 flex items-center justify-between">
                 <span>{isEn ? "Opponent:" : "Rakip:"}</span>
-                <span className="font-semibold text-[#E8E6E1]">
+                <span className="font-semibold text-fg">
                   {tBotName(props.pendingOpponent.name)}
                 </span>
               </div>
@@ -788,7 +788,7 @@ export function GameView(props: GameViewProps) {
               </Button>
               <Button
                 variant="secondary"
-                className="!px-3 whitespace-nowrap !text-[#E5484D]"
+                className="!px-3 whitespace-nowrap !text-danger"
                 onClick={props.onConfirmSurrender}
               >
                 {props.mode === "DAILY_SOLO" ? (isEn ? "End reel" : "Bitir") : isEn ? "Surrender" : "Bırak"}

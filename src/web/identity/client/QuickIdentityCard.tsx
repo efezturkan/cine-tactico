@@ -150,28 +150,28 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
   return (
     <section
       data-testid="quick-identity-card"
-      className="rounded-2xl border border-[#D9A441]/35 bg-[#14171D] p-4 flex flex-col gap-3 text-left"
+      className="rounded-2xl border border-xo-x/35 bg-board p-4 flex flex-col gap-3 text-left"
       aria-label={isEn ? "Quick player identity" : "Hızlı oyuncu kimliği"}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#D9A441]">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-xo-x">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{isEn ? "Your Cinephile Handle" : "Sinefil Adın Hazır"}</span>
           </p>
-          <p className="text-xs text-[#8A8F9A] mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             {isEn
               ? "Keep this curated handle or pick a unique ASCII @handle (3–18 chars)."
               : "Önerilen isimle tek tıkla devam et ya da benzersiz ASCII @handle seç."}
           </p>
         </div>
-        {player && <span className="font-mono text-[11px] text-[#6F7480] shrink-0">{player.publicCode}</span>}
+        {player && <span className="font-mono text-[11px] text-muted shrink-0">{player.publicCode}</span>}
       </div>
 
       <form onSubmit={handleConfirm} className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#8A8F9A]">@</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-muted">@</span>
             <input
               value={draft}
               onChange={(e) => {
@@ -183,7 +183,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
               spellCheck={false}
               data-testid="quick-identity-input"
               aria-label={isEn ? "Unique handle" : "Benzersiz kullanıcı adı"}
-              className="w-full h-10 rounded-lg border border-white/15 bg-[#0B0D12] pl-7 pr-3 font-mono text-base sm:text-sm text-[#F1EEE7] focus:border-[#D9A441] focus:outline-none"
+              className="w-full h-10 rounded-lg border border-white/15 bg-canvas pl-7 pr-3 font-mono text-base sm:text-sm text-fg focus:border-xo-x focus:outline-none"
             />
           </div>
           <button
@@ -191,9 +191,9 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             onClick={handleSuggest}
             data-testid="quick-identity-suggest"
             title={isEn ? "New suggestion" : "Yeni öneri"}
-            className="h-10 px-3 rounded-lg border border-white/15 bg-[#181B22] hover:border-white/30 text-xs font-medium text-[#E8E6E1] inline-flex items-center gap-1.5 shrink-0 transition"
+            className="h-10 px-3 rounded-lg border border-white/15 bg-cell hover:border-white/30 text-xs font-medium text-fg inline-flex items-center gap-1.5 shrink-0 transition"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#D9A441]" />
+            <RefreshCw className="w-3.5 h-3.5 text-xo-x" />
             <span>{isEn ? "Suggest" : "Yeni Öneri"}</span>
           </button>
         </div>
@@ -206,7 +206,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
                 ? "text-emerald-400"
                 : status.state === "bad"
                 ? "text-rose-400"
-                : "text-[#8A8F9A]"
+                : "text-muted"
             }`}
           >
             {status.state === "ok" && <Check className="w-3.5 h-3.5" />}
@@ -217,7 +217,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             type="submit"
             disabled={saving || status.state === "bad" || status.state === "checking"}
             data-testid="quick-identity-continue"
-            className="h-9 px-4 rounded-lg bg-[#D9A441] hover:bg-[#e4b04e] disabled:opacity-45 text-[#0B0D12] text-xs font-bold transition shrink-0"
+            className="h-9 px-4 rounded-lg bg-xo-x hover:bg-xo-x disabled:opacity-45 text-canvas text-xs font-bold transition shrink-0"
           >
             {saving ? (isEn ? "Saving..." : "Kaydediliyor...") : isEn ? "Continue" : "Devam Et"}
           </button>

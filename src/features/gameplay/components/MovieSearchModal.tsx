@@ -129,7 +129,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
     >
       {/* 2.4 Alt Sheet (mobilde alttan, masaüstünde ortalanmış sinema penceresi) */}
       <div
-        className="w-full max-w-lg mx-auto bg-[#14171D] border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
+        className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
         style={{
           maxHeight:
             vpStyle.height !== undefined
@@ -145,11 +145,11 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         {/* 6D.1 Kriter Çipleri & Kapat Simge Butonu (Başlık Etiketi Yok) */}
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#181B22] text-[#E8E6E1] border border-white/10">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cell text-fg border border-white/10">
               {tCriterion(rowCrit.label)}
             </span>
-            <span className="text-[#8A8F9A] font-bold text-xs">×</span>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#181B22] text-[#E8E6E1] border border-white/10">
+            <span className="text-muted font-bold text-xs">×</span>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cell text-fg border border-white/10">
               {tCriterion(colCrit.label)}
             </span>
           </div>
@@ -169,7 +169,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         {/* Arama Kutusu (Search Input) */}
         <div className="my-3 shrink-0">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D9A441] pointer-events-none" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xo-x pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
@@ -198,14 +198,14 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full pl-10 pr-11 py-2.5 sm:py-3 bg-[#0B0D12] border border-white/10 focus:border-[#D9A441] rounded-xl text-base font-medium text-[#E8E6E1] placeholder:text-[#8A8F9A]/50 focus:outline-none transition-colors"
+              className="w-full pl-10 pr-11 py-2.5 sm:py-3 bg-canvas border border-white/10 focus:border-xo-x rounded-xl text-base font-medium text-fg placeholder:text-muted/50 focus:outline-none transition-colors"
             />
             {query && (
               <button
                 type="button"
                 aria-label={isEn ? "Clear search" : "Aramayı temizle"}
                 onClick={() => setQuery("")}
-                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#8A8F9A] hover:text-[#E8E6E1]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-muted hover:text-fg"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -215,8 +215,8 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
 
         {/* Hata Bildirimi */}
         {errorMessage && (
-          <div className="mb-2.5 p-2.5 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/50 text-[#E8E6E1] text-xs font-semibold flex items-center gap-2 shrink-0">
-            <AlertTriangle className="w-4 h-4 text-[#E5484D] shrink-0" />
+          <div className="mb-2.5 p-2.5 rounded-xl bg-danger/15 border border-danger/50 text-fg text-xs font-semibold flex items-center gap-2 shrink-0">
+            <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
             <span className="leading-tight">{errorMessage}</span>
           </div>
         )}
@@ -225,16 +225,16 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-1.5 pr-1 custom-scrollbar">
           {query.trim().length < 2 ? (
             <div className="py-8 px-4 text-center flex flex-col items-center justify-center">
-              <p className="text-sm text-[#8A8F9A]">
+              <p className="text-sm text-muted">
                 {isEn ? "Type at least 2 letters of the title." : "Başlığın en az 2 harfini yaz."}
               </p>
             </div>
           ) : visibleMovies.length === 0 ? (
-            <div className="py-8 text-center text-[#8A8F9A]">
-              <p className="font-serif text-sm font-bold text-[#E8E6E1] mb-1">
+            <div className="py-8 text-center text-muted">
+              <p className="font-serif text-sm font-bold text-fg mb-1">
                 {dict.game.noResults}
               </p>
-              <p className="text-xs text-[#8A8F9A]">
+              <p className="text-xs text-muted">
                 {isEn ? "Check spelling." : "Yazımı kontrol et."}
               </p>
             </div>
@@ -268,21 +268,21 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
                   }}
                   className={`w-full p-3 rounded-xl flex items-center justify-between text-left transition border ${
                     isUsed
-                      ? "opacity-35 bg-[#0B0D12] border-white/5 cursor-not-allowed"
-                      : "bg-[#181B22] hover:bg-[#1E222B] border-white/10 hover:border-[#D9A441]/50 active:scale-[0.99] disabled:opacity-60"
+                      ? "opacity-35 bg-canvas border-white/5 cursor-not-allowed"
+                      : "bg-cell hover:bg-elevated border-white/10 hover:border-xo-x/50 active:scale-[0.99] disabled:opacity-60"
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 pr-3">
-                    <span className="font-sans font-bold text-sm text-[#E8E6E1] truncate">
+                    <span className="font-sans font-bold text-sm text-fg truncate">
                       {displayTitle}
                     </span>
                     {movie.year > 0 && ambiguousTitles.has(displayTitle) && (
-                      <span className="font-sans text-xs text-[#8A8F9A] shrink-0 tabular-nums">
+                      <span className="font-sans text-xs text-muted shrink-0 tabular-nums">
                         {movie.year}
                       </span>
                     )}
                     {movie.mediaType === "SERIES" && (
-                      <span className="text-[11px] font-sans font-semibold text-[#4FA3C7] bg-[#4FA3C7]/15 px-1.5 py-0.5 rounded border border-[#4FA3C7]/30 shrink-0">
+                      <span className="text-[11px] font-sans font-semibold text-xo-o bg-xo-o/15 px-1.5 py-0.5 rounded border border-xo-o/30 shrink-0">
                         {isEn ? "SERIES" : "DİZİ"}
                       </span>
                     )}
@@ -290,15 +290,15 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
 
                   <div className="shrink-0 text-right">
                     {isUsed ? (
-                      <span className="text-[11px] text-[#8A8F9A]">
+                      <span className="text-[11px] text-muted">
                         {isEn ? "Used" : "Kullanıldı"}
                       </span>
                     ) : isSubmitting ? (
-                      <span className="text-[11px] text-[#D9A441]">
+                      <span className="text-[11px] text-xo-x">
                         {isEn ? "..." : "..."}
                       </span>
                     ) : (
-                      <span className="text-[#D9A441] font-bold text-sm">
+                      <span className="text-xo-x font-bold text-sm">
                         &rarr;
                       </span>
                     )}

@@ -21,7 +21,7 @@ assert(!/\(NEUTRAL\)/.test(css), "kilitli sahipsiz karelere harf konmuyor (kilit
 assert(/pointer-events:\s*none/.test(css.split('$="(X)"]::after')[0].slice(-400) + css.split('$="(X)"]::after')[1].slice(0, 400)), "işaret dokunmayı engellemiyor");
 assert(/font-family:\s*var\(--font-sans\)/.test(css.slice(css.indexOf('$="(X)"]::after'))), "harf sans yazı tipinde (mono'da O sıfıra benzer)");
 assert(/answeredBy === "O" \? "!rounded-full"/.test(mini), "mini kadraj: O yuvarlak, X kare (renk dışı ipucu)");
-assert(/answeredBy === "X"\) bg = "#D9A441"/.test(mini) && /answeredBy === "O"\) bg = "#4FA3C7"/.test(mini), "marka renkleri korunuyor (altın X, mavi O)");
+assert(/answeredBy === "X"\) bg = "rgb\(var\(--c-xo-x\)\)"/.test(mini) && /answeredBy === "O"\) bg = "rgb\(var\(--c-xo-o\)\)"/.test(mini), "marka renkleri korunuyor (altın X, mavi O)");
 assert(/isLockedNeutral/.test(board) && /Lock/.test(board), "kilitli kare kilit simgesi gösteriyor");
 
 console.log(`\nA11Y OWNERSHIP RESULT: ${passed}/${passed + failed} PASSED`);

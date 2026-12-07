@@ -33,8 +33,8 @@ export function useTabPresence(enabled: boolean, en: boolean): void {
     w.__crosscutSig = true;
     console.info(
       "%cCrosscut%c  original work, 2026. Text, portraits and icon are not licensed for reuse. Provenance: crosscut-xover-9f3c.",
-      "font:700 14px Georgia,serif;color:#D9A441",
-      "font:12px system-ui;color:#8A8F9A"
+      "font:700 14px Georgia,serif;color:#FF9F0A",
+      "font:12px system-ui;color:#98989D"
     );
   }, [enabled]);
 }

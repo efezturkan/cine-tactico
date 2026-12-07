@@ -37,7 +37,7 @@ function DeleteAccountPage() {
                 : "Email the address below with your nickname and your registered email (if any). We complete the request within 30 days at the latest and let you know."}
             </p>
             <p>
-              <a href={`mailto:${SUPPORT_EMAIL}?subject=Crosscut%20account%20deletion`} className="text-[#D9A441] underline">
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=Crosscut%20account%20deletion`} className="text-xo-x underline">
                 {SUPPORT_EMAIL}
               </a>
             </p>
@@ -50,7 +50,7 @@ function DeleteAccountPage() {
               <li>{tr ? "Bu cihazdaki yerel veriler: uygulama içinden Hesabı Sil bunları da siler. E-posta isteğiyle silmede cihazdaki veri kalır; Sinefil Kartı > Yerel Sıfırla ile ya da uygulamayı kaldırarak silinir." : "Data on this device: Delete account inside the app removes it too. After an email request it stays on your device; remove it with Cinephile Card > Reset Local or by uninstalling the app."}</li>
             </ul>
             <p>
-              <Link href="/privacy" className="text-[#D9A441] underline">
+              <Link href="/privacy" className="text-xo-x underline">
                 {tr ? "Gizlilik Politikası" : "Privacy Policy"}
               </Link>
             </p>

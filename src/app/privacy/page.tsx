@@ -31,22 +31,22 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <div className="min-h-app bg-[#0B0D12] text-[#E8E6E1] py-12 px-4 sm:px-6 max-w-3xl mx-auto">
+    <div className="min-h-app bg-canvas text-fg py-12 px-4 sm:px-6 max-w-3xl mx-auto">
       {/* Üst Bar: Geri Dönüş ve Dil Değiştirici */}
       <nav aria-label={lang === "TR" ? "Üst gezinme" : "Top navigation"} className="flex items-center justify-between mb-8">
         <Link
           href="/"
-          className="min-h-[44px] inline-flex items-center gap-2 text-xs font-bold text-[#D9A441] hover:opacity-85 transition-opacity"
+          className="min-h-[44px] inline-flex items-center gap-2 text-xs font-bold text-xo-x hover:opacity-85 transition-opacity"
         >
           <ArrowLeft className="w-4 h-4" /> {lang === "TR" ? "Oyuna Dön" : "Back to Game"}
         </Link>
 
-        <div className="inline-flex items-center rounded-lg bg-[#14171D] border border-white/10 p-0.5">
+        <div className="inline-flex items-center rounded-lg bg-board border border-white/10 p-0.5">
           <button
             type="button"
             onClick={() => setLang("TR")}
             className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md transition-colors ${
-              lang === "TR" ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+              lang === "TR" ? "bg-xo-x text-canvas" : "text-muted hover:text-fg"
             }`}
           >
             TR
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
             type="button"
             onClick={() => setLang("EN")}
             className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 text-xs font-mono font-bold rounded-md transition-colors ${
-              lang === "EN" ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A] hover:text-[#E8E6E1]"
+              lang === "EN" ? "bg-xo-x text-canvas" : "text-muted hover:text-fg"
             }`}
           >
             EN
@@ -67,39 +67,39 @@ export default function PrivacyPage() {
 
       {/* Başlık */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-[#D9A441]/10 border border-[#D9A441]/30 flex items-center justify-center text-[#D9A441]">
+        <div className="w-10 h-10 rounded-xl bg-xo-x/10 border border-xo-x/30 flex items-center justify-center text-xo-x">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div>
-          <h1 className="font-serif text-2xl font-bold text-[#E8E6E1]">
+          <h1 className="font-serif text-2xl font-bold text-fg">
             {lang === "TR" ? "Gizlilik Politikası" : "Privacy Policy"}
           </h1>
-          <p className="text-xs text-[#8A8F9A] font-mono">
+          <p className="text-xs text-muted font-mono">
             {lang === "TR" ? "Son Güncelleme: 7 Aralık 2026" : "Last Updated: December 7, 2026"} · Crosscut
           </p>
         </div>
       </div>
 
       {/* İçerik */}
-      <div className="space-y-6 text-sm leading-relaxed text-[#E8E6E1]/90 bg-[#14171D] border border-white/10 rounded-2xl p-6 sm:p-8">
+      <div className="space-y-6 text-sm leading-relaxed text-fg/90 bg-board border border-white/10 rounded-2xl p-6 sm:p-8">
         {lang === "TR" ? (
           <>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#D9A441]" /> 1. Toplanan Veriler
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Lock className="w-4 h-4 text-xo-x" /> 1. Toplanan Veriler
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
                   ? <><strong>Crosscut</strong> parola, telefon veya konum istemez; oynamak için hesap gerekmez. Tek oyunculu ve günlük modlar çevrimdışı çalışır. Yalnızca isteğe bağlı <em>hesap sahiplenme</em> veya çevrimiçi odalar sunucu kaydı oluşturur (Bölüm 6).</>
                   : <><strong>Crosscut</strong> hesabınız, adınız, e-postanız veya konumunuz gibi <strong>kişisel verilerinizi sunucuya toplamaz, kaydetmez ve dışarıya iletmez.</strong> Hesap açma veya giriş yapma zorunluluğu yoktur.</>}
               </p>
-              <p className="mt-2 text-xs text-[#8A8F9A]">
+              <p className="mt-2 text-xs text-muted">
                 Yalnızca kendi cihazının yerel belleğinde (web&apos;de <code className="font-mono">localStorage</code>, iOS&apos;ta ayrıca <code className="font-mono">UserDefaults</code> — Apple beyan kodu <code className="font-mono">CA92.1</code>) şunlar tutulur: takma adın, seçtiğin avatar, bot maç geçmişin ve istatistiklerin, Günün Kadrajı sonuçların ve serin, ses/titreşim ve salon ambiyans tercihlerin.
               </p>
             </section>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-[#4FA3C7]" /> 2. Ağ Erişimi
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-xo-o" /> 2. Ağ Erişimi
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
@@ -108,42 +108,42 @@ export default function PrivacyPage() {
               </p>
             </section>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Globe className="w-4 h-4 text-[#D9A441]" /> 3. Reklam ve Üçüncü Taraflar
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Globe className="w-4 h-4 text-xo-x" /> 3. Reklam ve Üçüncü Taraflar
               </h2>
               <p>
                 Crosscut&apos;ta üçüncü taraf reklam ağı (AdMob vb.) yer almaz. Davranış izleyen analitik veya takip aracı (Firebase Analytics, Facebook Pixel vb.) kullanılmaz. Verin hiçbir reklamveren ya da veri simsarıyla paylaşılmaz ve satılmaz.
               </p>
               {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
-                <p className="mt-2 text-xs text-[#8A8F9A]">
+                <p className="mt-2 text-xs text-muted">
                   <strong>Web sitesi toplu sayfa ölçümü:</strong> Yalnızca web sürümünde (mobil uygulamalarda bulunmaz), çerez yerleştirmeyen ve kullanıcıları siteler arası izlemeyen Vercel Web Analytics yalnızca toplu sayfa görüntülenmelerini ve ülke/cihaz dağılımını ölçer.
                 </p>
               )}
             </section>
 
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Database className="w-4 h-4 text-[#4FA3C7]" /> 4. Verin Üzerindeki Kontrolün
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Database className="w-4 h-4 text-xo-o" /> 4. Verin Üzerindeki Kontrolün
               </h2>
               <p>
                 Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğini kullanarak tüm yerel profilini ve maç kayıtlarını tek dokunuşla kalıcı olarak silebilirsin.{process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? " Çevrimiçi oynarsan sunucudaki isteğe bağlı kimlik kayıtları Bölüm 6'da açıklanır ve Sinefil Kartı > Hesabı Sil ile silinebilir." : ""}
               </p>
             </section>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#D9A441]" /> 5. Fikri Mülkiyet ve Açık Lisanslar
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-xo-x" /> 5. Fikri Mülkiyet ve Açık Lisanslar
               </h2>
               <p>
                 <strong>Telifli Afiş Yok:</strong> Crosscut hiçbir stüdyo film afişi, gerçek kişi fotoğrafı veya dış görsel CDN bağlantısı barındırmaz. Paket içindeki 12 avatar görseli geliştiriciye ait özgün stilize arketip illüstrasyonlarıdır.
               </p>
-              <p className="mt-2 text-xs text-[#8A8F9A]">
-                Film ve oyuncu kesişim verileri kamusal olgusal kayıtlardan (Wikidata, CC0 1.0) derlenir. Gömülü yazı tipleri (Inter, Newsreader, Barlow Condensed) SIL Open Font License 1.1 kapsamındadır.
+              <p className="mt-2 text-xs text-muted">
+                Film ve oyuncu kesişim verileri kamusal olgusal kayıtlardan (Wikidata, CC0 1.0) derlenir. Uygulama cihazın sistem yazı tipini kullanır, yazı tipi dosyası indirmez.
               </p>
             </section>
             {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
               <section data-testid="privacy-online">
-                <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Çevrimiçi oyun ve misafir kimliği (web ve iOS 1.1 ve sonrası)
+                <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-xo-o" /> 6. Çevrimiçi oyun ve misafir kimliği (web ve iOS 1.1 ve sonrası)
                 </h2>
                 <p>
                   <strong>Çevrimiçi maç ve odalar.</strong> Hızlı eşleşme ya da özel/açık oda kullanırsan yazdığın takma ad, cihazında/tarayıcında rastgele üretilen anonim bir kimliğin özeti, oda ayarların ve maç hamlelerin maç boyunca sunucuda (Vercel ve Upstash Redis) tutulur. Oda en çok 15 dakika, maç kaydı en çok 30 dakika sonra kendiliğinden silinir.
@@ -156,7 +156,7 @@ export default function PrivacyPage() {
                 </p>
                 <p className="mt-2">
                   <strong>Şikâyet ve engelleme.</strong> Maç sonunda rakibi şikâyet edersen maç kimliği, rakibin takma adı, seçtiğin neden ve zaman damgası en fazla 30 gün saklanır; engellediğin oyuncuyla yeniden eşleşmezsin. Bu kayıtlar yalnızca kötüye kullanımı incelemek için kullanılır.{" "}
-                  <Link href="/terms" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">Kullanım Koşulları</Link>
+                  <Link href="/terms" className="text-xo-x underline underline-offset-2 hover:no-underline">Kullanım Koşulları</Link>
                 </p>
                 <p className="mt-2">
                   <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> oturum anahtarını geçersiz kılar; <em>Hesabı Sil</em> takma adını, bağlı e-postanı, giriş bağlantılarını, eski kullanıcı adı değişiklik kayıtlarını, avatar ve profil tercihlerini, maç/galibiyet sayaçlarını, seviye, XP, Makara, puan ve görev kayıtlarını ve oturumunu kalıcı olarak siler. Geriye yalnızca sana bağlanamayan rastgele bir kimlik numarası, oluşturulma zamanı ve adil oyun/kötüye kullanım denetimi için tutulan teknik maç kayıtları kalır; bu kayıtlar kimliğini ya da e-postanı içermez. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulamasının 1.0.x sürümleri çevrimdışıdır ve bunların hiçbirini içermez; 1.1 ile gelen çevrimiçi oyun aynı kayıtları kullanır ve <em>Sinefil Kartı &gt; Hesabı Sil</em> uygulamanın içinden de çalışır.
@@ -179,21 +179,21 @@ export default function PrivacyPage() {
         ) : (
           <>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#D9A441]" /> 1. Data Collection
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Lock className="w-4 h-4 text-xo-x" /> 1. Data Collection
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
                   ? <><strong>Crosscut</strong> needs no password, phone number, or location, and requires no account to play. Solo and Daily Reel modes run offline. Only optional <em>account claiming</em> or online rooms store records on the server (Section 6).</>
                   : <><strong>Crosscut</strong> does <strong>not</strong> collect, store on servers, or transmit personal data such as your name, email, or location. There is no account sign-up or login required.</>}
               </p>
-              <p className="mt-2 text-xs text-[#8A8F9A]">
+              <p className="mt-2 text-xs text-muted">
                 Only your own device&apos;s local storage (<code className="font-mono">localStorage</code> on web and <code className="font-mono">UserDefaults</code> on iOS — Apple declared reason <code className="font-mono">CA92.1</code>) holds: your nickname, avatar choice, bot match history and stats, Daily Reel results and streak, and sound, haptic, and ambience preferences.
               </p>
             </section>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-[#4FA3C7]" /> 2. Network Access
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-xo-o" /> 2. Network Access
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
@@ -202,42 +202,42 @@ export default function PrivacyPage() {
               </p>
             </section>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Globe className="w-4 h-4 text-[#D9A441]" /> 3. Advertising and Third Parties
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Globe className="w-4 h-4 text-xo-x" /> 3. Advertising and Third Parties
               </h2>
               <p>
                 Crosscut contains NO third-party advertising networks and NO behavioral tracking or analytics SDKs (such as Firebase Analytics or Facebook Pixel). Your gameplay data is never sold or shared with data brokers.
               </p>
               {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
-                <p className="mt-2 text-xs text-[#8A8F9A]">
+                <p className="mt-2 text-xs text-muted">
                   <strong>Website aggregate page counts:</strong> On the web version only (not bundled in the mobile apps), cookieless Vercel Web Analytics records aggregate page views and country/device counts without placing cookies or tracking users across sites.
                 </p>
               )}
             </section>
 
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <Trash2 className="w-4 h-4 text-[#EB5258]" /> 4. Your Rights Over Your Data
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <Trash2 className="w-4 h-4 text-danger" /> 4. Your Rights Over Your Data
               </h2>
               <p>
                 Because all data resides locally on your device, you have total control. You can permanently wipe all local profiles and match history via <strong>Cinephile Card &gt; Reset Local</strong> at any time.{process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? " If you play online, the optional server-side identity records and their deletion are described in Section 6." : ""}
               </p>
             </section>
             <section>
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#D9A441]" /> 5. Intellectual Property & Open Licenses
+              <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-xo-x" /> 5. Intellectual Property & Open Licenses
               </h2>
               <p>
                 <strong>Zero Copyrighted Posters:</strong> Crosscut hosts 0 copyrighted studio posters, 0 photographs, and 0 external image CDN calls. The 12 bundled avatar images are original stylized cinema-club archetype illustrations owned by the developer.
               </p>
-              <p className="mt-2 text-xs text-[#8A8F9A]">
-                Factual film and cast metadata is compiled from public records (Wikidata, CC0 1.0). Bundled fonts (Inter, Newsreader, Barlow Condensed) are licensed under the SIL Open Font License 1.1.
+              <p className="mt-2 text-xs text-muted">
+                Factual film and cast metadata is compiled from public records (Wikidata, CC0 1.0). The app uses the device system font and downloads no font files.
               </p>
             </section>
             {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
               <section data-testid="privacy-online">
-                <h2 className="font-serif text-base font-bold text-[#E8E6E1] mb-2 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#4FA3C7]" /> 6. Online play and guest identity (web and iOS 1.1 or later)
+                <h2 className="font-serif text-base font-bold text-fg mb-2 flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-xo-o" /> 6. Online play and guest identity (web and iOS 1.1 or later)
                 </h2>
                 <p>
                   <strong>Online matches and rooms.</strong> If you use quick match or a private or public room, your nickname, a hash of an anonymous random ID generated on your device or in your browser, the room settings and the match moves are kept on a server (Vercel and Upstash Redis) while the match runs. Rooms delete themselves after 15 minutes at most and match records after 30 minutes.
@@ -250,7 +250,7 @@ export default function PrivacyPage() {
                 </p>
                 <p className="mt-2">
                   <strong>Reporting and blocking.</strong> If you report an opponent after a match, the match ID, the opponent&apos;s nickname, the reason you chose and a timestamp are kept for at most 30 days; you will not be matched with a player you blocked. These records are used only to review abuse.{" "}
-                  <Link href="/terms" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">Terms of Use</Link>
+                  <Link href="/terms" className="text-xo-x underline underline-offset-2 hover:no-underline">Terms of Use</Link>
                 </p>
                 <p className="mt-2">
                   <strong>You are in control.</strong> <em>End session</em> invalidates your session token; <em>Delete account</em> permanently deletes your nickname, linked email, sign-in links, prior handle history, avatar and profile choices, match and win counters, level, XP, Makara, rating and quest records, and your session. Only a random ID that cannot be linked back to you, its creation time and technical match records kept for fair-play and abuse checks remain; they contain neither your identity nor your email. If you do not play online and do not create an identity, none of this is sent. Versions 1.0.x of the iOS app are offline and contain none of it; online play from 1.1 uses the same records, and <em>Cinephile Card &gt; Delete account</em> also works inside the app.
@@ -272,17 +272,17 @@ export default function PrivacyPage() {
           </>
         )}
 
-        <section className="pt-4 border-t border-white/10 text-xs text-[#8A8F9A]">
+        <section className="pt-4 border-t border-white/10 text-xs text-muted">
           <p>
             <strong>{lang === "TR" ? "Geliştirici / Veri Sorumlusu:" : "Developer / Data Controller:"}</strong> Efe Öztürkan<br />
             <strong>{lang === "TR" ? "İletişim:" : "Contact:"}</strong>{" "}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#D9A441] underline underline-offset-2 hover:no-underline">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-xo-x underline underline-offset-2 hover:no-underline">
               {SUPPORT_EMAIL}
             </a>
             <br />
-            <Link href="/terms" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">{lang === "TR" ? "Kullanım Koşulları" : "Terms of Use"}</Link>
+            <Link href="/terms" className="text-xo-x underline underline-offset-2 hover:no-underline">{lang === "TR" ? "Kullanım Koşulları" : "Terms of Use"}</Link>
             {" · "}
-            <Link href="/delete-account" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">{lang === "TR" ? "Hesabı sil" : "Delete account"}</Link>
+            <Link href="/delete-account" className="text-xo-x underline underline-offset-2 hover:no-underline">{lang === "TR" ? "Hesabı sil" : "Delete account"}</Link>
           </p>
         </section>
       </div>

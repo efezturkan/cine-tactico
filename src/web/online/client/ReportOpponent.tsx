@@ -31,7 +31,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
 
   if (step === "done") {
     return (
-      <p data-testid="report-done" role="status" className="text-[11px] text-[#8A8F9A] text-center py-1">
+      <p data-testid="report-done" role="status" className="text-[11px] text-muted text-center py-1">
         {isEn ? "Reported and blocked. You won't be matched again." : "Bildirildi ve engellendi. Bir daha eşleşmezsiniz."}
       </p>
     );
@@ -43,7 +43,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
         type="button"
         data-testid="report-open"
         onClick={() => setStep("choose")}
-        className="text-[11px] text-[#8A8F9A] underline underline-offset-2 hover:text-[#E8E6E1] py-1 self-center"
+        className="text-[11px] text-muted underline underline-offset-2 hover:text-fg py-1 self-center"
       >
         {isEn ? "Report and block opponent" : "Rakibi şikâyet et ve engelle"}
       </button>
@@ -51,8 +51,8 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
   }
 
   return (
-    <div data-testid="report-choices" className="flex flex-col gap-1.5 bg-[#0F1115] border border-white/10 rounded-lg p-2">
-      <p className="text-[11px] text-[#8A8F9A] text-center">
+    <div data-testid="report-choices" className="flex flex-col gap-1.5 bg-canvas border border-white/10 rounded-lg p-2">
+      <p className="text-[11px] text-muted text-center">
         {step === "error"
           ? (isEn ? "Could not send. Try again." : "Gönderilemedi. Tekrar dene.")
           : (isEn ? "What's the problem?" : "Sorun ne?")}
@@ -65,7 +65,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
             disabled={step === "busy"}
             data-testid={`report-reason-${r.id}`}
             onClick={() => send(r.id)}
-            className="text-[11px] font-semibold text-[#E8E6E1] border border-white/15 rounded-lg py-2 px-2 hover:border-white/30 disabled:opacity-40"
+            className="text-[11px] font-semibold text-fg border border-white/15 rounded-lg py-2 px-2 hover:border-white/30 disabled:opacity-40"
           >
             {isEn ? r.en : r.tr}
           </button>
@@ -74,7 +74,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
       <button
         type="button"
         onClick={() => setStep("idle")}
-        className="text-[11px] text-[#8A8F9A] underline underline-offset-2 self-center py-0.5"
+        className="text-[11px] text-muted underline underline-offset-2 self-center py-0.5"
       >
         {isEn ? "Cancel" : "Vazgeç"}
       </button>

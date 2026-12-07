@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import dynamic from "next/dynamic";
 import { BRAND_NAME, SITE_URL, ENTITY_SENTENCE } from "@/config/brand";
-import { Inter, Newsreader, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { SalonAtmosphere } from "@/components/SalonAtmosphere";
 
@@ -10,23 +9,7 @@ const WebAnalytics =
     ? dynamic(() => import("@/web/components/WebAnalytics").then((m) => m.WebAnalytics), { ssr: false })
     : () => null;
 
-// Yazı tipleri derleme sırasında indirilip uygulamaya gömülür (çevrimdışı çalışır, çalışma anında ağ isteği yok).
-// latin-ext: Türkçe karakterler (ğ, ş, İ, ı) için gerekli.
-const fontSans = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
-const fontSerif = Newsreader({
-  subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-  adjustFontFallback: false,
-});
-const fontDisplay = Barlow_Condensed({
-  subsets: ["latin", "latin-ext"],
-  weight: ["700", "800"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
-});
+// Yazı tipi: sistem yazı tipi (iOS'ta SF Pro). Gömülü font dosyası ve indirme yok; yığın globals.css `--font-sans`.
 
 // Web hedefi: aynı oyun, tarayıcı için metin. iOS hedefinde bu dal derlemeden ayıklanır.
 const WEB_ENTITY_SENTENCE =
@@ -105,7 +88,7 @@ export const viewport: Viewport = {
   maximumScale: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? 5 : 1,
   userScalable: (process.env.NEXT_PUBLIC_APP_TARGET === "web"),
   viewportFit: "cover",
-  themeColor: "#0B0D12",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({
@@ -114,10 +97,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fontSans.variable} ${fontSerif.variable} ${fontDisplay.variable}`} style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}>
+    <html lang="en" style={{ backgroundColor: "#000000", colorScheme: "dark" }}>
       <body
-        className={`bg-[#0B0D12] text-[#E8E6E1] antialiased min-h-screen${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " relative isolate" : ""}`}
-        style={{ backgroundColor: "#0B0D12", colorScheme: "dark" }}
+        className={`bg-canvas text-fg antialiased min-h-screen${(process.env.NEXT_PUBLIC_APP_TARGET === "web") ? " relative isolate" : ""}`}
+        style={{ backgroundColor: "#000000", colorScheme: "dark" }}
       >
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         {children}

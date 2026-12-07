@@ -48,20 +48,20 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   if (!ctx) throw new Error("Canvas 2D context unavailable");
 
   // 1. Zemin + sıcak projektör konisi
-  ctx.fillStyle = "#0B0D12";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, width, height);
   const beam = ctx.createRadialGradient(width / 2, 0, 40, width / 2, 0, height * 0.65);
-  beam.addColorStop(0, "rgba(217, 164, 65, 0.22)");
+  beam.addColorStop(0, "rgba(255,159,10, 0.22)");
   beam.addColorStop(0.55, "rgba(38, 48, 70, 0.28)");
   beam.addColorStop(1, "rgba(11, 13, 18, 0)");
   ctx.fillStyle = beam;
   ctx.fillRect(0, 0, width, height);
 
   // 2. Sağ ve sol 35mm film şeridi delikleri
-  ctx.fillStyle = "#07090D";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, 44, height);
   ctx.fillRect(width - 44, 0, 44, height);
-  ctx.fillStyle = "#1E2433";
+  ctx.fillStyle = "#2C2C2E";
   for (let py = 36; py < height - 36; py += 76) {
     drawRoundedRect(ctx, 12, py, 20, 38, 5);
     ctx.fill();
@@ -76,8 +76,8 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   const cardY = isStory ? 180 : 72;
   const cardH = height - cardY * 2;
 
-  ctx.fillStyle = "#14171D";
-  ctx.strokeStyle = "rgba(217, 164, 65, 0.35)";
+  ctx.fillStyle = "#141416";
+  ctx.strokeStyle = "rgba(255,159,10, 0.35)";
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 40);
   ctx.fill();
@@ -85,7 +85,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
 
   // Sol & sağ bilet çentikleri
   const notchY = cardY + cardH * (isStory ? 0.74 : 0.78);
-  ctx.fillStyle = "#0B0D12";
+  ctx.fillStyle = "#000000";
   ctx.beginPath();
   ctx.arc(cardX, notchY, 24, 0, Math.PI * 2);
   ctx.fill();
@@ -109,7 +109,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   let y = cardY + (isStory ? 116 : 64);
 
   // 4. Bilet rozeti + CROSS·CUT başlık
-  ctx.fillStyle = "#D9A441";
+  ctx.fillStyle = "#FF9F0A";
   ctx.font = `700 ${isStory ? 24 : 22}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.textAlign = "center";
   ctx.fillText(
@@ -120,12 +120,12 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   );
 
   y += isStory ? 78 : 56;
-  ctx.fillStyle = "#F1EEE7";
+  ctx.fillStyle = "#F5F5F7";
   ctx.font = `700 ${isStory ? 62 : 54}px Georgia, 'Times New Roman', serif`;
   ctx.fillText("CROSS · CUT", cx, y, maxTextW);
 
   y += isStory ? 66 : 48;
-  ctx.fillStyle = "#D9A441";
+  ctx.fillStyle = "#FF9F0A";
   ctx.font = `700 ${isStory ? 42 : 34}px Georgia, 'Times New Roman', serif`;
   ctx.fillText(opts.headline, cx, y, maxTextW);
 
@@ -152,7 +152,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
         ctx.fillStyle = g;
         ctx.strokeStyle = "rgba(255, 240, 190, 0.6)";
       } else if (isTheirs) {
-        ctx.fillStyle = "#4FA3C7";
+        ctx.fillStyle = "#38BDF8";
         ctx.strokeStyle = "rgba(180, 235, 255, 0.5)";
       } else {
         ctx.fillStyle = "#191E2A";
@@ -181,7 +181,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
   // 6. Skor & Seri satırı (ızgara altı ile çentik çizgisi arasında ortalı)
   const gridBottom = gy + gridSize;
   const scoreY = Math.round((gridBottom + notchY) / 2) + 12;
-  ctx.fillStyle = "#E8E6E1";
+  ctx.fillStyle = "#F5F5F7";
   ctx.font = `700 ${isStory ? 40 : 34}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.fillText(
     `${opts.mine}/9 ${isEn ? "FRAMES" : "KARE"}   ·   ${isEn ? "STREAK" : "SERİ"} ${opts.streak}`,
@@ -192,7 +192,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
 
   // 7. Alt bilgi & kanonik bağlantı
   const footY = notchY + (isStory ? 118 : 66);
-  ctx.fillStyle = "#8A8F9A";
+  ctx.fillStyle = "#98989D";
   ctx.font = `600 ${isStory ? 24 : 22}px -apple-system, BlinkMacSystemFont, sans-serif`;
   ctx.fillText(
     isEn ? "Spoiler-free 35mm cinema reel" : "Spoiler içermeyen 35mm sinema bileti",
@@ -200,7 +200,7 @@ export async function renderDailyTicketCard(opts: DailyCardRenderOptions): Promi
     footY,
     maxTextW
   );
-  ctx.fillStyle = "#D9A441";
+  ctx.fillStyle = "#FF9F0A";
   ctx.font = `700 ${isStory ? 22 : 20}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.fillText(opts.shareUrl.replace(/^https?:\/\//, ""), cx, footY + (isStory ? 46 : 40), maxTextW);
 

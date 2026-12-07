@@ -121,7 +121,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 select-none animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-sm bg-[#14171D] border border-white/10 rounded-2xl p-5 shadow-2xl flex flex-col relative overflow-hidden">
+      <div className="w-full max-w-sm bg-board border border-white/10 rounded-2xl p-5 shadow-2xl flex flex-col relative overflow-hidden">
         {/* Kapat Butonu */}
         <Button
           variant="icon"
@@ -134,13 +134,13 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
 
         {/* Kart Başlığı */}
         <div className="text-center pb-3 border-b border-white/10">
-          <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-[#D9A441] uppercase block mb-1">
+          <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-xo-x uppercase block mb-1">
             {fillN(card.caption, dayStr)}
           </span>
-          <h2 className="font-serif text-2xl font-bold text-[#E8E6E1]">
+          <h2 className="font-serif text-2xl font-bold text-fg">
             {summary.headline}
           </h2>
-          <p className="text-xs text-[#8A8F9A] font-sans mt-0.5">
+          <p className="text-xs text-muted font-sans mt-0.5">
             {summary.subline}
           </p>
         </div>
@@ -154,18 +154,18 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
 
         {/* 35mm PNG Biçim Seçici (9:16 Story / 1:1 Kare) + Aksiyonlar */}
         <div className="flex flex-col gap-2 mt-1">
-          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#0F1115] border border-white/5">
-            <span className="text-[11px] font-mono text-[#8A8F9A] flex items-center gap-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-[#D9A441]" />
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-white/5">
+            <span className="text-[11px] font-mono text-muted flex items-center gap-1.5">
+              <ImageIcon className="w-3.5 h-3.5 text-xo-x" />
               {isEn ? "35mm Ticket PNG" : "35mm Bilet Kartı"}
             </span>
-            <div className="inline-flex rounded-lg bg-[#181B22] border border-white/10 p-0.5">
+            <div className="inline-flex rounded-lg bg-cell border border-white/10 p-0.5">
               <button
                 type="button"
                 data-testid="daily-card-aspect-story"
                 onClick={() => setCardAspect("story")}
                 className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-md transition ${
-                  cardAspect === "story" ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"
+                  cardAspect === "story" ? "bg-xo-x text-canvas" : "text-muted"
                 }`}
               >
                 9:16 Story
@@ -175,7 +175,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
                 data-testid="daily-card-aspect-square"
                 onClick={() => setCardAspect("square")}
                 className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-md transition ${
-                  cardAspect === "square" ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"
+                  cardAspect === "square" ? "bg-xo-x text-canvas" : "text-muted"
                 }`}
               >
                 1:1 Kare
@@ -200,19 +200,19 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
 
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" onClick={handleNativeShare} className="w-full gap-1.5 text-xs px-2">
-              <Share2 className="w-3.5 h-3.5 text-[#D9A441]" />
+              <Share2 className="w-3.5 h-3.5 text-xo-x" />
               <span>{isEn ? "Share Text" : "Metin"}</span>
             </Button>
 
             <Button variant="secondary" onClick={handleCopyScore} className="w-full gap-1.5 text-xs px-2">
               {copiedText ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#D9A441]" />
-                  <span className="text-[#D9A441]">{card.copied}</span>
+                  <Check className="w-3.5 h-3.5 text-xo-x" />
+                  <span className="text-xo-x">{card.copied}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#8A8F9A]" />
+                  <Copy className="w-3.5 h-3.5 text-muted" />
                   <span>{card.copy}</span>
                 </>
               )}
@@ -227,9 +227,9 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
                 audio.playSelect();
                 onReviewKadraj();
               }}
-              className="w-full gap-1.5 text-xs border border-[#D9A441]/40 text-[#D9A441] hover:bg-[#D9A441]/10"
+              className="w-full gap-1.5 text-xs border border-xo-x/40 text-xo-x hover:bg-xo-x/10"
             >
-              <Film className="w-4 h-4 text-[#D9A441]" />
+              <Film className="w-4 h-4 text-xo-x" />
               <span>{dict.game.reviewKadraj}</span>
             </Button>
           )}
@@ -242,9 +242,9 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
                 audio.playSelect();
                 onOpenArchive();
               }}
-              className="mt-1 min-h-[44px] w-full rounded-xl text-xs font-semibold text-[#A5A8B0] hover:text-[#D9A441] hover:bg-white/[0.04] inline-flex items-center justify-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              className="mt-1 min-h-[44px] w-full rounded-xl text-xs font-semibold text-muted hover:text-xo-x hover:bg-white/[0.04] inline-flex items-center justify-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
             >
-              <CalendarDays className="w-3.5 h-3.5 text-[#D9A441]" />
+              <CalendarDays className="w-3.5 h-3.5 text-xo-x" />
               <span>{locale === "en" ? "Past reels (Archive)" : "Geçmiş kadrajlar (Arşiv)"}</span>
             </button>
           )}

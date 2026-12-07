@@ -128,8 +128,8 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
       title={dict.salon.compareHint}
       className={`min-h-[40px] px-3 rounded-full border flex items-center gap-1.5 text-[11px] font-bold touch-none transition-colors ${
         comparing
-          ? "bg-[#D9A441] text-[#0B0D12] border-[#D9A441]"
-          : "bg-[#181B22]/90 text-[#E8E6E1] border-white/15"
+          ? "bg-xo-x text-canvas border-xo-x"
+          : "bg-cell/90 text-fg border-white/15"
       }`}
     >
       <SplitSquareHorizontal className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           <button
             type="button"
             onClick={() => setHidden(false)}
-            className="min-h-[40px] px-4 rounded-full bg-[#181B22]/90 border border-[#D9A441]/50 text-[#D9A441] text-[11px] font-bold flex items-center gap-1.5"
+            className="min-h-[40px] px-4 rounded-full bg-cell/90 border border-xo-x/50 text-xo-x text-[11px] font-bold flex items-center gap-1.5"
           >
             <Eye className="w-3.5 h-3.5" />
             {dict.salon.backToControls}
@@ -166,8 +166,8 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           {/* Başlık + karşılaştır */}
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-serif text-base font-bold text-[#E8E6E1] leading-tight">{dict.salon.title}</h2>
-              <p className="text-[11px] text-[#8A8F9A] leading-tight truncate">{dict.salon.tapHint}</p>
+              <h2 className="font-serif text-base font-bold text-fg leading-tight">{dict.salon.title}</h2>
+              <p className="text-[11px] text-muted leading-tight truncate">{dict.salon.tapHint}</p>
             </div>
             {compareButton}
           </div>
@@ -190,8 +190,8 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                   }}
                   className={`min-h-[56px] rounded-xl border flex flex-col items-center justify-center gap-1 px-0.5 py-1 transition active:scale-95 ${
                     isSelected
-                      ? "bg-[#181B22] border-[#D9A441] text-[#D9A441]"
-                      : "bg-[#0B0D12]/80 border-white/10 text-[#8A8F9A]"
+                      ? "bg-cell border-xo-x text-xo-x"
+                      : "bg-canvas/80 border-white/10 text-muted"
                   }`}
                 >
                   <span
@@ -207,7 +207,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           </div>
 
           {/* Tek seferde tek ayar: sekme + geniş kaydırıcı */}
-          <div className="flex rounded-lg bg-[#0B0D12]/80 p-0.5 border border-white/10" role="tablist">
+          <div className="flex rounded-lg bg-canvas/80 p-0.5 border border-white/10" role="tablist">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -219,7 +219,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                   setTab(t.id);
                 }}
                 className={`flex-1 min-h-[34px] rounded-md text-[11px] font-bold transition ${
-                  tab === t.id ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"
+                  tab === t.id ? "bg-xo-x text-canvas" : "text-muted"
                 }`}
               >
                 {t.label}
@@ -228,7 +228,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           </div>
 
           {tab === "grain" ? (
-            <div className="flex rounded-lg bg-[#181B22] p-0.5 border border-white/10">
+            <div className="flex rounded-lg bg-cell p-0.5 border border-white/10">
               {grainOptions.map((g) => (
                 <button
                   key={g.id}
@@ -238,7 +238,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                     update({ grain: g.id });
                   }}
                   className={`flex-1 min-h-[40px] rounded-md text-xs font-bold transition ${
-                    config.grain === g.id ? "bg-[#D9A441] text-[#0B0D12]" : "text-[#8A8F9A]"
+                    config.grain === g.id ? "bg-xo-x text-canvas" : "text-muted"
                   }`}
                 >
                   {g.label}
@@ -255,9 +255,9 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                 value={config[tab]}
                 aria-label={tab === "dimness" ? dict.salon.dim : dict.salon.projection}
                 onChange={(e) => update({ [tab]: Number(e.target.value) } as Partial<SalonConfig>)}
-                className="flex-1 h-8 accent-[#D9A441] cursor-pointer"
+                className="flex-1 h-8 accent-xo-x cursor-pointer"
               />
-              <span className="w-12 text-right text-sm font-mono font-bold text-[#D9A441]">
+              <span className="w-12 text-right text-sm font-mono font-bold text-xo-x">
                 {locale === "en" ? `${config[tab]}%` : `%${config[tab]}`}
               </span>
             </div>
@@ -268,21 +268,21 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
             <button
               type="button"
               onClick={handleReset}
-              className="min-h-[44px] rounded-xl bg-[#181B22] border border-white/10 text-[#8A8F9A] text-xs font-bold uppercase tracking-wide active:scale-95"
+              className="min-h-[44px] rounded-xl bg-cell border border-white/10 text-muted text-xs font-bold uppercase tracking-wide active:scale-95"
             >
               {dict.salon.reset}
             </button>
             <button
               type="button"
               onClick={handleCancel}
-              className="min-h-[44px] rounded-xl bg-[#181B22] border border-white/10 text-[#E8E6E1] text-xs font-bold uppercase tracking-wide active:scale-95"
+              className="min-h-[44px] rounded-xl bg-cell border border-white/10 text-fg text-xs font-bold uppercase tracking-wide active:scale-95"
             >
               {dict.salon.cancel}
             </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="min-h-[44px] rounded-xl bg-[#D9A441] text-[#0B0D12] text-xs font-bold uppercase tracking-wide active:scale-95"
+              className="min-h-[44px] rounded-xl bg-xo-x text-canvas text-xs font-bold uppercase tracking-wide active:scale-95"
             >
               {dict.salon.done}
             </button>

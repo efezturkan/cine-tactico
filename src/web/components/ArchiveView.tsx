@@ -57,7 +57,7 @@ export function ArchiveView({
   return (
     <WebPage title={en ? "Daily Reel archive" : "Günün Kadrajı arşivi"} onBack={onBack} desktopNav={desktopNav}>
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#8A8F9A] max-w-[60ch]">
+        <p className="text-sm text-muted max-w-[60ch]">
           {en
             ? "Every day has its own board. Play the ones you missed; archive days never touch your streak."
             : "Her günün kendi kadrajı var. Kaçırdıklarını oyna; arşiv günleri serini etkilemez."}
@@ -72,10 +72,10 @@ export function ArchiveView({
                 data-testid={`archive-filter-${f.id}`}
                 aria-pressed={active}
                 onClick={() => setFilter(f.id)}
-                className={`min-h-[36px] px-3 rounded-lg text-xs font-medium border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441] ${
+                className={`min-h-[36px] px-3 rounded-lg text-xs font-medium border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                   active
-                    ? "bg-[#D9A441]/15 border-[#D9A441]/60 text-[#D9A441]"
-                    : "bg-[#14171D] border-white/10 text-[#8A8F9A] hover:text-[#F1EEE7] hover:border-white/20"
+                    ? "bg-xo-x/15 border-xo-x/60 text-xo-x"
+                    : "bg-board border-white/10 text-muted hover:text-fg hover:border-white/20"
                 }`}
               >
                 {f.label} <span className="ml-1 font-mono tabular-nums opacity-80">{f.count}</span>
@@ -85,7 +85,7 @@ export function ArchiveView({
         </div>
       </div>
       {visibleDays.length === 0 ? (
-        <div className="mt-6 rounded-xl bg-[#14171D] border border-white/10 p-6 text-center text-sm text-[#8A8F9A]">
+        <div className="mt-6 rounded-xl bg-board border border-white/10 p-6 text-center text-sm text-muted">
           {filter === "won"
             ? en ? "No completed wins yet." : "Henüz kazanılmış arşiv günü yok."
             : en ? "All daily reels are already completed." : "Tüm arşiv günleri tamamlandı."}
@@ -98,14 +98,14 @@ export function ArchiveView({
               type="button"
               data-testid={`archive-day-${d.edition}`}
               onClick={() => onPlay(d.edition)}
-              className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl bg-[#14171D] border border-white/10 hover:border-[#D9A441]/45 transition flex items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D9A441]"
+              className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl bg-board border border-white/10 hover:border-xo-x/45 transition flex items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
             >
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-[#F1EEE7] tabular-nums">
+                <span className="block text-sm font-semibold text-fg tabular-nums">
                   NO.{String(d.edition).padStart(2, "0")}
-                  {d.edition === days[0]?.edition && <span className="ml-2 text-[11px] font-medium text-[#D9A441]">{en ? "Today" : "Bugün"}</span>}
+                  {d.edition === days[0]?.edition && <span className="ml-2 text-[11px] font-medium text-xo-x">{en ? "Today" : "Bugün"}</span>}
                 </span>
-                <span className="block text-xs text-[#8A8F9A] tabular-nums">{d.dateKey}</span>
+                <span className="block text-xs text-muted tabular-nums">{d.dateKey}</span>
               </span>
               {d.trace && (
                 <span
@@ -114,20 +114,20 @@ export function ArchiveView({
                   data-testid={`archive-trace-${d.edition}`}
                 >
                   {d.trace.split("").map((t, i) => (
-                    <span key={i} className={`w-2 h-2 rounded-[2px] ${t === "X" ? "bg-[#D9A441]" : t === "O" ? "bg-[#5B6B8C]" : t === "N" ? "bg-white/25" : "bg-white/10"}`} />
+                    <span key={i} className={`w-2 h-2 rounded-[2px] ${t === "X" ? "bg-xo-x" : t === "O" ? "bg-[#5B6B8C]" : t === "N" ? "bg-white/25" : "bg-white/10"}`} />
                   ))}
                 </span>
               )}
               <span className="text-right shrink-0">
                 <span
                   className={`block text-sm font-medium ${
-                    d.status === "completed" ? (d.won ? "text-[#7FD08A]" : "text-[#E58A8A]") : d.status === "partial" ? "text-[#D9A441]" : "text-[#A5A8B0]"
+                    d.status === "completed" ? (d.won ? "text-valid" : "text-danger") : d.status === "partial" ? "text-xo-x" : "text-muted"
                   }`}
                 >
                   {statusLabel(d)}
                 </span>
                 {d.cult !== undefined && (
-                  <span className="block text-xs text-[#8A8F9A] tabular-nums">Cult {d.cult}</span>
+                  <span className="block text-xs text-muted tabular-nums">Cult {d.cult}</span>
                 )}
               </span>
             </button>
