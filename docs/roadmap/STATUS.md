@@ -6,6 +6,12 @@ Son güncelleme: 2026-12-06 (iOS 1.0.1 yayında; `main` tek dal; web kimlik sert
 
 > **Sürüm adlandırma (karar 2026-11-30, Efe):** Eski "v1.0.1" çalışması **1.0.0**'a katlandı (yeni 1.0.0 = `1.0.0 (4)`, dal `release/v1.0.0`). **Online eşleşme artık 1.0.1** (eski adı v1.1.0). Klasörler eski adıyla kaldı: `docs/updates/v1.0.1/` = 1.0.0 çalışma arşivi, `docs/updates/v1.1.0/` = online arşivi, `docs/release/V1_0_1_AUDIT.md` = 1.0.0 denetimi. Bu dosyada "eski v1.0.1" geçen yer 1.0.0'dır.
 
+## 00. Karar (Efe, 2026-12-08): sonraki iOS güncellemesi = web ile eşit, eksiksiz
+- Gizli özellik yok: web ve çevrimiçi tarafta olan her şey iOS'ta (`ios-online`) açık ve kullanılır olacak. EXP/seviye, Elo (gizli puan), görünür rütbe, sıralama (leaderboard), gösterge paneli (dashboard), görevler, Makara ve mağaza.
+- Ekonomi: maç kazandıkça Makara; Makara yalnızca kozmetik alır (gerçek para yok, AGENTS #5). Mağazadan açılacak kalemler: çerçeve, mühür, tema, unvan **ve uygulama ikonu** (iOS alternatif ikon).
+- Durum (2026-12-08): motor, sunucu, panel, kozmetik çizimi, rakip kozmetiği protokolde VAR ve testli (`ios-online` paket taraması 50/50, `ios-offline` 46/46). **Yok:** leaderboard, gösterge paneli, mağazada uygulama ikonu, seviye atlama anı, rakip avatarı protokolde, misafir ilerleme göstergesi. Sahne yalnızca kimlik oturumu varken görünür.
+- Sıra ve kabul kriterleri: bu bölümün altına her adım bitince işlenir.
+
 ## 0. iOS 1.1.0 çevrimiçi hazırlık (2026-12-07, yerel dal, push yok)
 - Yeni hedef `ios-online` (tek kaynak `src/config/appTarget.js`; sürüm `1.1.0`, build 7). `ios-offline` 1.0.x paketi bit düzeyinde aynı davranır; ikisi ayrı taranır (`release-bundle --strict` ve `--target=ios-online`).
 - Kod: API tabanı `v1/bootstrap.json` (önbellek, canlı, yerleşik varsayılan), yerli kaynak için CORS + Bearer, Google iOS'ta gizli, ilk çevrimiçi girişte kullanım koşulları/topluluk kuralları kapısı, uygulama içi hesap silme (sunucu + yerel oturum), `/r/KOD` davet ayrıştırıcı (alan adından bağımsız), `PrivacyInfo.ios-online.xcprivacy` (`node scripts/ios-target.mjs ios-online|ios-offline`).
