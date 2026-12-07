@@ -1069,7 +1069,7 @@ export function OnlineGame(props: Props) {
                 {/* 2 Koltuklu VS Şeridi */}
                 <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-left">
                   <div className="rounded-xl border border-xo-x/35 bg-canvas/85 px-2.5 py-2 flex items-center gap-2 min-w-0">
-                    <AvatarIcon id={props.profile.avatarId} className="w-5 h-5 text-xo-x shrink-0" />
+                    <AvatarIcon id={props.profile.avatarId} name={props.profile.guestName || props.profile.username} className="w-5 h-5 text-xo-x shrink-0" />
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-xo-x block">X</span>
                       <span className="text-xs font-mono font-bold text-fg truncate block">@{playName}</span>

@@ -130,7 +130,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center border border-xo-x"
                 style={{ backgroundColor: userAvatar.iconBg }}
               >
-                <AvatarIcon id={userAvatar.id} className="w-full h-full rounded-2xl" />
+                <AvatarIcon id={userAvatar.id} name={userProfile.guestName || userProfile.username} className="w-full h-full rounded-2xl" />
               </div>
               <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-xo-x text-canvas font-sans font-bold text-xs flex items-center justify-center border border-canvas">
                 X
@@ -160,7 +160,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center border border-white/20"
                 style={{ backgroundColor: opponentAvatar.iconBg }}
               >
-                <AvatarIcon id={opponentAvatarId} className="w-full h-full rounded-2xl" />
+                <AvatarIcon id={opponentAvatarId} name={tBotName(opponentName)} className="w-full h-full rounded-2xl" />
               </div>
               <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-xo-o text-canvas font-sans font-bold text-xs flex items-center justify-center border border-canvas">
                 O
@@ -194,9 +194,6 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
           <Film className="w-5 h-5 text-xo-x" aria-hidden="true" />
         </div>
 
-        <p className="text-[10px] font-medium text-muted uppercase tracking-[0.2em] mt-1 font-mono">
-          {isEn ? "35MM Curtain Opening..." : "35MM Perde Açılıyor..."}
-        </p>
         {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
           <p className="text-[10px] text-muted mt-2 font-mono">
             {isEn ? "Click or press Enter to skip" : "Atlamak için dokun ya da Enter"}

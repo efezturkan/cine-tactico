@@ -245,7 +245,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
     )}
     <div
-      className={`${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:hidden " : ""}w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] text-fg flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500 sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-cell sm:shadow-2xl`}
+      className={`${
+        process.env.NEXT_PUBLIC_APP_TARGET === "web"
+          ? "lg:hidden w-full max-w-full sm:max-w-[560px] mx-auto h-app"
+          : "w-full max-w-full sm:max-w-[430px] mx-auto h-app sm:h-auto sm:min-h-[860px] sm:my-4 sm:rounded-[36px] sm:border-2 sm:border-cell sm:shadow-2xl"
+      } text-fg flex flex-col justify-between relative select-none antialiased overflow-x-hidden overflow-y-auto transition-colors duration-500`}
       style={{
         backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))",
       }}
@@ -288,7 +292,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div
               className="w-9 h-9 rounded-xl overflow-hidden shrink-0 transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 border border-white/15 bg-board"
             >
-              <AvatarIcon id={profile.avatarId} className="w-full h-full rounded-xl" />
+              <AvatarIcon id={profile.avatarId} name={profile.guestName || profile.username} className="w-full h-full rounded-xl" />
             </div>
 
             <div className="min-w-0 flex flex-col">
@@ -386,8 +390,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l rounded-bl-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
           <div className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r rounded-br-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
 
+          {activeMode !== null && (
           <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
-            {activeMode !== null ? (
+            {(
               <button
                 type="button"
                 data-testid="hero-reset-random-btn"
@@ -397,24 +402,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <RotateCcw className="w-3 h-3 shrink-0" />
                 <span>{isEn ? "Back to random" : "Rastgele dön"}</span>
               </button>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
-                <span>REC · 35MM</span>
-              </span>
             )}
             <span
               data-testid="hero-mode-badge"
               className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-canvas/80 border border-white/10 shrink-0"
               style={{ color: effectiveCornerColor }}
             >
-              {activeModeMeta
-                ? `${activeModeMeta.subLabel} · ${isEn ? "12s" : "12 sn"}`
-                : isEn
-                ? "3 Modes · Random · 12s"
-                : "3 Mod · Rastgele · 12 sn"}
+              {activeModeMeta ? `${activeModeMeta.subLabel} · ${isEn ? "12s" : "12 sn"}` : ""}
             </span>
           </div>
+          )}
 
           <div className="relative z-10 flex flex-col items-center text-center">
             <h2
@@ -678,14 +675,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           );
         })()}
 
-        {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
-        {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && (
-          <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
-            <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-fg/30">
-              35MM · 24 FPS
-            </p>
-          </div>
-        )}
 
       </div>
 

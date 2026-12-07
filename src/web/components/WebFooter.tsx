@@ -19,8 +19,8 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
   const storeUrl = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "https://apps.apple.com/app/id6840294898";
   return (
     <footer className={`border-t border-white/10 bg-canvas shrink-0 ${compact ? "py-2.5" : "py-6"} ${className}`} data-testid="web-footer">
-      <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-3 text-xs text-muted">
-        <span translate="no" className="text-center md:text-left">© Crosscut</span>
+      <div className="max-w-[77.5rem] 2xl:max-w-[85rem] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-3 text-xs text-muted">
+        <span translate="no" className="text-center lg:text-left">© Crosscut</span>
         {storeUrl ? (
           <div className="flex justify-center">
             <a
@@ -31,13 +31,13 @@ function WebFooterImpl({ onOpenHowToPlay, className = "", compact = false }: { o
               data-testid="app-store-link"
             >
               <AppleLogo className="w-4 h-4 text-xo-x" />
-              <span>{en ? "Now on iOS · Get the App" : "iOS Uygulamamız Yayında · App Store'dan İndir"}</span>
+              <span>{en ? "Get the iOS app" : "iOS uygulamasını indir"}</span>
             </a>
           </div>
         ) : (
           <span />
         )}
-        <span className="flex flex-wrap items-center justify-center md:justify-end gap-x-5 gap-y-2">
+        <span className="flex flex-wrap items-center justify-center lg:justify-end gap-x-5 gap-y-2">
           {onOpenHowToPlay && (
             <button type="button" className={link} onClick={onOpenHowToPlay}>
               {en ? "How to play" : "Nasıl oynanır"}

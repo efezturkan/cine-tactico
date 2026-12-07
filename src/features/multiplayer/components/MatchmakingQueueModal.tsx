@@ -163,7 +163,7 @@ export const MatchmakingQueueModal: React.FC<MatchmakingQueueModalProps> = ({
 
         {/* Oyuncu Künyesi */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cell border border-white/10 mb-2">
-          <AvatarIcon id={userProfile.avatarId} className="w-4 h-4 text-xo-x" />
+          <AvatarIcon id={userProfile.avatarId} name={userProfile.guestName || userProfile.username} className="w-4 h-4 text-xo-x" />
           <span className="text-[11px] font-bold text-fg">{userProfile.username}</span>
           <span className="text-[11px] font-mono text-xo-x font-bold">Lv.{calculateRank(userProfile.wins).level}</span>
         </div>

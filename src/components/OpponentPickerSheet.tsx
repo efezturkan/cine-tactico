@@ -185,6 +185,7 @@ export const OpponentPickerSheet: React.FC<OpponentPickerSheetProps> = ({
                 </span>
                 <AvatarIcon
                   id={bot.avatarId}
+                  name={tBotName(bot.name)}
                   className={`w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-xl ${
                     isSelected ? "ring-1 ring-xo-x/50" : "ring-1 ring-white/10"
                   }`}

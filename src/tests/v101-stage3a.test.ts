@@ -99,7 +99,8 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
   assert(
     !homeScreen.includes("SURPRISE") &&
       homeScreen.includes("İki ipucu. Tek film.") &&
-      homeScreen.includes("3 Mod · Rastgele · 12 sn") &&
+      !homeScreen.includes("REC · 35MM") &&
+      !homeScreen.includes("3 Mod · Rastgele · 12 sn") &&
       !homeScreen.includes("Hızlı Eşleş") &&
       !homeScreen.includes("<OpeningLightLeak"),
     "Ana ekran varsayılan rastgele modda (Karışık kartı yok, 3 mod toggle + OpeningLightLeak kaldırıldı)"

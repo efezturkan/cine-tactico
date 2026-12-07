@@ -170,7 +170,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             aria-label={dict.profile.avatarPicker}
             className="w-20 h-20 rounded-2xl bg-cell border border-white/15 flex items-center justify-center shadow-md relative active:scale-95 transition-transform"
           >
-            <AvatarIcon id={selectedAvatar} className="w-full h-full rounded-2xl" />
+            <AvatarIcon id={selectedAvatar} name={displayName} className="w-full h-full rounded-2xl" />
             <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-board text-xo-x border border-white/20 flex items-center justify-center shadow">
               <Camera className="w-3 h-3" />
             </div>
@@ -368,7 +368,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </button>
 
       {(onOpenDailyArchive || onOpenWebStats) && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+        <div className="grid grid-cols-1 gap-2.5 mb-3">
           {onOpenDailyArchive && (
             <button
               type="button"
@@ -517,16 +517,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     >
                       <AvatarIcon
                         id={a.id}
+                        name={displayName}
                         className="w-[74px] h-[74px] sm:w-[80px] sm:h-[80px] rounded-2xl"
                       />
                     </div>
-                    <span
-                      className={`text-xs font-sans truncate max-w-full ${
-                        isSelected ? "font-bold text-fg" : "font-medium text-muted"
-                      }`}
-                    >
-                      {isEn ? a.labelEn : a.label}
-                    </span>
+                    <span className="sr-only">{isEn ? a.labelEn : a.label}</span>
                   </button>
                 );
               })}

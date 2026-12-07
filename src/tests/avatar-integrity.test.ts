@@ -1,6 +1,7 @@
 import { BOT_OPPONENTS } from "@/data/boards";
 import { AVATAR_OPTIONS } from "@/types/profile";
-import { existsSync, readFileSync } from "fs";
+import { AVATAR_COLORS, avatarInitial } from "@/components/ui/AvatarIcon";
+import { readFileSync } from "fs";
 import { join } from "path";
 
 let failed = 0;
@@ -22,10 +23,9 @@ const LEGACY_IDS = [
 
 const ids = new Set(AVATAR_OPTIONS.map(a => a.id));
 t("legacy 8 avatar ids are preserved", LEGACY_IDS.every(id => ids.has(id)));
-t(
-  "every avatar option has a 256x256 webp file in public/avatars",
-  AVATAR_OPTIONS.every(a => existsSync(join(process.cwd(), "public", "avatars", `${a.id}.webp`)))
-);
+t("every avatar option has a ring color", AVATAR_OPTIONS.every(a => /^#[0-9A-Fa-f]{6}$/.test(AVATAR_COLORS[a.id] ?? "")));
+t("ring colors are unique", new Set(AVATAR_OPTIONS.map(a => AVATAR_COLORS[a.id])).size === AVATAR_OPTIONS.length);
+t("initial: Turkish dotted İ and fallback", avatarInitial("ışık") === "I" && avatarInitial("  ") === "C" && avatarInitial("PatlamışMısırcı") === "P" && avatarInitial("🎬 Efe") === "E");
 t("every bot avatar id exists in AVATAR_OPTIONS", BOT_OPPONENTS.every(b => ids.has(b.avatarId)));
 // Rakip seçimi her seviyeden bir bot gösterir: seviyeler arasında aynı avatar çıkmamalı
 const byTier = (d: string) => new Set(BOT_OPPONENTS.filter(b => b.difficulty === d).map(b => b.avatarId));
