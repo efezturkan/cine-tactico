@@ -80,14 +80,17 @@ export function parseBootstrap(raw: unknown): Bootstrap | null {
   if (!isHttps(r.api_base_url) || !isTrustedHost(r.api_base_url)) return null;
   const legal = (r.legal && typeof r.legal === "object" ? r.legal : {}) as Record<string, unknown>;
   const minIos = (r.min_supported_version as Record<string, unknown> | undefined)?.ios;
-  const apiRoot = r.api_base_url.replace(/\/+$/, "");
-  const privacyUrl = isHttps(legal.privacy_url) ? legal.privacy_url : BUILTIN_BOOTSTRAP.privacyUrl;
+  const apiUrl = new URL(r.api_base_url);
+  const apiRoot = (apiUrl.origin + apiUrl.pathname).replace(/\/+$/, ""); // sorgu/parça atılır
+  // Yasal bağlantılar da güvenilir host'a sabit: ele geçirilmiş bir bootstrap kullanıcıyı oltalama sayfasına yönlendiremesin.
+  const legalOk = (u: unknown): u is string => isHttps(u) && isTrustedHost(u);
+  const privacyUrl = legalOk(legal.privacy_url) ? legal.privacy_url : BUILTIN_BOOTSTRAP.privacyUrl;
   return {
     apiRoot,
     shareBase: isHttps(r.share_base_url) && isTrustedHost(r.share_base_url) ? r.share_base_url.replace(/\/+$/, "") : BUILTIN_BOOTSTRAP.shareBase,
     privacyUrl,
-    supportUrl: isHttps(legal.support_url) ? legal.support_url : BUILTIN_BOOTSTRAP.supportUrl,
-    termsUrl: isHttps(legal.terms_url) ? legal.terms_url : privacyUrl.replace(/\/privacy$/, "/terms"),
+    supportUrl: legalOk(legal.support_url) ? legal.support_url : BUILTIN_BOOTSTRAP.supportUrl,
+    termsUrl: legalOk(legal.terms_url) ? legal.terms_url : privacyUrl.replace(/\/privacy$/, "/terms"),
     minVersionIos: typeof minIos === "string" && SEMVER_RE.test(minIos) ? minIos : BUILTIN_BOOTSTRAP.minVersionIos,
     maintenance: r.maintenance === true,
     maintenanceMessage: typeof r.maintenance_message === "string" ? r.maintenance_message.slice(0, 280) : null,
