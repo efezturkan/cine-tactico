@@ -649,6 +649,14 @@ async function main() {
     const qmNextId = ((await qmR2.json()) as any).matchId as string;
     const qmNextA = (await (await handle(new Request(`http://x/api/online?op=match&id=${qmNextId}`, { headers: { "x-forwarded-for": "10.12.0.1", "x-player-id": qmA } }), smStore, smNow)).json()) as PublicMatch;
     assert(Boolean(qmNextId) && qmNextA.me === "O", "hızlı eşleşme rövanşında X/O tarafı yer değiştirir");
+    const qmFirstA = (await (await handle(new Request(`http://x/api/online?op=match&id=${qmId}`, { headers: { "x-forwarded-for": "10.12.0.1", "x-player-id": qmA } }), smStore, smNow)).json()) as PublicMatch;
+    assert(qmFirstA.h2h === undefined, "ilk maçta seri tablosu yok");
+    assert(qmNextA.h2h?.me === 1 && qmNextA.h2h?.opp === 0 && qmNextA.h2h?.draws === 0, "rövanşta önceki galibiyet seriye işlenir (oyuncunun gözünden)");
+    await handle(new Request("http://x/api/online?op=forfeit", { method: "POST", headers: { "x-forwarded-for": "10.12.0.1" }, body: JSON.stringify({ pid: qmA, id: qmNextId }) }), smStore, smNow);
+    const qmEndA = (await (await handle(new Request(`http://x/api/online?op=match&id=${qmNextId}`, { headers: { "x-forwarded-for": "10.12.0.1", "x-player-id": qmA } }), smStore, smNow)).json()) as PublicMatch;
+    const qmEndB = (await (await handle(new Request(`http://x/api/online?op=match&id=${qmNextId}`, { headers: { "x-forwarded-for": "10.12.0.2", "x-player-id": qmB } }), smStore, smNow)).json()) as PublicMatch;
+    assert(qmEndA.h2h?.me === 1 && qmEndA.h2h?.opp === 1 && qmEndB.h2h?.me === 1 && qmEndB.h2h?.opp === 1, "biten maç da seriye eklenir; iki taraf aynı tabloyu kendi gözünden görür");
+    assert(!/[a-f0-9]{64}/.test(JSON.stringify(qmEndA)), "seri tablosu gizli anahtar özeti sızdırmaz");
   }
 
   // ── Küfürlü misafir takma adı sunucuda reddedilir (Apple 1.2 / Google UGC) ──

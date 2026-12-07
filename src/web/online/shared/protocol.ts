@@ -126,6 +126,8 @@ export interface PublicMatch {
   names: { X: string; O: string };
   /** Takılı kozmetikler (yalnız görünüm; kimliği oyuncu kimliği olan taraflar için). Ham puan asla taşınmaz. */
   cosmetics?: { X?: Record<string, string>; O?: Record<string, string> };
+  /** Hızlı eşleşme rövanş zinciri: aynı iki oyuncu arasındaki seri (yalnız rövanşta; bitmiş maç dahil). */
+  h2h?: { me: number; opp: number; draws: number };
   /** Taraf avatarları (yalnız görünüm kimliği; bilinmeyen kimlik istemcide varsayılana düşer). */
   avatars?: { X?: string; O?: string };
   /** Biten maçın bu oyuncuya yazılan ödülü (yalnız bitmiş maçta, kimlikli oyuncu için). Ham puan taşımaz. */

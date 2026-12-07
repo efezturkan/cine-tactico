@@ -454,6 +454,25 @@ export function OnlineGame(props: Props) {
 
   // Maç sonu yoklaması: rövanş veya lobiye dönüş sinyali gelirse geçer; rövanş süresi + 5 sn aşılınca durur.
   const rematchNextId = match?.rematch?.nextMatchId;
+  // Hızlı rövanş: kalan süre sayacı ve süre dolunca sessiz kaybolmayan "kabul edilmedi" notu
+  const myRematchReq = Boolean(match?.rematch?.meRequested);
+  const rematchExpiresAt = match?.rematch?.expiresAt ?? 0;
+  const [rematchNow, setRematchNow] = useState(() => Date.now());
+  const [rematchLapsed, setRematchLapsed] = useState(false);
+  const prevRematchReq = useRef(false);
+  useEffect(() => {
+    if (!myRematchReq) return;
+    setRematchNow(Date.now());
+    const t = setInterval(() => setRematchNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [myRematchReq]);
+  useEffect(() => {
+    if (prevRematchReq.current && !myRematchReq && !rematchNextId) setRematchLapsed(true);
+    if (myRematchReq) setRematchLapsed(false);
+    prevRematchReq.current = myRematchReq;
+  }, [myRematchReq, rematchNextId]);
+  useEffect(() => { setRematchLapsed(false); }, [match?.id]);
+
   const returnedToLobby = match?.rematch?.roomReturnedToLobby;
   useEffect(() => {
     if (phase !== "playing" || !matchId || matchWinner === null || rematchNextId || returnedToLobby) return;
@@ -1261,6 +1280,11 @@ export function OnlineGame(props: Props) {
 
     return (
       <div className="flex flex-col gap-2" data-testid="quick-post-match-actions">
+        {match.h2h && (
+          <p data-testid="quick-h2h" className="text-xs font-mono text-xo-x text-center tabular-nums" aria-label={isEn ? "Series against this opponent" : "Bu rakiple seri"}>
+            {isEn ? "Series" : "Seri"} {match.h2h.me}–{match.h2h.opp}{match.h2h.draws > 0 ? ` (${match.h2h.draws} ${isEn ? "draw" : "ber."})` : ""}
+          </p>
+        )}
         {oppRematch && !myRematch && (
           <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-xo-x bg-xo-x/10 border border-xo-x/35 rounded-lg py-1.5 px-3">
             {isEn ? "Opponent wants a rematch." : "Rakip rövanş istiyor."}
@@ -1290,10 +1314,15 @@ export function OnlineGame(props: Props) {
           <RotateCcw className="w-4 h-4 stroke-[2.5]" />
           <span>
             {myRematch
-              ? (isEn ? "Waiting for opponent…" : "Rakip bekleniyor…")
+              ? `${isEn ? "Waiting for opponent" : "Rakip bekleniyor"}${rematchExpiresAt ? ` · ${Math.max(0, Math.ceil((rematchExpiresAt - rematchNow) / 1000))}` : "…"}`
               : (isEn ? "Request Rematch" : "Rövanş İste")}
           </span>
         </Button>
+        {rematchLapsed && !myRematch && (
+          <p data-testid="rematch-lapsed" className="text-xs text-muted text-center" role="status">
+            {isEn ? "Your opponent did not answer. You can find a new one." : "Rakip yanıtlamadı. Yeni rakip bulabilirsin."}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="secondary"

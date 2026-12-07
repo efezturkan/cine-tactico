@@ -42,6 +42,8 @@ export interface MatchState {
   roomCode?: string;
   roomHostHash?: string;
   rematch?: { X: boolean; O: boolean; requestedAt?: number; nextMatchId?: string };
+  /** Hızlı eşleşme rövanş zinciri: bu maçtan ÖNCEKİ oyunların tablosu (anahtar: gizli anahtar özeti, yalnız sunucuda). */
+  h2h?: { wins: Record<string, number>; draws: number };
   board: GameBoard;
   /** Gizli anahtarın SHA-256 özeti: yalnızca sunucuda durur, istemciye gitmez */
   auth: { X: string; O: string };
@@ -117,6 +119,7 @@ export function createMatch(args: {
   x: { name: string; authHash: string; playerId?: string };
   o: { name: string; authHash: string; playerId?: string };
   now: number;
+  h2h?: { wins: Record<string, number>; draws: number };
   /** Hamle süresi ms (0 = süresiz); verilmezse hızlı eşleşmenin 12 sn'si */
   clockMs?: number;
   lane?: Lane | null;
@@ -128,6 +131,7 @@ export function createMatch(args: {
     queueType: args.queueType ?? "quick",
     ...(args.roomCode ? { roomCode: args.roomCode } : {}),
     ...(args.roomHostHash ? { roomHostHash: args.roomHostHash } : {}),
+    ...(args.h2h ? { h2h: args.h2h } : {}),
     board: args.board,
     auth: { X: args.x.authHash, O: args.o.authHash },
     ...(args.x.playerId && args.o.playerId ? { playerIds: { X: args.x.playerId, O: args.o.playerId } } : {}),
@@ -349,6 +353,19 @@ export function forfeit(state: MatchState, side: Side): MatchState {
   return { ...state, winner: w, endedBy: "forfeit", scoreX: w === "X" ? 1 : 0, scoreO: w === "O" ? 1 : 0, version: state.version + 1 };
 }
 
+/** Rövanş zinciri tablosu, bakan oyuncunun gözünden. Bitmiş maçın kendi sonucu da eklenir. */
+function h2hFor(state: MatchState, me: Side): { me: number; opp: number; draws: number } {
+  const opp: Side = me === "X" ? "O" : "X";
+  const w = state.h2h?.wins ?? {};
+  let mine = w[state.auth[me]] ?? 0;
+  let theirs = w[state.auth[opp]] ?? 0;
+  let draws = state.h2h?.draws ?? 0;
+  if (state.winner === "DRAW") draws++;
+  else if (state.winner === me) mine++;
+  else if (state.winner === opp) theirs++;
+  return { me: mine, opp: theirs, draws };
+}
+
 export function toPublic(state: MatchState, me: Side, now: number): PublicMatch {
   const opp: Side = me === "X" ? "O" : "X";
   let rematch: PublicMatchRematch | undefined;
@@ -371,6 +388,7 @@ export function toPublic(state: MatchState, me: Side, now: number): PublicMatch 
     queueType: state.queueType ?? "quick",
     ...(state.roomCode ? { roomCode: state.roomCode } : {}),
     ...(rematch ? { rematch } : {}),
+    ...(state.h2h ? { h2h: h2hFor(state, me) } : {}),
     board: state.board,
     me,
     names: state.names,

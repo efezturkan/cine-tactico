@@ -1095,6 +1095,13 @@ async function handleCore(
             board,
             x: { name: m.names.O, authHash: m.auth.O, playerId: m.playerIds?.O },
             o: { name: m.names.X, authHash: m.auth.X, playerId: m.playerIds?.X },
+            h2h: (() => {
+              const wins = { ...(m.h2h?.wins ?? {}) };
+              let draws = m.h2h?.draws ?? 0;
+              if (m.winner === "X" || m.winner === "O") wins[m.auth[m.winner]] = (wins[m.auth[m.winner]] ?? 0) + 1;
+              else draws++;
+              return { wins, draws };
+            })(),
             clockMs: m.clockMs,
             lane: m.lane,
           });
