@@ -20,5 +20,12 @@ const many = levelUpMoment(2, 7, shop)!;
 ok(many.makara === 5 * LEVEL_UP_MAKARA, "çok seviye: Makara toplanır");
 ok(many.unlocked.map((u) => u.id).join() === "a,b", "aralıktaki kalemlerin hepsi, üstündekiler yok");
 ok(levelUpMoment(3, 4, shop)!.unlocked.length === 0, "önceden açık kalem tekrar söylenmez");
+// Seviye hediyeleri: aralıktaki ücretsiz kalemler, kataloğa karşı eşleşir
+const gifts = [{ level: 5, id: "a" }, { level: 10, id: "c" }, { level: 12, id: "zz" }];
+const g = levelUpMoment(2, 10, shop, gifts)!;
+ok(g.gifts.map((x) => x.id).join() === "a,c", "aralıktaki hediyeler listelenir");
+ok(levelUpMoment(5, 10, shop, gifts)!.gifts.map((x) => x.id).join() === "c", "önceki seviyede verilen hediye tekrar söylenmez");
+ok(levelUpMoment(2, 12, shop, gifts)!.gifts.length === 2, "katalogda olmayan hediye atlanır");
+ok(levelUpMoment(2, 3, shop)!.gifts.length === 0, "hediye listesi verilmezse boş");
 console.log(fail ? `${fail} kaldı` : "hepsi geçti");
 process.exit(fail ? 1 : 0);

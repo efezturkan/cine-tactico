@@ -1,7 +1,7 @@
 import { PLACEMENT_MATCHES, visibleRank, type VisibleRank } from "./rating";
 import { levelProgress, MAX_LEVEL } from "./rewards";
 import { QUEST_BY_ID, type QuestState } from "./quests";
-import { CATALOG, type CosmeticSlot } from "./shop";
+import { CATALOG, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
 import type { PlayerProgress } from "./state";
 
 export interface QuestView {
@@ -29,6 +29,8 @@ export interface ProgressView {
   owned: string[];
   equipped: Partial<Record<CosmeticSlot, string>>;
   shop: { id: string; slot: CosmeticSlot; price: number; minLevel: number; tr: string; en: string }[];
+  /** Seviye atlayınca ücretsiz gelen kozmetikler (yalnız görünüm; sunucu verir). */
+  gifts: { level: number; id: string }[];
 }
 
 const qv = (s: QuestState): QuestView | null => {
@@ -49,6 +51,7 @@ export function toProgressView(p: PlayerProgress): ProgressView {
     weekly: p.weekly ? qv(p.weekly) : null,
     owned: [...p.owned],
     equipped: { ...p.equipped },
+    gifts: Object.entries(LEVEL_GIFTS).map(([level, id]) => ({ level: Number(level), id })).sort((a, b) => a.level - b.level),
     shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en })),
   };
 }
