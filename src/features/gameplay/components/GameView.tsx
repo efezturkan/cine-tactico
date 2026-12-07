@@ -115,7 +115,7 @@ export function GameView(props: GameViewProps) {
   const [selectedReviewCellIndex, setSelectedReviewCellIndex] = useState<number | null>(null);
   const [infoCrit, setInfoCrit] = useState<Criterion | null>(null);
 
-  // Tur 10B + Seçenek A: "KESTİK!" 3'lü kare kilidi tamamlandıktan sonra sonuç kartı nefes payıyla gelir
+  // Kazanma animasyonu (hat kilidi + etiket) tamamlandıktan sonra sonuç kartı nefes payıyla gelir
   useEffect(() => {
     if (props.winner !== null) {
       const delayMs = props.winningLine ? 620 : 420;
@@ -375,15 +375,10 @@ export function GameView(props: GameViewProps) {
         className="w-full flex-1 lg:flex-none flex flex-col items-center mx-auto lg:mx-0 pt-2 min-h-0"
         style={{ maxWidth: "var(--game-arena-size)" }}
       >
-        {/* ── 1. ÜST BAR: SOL REC | ORTA DISPLAYTITLE | SAĞ X BUTONU ─── */}
+        {/* ── 1. ÜST BAR: SOL BOŞ | ORTA DISPLAYTITLE | SAĞ X BUTONU ─── */}
         <header className="w-full px-1 pt-1 pb-1 grid grid-cols-[56px_minmax(0,1fr)_56px] items-center z-30 relative select-none shrink-0">
-          {/* Sol: REC işareti. Maç sürerken kırmızı, bitince söner; yanıp sönmez */}
-          <div className="flex items-center gap-1.5 justify-self-start" aria-hidden="true">
-            <span
-              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-danger" : "bg-muted/40"}`}
-            />
-            <span className="font-mono text-[10px] font-bold text-muted uppercase tracking-wider">REC</span>
-          </div>
+          {/* Sol: ızgarayı dengeler (başlık tam ortada kalır) */}
+          <div aria-hidden="true" />
 
           {/* Orta: kısa ad. Klaket sürerken gizlenir; 320 px'te iki satıra iner, çıkış düğmesine binmez */}
           <h1

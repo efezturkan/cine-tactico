@@ -83,11 +83,7 @@ Tek yığın: sistem yazı tipi (iOS'ta SF Pro), `--font-sans`. Font dosyası in
 3. **Orta Kart (Alert / Confirmation)**: Düellodan çıkış onayı, Nasıl Oynanır rehberi, Hata ekranı ("Makara koptu.").
 
 ### 2.5 İmza Sinematik Öğeleri
-- 35mm film şeridi perforasyonları (CSS tekrar deseni)
-- Viewfinder vizör köşe işaretleri
-- REC + timecode sayacı
-- Klaket açılışı
-- "Sahne senin!" anı
+Yalnız ikisi kalır: klaket açılışı (oyun başında geri sayım) ve sonuç anı. 35mm perforasyon, vizör köşe işaretleri ve REC + timecode 2026-12-08'de kaldırıldı: tahtada, oyun üst çubuğunda, Altın Makara kartında, ana ekranda ve sonuç kartında artık yok. Geri getirme: yeni süs ekleme, önce ekranın gerçekte neyi anlattığını sor.
 
 ---
 

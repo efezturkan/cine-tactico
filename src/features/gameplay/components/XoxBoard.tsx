@@ -5,7 +5,7 @@ import React from "react";
 import { GameBoard, CellAnswer, PlayerSymbol, Criterion } from "@/core";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
-import { Clapperboard, Award, Calendar, Shield, Lock, Compass } from "lucide-react";
+import { Award, Calendar, Shield, Lock, Compass } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import { commonWordPrefixLength, stripCommonPrefix } from "@/utils/labelPrefix";
 
@@ -121,7 +121,9 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
   };
 
   const getInitials = (name: string) => {
-    const parts = name.trim().split(" ");
+    // "Suç (Crime)" gibi parantezli etiketlerde baş harfler parantezden değil kelimelerden alınır
+    const parts = name.replace(/\(.*?\)/g, "").trim().split(" ").filter(Boolean);
+    if (parts.length === 0) return "?";
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
@@ -177,7 +179,11 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
       iconElement = <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-xo-x/70" />;
     } else {
       badgeLabel = isEn ? "GENRE" : "TÜR";
-      iconElement = <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-xo-x/70" />;
+      iconElement = (
+        <span className="font-serif text-xo-x/80 font-bold text-[10px] sm:text-xs leading-none tracking-tight select-none">
+          {getInitials(crit.label)}
+        </span>
+      );
     }
 
     const header = (
@@ -231,7 +237,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
               gridTemplateRows: "repeat(4, minmax(0, 1fr))",
             }}
           >
-            {/* Sol Üst Köşe Logo Rozeti */}
+            {/* Sol üst köşe: yalnız ızgara yapısı için boş hücre */}
             <div
               className="w-full h-full min-h-0 flex flex-col items-center justify-center rounded-[10px] sm:rounded-xl min-w-0 overflow-hidden"
               style={{
@@ -239,7 +245,6 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                 border: "1px solid rgb(var(--c-xo-x)/0.14)",
               }}
             >
-              <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-xo-x" />
             </div>
 
             {/* 3 Sütun Kriteri */}
@@ -337,18 +342,9 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                         animationDelay: isWinning ? `${winOrder * 65}ms` : undefined,
                       }}
                     >
-                      {/* Kazanan 35mm Vizör Nişangahı [ ┌ ┐ └ ┘ ] + 3. karede odak halkası */}
+                      {/* Kazanan hat: üçüncü karede odak halkası */}
                       {isWinning && !isReviewMode && (
                         <>
-                          <div
-                            className="anim-bracket-lock absolute inset-1.5 pointer-events-none z-20"
-                            style={{ animationDelay: `${winOrder * 65}ms` }}
-                          >
-                            <span className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-xo-x-light" />
-                            <span className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-xo-x-light" />
-                            <span className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-xo-x-light" />
-                            <span className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-xo-x-light" />
-                          </div>
                           {winOrder === 2 && (
                             <div
                               className="anim-ring-pulse absolute inset-0 m-auto w-10 h-10 rounded-full border-2 border-xo-x-light pointer-events-none z-20"
@@ -373,13 +369,8 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
           {/* 4x4 Grid çizgilerini birebir paylaşan overlay katmanı; kesinlikle grid yerleşimini bozmaz */}
           {introPhase && (
             <div className="absolute inset-0 pointer-events-none z-30 grid grid-cols-4 grid-rows-4 gap-1 sm:gap-2">
-              {/* 3×3 Alanını Saran Dış Çerçeve ve Vizör Köşe Nişangahları [ ┌ ┐ └ ┘ ] */}
+              {/* 3×3 alanını saran ince çerçeve */}
               <div className="col-start-2 col-end-5 row-start-2 row-end-5 relative rounded-xl border border-xo-x/25 pointer-events-none flex items-center justify-center">
-                <div className="absolute top-0.5 left-0.5 w-3 h-3 sm:w-4 sm:h-4 border-t-2 border-l-2 border-xo-x" />
-                <div className="absolute top-0.5 right-0.5 w-3 h-3 sm:w-4 sm:h-4 border-t-2 border-r-2 border-xo-x" />
-                <div className="absolute bottom-0.5 left-0.5 w-3 h-3 sm:w-4 sm:h-4 border-b-2 border-l-2 border-xo-x" />
-                <div className="absolute bottom-0.5 right-0.5 w-3 h-3 sm:w-4 sm:h-4 border-b-2 border-r-2 border-xo-x" />
-
                 {/* FAZ 2: KLAKET VURUŞU & AKSİYON! (3x3 ALANIN TAM MERKEZİNDE) */}
                 {introPhase === "ACTION" && (
                   <div className="relative flex flex-col items-center justify-center animate-in zoom-in-95 duration-120 z-20 clapper-fade-out">
@@ -432,7 +423,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
             </div>
           )}
 
-          {/* Seçenek A + C: Projektör Oto-Fokus (Anamorfik Işık + 3. kare odak halkası) + KESTİK! / CUT! */}
+          {/* Kazanma anı: anamorfik ışık, flaş ve sonuç etiketi */}
           {(winningLine || winner === "DRAW") && !isReviewMode && (
             <div className="absolute inset-0 pointer-events-none z-20 grid grid-cols-4 grid-rows-4 gap-1 sm:gap-2">
               <div className="col-start-2 col-end-5 row-start-2 row-end-5 relative pointer-events-none overflow-hidden rounded-[10px] sm:rounded-xl">
