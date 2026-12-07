@@ -245,8 +245,9 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
             </div>
           ) : suggestedActors.length > 0 ? (
             <div className="flex-1 min-h-0 flex flex-col gap-1.5 p-2 rounded-xl bg-[#0B0D12] border border-white/10 overflow-y-auto overscroll-contain custom-scrollbar">
-              {suggestedActors.map((actor) => {
+              {suggestedActors.map((actor, idx) => {
                 const isUsed = Boolean(usedActors?.has(normalizeActorName(actor.primaryName)));
+                const isEnterTarget = !isUsed && idx === 0 && (suggestedActors.length === 1 || actor.normalizedName === normalizeCinemaString(query.trim()) || actor.normalizedAliases.includes(normalizeCinemaString(query.trim())));
                 return (
                 <button
                   key={actor.id}
@@ -273,6 +274,8 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
                   className={`flex items-center justify-between p-2.5 rounded-lg border transition text-left shrink-0 ${
                     isUsed
                       ? "opacity-40 bg-[#0B0D12] border-white/5 cursor-not-allowed"
+                      : isEnterTarget
+                      ? "bg-[#181B22] hover:bg-[#1E222B] border-[#5FB3A8]/70 ring-1 ring-[#5FB3A8]/40 disabled:opacity-50"
                       : "bg-[#181B22] hover:bg-[#1E222B] border-white/10 hover:border-[#5FB3A8]/50 disabled:opacity-50"
                   }`}
                 >

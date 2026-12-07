@@ -216,7 +216,11 @@ test("Ters Kadraj odası: oyuncu adıyla cevap verilir, sıra rakibe geçer", as
   const yourTurn = /your turn|sıra sende/i;
   await expect(a.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
   await a.page.locator(".game-root button[aria-label$=\"Empty cell\"], .game-root button[aria-label$=\"Boş kare\"]").first().click();
-  await a.page.getByRole("textbox").first().fill("zzzz yok");
+  const actorBox = a.page.getByRole("textbox").first();
+  await actorBox.fill("zzzz yok");
+  await a.page.keyboard.press("Enter");
+  await expect(a.page.getByText(/Pick an actor from the list|Listeden bir oyuncu seç/i)).toBeVisible();
+  await actorBox.fill("Vin Diesel");
   await a.page.keyboard.press("Enter");
   await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
   await a.ctx.close(); await b.ctx.close();
