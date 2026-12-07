@@ -968,3 +968,12 @@ Yerleştirmeyi bitirme, `mmr` dağılımı, kuyruk süresi ve bot yedeğine dü�
 **Efe'nin yapacakları (benim yapamadıklarım):** alan adı satın alma ve `EMAIL_FROM` (e-posta girişini canlıya açar; açılana kadar üretimde e-posta girişi kapalı), Apple Developer Portal Associated Domains, ASC Uygulama Gizliliği/Yaş Derecelendirmesi, hukukçu incelemesi, gerçek cihazda deneme.
 
 **Henüz doğrulanmadı:** gerçek Neon üzerinde `schema.sql` uygulaması ve PG yolu (testler bellek deposunda; PG kodu aynı `ProgTx` mantığını kullanır), yük altında davranış, iki cihazlı iOS eşleşme.
+
+### 17.1 E-posta girişi alan adı olmadan (8 Aralık 2026)
+Kod buna hazır: `email.ts` Brevo'yu tek doğrulanmış gönderen adresle kullanır, alan adı gerekmez; gizlilik sayfası Resend/Brevo'yu zaten alt işleyen olarak sayar. Açmak için (Efe, hesap açma ve anahtar senin elinde):
+1. Brevo'da ücretsiz hesap aç, Senders bölümünde `efezturkan@gmail.com` adresini doğrula.
+2. Brevo'dan API anahtarı al.
+3. Vercel (Production) ortam değişkenleri: `BREVO_API_KEY=<anahtar>` ve `EMAIL_FROM=Crosscut <efezturkan@gmail.com>`; sonra yeniden yayınla (`bash scripts/deploy-web.sh`).
+4. Kontrol: `/api/identity?op=me` yanıtında `emailOtpEnabled: true`; kendi adresine kod gönder, gelen kutusu ve spam'e bak.
+
+Doğrulanmadı: Gmail adresinden gönderimde teslim edilebilirlik (DMARC nedeniyle spam'e düşebilir). Spam sorunu çıkarsa tek çözüm kendi alan adı; ücretsiz sürüm günlük ~300 e-posta ile sınırlı.
