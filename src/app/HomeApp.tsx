@@ -58,6 +58,7 @@ import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorag
 import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
 import { SahnePanel } from "@/web/identity/client/SahnePanel";
 import { LeaderboardPanel } from "@/web/identity/client/LeaderboardPanel";
+import { LevelUpHost } from "@/web/identity/client/LevelUpHost";
 import { useAppIconSync } from "@/features/profile/cosmetics/appIcon";
 import { effectiveWins, type IdentityPlayer } from "@/web/identity/shared/protocol";
 import { wipeAllLocalData } from "@/utils/durableStore";
@@ -1435,10 +1436,15 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       </>
     );
 
+    const levelUp = process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && identityPlayer
+      ? <LevelUpHost playerId={identityPlayer.id} isEn={locale === "en"} resumeKey="HOME" />
+      : null;
+
     if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
       return (
         <div className="h-app overflow-y-auto overscroll-contain w-full bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
           {homeInner}
+          {levelUp}
         </div>
       );
     }
@@ -1446,6 +1452,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     return (
       <main className="w-full min-h-app bg-night flex flex-col items-center overflow-x-hidden tab-fade-in">
         {homeInner}
+        {levelUp}
       </main>
     );
   }

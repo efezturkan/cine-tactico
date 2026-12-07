@@ -6,3 +6,4 @@ export * from "./state";
 export * from "./view";
 export * from "./leaderboard";
 export * from "./dashboard";
+export * from "./levelUp";

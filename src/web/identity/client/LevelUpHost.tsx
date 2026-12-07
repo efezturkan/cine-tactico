@@ -1,0 +1,93 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { levelUpMoment, type LevelUpMoment } from "../../../core/progression/levelUp";
+import { getProgress } from "./identityClient";
+
+const KEY = "crosscut.levelseen.v1";
+
+function readSeen(playerId: string): number | null {
+  try {
+    const raw = window.localStorage.getItem(`${KEY}:${playerId}`);
+    const n = raw === null ? NaN : Number(raw);
+    return Number.isInteger(n) && n >= 1 ? n : null;
+  } catch { return null; }
+}
+function writeSeen(playerId: string, level: number): void {
+  try { window.localStorage.setItem(`${KEY}:${playerId}`, String(level)); } catch { /* özel mod */ }
+}
+
+/** Seviye atlama anı: ana ekrana dönüldüğünde ilerlemeyi okur, görülen son seviyeden yüksekse tek bir sahne gösterir. */
+export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | null; isEn: boolean; resumeKey: string }) {
+  const [moment, setMoment] = useState<LevelUpMoment | null>(null);
+  const inflight = useRef(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  const check = useCallback(() => {
+    if (!playerId || inflight.current) return;
+    inflight.current = true;
+    getProgress()
+      .then((p) => {
+        const m = levelUpMoment(readSeen(playerId), p.level.level, p.shop);
+        if (m) setMoment(m);
+        else if (readSeen(playerId) === null) writeSeen(playerId, p.level.level);
+      })
+      .catch(() => { /* ilerleme alınamadı: sessiz */ })
+      .finally(() => { inflight.current = false; });
+  }, [playerId]);
+
+  useEffect(() => { check(); }, [check, resumeKey]);
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [check]);
+
+  const dismiss = useCallback(() => {
+    if (moment && playerId) writeSeen(playerId, moment.to);
+    setMoment(null);
+  }, [moment, playerId]);
+
+  useEffect(() => {
+    if (!moment) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") dismiss(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moment, dismiss]);
+
+  if (!moment) return null;
+  const multi = moment.to - moment.from > 1;
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 px-6 animate-in fade-in duration-300"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isEn ? `Level ${moment.to}` : `Seviye ${moment.to}`}
+      data-testid="level-up"
+      onClick={dismiss}
+    >
+      <div className="w-full max-w-xs text-center" onClick={(e) => e.stopPropagation()}>
+        <p className="text-xs tracking-[0.2em] text-muted uppercase">{isEn ? "Level" : "Seviye"}</p>
+        <p className="mt-1 text-8xl font-black text-xo-x tabular-nums leading-none animate-in zoom-in-50 duration-500" data-testid="level-up-number">{moment.to}</p>
+        {multi && <p className="mt-2 text-sm text-muted">{isEn ? `${moment.from} to ${moment.to}` : `${moment.from} → ${moment.to}`}</p>}
+        <p className="mt-4 text-base font-bold text-white">+{moment.makara} Makara</p>
+        {moment.unlocked.length > 0 && (
+          <ul className="mt-3 space-y-1" aria-label={isEn ? "Now available in the shop" : "Mağazada açıldı"}>
+            {moment.unlocked.map((u) => (
+              <li key={u.id} className="text-sm text-white/80">{isEn ? u.en : u.tr}</li>
+            ))}
+          </ul>
+        )}
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={dismiss}
+          className="mt-6 w-full min-h-[44px] rounded-xl bg-xo-x text-black font-bold active:scale-[0.97] transition-transform"
+        >
+          {isEn ? "Continue" : "Devam"}
+        </button>
+      </div>
+    </div>
+  );
+}
