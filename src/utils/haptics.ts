@@ -68,6 +68,10 @@ export const haptic = {
       [impact(ImpactStyle.Light), impact(ImpactStyle.Light), notify(NotificationType.Success), impact(ImpactStyle.Heavy)],
       [20, 45, 20, 45, 90]
     ),
+  /** Seviye atlama: onay vuruşu, ardından tek orta darbe (sesle aynı karede başlar). */
+  levelUp: () => play([notify(NotificationType.Success), impact(ImpactStyle.Medium)], [20, 40, 30, 70, 40]),
+  /** Mağazada satın alma: damga gibi tek orta darbe. */
+  purchase: () => play([impact(ImpactStyle.Medium)], 30),
   photoFinish: () => play([impact(ImpactStyle.Light), impact(ImpactStyle.Medium)], [25, 65, 35]),
   cellSelect: () => haptic.light(),
   wrong: () => play([impact(ImpactStyle.Light), impact(ImpactStyle.Light)], [20, 30, 20]),

@@ -308,6 +308,38 @@ export class AudioService {
     });
   }
 
+  /** Seviye atlama: kısa, sıcak, çözülen bir akor (alt harmonikli). Abartısız: yarım saniye, tek kez. */
+  public playLevelUp(): void {
+    if (this.muted) return;
+    this.initializeContext();
+    if (!this.context) return;
+
+    const now = this.context.currentTime;
+    const pv = pitchVariation(0.01);
+    // Üç yükselen nota + tonik üzerinde yumuşak alt ses (sıcaklık)
+    const voices: { freq: number; at: number; len: number; type: OscillatorType; peak: number }[] = [
+      { freq: 130.81 * pv, at: 0, len: 0.55, type: "sine", peak: 0.1 },
+      { freq: 523.25 * pv, at: 0, len: 0.2, type: "triangle", peak: 0.12 },
+      { freq: 659.25 * pv, at: 0.07, len: 0.22, type: "triangle", peak: 0.12 },
+      { freq: 1046.5 * pv, at: 0.14, len: 0.4, type: "sine", peak: 0.13 },
+    ];
+    voices.forEach((v) => {
+      if (!this.context) return;
+      const osc = this.context.createOscillator();
+      const gain = this.context.createGain();
+      osc.type = v.type;
+      osc.frequency.setValueAtTime(v.freq, now + v.at);
+      gain.gain.setValueAtTime(0.001, now + v.at);
+      gain.gain.linearRampToValueAtTime(v.peak, now + v.at + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + v.at + v.len);
+      osc.connect(gain);
+      gain.connect(this.out());
+      this.registerOscillator(osc, gain);
+      osc.start(now + v.at);
+      osc.stop(now + v.at + v.len + 0.02);
+    });
+  }
+
   // Block Blast tarzı artan kombo sesi (Her komboda nota yükselir)
   public playCombo(comboIndex: number = 1): void {
     if (this.muted) return;

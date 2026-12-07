@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { levelUpMoment, type LevelUpMoment } from "../../../core/progression/levelUp";
+import { audio } from "../../../utils/audio";
+import { haptic } from "../../../utils/haptics";
 import { getProgress } from "./identityClient";
 
 const KEY = "crosscut.levelseen.v1";
@@ -51,6 +53,9 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
   useEffect(() => {
     if (!moment) return;
     closeRef.current?.focus();
+    // Sahne göründüğü karede ses ve titreşim birlikte başlar
+    audio.playLevelUp();
+    void haptic.levelUp();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") dismiss(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

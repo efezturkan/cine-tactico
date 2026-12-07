@@ -62,6 +62,14 @@ assert(bypass.length === 0, "ana kanalı atlayan ses yok");
 const lim = direct[0] as any;
 assert(lim.threshold.value === -6 && lim.ratio.value === 20 && lim.knee.value === 0, "limiter ayarı: eşik -6 dB, oran 20:1, diz 0");
 
+// Seviye atlama sesi: tek çıkış, sınırlı düğüm, sessizde hiçbir şey
+const c0 = created.length;
+a.playLevelUp(); // aynı örnek: tek ana kanal
+const lvlNodes = created.slice(c0);
+assert(lvlNodes.filter((n) => n.name === "osc").length === 4, "seviye sesi tam 4 osilatör (abartısız)");
+assert(lvlNodes.filter((n) => n.name === "gain").every((g) => g.to.some((t) => t.name === "gain" || t.name === "limiter")), "seviye sesi ana kanaldan geçer");
+assert(created.filter(n => n.to.includes(dest)).length === 1, "seviye sesi destination'a doğrudan bağlanmaz");
+
 // Ses düzeyi ve kalıcılık
 a.setVolume(0.5);
 assert(Math.abs((masters[0] as any).gain.value - 0.25) < 1e-9, "setVolume ana kazancı günceller");

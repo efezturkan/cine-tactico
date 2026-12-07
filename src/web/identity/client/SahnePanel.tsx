@@ -7,6 +7,8 @@ import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosm
 import { publishCosmetics, clearCosmetics } from "../../../features/profile/cosmetics/cosmeticsStore";
 import { DashboardHero } from "./DashboardHero";
 import type { DashboardView } from "../../../core/progression/dashboard";
+import { audio } from "../../../utils/audio";
+import { haptic } from "../../../utils/haptics";
 import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress } from "./identityClient";
 
 const SLOT_LABEL = {
@@ -84,12 +86,16 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
     return () => { live = false; };
   }, []);
 
-  const run = useCallback(async (fn: () => Promise<{ progress: ProgressView; reward?: { makara: number; xp: number } }>) => {
+  const run = useCallback(async (fn: () => Promise<{ progress: ProgressView; reward?: { makara: number; xp: number } }>, fx?: "claim" | "buy" | "equip") => {
     setBusy(true);
     setMsg("");
     try {
       const r = await fn();
       setP(r.progress);
+      // Ses ve titreşim yalnız sunucu işlemi başarılı olunca, tek bir sebeple (nedensellik)
+      if (fx === "claim") { audio.playSuccess(); void haptic.success(); }
+      else if (fx === "buy") { audio.playClapperSnap(); void haptic.purchase(); }
+      else if (fx === "equip") { audio.playSelect(); void haptic.light(); }
       getDashboard().then(setDash).catch(() => {});
       publishCosmetics(r.progress.equipped, r.progress.shop);
       if (r.reward) setMsg(isEn ? `+${r.reward.xp} XP, +${r.reward.makara} Makara` : `+${r.reward.xp} XP, +${r.reward.makara} Makara`);
@@ -131,8 +137,8 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
       <div>
         <p className="text-xs font-bold text-fg">{isEn ? "Quests" : "Görevler"}</p>
         <ul className="divide-y divide-white/5">
-          {p.quests.map((q) => <QuestRow key={q.id} q={q} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(q.id))} />)}
-          {p.weekly && <QuestRow q={p.weekly} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(p.weekly!.id))} />}
+          {p.quests.map((q) => <QuestRow key={q.id} q={q} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(q.id), "claim")} />)}
+          {p.weekly && <QuestRow q={p.weekly} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(p.weekly!.id), "claim")} />}
         </ul>
       </div>
 
@@ -161,12 +167,12 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
                     <p className="text-[11px] text-muted">{isEn ? SLOT_LABEL[it.slot].en : SLOT_LABEL[it.slot].tr}{lockedLevel ? ` · ${isEn ? "Level" : "Seviye"} ${it.minLevel}` : ""}</p>
                   </div>
                   {owned ? (
-                    <button type="button" disabled={busy} onClick={() => run(() => equipCosmetic(it.slot, equipped ? null : it.id))} className="min-h-[44px] px-3 rounded-lg bg-white/10 text-xs font-bold text-fg shrink-0 inline-flex items-center gap-1">
+                    <button type="button" disabled={busy} onClick={() => run(() => equipCosmetic(it.slot, equipped ? null : it.id), "equip")} className="min-h-[44px] px-3 rounded-lg bg-white/10 text-xs font-bold text-fg shrink-0 inline-flex items-center gap-1">
                       {equipped && <Award className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />}
                       {equipped ? (isEn ? "Equipped" : "Takılı") : (isEn ? "Equip" : "Tak")}
                     </button>
                   ) : (
-                    <button type="button" disabled={busy || lockedLevel} onClick={() => run(() => buyCosmetic(it.id))} className="min-h-[44px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0 inline-flex items-center gap-1">
+                    <button type="button" disabled={busy || lockedLevel} onClick={() => run(() => buyCosmetic(it.id), "buy")} className="min-h-[44px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0 inline-flex items-center gap-1">
                       {lockedLevel && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
                       {it.price}
                     </button>
