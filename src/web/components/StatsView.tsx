@@ -8,6 +8,7 @@ import { computeWebStats, dailyOwnedDistribution } from "../stats";
 import { loadOnlineRecord } from "../online/client/onlineRecord";
 import { WebPage } from "./WebPage";
 import { MasteryCard } from "@/features/profile/components/MasteryCard";
+import { MilestoneCard } from "@/features/profile/components/MilestoneCard";
 
 export function StatsView({
   profile,
@@ -85,6 +86,7 @@ export function StatsView({
         ))}
       </dl>
       <div className="mt-3"><MasteryCard history={profile.matchHistory} isEn={en} /></div>
+      <div className="mt-3"><MilestoneCard input={{ matches: profile.totalMatches, wins: profile.wins, streak: profile.dailyStreak, combo: profile.highestCombo }} isEn={en} /></div>
 
       <div className="mt-8 rounded-2xl bg-board border border-white/10 p-4 lg:p-5">
         <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">{en ? "Modes played" : "Oynanan modlar"}</h2>

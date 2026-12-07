@@ -1,23 +1,16 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Award, Disc, Flame, Lock } from "lucide-react";
+import { Disc, Flame } from "lucide-react";
 import type { ProgressView, QuestView } from "../../../core/progression/view";
-import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosmetics/CosmeticArt";
+import { ShopPanel } from "./ShopPanel";
+import { writeMilestoneExtra } from "../../../utils/milestoneStore";
 import { publishCosmetics, clearCosmetics } from "../../../features/profile/cosmetics/cosmeticsStore";
 import { DashboardHero } from "./DashboardHero";
 import type { DashboardView } from "../../../core/progression/dashboard";
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
 import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress } from "./identityClient";
-
-const SLOT_LABEL = {
-  frame: { tr: "Çerçeve", en: "Frame" },
-  theme: { tr: "Tema", en: "Theme" },
-  title: { tr: "Unvan", en: "Title" },
-  seal: { tr: "Mühür", en: "Seal" },
-  icon: { tr: "İkon", en: "Icon" },
-} as const;
 
 function errText(code: string, isEn: boolean): string {
   switch (code) {
@@ -82,7 +75,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
   useEffect(() => {
     let live = true;
     getDashboard().then((v) => live && setDash(v)).catch(() => { /* panel ilerleme olmadan da çalışır */ });
-    getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); } }).catch((e) => { if (live) { setHidden(true); if (e instanceof Error && e.message === "unauthorized") clearCosmetics(); } });
+    getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); writeMilestoneExtra(v.level.level, v.owned.length); } }).catch((e) => { if (live) { setHidden(true); if (e instanceof Error && e.message === "unauthorized") clearCosmetics(); } });
     return () => { live = false; };
   }, []);
 
@@ -92,6 +85,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
     try {
       const r = await fn();
       setP(r.progress);
+      writeMilestoneExtra(r.progress.level.level, r.progress.owned.length);
       // Ses ve titreşim yalnız sunucu işlemi başarılı olunca, tek bir sebeple (nedensellik)
       if (fx === "claim") { audio.playSuccess(); void haptic.success(); }
       else if (fx === "buy") { audio.playClapperSnap(); void haptic.purchase(); }
@@ -142,47 +136,11 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
         </ul>
       </div>
 
-      <div>
-        <button type="button" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg">
-          <span>{isEn ? "Cosmetics" : "Kozmetikler"}</span>
-          <span className="text-[11px] text-muted font-normal">{shopOpen ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
-        </button>
-        {shopOpen && (
-          <ul className="grid grid-cols-1 gap-2 mt-1">
-            {p.shop.map((it) => {
-              const owned = p.owned.includes(it.id);
-              const equipped = p.equipped[it.slot] === it.id;
-              const lockedLevel = p.level.level < it.minLevel;
-              return (
-                <li key={it.id} className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2">
-                  <span className="relative w-9 h-9 shrink-0 flex items-center justify-center" aria-hidden="true">
-                    {it.slot === "frame" && (<><span className="w-7 h-7 rounded-lg bg-cell border border-white/15" /><FrameRing frameId={it.id} rounded="rounded-lg" /></>)}
-                    {it.slot === "seal" && <SealBadge sealId={it.id} size={30} />}
-                    {it.slot === "theme" && <span className="w-9 h-9 rounded-lg" style={themeStyle(it.id)} />}
-                    {it.slot === "title" && <span className="font-serif italic text-[#e8c060] text-base leading-none">Aa</span>}
-                    {it.slot === "icon" && <img src={`/shop-icons/${it.id.replace("_", "-")}.png`} alt="" width={36} height={36} draggable={false} className="w-9 h-9 rounded-[10px]" />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-fg truncate">{isEn ? it.en : it.tr}</p>
-                    <p className="text-[11px] text-muted">{isEn ? SLOT_LABEL[it.slot].en : SLOT_LABEL[it.slot].tr}{lockedLevel ? ` · ${isEn ? "Level" : "Seviye"} ${it.minLevel}` : ""}</p>
-                  </div>
-                  {owned ? (
-                    <button type="button" disabled={busy} onClick={() => run(() => equipCosmetic(it.slot, equipped ? null : it.id), "equip")} className="min-h-[44px] px-3 rounded-lg bg-white/10 text-xs font-bold text-fg shrink-0 inline-flex items-center gap-1">
-                      {equipped && <Award className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />}
-                      {equipped ? (isEn ? "Equipped" : "Takılı") : (isEn ? "Equip" : "Tak")}
-                    </button>
-                  ) : (
-                    <button type="button" disabled={busy || lockedLevel} onClick={() => run(() => buyCosmetic(it.id), "buy")} className="min-h-[44px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0 inline-flex items-center gap-1">
-                      {lockedLevel && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
-                      {it.price}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      <button type="button" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg" data-testid="shop-toggle">
+        <span>{isEn ? "Shop" : "Mağaza"}</span>
+        <span className="text-[11px] text-muted font-normal">{shopOpen ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
+      </button>
+      {shopOpen && <ShopPanel p={p} isEn={isEn} busy={busy} onEquip={(slot, id) => run(() => equipCosmetic(slot, id), "equip")} onBuy={(id) => run(() => buyCosmetic(id), "buy")} />}
       <p className="text-[11px] text-muted leading-snug">{isEn ? "Makara is earned by playing and only buys cosmetics. It has no cash value." : "Makara oynayarak kazanılır ve yalnızca kozmetik alır. Nakit değeri yoktur."}</p>
       <p role="status" aria-live="polite" className="text-[11px] text-xo-x min-h-[1em]">{msg}</p>
     </section>

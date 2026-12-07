@@ -91,6 +91,19 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
   const { tCriterion, locale, dict } = useTranslation();
   const boardRef = React.useRef<HTMLDivElement>(null);
   const [pressedCell, setPressedCell] = React.useState<number | null>(null);
+  // Kare kilidi: yeni dolan hücre kısa bir "yerine oturma" hareketi yapar (ilk çizimde ve incelemede çalmaz)
+  const prevCellsRef = React.useRef<(CellAnswer | null)[] | null>(null);
+  const [placedCell, setPlacedCell] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    const prev = prevCellsRef.current;
+    prevCellsRef.current = cells;
+    let idx = -1;
+    if (prev && !isReviewMode) cells.forEach((c, i) => { if (c && !prev[i]) idx = i; });
+    setPlacedCell(idx >= 0 ? idx : null);
+    if (idx < 0) return;
+    const t = setTimeout(() => setPlacedCell(null), 300);
+    return () => clearTimeout(t);
+  }, [cells, isReviewMode]);
   // Eksen vurgusu: dokunulan/üzerine gelinen/arama açık hücrenin satır ve sütun başlığı yanar
   const axisCell = pressedCell ?? activeCellIndex ?? (isReviewMode ? selectedReviewCellIndex : null);
   const axisRow = axisCell !== null && axisCell !== undefined ? Math.floor(axisCell / 3) : -1;
@@ -334,7 +347,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                         onCellClick(cellIndex);
                       }}
                       className={`w-full h-full min-h-0 relative rounded-[10px] sm:rounded-xl overflow-hidden min-w-0 transition ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                        isWinning ? "z-10 anim-tile-win-pop ring-1 ring-xo-x-light/80 shadow-[0_0_18px_rgb(var(--c-xo-x)/0.34)]" : ""
+                        isWinning ? "z-10 anim-tile-win-pop ring-1 ring-xo-x-light/80 shadow-[0_0_18px_rgb(var(--c-xo-x)/0.34)]" : placedCell === cellIndex ? "anim-cell-lock" : ""
                       } ${dimNonWinning ? "opacity-45" : ""} ${isSelectedInReview ? "ring-2 ring-xo-x shadow-[0_0_16px_rgb(var(--c-xo-x)/0.35)]" : ""} ${isShaking ? "animate-shake-120" : ""}`}
                       style={{
                         background: cellBg,

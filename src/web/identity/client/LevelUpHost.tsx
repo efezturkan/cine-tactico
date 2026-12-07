@@ -30,7 +30,7 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
     inflight.current = true;
     getProgress()
       .then((p) => {
-        const m = levelUpMoment(readSeen(playerId), p.level.level, p.shop);
+        const m = levelUpMoment(readSeen(playerId), p.level.level, p.shop, p.gifts);
         if (m) setMoment(m);
         else if (readSeen(playerId) === null) writeSeen(playerId, p.level.level);
       })
@@ -77,9 +77,19 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
         <p className="mt-1 text-8xl font-black text-xo-x tabular-nums leading-none animate-in zoom-in-50 duration-500" data-testid="level-up-number">{moment.to}</p>
         {multi && <p className="mt-2 text-sm text-muted">{isEn ? `${moment.from} to ${moment.to}` : `${moment.from} → ${moment.to}`}</p>}
         <p className="mt-4 text-base font-bold text-white">+{moment.makara} Makara</p>
-        {moment.unlocked.length > 0 && (
+        {moment.gifts.length > 0 && (
+          <div className="mt-4" data-testid="level-up-gifts">
+            <p className="text-[11px] tracking-[0.16em] text-muted uppercase">{isEn ? "Gift" : "Hediye"}</p>
+            <ul className="mt-1 space-y-0.5" aria-label={isEn ? "Free gifts" : "Ücretsiz hediyeler"}>
+              {moment.gifts.map((g) => (
+                <li key={g.id} className="text-base font-semibold text-xo-x">{isEn ? g.en : g.tr}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {moment.unlocked.filter((u) => !moment.gifts.some((g) => g.id === u.id)).length > 0 && (
           <ul className="mt-3 space-y-1" aria-label={isEn ? "Now available in the shop" : "Mağazada açıldı"}>
-            {moment.unlocked.map((u) => (
+            {moment.unlocked.filter((u) => !moment.gifts.some((g) => g.id === u.id)).map((u) => (
               <li key={u.id} className="text-sm text-white/80">{isEn ? u.en : u.tr}</li>
             ))}
           </ul>
