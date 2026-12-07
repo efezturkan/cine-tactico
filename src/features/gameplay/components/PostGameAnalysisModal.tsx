@@ -10,7 +10,8 @@ import { MiniKadrajPreview } from "@/components/ui/MiniKadrajPreview";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
 import { buildDuelSharePayload } from "@/utils/dailyShare";
-import { shareText } from "@/utils/share";
+import { shareText, shareImageCard } from "@/utils/share";
+import { renderDuelCard } from "@/utils/duelCardCanvas";
 import { SITE_URL } from "@/config/brand";
 import { CultPanel } from "@/web/components/CultPanel";
 import { computeCultScore } from "@/web/cultScore";
@@ -91,7 +92,22 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
         return cult.owned > 0 ? copy.shareLine(cult.score, copy.band(cult.band)) : undefined;
       })(),
     });
-    const outcome = await shareText(payload.title, payload.text);
+    // Önce görsel kart (sade, spoilersiz); çizilemezse ya da paylaşım yolu yoksa metne düşer
+    let outcome: Awaited<ReturnType<typeof shareText>>;
+    try {
+      const card = await renderDuelCard({
+        aspect: "square",
+        cells,
+        winner,
+        boardTitle: displayTitle,
+        opponentName: opponentName ? tBotName(opponentName) : undefined,
+        shareUrl: publicSiteUrl,
+        locale: locale === "en" ? "en" : "tr",
+      });
+      outcome = await shareImageCard({ base64: card.base64, blob: card.blob, filename: card.filename, title: payload.title, text: payload.text });
+    } catch {
+      outcome = await shareText(payload.title, payload.text);
+    }
     if (outcome === "copied") {
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2000);

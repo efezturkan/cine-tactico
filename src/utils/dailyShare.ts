@@ -60,6 +60,12 @@ export function summarizeDailyShare(
   return { mine, theirs, locked, emojiGrid: grid, headline, subline, resultLine, won, tier };
 }
 
+/** Düello sonucunun kısa, sakin etiketi (metin ve görsel kart aynı cümleyi kullanır). */
+export function duelOutcomeLabel(winner: "X" | "O" | "DRAW" | null, isEn: boolean): string {
+  if (isEn) return winner === "X" ? "Scene's yours." : winner === "DRAW" ? "Tied duel" : "Not this take.";
+  return winner === "X" ? "Sahne senin." : winner === "DRAW" ? "Berabere" : "Bu çekim olmadı.";
+}
+
 export interface DuelShareOptions {
   cells: readonly (CellAnswer | null)[];
   winner: "X" | "O" | "DRAW" | null;
@@ -99,17 +105,7 @@ export function buildDuelSharePayload(opts: DuelShareOptions): { title: string; 
     rows.push(row.join(" "));
   }
 
-  const outcomeLabel = isEn
-    ? opts.winner === "X"
-      ? "Scene's yours."
-      : opts.winner === "DRAW"
-      ? "Tied duel"
-      : "Not this take."
-    : opts.winner === "X"
-    ? "Sahne senin."
-    : opts.winner === "DRAW"
-    ? "Berabere"
-    : "Bu çekim olmadı.";
+  const outcomeLabel = duelOutcomeLabel(opts.winner, isEn);
 
   const header = `${BRAND_NAME} · ${opts.boardTitle}`;
   const vsPart = opts.opponentName ? ` vs ${opts.opponentName}` : "";
