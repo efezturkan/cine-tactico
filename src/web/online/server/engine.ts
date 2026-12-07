@@ -6,6 +6,7 @@ import {
   GameBoard,
   CellAnswer,
   validateMove,
+  matchesContentPool,
   findMatchingMovies,
   calculateCellRarity,
   calculateActorRarity,
@@ -284,7 +285,8 @@ export function applyMove(state: MatchState, side: Side, cell: number, answer: s
   const movie = movieById(answer);
   if (!movie) return { state: s, ok: false, code: "bad" };
 
-  if (s.usedMovieIds.includes(movie.id) || !validateMove(movie, row, col)) {
+  // Havuz FILM: dizi cevabı istemci/bot/kilit mantığıyla tutarsız olur; geçersiz say (miss sayılır).
+  if (s.usedMovieIds.includes(movie.id) || !matchesContentPool(movie, "FILM") || !validateMove(movie, row, col)) {
     return {
       state: recordMiss(s, side, now),
       ok: false,

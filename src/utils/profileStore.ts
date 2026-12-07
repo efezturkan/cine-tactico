@@ -70,7 +70,10 @@ export function sanitizeStoredProfile(raw: unknown): Partial<UserProfile> {
     out.lastFiveMatches = raw.lastFiveMatches.filter(x => x === "W" || x === "L" || x === "D").slice(-5);
   }
   if (Array.isArray(raw.matchHistory)) {
-    out.matchHistory = raw.matchHistory.filter(isPlainObject).slice(0, 20);
+    out.matchHistory = raw.matchHistory
+      .filter((m): m is Record<string, unknown> =>
+        isPlainObject(m) && typeof m.id === "string" && isPlainObject(m.board) && typeof (m.board as Record<string, unknown>).title === "string")
+      .slice(0, 20) as unknown as UserProfile["matchHistory"];
   }
   if (isPlainObject(raw.tasteDna)) out.tasteDna = raw.tasteDna;
   return out as Partial<UserProfile>;
