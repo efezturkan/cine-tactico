@@ -99,3 +99,37 @@ CREATE TABLE IF NOT EXISTS moderation_reports (
 );
 CREATE INDEX IF NOT EXISTS moderation_reports_created_idx ON moderation_reports (created_at DESC);
 CREATE INDEX IF NOT EXISTS moderation_reports_exp_idx ON moderation_reports (expires_at);
+
+-- Crosscut "Sahne" ilerleme sistemi (docs/strategy/05 §16): gizli puan, XP, Makara, görevler. Tek kaynak sunucudur.
+-- `mmr` ve `xp` sütunları `state` ile aynı yazımda güncellenir (yalnız sorgu/denetim kolaylığı); gerçek kaynak `state`.
+CREATE TABLE IF NOT EXISTS player_progress (
+  player_id   uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+  mmr         integer NOT NULL DEFAULT 1200,
+  xp          bigint  NOT NULL DEFAULT 0,
+  state       jsonb   NOT NULL,
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- Maç başına oyuncu başına tek kayıt: aynı maç iki kez ödül/puan yazamaz (idempotentlik) ve çift başına günlük sınır sayımı.
+CREATE TABLE IF NOT EXISTS progression_events (
+  match_id    text NOT NULL,
+  player_id   uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  utc_day     text NOT NULL,
+  pair_key    text NOT NULL,
+  ranked      boolean NOT NULL,
+  rewarded    boolean NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (match_id, player_id)
+);
+CREATE INDEX IF NOT EXISTS progression_events_pair_idx ON progression_events (utc_day, pair_key);
+
+-- Puan değişim denetim izi (itiraz ve hata ayıklama). 90 gün saklanır, hesap silinince silinir.
+CREATE TABLE IF NOT EXISTS rating_events (
+  match_id    text NOT NULL,
+  player_id   uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  before_mmr  integer NOT NULL,
+  after_mmr   integer NOT NULL,
+  reason      text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (match_id, player_id)
+);

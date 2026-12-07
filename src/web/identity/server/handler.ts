@@ -22,6 +22,7 @@ import {
   type AppleRefreshTokenRevoker,
 } from "./appleRevoke";
 import type { IdentityDb } from "./db";
+import { toProgressView } from "../../../core/progression";
 import {
   buildClearCookie,
   buildOAuthStateClearCookie,
@@ -66,12 +67,15 @@ const ALLOWED_AVATARS = new Set(AVATAR_OPTIONS.map((a) => a.id));
 const NONCE_TTL_MS = 15_000;
 const CLIENT_NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
-const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback"]);
+const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress"]);
 const POST_OPS = new Set([
   "session",
   "handle-set",
   "profile-update",
   "progress-sync",
+  "quest-claim",
+  "shop-buy",
+  "shop-equip",
   "revoke",
   "delete",
   "email-start",
@@ -446,6 +450,25 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     try {
       const available = await deps.db.isHandleAvailable(val.canonical, excludeId);
       return json({ available, canonical: val.canonical, ...(available ? {} : { code: "taken" }) }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 2B. GET ?op=progress (Sahne: seviye, görünür rütbe, görevler, Makara). Ham puan asla dönmez. ──
+  if (op === "progress") {
+    const tokP = await verifySessionToken(rawToken, deps.secret, now);
+    if (!tokP.valid) return json({ error: "unauthorized" }, 401, [], corsOrigin);
+    const rl = await enforceRedisRate(deps.store, `rl:id:prog:${tokP.payload.pid}`, 120, 60);
+    if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
+    try {
+      const rec = await deps.db.getPlayerById(tokP.payload.pid);
+      if (!rec || rec.deletedAt !== null || rec.tokenVersion !== tokP.payload.tv) {
+        return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+      }
+      const p = await deps.db.getProgress({ playerId: rec.player.id, now });
+      return json({ ok: true, progress: toProgressView(p) }, 200, [], corsOrigin);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }
@@ -841,6 +864,34 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     return json({ error: "unauthorized" }, 401, rawToken && !bearerToken ? [buildClearCookie(secure)] : [], corsOrigin);
   }
   const { pid, tv } = tok.payload;
+
+  // ── 3B. Sahne: görev ödülü, mağaza satın alma, kuşanma (sunucu tüm sayıları hesaplar) ──
+  if (op === "quest-claim" || op === "shop-buy" || op === "shop-equip") {
+    const rl = await enforceRedisRate(deps.store, `rl:id:prog-w:${pid}`, 40, 60);
+    if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
+    const id = typeof body.id === "string" && body.id.length <= 64 && /^[a-z0-9_]+$/.test(body.id) ? body.id : "";
+    if (!id && !(op === "shop-equip" && body.id === null)) return json({ error: "bad-input" }, 400, [], corsOrigin);
+    try {
+      let res;
+      if (op === "quest-claim") {
+        res = await deps.db.claimQuestReward({ playerId: pid, tokenVersion: tv, questId: id, now });
+      } else if (op === "shop-buy") {
+        res = await deps.db.buyCosmetic({ playerId: pid, tokenVersion: tv, itemId: id, now });
+      } else {
+        const slot = typeof body.slot === "string" ? body.slot : "";
+        if (!["frame", "theme", "title", "seal"].includes(slot)) return json({ error: "bad-input" }, 400, [], corsOrigin);
+        res = await deps.db.equipCosmetic({ playerId: pid, tokenVersion: tv, slot: slot as "frame" | "theme" | "title" | "seal", itemId: id || null, now });
+      }
+      if (!res.ok) {
+        if (res.code === "unauthorized") return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+        return json({ ok: false, code: res.code }, res.code === "not_found" || res.code === "unknown_item" ? 404 : 409, [], corsOrigin);
+      }
+      return json({ ok: true, ...(op === "quest-claim" ? { reward: res.value } : {}), progress: toProgressView(res.state) }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
 
   // ── 4. POST ?op=handle-set ──────────────────────────────────────────────────
   if (op === "handle-set") {

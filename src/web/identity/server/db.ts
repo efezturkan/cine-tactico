@@ -11,6 +11,11 @@ import {
   generatePublicCode,
 } from "../shared/handle";
 import { sha256Hex, uuidV7 } from "./session";
+import {
+  recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp,
+  type ProgTx, type MatchProgressionArgs, type MatchProgressionResult, type MutationResult,
+} from "./progressionDb";
+import type { PlayerProgress, CosmeticSlot } from "../../../core/progression";
 
 export interface StoredPlayerRecord {
   player: IdentityPlayer;
@@ -121,6 +126,12 @@ export interface IdentityDb {
     endedBy: string;
     now: number;
   }): Promise<RecordMatchProgressResult>;
+  /** Sahne: gizli puan, XP, Makara. Sunucu tek kaynaktır; istemciye ham puan verilmez (görünüm katmanı `toProgressView`). */
+  getProgress(args: { playerId: string; now: number }): Promise<PlayerProgress>;
+  recordMatchProgression(args: MatchProgressionArgs): Promise<MatchProgressionResult>;
+  claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[] }>>;
+  buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<null>>;
+  equipCosmetic(args: { playerId: string; tokenVersion: number; slot: CosmeticSlot; itemId: string | null; now: number }): Promise<MutationResult<null>>;
   revokeSession(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
   deleteAccount(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
   /** Saklama süresi dolan kayıtları siler (gizlilik sözü: şikayet 30 gün, ödül günlüğü 90 gün, kullanılmayan misafir 400 gün). */
@@ -249,6 +260,9 @@ export interface MemoryIdentityDebug {
   audits: MemAudit[];
   awards: Map<string, MemAward>;
   reports: MemModerationReport[];
+  progress: Map<string, PlayerProgress>;
+  progEvents: { matchId: string; playerId: string; utcDay: string; pairKey: string; ranked: boolean; rewarded: boolean; createdAt: number }[];
+  ratingEvents: { matchId: string; playerId: string; before: number; after: number; reason: string; createdAt: number }[];
 }
 
 /**
@@ -262,6 +276,9 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
   const audits: MemAudit[] = [];
   const awards = new Map<string, MemAward>();
   const reports: MemModerationReport[] = [];
+  const progress = new Map<string, PlayerProgress>();
+  const progEvents: { matchId: string; playerId: string; utcDay: string; pairKey: string; ranked: boolean; rewarded: boolean; createdAt: number }[] = [];
+  const ratingEvents: { matchId: string; playerId: string; before: number; after: number; reason: string; createdAt: number }[] = [];
   let auditSeq = 1;
   let txChain = Promise.resolve();
 
@@ -272,6 +289,41 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
       () => undefined
     );
     return run;
+  };
+
+
+  const memProgTx: ProgTx = {
+    async lockMatch() {},
+    async isActive(id, tv) {
+      const p = players.get(id);
+      return Boolean(p && p.deletedAt === null && (tv === undefined || p.tokenVersion === tv));
+    },
+    async load(id) {
+      const x = progress.get(id);
+      return x ? (JSON.parse(JSON.stringify(x)) as PlayerProgress) : null;
+    },
+    async save(id, x) {
+      progress.set(id, JSON.parse(JSON.stringify(x)) as PlayerProgress);
+    },
+    async hasEvent(matchId) {
+      return progEvents.some((e) => e.matchId === matchId);
+    },
+    async countPair(utcDay, pairKey) {
+      const r = new Set<string>();
+      const w = new Set<string>();
+      for (const e of progEvents) {
+        if (e.utcDay !== utcDay || e.pairKey !== pairKey) continue;
+        if (e.ranked) r.add(e.matchId);
+        if (e.rewarded) w.add(e.matchId);
+      }
+      return { ranked: r.size, rewarded: w.size };
+    },
+    async insertEvent(e) {
+      progEvents.push({ matchId: e.matchId, playerId: e.playerId, utcDay: e.utcDay, pairKey: e.pairKey, ranked: e.ranked, rewarded: e.rewarded, createdAt: e.now });
+    },
+    async insertRating(e) {
+      ratingEvents.push({ matchId: e.matchId, playerId: e.playerId, before: e.before, after: e.after, reason: e.reason, createdAt: e.now });
+    },
   };
 
   const findByCanonical = (canonical: string, excludeId?: string) => {
@@ -289,7 +341,7 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
   };
 
   return {
-    _debug: { players, identities, nonces, audits, awards, reports },
+    _debug: { players, identities, nonces, audits, awards, reports, progress, progEvents, ratingEvents },
 
     async getPlayerById(id) {
       const p = players.get(id);
@@ -563,6 +615,22 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
       });
     },
 
+    async getProgress({ playerId, now }) {
+      return withTx(() => readProgress(memProgTx, playerId, now));
+    },
+    async recordMatchProgression(a) {
+      return withTx(() => recordMatchProgression(memProgTx, a));
+    },
+    async claimQuestReward({ playerId, tokenVersion, questId, now }) {
+      return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, claimOp(questId, playerId, now)));
+    },
+    async buyCosmetic({ playerId, tokenVersion, itemId, now }) {
+      return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, buyOp(itemId)));
+    },
+    async equipCosmetic({ playerId, tokenVersion, slot, itemId, now }) {
+      return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, equipOp(slot, itemId)));
+    },
+
     async revokeSession({ playerId, tokenVersion, now }) {
       return withTx(() => {
         const p = players.get(playerId);
@@ -579,6 +647,8 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
         for (let i = reports.length - 1; i >= 0; i--) if (reports[i].expiresAt <= now) reports.splice(i, 1);
         for (const [k, n] of Array.from(nonces.entries())) if (n.expiresAt <= now) nonces.delete(k);
         for (const [k, a] of Array.from(awards.entries())) if (a.createdAt < now - 90 * 86_400_000) awards.delete(k);
+        for (let i = progEvents.length - 1; i >= 0; i--) if (progEvents[i].createdAt < now - 90 * 86_400_000) progEvents.splice(i, 1);
+        for (let i = ratingEvents.length - 1; i >= 0; i--) if (ratingEvents[i].createdAt < now - 90 * 86_400_000) ratingEvents.splice(i, 1);
         let guests = 0;
         for (const [id, p] of Array.from(players.entries())) {
           if (p.deletedAt === null && p.accountTier === "guest" && p.careerMatches === 0 && p.careerWins === 0 && p.updatedAt < now - 400 * 86_400_000) {
@@ -609,6 +679,12 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
           if (a.loserId === playerId) a.loserId = null;
           if (a.winnerId === null || a.loserId === null) a.pairKey = "deleted";
         }
+        progress.delete(playerId);
+        for (let i = progEvents.length - 1; i >= 0; i--) {
+          if (progEvents[i].playerId === playerId) progEvents.splice(i, 1);
+          else if (progEvents[i].pairKey.includes(playerId)) progEvents[i].pairKey = "deleted";
+        }
+        for (let i = ratingEvents.length - 1; i >= 0; i--) if (ratingEvents[i].playerId === playerId) ratingEvents.splice(i, 1);
         p.favoriteDirector = null;
         p.avatarId = "avatar_director";
         p.profileVisibility = "private";
@@ -880,6 +956,58 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
       await pool.end().catch(() => {});
     }
   }
+
+
+  const pgProgTx = (q: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[]; rowCount: number | null }>): ProgTx => ({
+    async lockMatch(matchId) {
+      await q("SELECT pg_advisory_xact_lock(hashtext($1))", [matchId]);
+    },
+    async isActive(id, tv) {
+      const r = await q("SELECT token_version, deleted_at FROM players WHERE id = $1::uuid", [id]);
+      if (!r.rows.length) return false;
+      return r.rows[0].deleted_at === null && (tv === undefined || Number(r.rows[0].token_version) === tv);
+    },
+    async load(id) {
+      const r = await q("SELECT state FROM player_progress WHERE player_id = $1::uuid FOR UPDATE", [id]);
+      if (!r.rows.length) return null;
+      const st = r.rows[0].state;
+      return (typeof st === "string" ? JSON.parse(st) : st) as PlayerProgress;
+    },
+    async save(id, x) {
+      await q(
+        `INSERT INTO player_progress (player_id, mmr, xp, state, updated_at)
+         VALUES ($1::uuid, $2, $3, $4::jsonb, now())
+         ON CONFLICT (player_id) DO UPDATE SET mmr = EXCLUDED.mmr, xp = EXCLUDED.xp, state = EXCLUDED.state, updated_at = now()`,
+        [id, x.mmr, x.xp, JSON.stringify(x)]
+      );
+    },
+    async hasEvent(matchId) {
+      const r = await q("SELECT 1 FROM progression_events WHERE match_id = $1 LIMIT 1", [matchId]);
+      return r.rows.length > 0;
+    },
+    async countPair(utcDay, pairKey) {
+      const r = await q(
+        `SELECT count(DISTINCT match_id) FILTER (WHERE ranked) AS ranked, count(DISTINCT match_id) FILTER (WHERE rewarded) AS rewarded
+         FROM progression_events WHERE utc_day = $1 AND pair_key = $2`,
+        [utcDay, pairKey]
+      );
+      return { ranked: Number(r.rows[0]?.ranked ?? 0), rewarded: Number(r.rows[0]?.rewarded ?? 0) };
+    },
+    async insertEvent(e) {
+      await q(
+        `INSERT INTO progression_events (match_id, player_id, utc_day, pair_key, ranked, rewarded, created_at)
+         VALUES ($1, $2::uuid, $3, $4, $5, $6, $7::timestamptz) ON CONFLICT DO NOTHING`,
+        [e.matchId, e.playerId, e.utcDay, e.pairKey, e.ranked, e.rewarded, new Date(e.now).toISOString()]
+      );
+    },
+    async insertRating(e) {
+      await q(
+        `INSERT INTO rating_events (match_id, player_id, before_mmr, after_mmr, reason, created_at)
+         VALUES ($1, $2::uuid, $3, $4, $5, $6::timestamptz) ON CONFLICT DO NOTHING`,
+        [e.matchId, e.playerId, e.before, e.after, e.reason, new Date(e.now).toISOString()]
+      );
+    },
+  });
 
   return {
     async getPlayerById(id) {
@@ -1189,6 +1317,22 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
       });
     },
 
+    async getProgress({ playerId, now }) {
+      return withPgTx((q) => readProgress(pgProgTx(q), playerId, now));
+    },
+    async recordMatchProgression(a) {
+      return withPgTx((q) => recordMatchProgression(pgProgTx(q), a));
+    },
+    async claimQuestReward({ playerId, tokenVersion, questId, now }) {
+      return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, claimOp(questId, playerId, now)));
+    },
+    async buyCosmetic({ playerId, tokenVersion, itemId, now }) {
+      return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, buyOp(itemId)));
+    },
+    async equipCosmetic({ playerId, tokenVersion, slot, itemId, now }) {
+      return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, equipOp(slot, itemId)));
+    },
+
     async revokeSession({ playerId, tokenVersion, now }) {
       const nowIso = new Date(now).toISOString();
       const rows = (await sql.query(
@@ -1207,6 +1351,8 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         const reports = await q("DELETE FROM moderation_reports WHERE expires_at <= $1::timestamptz", [nowIso]);
         const nonces = await q("DELETE FROM session_creation_nonces WHERE expires_at <= $1::timestamptz", [nowIso]);
         const awards = await q("DELETE FROM room_progress_awards WHERE created_at < $1::timestamptz - interval '90 days'", [nowIso]);
+        await q("DELETE FROM progression_events WHERE created_at < $1::timestamptz - interval '90 days'", [nowIso]);
+        await q("DELETE FROM rating_events WHERE created_at < $1::timestamptz - interval '90 days'", [nowIso]);
         const stale = await q(
           `SELECT id FROM players
            WHERE deleted_at IS NULL AND account_tier = 'guest' AND career_matches = 0 AND career_wins = 0
@@ -1260,6 +1406,10 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         await q("DELETE FROM session_creation_nonces WHERE player_id = $1::uuid", [playerId]);
         await q("DELETE FROM email_auth_challenges WHERE target_player_id = $1::uuid", [playerId]);
         await q("DELETE FROM handle_audit_log WHERE player_id = $1::uuid", [playerId]);
+        await q("DELETE FROM player_progress WHERE player_id = $1::uuid", [playerId]);
+        await q("DELETE FROM rating_events WHERE player_id = $1::uuid", [playerId]);
+        await q("DELETE FROM progression_events WHERE player_id = $1::uuid", [playerId]);
+        await q("UPDATE progression_events SET pair_key = 'deleted' WHERE pair_key LIKE '%' || $1 || '%'", [playerId]);
         // Ödül günlüğündeki oyuncu kimlikleri ve çift anahtarı (iki UUID içerir) silinir; satır yalnızca günlük sınır sayımı için kalır.
         await q(
           `UPDATE room_progress_awards

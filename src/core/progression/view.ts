@@ -1,0 +1,54 @@
+import { PLACEMENT_MATCHES, visibleRank, type VisibleRank } from "./rating";
+import { levelProgress, MAX_LEVEL } from "./rewards";
+import { QUEST_BY_ID, type QuestState } from "./quests";
+import { CATALOG, type CosmeticSlot } from "./shop";
+import type { PlayerProgress } from "./state";
+
+export interface QuestView {
+  id: string;
+  tr: string;
+  en: string;
+  target: number;
+  progress: number;
+  claimed: boolean;
+  xp: number;
+  makara: number;
+  weekly: boolean;
+}
+
+/** İstemciye giden ilerleme görünümü. Ham `mmr`, `mmrMatches` sızdırmaz. */
+export interface ProgressView {
+  rank: VisibleRank | null;
+  placement: { done: number; total: number };
+  level: { level: number; into: number; need: number; ratio: number; max: boolean };
+  makara: number;
+  streakFreezes: number;
+  seasonId: number;
+  quests: QuestView[];
+  weekly: QuestView | null;
+  owned: string[];
+  equipped: Partial<Record<CosmeticSlot, string>>;
+  shop: { id: string; slot: CosmeticSlot; price: number; minLevel: number; tr: string; en: string }[];
+}
+
+const qv = (s: QuestState): QuestView | null => {
+  const d = QUEST_BY_ID.get(s.id);
+  return d ? { id: d.id, tr: d.tr, en: d.en, target: d.target, progress: s.progress, claimed: s.claimed, xp: d.xp, makara: d.makara, weekly: Boolean(d.weekly) } : null;
+};
+
+export function toProgressView(p: PlayerProgress): ProgressView {
+  const lp = levelProgress(p.xp);
+  return {
+    rank: visibleRank(p.mmr, p.peakTier, p.mmrMatches),
+    placement: { done: Math.min(PLACEMENT_MATCHES, p.mmrMatches), total: PLACEMENT_MATCHES },
+    level: { ...lp, max: lp.level >= MAX_LEVEL },
+    makara: p.makara,
+    streakFreezes: p.streakFreezes,
+    seasonId: p.seasonId,
+    quests: p.quests.map(qv).filter((x): x is QuestView => x !== null),
+    weekly: p.weekly ? qv(p.weekly) : null,
+    owned: [...p.owned],
+    equipped: { ...p.equipped },
+    shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en })),
+  };
+}
