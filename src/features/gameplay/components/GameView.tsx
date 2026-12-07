@@ -477,8 +477,8 @@ export function GameView(props: GameViewProps) {
               <div
                 className={`inline-flex items-center justify-center tabular-nums font-mono text-xs sm:text-sm font-bold px-3.5 py-0.5 rounded-md border transition duration-300 ${
                   props.secondsRemaining >= 0 && props.secondsRemaining <= 3
-                    ? "text-danger border-danger/40 bg-danger/15 animate-pulse shadow-[0_0_12px_rgb(var(--c-danger)/0.3)]"
-                    : "text-xo-x border-xo-x/25 bg-board shadow-[0_0_8px_rgb(var(--c-xo-x)/0.08)]"
+                    ? "text-danger border-danger/40 bg-danger/15"
+                    : "text-xo-x border-xo-x/25 bg-board"
                 }`}
               >
                 <span className="tracking-[0.18em] -mr-[0.18em]">
@@ -502,6 +502,7 @@ export function GameView(props: GameViewProps) {
             shakingCellIndex={props.shakingCellIndex}
             isReviewMode={isReviewMode}
             selectedReviewCellIndex={selectedReviewCellIndex}
+            activeCellIndex={props.activeCellIndex}
           />
           {infoCrit && <CriterionInfoCard crit={infoCrit} onClose={() => setInfoCrit(null)} />}
         </main>

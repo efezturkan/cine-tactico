@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useLayoutEffect } from "react";
 import { Criterion, Movie, ContentPoolType, CellAnswer } from "@/core";
 import { MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
 import { formatMovieDisplayTitle, rankMoviesForQuery } from "@/content/search/movieTitle";
@@ -46,13 +46,11 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
   const [vpStyle, setVpStyle] = useState<{ height?: number; top?: number }>({});
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isOpen) {
       setQuery(initialQuery);
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-      return () => clearTimeout(timer);
+      // Sıfır gecikme: odak, dokunuş jestinin aynı turunda verilir (iOS klavyesi yalnızca böyle açılır)
+      inputRef.current?.focus({ preventScroll: true });
     }
   }, [isOpen, initialQuery]);
 
@@ -129,7 +127,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
     >
       {/* 2.4 Alt Sheet (mobilde alttan, masaüstünde ortalanmış sinema penceresi) */}
       <div
-        className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
+        className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-150"
         style={{
           maxHeight:
             vpStyle.height !== undefined

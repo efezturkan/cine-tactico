@@ -20,8 +20,8 @@ function DeleteAccountPage() {
           <LegalSection heading={tr ? "Uygulamadan ya da web'den sil" : "Delete from the app or the web"}>
             <ol className="list-decimal pl-5 space-y-1">
               <li>{tr ? "Crosscut'ı aç (uygulama ya da web sitesi)." : "Open Crosscut (the app or the website)."}</li>
-              <li>{tr ? "Sinefil Kartı bölümüne gir." : "Open your Cinephile Card."}</li>
-              <li>{tr ? "Hesap bölümünde Hesabı Sil'e dokun ve onayla." : "In the account section tap Delete account and confirm."}</li>
+              <li>{tr ? "Sinefil Kartı'na gir (Ayarlar > Gelişmiş > Hesap ve Veri Yönetimi bu sayfayı açar)." : "Open your Cinephile Card (Settings > Advanced > Account and Data opens this page)."}</li>
+              <li>{tr ? "Hesap ve Veri Yönetimi'ni aç, Hesabı kapat'a dokun, onay kutusuna SİL yaz ve onayla." : "Open Account and Data, tap Close account, type DELETE in the box and confirm."}</li>
             </ol>
             <p>
               {tr
@@ -47,7 +47,7 @@ function DeleteAccountPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>{tr ? "Silinir: takma ad, eski kullanıcı adı değişiklik kayıtları, bağlı e-posta ve giriş bağlantıları, avatar/profil tercihleri, maç ve galibiyet sayaçları, seviye, XP, Makara, puan ve görev kayıtları, oturum." : "Deleted: nickname, prior handle history, linked email and sign-in links, avatar/profile choices, match and win counters, level, XP, Makara, rating and quest records, session."}</li>
               <li>{tr ? "Kalır: sana bağlanamayan rastgele kimlik numarası ve oluşturulma zamanı, kimlik/e-posta içermeyen adil oyun teknik maç kayıtları; başka bir oyuncunun yaptığı şikâyet ve engelleme kayıtları en fazla 30 gün." : "Kept: a random ID that cannot be linked back to you with its creation time, and technical fair-play match records containing no identity or email; reports and block records made by players for up to 30 days."}</li>
-              <li>{tr ? "Bu cihazdaki yerel veriler: uygulama içinden Hesabı Sil bunları da siler. E-posta isteğiyle silmede cihazdaki veri kalır; Sinefil Kartı > Yerel Sıfırla ile ya da uygulamayı kaldırarak silinir." : "Data on this device: Delete account inside the app removes it too. After an email request it stays on your device; remove it with Cinephile Card > Reset Local or by uninstalling the app."}</li>
+              <li>{tr ? "Bu cihazdaki yerel veriler: uygulama içinden hesabı kapatmak bunları da siler. E-posta isteğiyle silmede cihazdaki veri kalır; Sinefil Kartı > Hesap ve Veri Yönetimi > Bu cihazdaki verileri temizle ile ya da uygulamayı kaldırarak silinir." : "Data on this device: Closing your account inside the app removes it too. After an email request it stays on your device; remove it with Cinephile Card > Account and Data > Clear data on this device or by uninstalling the app."}</li>
             </ul>
             <p>
               <Link href="/privacy" className="text-xo-x underline">

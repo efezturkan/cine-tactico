@@ -45,8 +45,8 @@ export default function SupportPage() {
         [
           "İlerlemem nerede saklanıyor?",
           process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
-            ? "Tek oyunculu ve günlük ilerlemen cihazında kalır; çevrimiçi oynarsan isteğe bağlı profil/istatistiklerin sunucuda tutulur. Sinefil Kartı > Yerel Sıfırla veya Hesabı Sil ile silebilirsin."
-            : "Yalnızca cihazında. Sinefil Kartı > Yerel Sıfırla ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin.",
+            ? "Tek oyunculu ve günlük ilerlemen cihazında kalır; çevrimiçi oynarsan isteğe bağlı profil/istatistiklerin sunucuda tutulur. Sinefil Kartı > Hesap ve Veri Yönetimi altından silebilirsin."
+            : "Yalnızca cihazında. Sinefil Kartı > Hesap ve Veri Yönetimi > Bu cihazdaki verileri temizle ile silebilir, uygulamayı kaldırarak tamamen temizleyebilirsin.",
         ],
         ["Bir film ya da oyuncu bilgisi yanlış.", "Aşağıdaki adrese filmin adını ve düzeltmeyi yaz, kataloğu güncelleyelim."],
         ["Dili nasıl değiştiririm?", "Gişe > Ayarlar > Dil bölümünden Türkçe veya English seçebilirsin."],
@@ -61,8 +61,8 @@ export default function SupportPage() {
         [
           "Where is my progress stored?",
           process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
-            ? "Solo and daily progress stays on your device; if you play online, your optional profile and stats are stored on our server. Remove them via Cinephile Card > Reset Local or Delete account."
-            : "Only on your device. Use Cinephile Card > Reset Local, or uninstall the app to remove everything.",
+            ? "Solo and daily progress stays on your device; if you play online, your optional profile and stats are stored on our server. Remove them via Cinephile Card > Account and Data."
+            : "Only on your device. Use Cinephile Card > Account and Data > Clear data on this device, or uninstall the app to remove everything.",
         ],
         ["A film or actor detail is wrong.", "Email the title and the correction below and we will update the catalog."],
         ["How do I change the language?", "Box Office > Settings > Language lets you pick Türkçe or English."],

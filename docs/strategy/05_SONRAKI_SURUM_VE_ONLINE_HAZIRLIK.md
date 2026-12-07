@@ -765,7 +765,7 @@ Kaynak: Apple App Privacy, 5.1.1(v), 1.2, 4.8; Google Play Data safety ve hesap 
 
 **1.0.x (çevrimdışı) beyanı değişmez:** "Veri toplanmıyor" doğru. Beyan ve `PrivacyInfo.xcprivacy` yalnızca çevrimiçi sürümle birlikte güncellenir. Şifreleme: yalnız standart HTTPS, ihracat beyanında "muaf" yolu `[D]` (ASC sorusunu Efe işaretler).
 
-**Hesap silme eşlemesi:** Apple 5.1.1(v): hesap oluşturmaya izin veren uygulama, uygulama içinden silme sunmalı; misafir kimlik de buna dahil. Google Play: uygulama içi yol + web kaynağı. Karşılık: web `/delete-account` yayında (bu işte eklendi), uygulama içi yol `Sinefil Kartı > Hesabı sil` (`op=delete` sunucuda var). Apple ile giriş açık olursa silmede token iptali gerekir, bu yüzden `appleAuthEnabled=false` kalır.
+**Hesap silme eşlemesi:** Apple 5.1.1(v): hesap oluşturmaya izin veren uygulama, uygulama içinden silme sunmalı; misafir kimlik de buna dahil. Google Play: uygulama içi yol + web kaynağı. Karşılık: web `/delete-account` yayında (bu işte eklendi), uygulama içi yol `Sinefil Kartı > Hesap ve Veri Yönetimi > Hesabı kapat` (`SİL` yazdırma) (`op=delete` sunucuda var). Apple ile giriş açık olursa silmede token iptali gerekir, bu yüzden `appleAuthEnabled=false` kalır.
 
 **iOS giriş kararı (4.8):** iOS'ta yalnız misafir + e-posta kodu; Google düğmesi iOS'ta gizlenir (Google gösterilirse eşdeğer bir gizlilik dostu seçenek, yani Apple ile giriş şart olur). Web'de Google kalabilir.
 
@@ -847,7 +847,7 @@ Her zorunluluk karşılanır ama ilk ekranda durmaz; kullanıcı ihtiyaç duydu�
 |---|---|
 | Kullanım koşulları + topluluk kuralları (Apple 1.2) | İlk çevrimiçi girişte **bir kez**, tek cümle + iki bağlantı + "Kabul et ve devam"; çevrimdışı oyunda hiç çıkmaz |
 | Şikâyet et / engelle | Yalnız maç sonu ekranında küçük, altı çizili metin; menüde yok |
-| Hesap silme (5.1.1(v)) | Sinefil Kartı > hesap bölümü, gri küçük metin; onay adımından sonra kırmızı |
+| Hesap silme (5.1.1(v)) | Sinefil Kartı > Hesap ve Veri Yönetimi > Hesabı kapat; nötr küçük metin, SİL yazdırma |
 | Gizlilik, koşullar, destek | Ayarlar/alt bilgi bağlantıları ve mağaza kaydı; ayrı yasal sayfalar |
 | Sunucu takma ad/oda adı filtresi | Görünmez (sunucuda) |
 

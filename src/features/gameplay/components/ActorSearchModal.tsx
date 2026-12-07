@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { Criterion, normalizeActorName, normalizeCinemaString } from "@/core";
 import { X, User, ShieldAlert } from "lucide-react";
 import { audio } from "@/utils/audio";
@@ -42,14 +42,12 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
   const [vpStyle, setVpStyle] = useState<{ height?: number; top?: number }>({});
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isOpen) {
       setQuery("");
       setLocalError(null);
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-      return () => clearTimeout(timer);
+      // Sıfır gecikme: odak, dokunuş jestinin aynı turunda verilir (iOS klavyesi yalnızca böyle açılır)
+      inputRef.current?.focus({ preventScroll: true });
     }
   }, [isOpen]);
 
@@ -139,7 +137,7 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
     >
       {/* 2.4 Alt Sheet (mobilde alttan, masaüstünde ortalanmış sinema penceresi) */}
       <div
-        className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-200"
+        className="w-full max-w-lg mx-auto bg-board border-t border-x lg:border border-white/10 rounded-t-[24px] lg:rounded-2xl p-4 sm:p-5 flex flex-col max-h-[92dvh] lg:max-h-[80vh] shadow-2xl animate-in slide-in-from-bottom-5 duration-150"
         style={{
           maxHeight:
             vpStyle.height !== undefined

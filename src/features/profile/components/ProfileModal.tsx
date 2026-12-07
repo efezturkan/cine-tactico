@@ -75,6 +75,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   const [showResetLocalModal, setShowResetLocalModal] = useState<boolean>(false);
   const [isResettingLocal, setIsResettingLocal] = useState<boolean>(false);
+  const [showDataMgmt, setShowDataMgmt] = useState<boolean>(false);
+  const [resetWord, setResetWord] = useState<string>("");
   const [copiedTag, setCopiedTag] = useState<boolean>(false);
 
   const { dict, locale, tBot } = useTranslation();
@@ -450,20 +452,28 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <div className="grid gap-2 pt-1 grid-cols-1">
           <button
             type="button"
+            aria-expanded={showDataMgmt}
             onClick={() => {
               audio.playSelect();
-              setShowResetLocalModal(true);
+              setShowDataMgmt(!showDataMgmt);
             }}
-            className="p-2.5 rounded-lg bg-canvas border border-white/10 text-left hover:border-white/20 transition-colors"
+            className="flex items-center justify-between min-h-[44px] -my-1 text-[12px] text-muted text-left"
           >
-            <div className="flex items-center gap-1.5 text-xs font-bold text-fg">
-              <RotateCcw className="w-3.5 h-3.5 text-muted" />
-              <span>{dict.profile.resetLocal}</span>
-            </div>
-            <p className="text-[11px] text-muted mt-1 line-clamp-1">
-              {dict.profile.resetLocalSub}
-            </p>
+            <span>{isEn ? "Account and Data" : "Hesap ve Veri Yönetimi"}</span>
+            <ChevronRight className={`w-4 h-4 transition-transform ${showDataMgmt ? "rotate-90" : ""}`} />
           </button>
+          {showDataMgmt && (
+            <button
+              type="button"
+              onClick={() => {
+                audio.playSelect();
+                setShowResetLocalModal(true);
+              }}
+              className="min-h-[44px] text-[11px] text-muted text-left underline underline-offset-2"
+            >
+              {isEn ? "Clear data on this device…" : "Bu cihazdaki verileri temizle…"}
+            </button>
+          )}
 
         </div>
       </div>
@@ -606,9 +616,22 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
             <p className="text-xs text-muted leading-relaxed">
               {isEn
-                ? "This permanently clears your local profile (username, avatar, stats, daily streak), Daily Reel results, bot match records, and auditorium preferences stored on this device."
-                : "Bu işlem cihazında kayıtlı profilini (kullanıcı adı, avatar, istatistikler, günlük seri), Günün Kadrajı sonuçlarını, bot maç kayıtlarını ve salon tercihlerini kalıcı olarak siler."}
+                ? "You will lose on this device: daily streak, your title archive, Deep Cut stamps, bot match records, stats and salon preferences."
+                : "Bu cihazda şunları kaybedersin: günlük seri, film arşivin, Deep Cut damgaları, bot maç kayıtları, istatistikler ve salon tercihleri."}
             </p>
+            <p className="text-[11px] text-muted leading-relaxed">
+              {isEn ? "Just want to pause? Mute sound or close the app instead." : "Sadece ara vermek istiyorsan sesi kapatman veya uygulamayı kapatman yeter."}
+            </p>
+            <label className="block">
+              <span className="text-[11px] text-muted">{isEn ? "Type DELETE to confirm" : "Onaylamak için SİL yaz"}</span>
+              <input
+                value={resetWord}
+                onChange={(e) => setResetWord(e.target.value)}
+                autoCapitalize="characters"
+                autoComplete="off"
+                className="mt-1 w-full rounded-lg bg-canvas border border-white/10 px-3 py-2 text-sm text-fg outline-none focus:border-white/30"
+              />
+            </label>
             <div className="flex items-center gap-2 pt-2">
               <Button
                 variant="secondary"
@@ -621,7 +644,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <Button
                 variant="primary"
                 fullWidth
-                disabled={isResettingLocal}
+                disabled={isResettingLocal || !["SİL", "SIL", "DELETE"].includes(resetWord.trim().toLocaleUpperCase("tr-TR"))}
                 onClick={handleResetLocalData}
               >
                 {isResettingLocal ? (isEn ? "Resetting..." : "Sıfırlanıyor...") : (isEn ? "Reset" : "Sıfırla")}

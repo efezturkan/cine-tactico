@@ -126,7 +126,7 @@ export default function PrivacyPage() {
                 <Database className="w-4 h-4 text-xo-o" /> 4. Verin Üzerindeki Kontrolün
               </h2>
               <p>
-                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Yerel Sıfırla</strong> seçeneğini kullanarak tüm yerel profilini ve maç kayıtlarını tek dokunuşla kalıcı olarak silebilirsin.{process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? " Çevrimiçi oynarsan sunucudaki isteğe bağlı kimlik kayıtları Bölüm 6'da açıklanır ve Sinefil Kartı > Hesabı Sil ile silinebilir." : ""}
+                Tüm verin yalnızca kendi cihazındadır. <strong>Sinefil Kartı &gt; Hesap ve Veri Yönetimi &gt; Bu cihazdaki verileri temizle</strong> seçeneğini kullanarak tüm yerel profilini ve maç kayıtlarını tek dokunuşla kalıcı olarak silebilirsin.{process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? " Çevrimiçi oynarsan sunucudaki isteğe bağlı kimlik kayıtları Bölüm 6'da açıklanır ve Sinefil Kartı > Hesap ve Veri Yönetimi > Hesabı kapat ile silinebilir." : ""}
               </p>
             </section>
             <section>
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
                   <Link href="/terms" className="text-xo-x underline underline-offset-2 hover:no-underline">Kullanım Koşulları</Link>
                 </p>
                 <p className="mt-2">
-                  <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> oturum anahtarını geçersiz kılar; <em>Hesabı Sil</em> takma adını, bağlı e-postanı, giriş bağlantılarını, eski kullanıcı adı değişiklik kayıtlarını, avatar ve profil tercihlerini, maç/galibiyet sayaçlarını, seviye, XP, Makara, puan ve görev kayıtlarını ve oturumunu kalıcı olarak siler. Geriye yalnızca sana bağlanamayan rastgele bir kimlik numarası, oluşturulma zamanı ve adil oyun/kötüye kullanım denetimi için tutulan teknik maç kayıtları kalır; bu kayıtlar kimliğini ya da e-postanı içermez. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulamasının 1.0.x sürümleri çevrimdışıdır ve bunların hiçbirini içermez; 1.1 ile gelen çevrimiçi oyun aynı kayıtları kullanır ve <em>Sinefil Kartı &gt; Hesabı Sil</em> uygulamanın içinden de çalışır.
+                  <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> oturum anahtarını geçersiz kılar; <em>Hesabı kapat</em> takma adını, bağlı e-postanı, giriş bağlantılarını, eski kullanıcı adı değişiklik kayıtlarını, avatar ve profil tercihlerini, maç/galibiyet sayaçlarını, seviye, XP, Makara, puan ve görev kayıtlarını ve oturumunu kalıcı olarak siler. Geriye yalnızca sana bağlanamayan rastgele bir kimlik numarası, oluşturulma zamanı ve adil oyun/kötüye kullanım denetimi için tutulan teknik maç kayıtları kalır; bu kayıtlar kimliğini ya da e-postanı içermez. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulamasının 1.0.x sürümleri çevrimdışıdır ve bunların hiçbirini içermez; 1.1 ile gelen çevrimiçi oyun aynı kayıtları kullanır ve <em>Sinefil Kartı &gt; Hesap ve Veri Yönetimi &gt; Hesabı kapat</em> uygulamanın içinden de çalışır.
                 </p>
                 <p className="mt-2">
                   <strong>Saklama süreleri.</strong> Açık/özel odalar en çok 15 dakika, aktif maç verisi en çok 30 dakika, tek kullanımlık e-posta doğrulama kodları en çok 10 dakika, hız sınırı sayaçları en çok 60 dakika, şikâyet ve engelleme kayıtları en fazla 30 gün, oturum anahtarı/çerezi en çok 365 gün saklanır. Puan değişim denetim kayıtları ve maç ilerleme olayları en çok 90 gün saklanır. Profil ve istatistik kayıtları hesabını silene kadar tutulur.
@@ -220,7 +220,7 @@ export default function PrivacyPage() {
                 <Trash2 className="w-4 h-4 text-danger" /> 4. Your Rights Over Your Data
               </h2>
               <p>
-                Because all data resides locally on your device, you have total control. You can permanently wipe all local profiles and match history via <strong>Cinephile Card &gt; Reset Local</strong> at any time.{process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? " If you play online, the optional server-side identity records and their deletion are described in Section 6." : ""}
+                Because all data resides locally on your device, you have total control. You can permanently wipe all local profiles and match history via <strong>Cinephile Card &gt; Account and Data &gt; Clear data on this device</strong> at any time.{process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? " If you play online, the optional server-side identity records and their deletion are described in Section 6." : ""}
               </p>
             </section>
             <section>
@@ -253,7 +253,7 @@ export default function PrivacyPage() {
                   <Link href="/terms" className="text-xo-x underline underline-offset-2 hover:no-underline">Terms of Use</Link>
                 </p>
                 <p className="mt-2">
-                  <strong>You are in control.</strong> <em>End session</em> invalidates your session token; <em>Delete account</em> permanently deletes your nickname, linked email, sign-in links, prior handle history, avatar and profile choices, match and win counters, level, XP, Makara, rating and quest records, and your session. Only a random ID that cannot be linked back to you, its creation time and technical match records kept for fair-play and abuse checks remain; they contain neither your identity nor your email. If you do not play online and do not create an identity, none of this is sent. Versions 1.0.x of the iOS app are offline and contain none of it; online play from 1.1 uses the same records, and <em>Cinephile Card &gt; Delete account</em> also works inside the app.
+                  <strong>You are in control.</strong> <em>End session</em> invalidates your session token; <em>Close account</em> permanently deletes your nickname, linked email, sign-in links, prior handle history, avatar and profile choices, match and win counters, level, XP, Makara, rating and quest records, and your session. Only a random ID that cannot be linked back to you, its creation time and technical match records kept for fair-play and abuse checks remain; they contain neither your identity nor your email. If you do not play online and do not create an identity, none of this is sent. Versions 1.0.x of the iOS app are offline and contain none of it; online play from 1.1 uses the same records, and <em>Cinephile Card &gt; Account and Data &gt; Close account</em> also works inside the app.
                 </p>
                 <p className="mt-2">
                   <strong>Retention periods.</strong> Open and private rooms expire after at most 15 minutes, match records after 30 minutes, email OTP verification codes after 10 minutes, rate-limit counters after 60 minutes, opponent reports and blocks after at most 30 days, and session tokens/cookies after at most 365 days. Rating-change audit records and match progression events are kept for at most 90 days. Account profiles are kept until you delete them.

@@ -9,15 +9,8 @@ import {
   Volume2,
   VolumeX,
   Smartphone,
-  Sliders,
-  HelpCircle,
-  Shield,
-  FileText,
-  Info,
   ChevronRight,
   Globe,
-  Mail,
-  Trash2,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
@@ -49,7 +42,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const { locale, setLocale, dict } = useTranslation();
   const [volume, setVolumeState] = useState<number>(() => Math.round(audio.getVolume() * 100));
-  const [showTerms, setShowTerms] = useState<boolean>(false);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [showLegal, setShowLegal] = useState<boolean>(false);
+  const [showAbout, setShowAbout] = useState<boolean>(false);
+  const tr = locale === "tr";
 
   if (!isOpen) return null;
 
@@ -219,178 +215,124 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          {/* 4. Salon Işığı Satırı */}
+          {/* Gelişmiş: nadir ayarlar. Hesap ve veri yönetimi burada, 2. seviye */}
           <button
             type="button"
+            aria-expanded={showAdvanced}
             onClick={() => {
               audio.playSelect();
-              onOpenSalonLight();
-            }}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition active:scale-[0.99] text-left"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-xo-x">
-                <Sliders className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-xs font-medium text-fg block">{dict.settings.salonLight}</span>
-                <span className="text-[11px] text-muted">{dict.settings.salonLightSub}</span>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted" />
-          </button>
-
-          {/* 5. Nasıl Oynanır Satırı */}
-          <button
-            type="button"
-            onClick={() => {
-              audio.playSelect();
-              onOpenHowToPlay();
-            }}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition active:scale-[0.99] text-left"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
-                <HelpCircle className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-xs font-medium text-fg block">{dict.settings.howToPlay}</span>
-                <span className="text-[11px] text-muted">{dict.settings.howToPlaySub}</span>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted" />
-          </button>
-
-          {/* 6. Gizlilik Politikası (Capacitor WKWebView uyumlu Next.js Link) */}
-          <Link
-            href="/privacy"
-            onClick={() => audio.playSelect()}
-            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
-                <Shield className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-xs font-medium text-fg block">{dict.settings.privacyPolicy}</span>
-                <span className="text-[11px] text-muted">{dict.settings.privacyPolicySub}</span>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted" />
-          </Link>
-
-          {/* 6. Kullanım Koşulları */}
-          <button
-            type="button"
-            onClick={() => {
-              audio.playSelect();
-              setShowTerms(!showTerms);
+              setShowAdvanced(!showAdvanced);
             }}
             className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
           >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
-                <FileText className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-xs font-medium text-fg block">
-                  {locale === "tr" ? "Kullanım Koşulları" : "Terms of Use"}
-                </span>
-                <span className="text-[11px] text-muted">
-                  {locale === "tr" ? "Hizmet şartları ve kurallar" : "Service terms and rules"}
-                </span>
-              </div>
-            </div>
-            <ChevronRight className={`w-4 h-4 text-muted transition-transform ${showTerms ? "rotate-90" : ""}`} />
+            <span className="text-xs font-medium text-fg">{tr ? "Gelişmiş" : "Advanced"}</span>
+            <ChevronRight className={`w-4 h-4 text-muted transition-transform ${showAdvanced ? "rotate-90" : ""}`} />
           </button>
-
-          {showTerms && (
-            <div className="p-3 rounded-xl bg-canvas border border-white/5 text-[11px] text-muted leading-relaxed">
-              {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
-                ? locale === "tr"
-                  ? "Crosscut, sinemaseverler için geliştirilmiş taktik bir sinema oyunudur. Profilin ve günlük kayıtların kendi tarayıcında saklanır; isteğe bağlı çevrimiçi odalarda yalnızca geçici maç verisi işlenir. Bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
-                  : "Crosscut is a tactical cinema game. Your profile and daily records stay in your browser; optional online rooms temporarily process match data only. It is not affiliated with or endorsed by any studio, film, or person named in its puzzles."
-                : locale === "tr"
-                ? "Crosscut, sinemaseverler için geliştirilmiş çevrimdışı bir taktik oyunudur. Profilin ve oyun kayıtların yalnızca kendi cihazında saklanır; bulmacalarda adı geçen stüdyolar, filmler veya kişilerle bağlantılı değildir."
-                : "Crosscut is an offline tactical cinema game. Your profile and game records stay solely on your device; it is not affiliated with or endorsed by any studio, film, or person named in its puzzles."}
+          {showAdvanced && (
+            <div className="flex flex-col rounded-xl bg-canvas border border-white/5 divide-y divide-white/5">
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playSelect();
+                  onOpenSalonLight();
+                }}
+                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+              >
+                <span className="text-xs text-fg">{dict.settings.salonLight}</span>
+                <ChevronRight className="w-4 h-4 text-muted" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playSelect();
+                  onOpenHowToPlay();
+                }}
+                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+              >
+                <span className="text-xs text-fg">{dict.settings.howToPlay}</span>
+                <ChevronRight className="w-4 h-4 text-muted" />
+              </button>
               {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
-                <Link href="/terms" className="block mt-2 text-xo-x underline">
-                  {locale === "tr" ? "Tam metin ve topluluk kuralları" : "Full text and community rules"}
+                <Link
+                  href="/delete-account"
+                  onClick={() => audio.playSelect()}
+                  className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+                >
+                  <span className="text-xs text-muted">{tr ? "Hesap ve Veri Yönetimi" : "Account and Data"}</span>
+                  <ChevronRight className="w-4 h-4 text-muted" />
                 </Link>
               )}
             </div>
           )}
 
-          {/* 6b. Destek & İletişim (Katman 3) */}
-          <Link
-            href="/support"
-            onClick={() => audio.playSelect()}
+          {/* Yasal ve Destek */}
+          <button
+            type="button"
+            aria-expanded={showLegal}
+            onClick={() => {
+              audio.playSelect();
+              setShowLegal(!showLegal);
+            }}
             className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
           >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
-                <Mail className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-xs font-medium text-fg block">
-                  {locale === "tr" ? "Destek ve İletişim" : "Support & Contact"}
-                </span>
-                <span className="text-[11px] text-muted">
-                  {locale === "tr" ? "Yardım, hata bildirimi ve geri bildirim" : "Help, bug reports, and feedback"}
-                </span>
-              </div>
+            <span className="text-xs font-medium text-fg">{tr ? "Yasal ve Destek" : "Legal and Support"}</span>
+            <ChevronRight className={`w-4 h-4 text-muted transition-transform ${showLegal ? "rotate-90" : ""}`} />
+          </button>
+          {showLegal && (
+            <div className="flex flex-col rounded-xl bg-canvas border border-white/5 divide-y divide-white/5">
+              <Link
+                href="/privacy"
+                onClick={() => audio.playSelect()}
+                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+              >
+                <span className="text-xs text-fg">{dict.settings.privacyPolicy}</span>
+                <ChevronRight className="w-4 h-4 text-muted" />
+              </Link>
+              <Link
+                href="/terms"
+                onClick={() => audio.playSelect()}
+                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+              >
+                <span className="text-xs text-fg">{tr ? "Kullanım Koşulları" : "Terms of Use"}</span>
+                <ChevronRight className="w-4 h-4 text-muted" />
+              </Link>
+              <Link
+                href="/support"
+                onClick={() => audio.playSelect()}
+                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+              >
+                <span className="text-xs text-fg">{tr ? "Destek ve İletişim" : "Support & Contact"}</span>
+                <ChevronRight className="w-4 h-4 text-muted" />
+              </Link>
+              <button
+                type="button"
+                aria-expanded={showAbout}
+                onClick={() => {
+                  audio.playSelect();
+                  setShowAbout(!showAbout);
+                }}
+                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
+              >
+                <span className="text-xs text-fg">{tr ? "Hakkında ve Lisanslar" : "About and Licenses"}</span>
+                <ChevronRight className={`w-4 h-4 text-muted transition-transform ${showAbout ? "rotate-90" : ""}`} />
+              </button>
+              {showAbout && (
+                <div className="p-3.5 space-y-1.5 text-[11px] text-muted leading-relaxed">
+                  <p>
+                    {tr
+                      ? "Film ve kişi verisi: ağırlıklı olarak Wikidata (CC0 1.0). Uygulama kabuğu: Capacitor (MIT)."
+                      : "Film and person data: mainly Wikidata (CC0 1.0). App shell: Capacitor (MIT)."}
+                  </p>
+                  <p>
+                    {tr
+                      ? "Crosscut, adı geçen kişi, marka ve yapımlarla bağlantılı veya onaylı değildir."
+                      : "Crosscut is not affiliated with or endorsed by the individuals, brands, or productions mentioned."}
+                  </p>
+                  <p>Crosscut 1.1.0</p>
+                </div>
+              )}
             </div>
-            <ChevronRight className="w-4 h-4 text-muted" />
-          </Link>
-
-          {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
-            <Link
-              href="/delete-account"
-              onClick={() => audio.playSelect()}
-              className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 transition text-left"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center text-muted">
-                  <Trash2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-fg block">
-                    {locale === "tr" ? "Hesap ve Veri Silme" : "Delete Account"}
-                  </span>
-                  <span className="text-[11px] text-muted">
-                    {locale === "tr" ? "Çevrimiçi hesabını kalıcı olarak kapat" : "Permanently close your online account"}
-                  </span>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted" />
-            </Link>
           )}
-
-          {/* 7. Lisanslar: yalnızca paketteki yazı tipleri ve veri kaynağı. Görsel/portre atfı yoktur. */}
-          <div className="p-3.5 rounded-xl bg-canvas border border-white/5 space-y-1.5">
-            <span className="text-[11px] font-bold text-fg block">
-              {locale === "tr" ? "Lisanslar" : "Licenses"}
-            </span>
-            <p className="text-[11px] text-muted leading-relaxed">
-              {locale === "tr" ? "Film ve kişi verisi: ağırlıklı olarak Wikidata (CC0 1.0)." : "Film and person data: mainly Wikidata (CC0 1.0)."}
-            </p>
-            <p className="text-[11px] text-muted leading-relaxed">
-              {locale === "tr" ? "Uygulama kabuğu: Capacitor (MIT)." : "App shell: Capacitor (MIT)."}
-            </p>
-          </div>
-
-          {/* 8. Hakkında */}
-          <div className="p-3.5 rounded-xl bg-canvas border border-white/5">
-            <div className="flex items-center gap-2 mb-1">
-              <Info className="w-3.5 h-3.5 text-muted" />
-              <span className="text-[11px] font-bold text-fg">Crosscut v1.1.0 (35MM)</span>
-            </div>
-            <p className="text-[11px] text-muted leading-relaxed">
-              {locale === "tr"
-                ? "Film verileri açık kaynaklardan derlenmiştir. Crosscut, adı geçen kişi, marka ve yapımlarla bağlantılı veya onaylı değildir."
-                : "Film metadata is compiled from open sources. Crosscut is not affiliated with or endorsed by the individuals, brands, or productions mentioned."}
-            </p>
-          </div>
         </div>
 
         {/* Footer */}

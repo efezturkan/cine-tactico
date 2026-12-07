@@ -4,7 +4,7 @@ import { formatMovieDisplayTitle } from "@/content/search/movieTitle";
 import React from "react";
 import { GameBoard, CellAnswer, PlayerSymbol, Criterion } from "@/core";
 import { audio } from "@/utils/audio";
-import { Clapperboard, Award, Calendar, Shield, Lock, Compass, Plus } from "lucide-react";
+import { Clapperboard, Award, Calendar, Shield, Lock, Compass } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
 interface XoxBoardProps {
@@ -20,6 +20,8 @@ interface XoxBoardProps {
   shakingCellIndex?: number | null;
   isReviewMode?: boolean;
   selectedReviewCellIndex?: number | null;
+  /** Arama sayfası açıkken seçili hücre: satır ve sütun başlığı vurgulu kalır. */
+  activeCellIndex?: number | null;
   /** Web: kriter başlığına dokununca bilgi kartı. Verilmezse başlıklar düz kalır (iOS). */
   onCriterionInfo?: (crit: Criterion) => void;
 }
@@ -81,10 +83,21 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
   shakingCellIndex = null,
   isReviewMode = false,
   selectedReviewCellIndex = null,
+  activeCellIndex = null,
   onCriterionInfo,
 }) => {
   const { tCriterion, locale, dict } = useTranslation();
   const boardRef = React.useRef<HTMLDivElement>(null);
+  const [pressedCell, setPressedCell] = React.useState<number | null>(null);
+  // Eksen vurgusu: dokunulan/üzerine gelinen/arama açık hücrenin satır ve sütun başlığı yanar
+  const axisCell = pressedCell ?? activeCellIndex ?? (isReviewMode ? selectedReviewCellIndex : null);
+  const axisRow = axisCell !== null && axisCell !== undefined ? Math.floor(axisCell / 3) : -1;
+  const axisCol = axisCell !== null && axisCell !== undefined ? axisCell % 3 : -1;
+  const headerStyle = (on: boolean): React.CSSProperties => ({
+    background: on ? "rgb(var(--c-xo-x)/0.12)" : "rgb(var(--c-cell))",
+    border: `1px solid ${on ? "rgb(var(--c-xo-x)/0.6)" : "rgba(255, 255, 255, 0.08)"}`,
+    transition: "background-color 120ms ease-out, border-color 120ms ease-out",
+  });
 
   const moveCellFocus = (fromIndex: number, key: string) => {
     const r = Math.floor(fromIndex / 3);
@@ -192,24 +205,25 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
     <div ref={boardRef} className="w-full mx-auto px-0 py-0 min-w-0">
       {/* 4x4 Matris Grid Kart Kapsayıcısı */}
       <div
-        className="rounded-2xl relative w-full overflow-hidden p-1.5 sm:p-2.5 shadow-2xl transition"
+        className="rounded-2xl relative w-full overflow-hidden p-1.5 sm:p-2.5 transition"
         style={{
           background: "rgb(var(--c-board))",
           border: "1px solid rgba(255, 255, 255, 0.08)",
-          boxShadow: "0 24px 60px -12px rgba(0,0,0,0.85), 0 0 1px 1px rgba(255,255,255,0.06)",
+          
         }}
       >
-        <div className="relative w-full aspect-square">
+        <div className="relative w-full aspect-square max-sm:[@media(min-height:760px)]:aspect-[4/5.5]">
           {/* 4x4 Matris Grid - Tam 16 Öğe, Asla Ek Çocuk Eklenmez */}
           <div
             className="grid grid-cols-4 gap-1 sm:gap-2 w-full h-full"
             style={{
               gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gridTemplateRows: "repeat(4, minmax(0, 1fr))",
             }}
           >
             {/* Sol Üst Köşe Logo Rozeti */}
             <div
-              className="w-full aspect-square flex flex-col items-center justify-center rounded-[10px] sm:rounded-xl min-w-0 overflow-hidden"
+              className="w-full h-full min-h-0 flex flex-col items-center justify-center rounded-[10px] sm:rounded-xl min-w-0 overflow-hidden"
               style={{
                 background: "rgb(var(--c-cell))",
                 border: "1px solid rgb(var(--c-xo-x)/0.14)",
@@ -225,11 +239,8 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
             {board.cols.map((col, idx) => (
               <div
                 key={col.id || idx}
-                className="w-full aspect-square rounded-[10px] sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
-                style={{
-                  background: "rgb(var(--c-cell))",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
-                }}
+                className="w-full h-full min-h-0 rounded-[10px] sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
+                style={headerStyle(idx === axisCol)}
               >
                 {renderCriterionHeader(col)}
               </div>
@@ -240,11 +251,8 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
               <React.Fragment key={row.id || rIdx}>
                 {/* Satır Kriter Başlığı */}
                 <div
-                  className="w-full aspect-square rounded-[10px] sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
-                  style={{
-                    background: "rgb(var(--c-cell))",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
+                  className="w-full h-full min-h-0 rounded-[10px] sm:rounded-xl flex items-center justify-center px-0.5 sm:p-1 min-w-0 overflow-hidden"
+                  style={headerStyle(rIdx === axisRow)}
                 >
                   {renderCriterionHeader(row)}
                 </div>
@@ -295,12 +303,18 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                           if (moveCellFocus(cellIndex, e.key)) e.preventDefault();
                         }
                       }}
+                      onPointerEnter={() => !isDisabled && setPressedCell(cellIndex)}
+                      onPointerDown={() => !isDisabled && setPressedCell(cellIndex)}
+                      onPointerLeave={() => setPressedCell(null)}
+                      onPointerCancel={() => setPressedCell(null)}
+                      onFocus={() => !isDisabled && setPressedCell(cellIndex)}
+                      onBlur={() => setPressedCell(null)}
                       onClick={() => {
                         if (isDisabled) return;
                         audio.playSelect();
                         onCellClick(cellIndex);
                       }}
-                      className={`w-full aspect-square relative rounded-[10px] sm:rounded-xl overflow-hidden min-w-0 transition ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                      className={`w-full h-full min-h-0 relative rounded-[10px] sm:rounded-xl overflow-hidden min-w-0 transition ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
                         isWinning ? "z-10 anim-tile-win-pop ring-1 ring-xo-x-light/80 shadow-[0_0_18px_rgb(var(--c-xo-x)/0.34)]" : ""
                       } ${dimNonWinning ? "opacity-45" : ""} ${isSelectedInReview ? "ring-2 ring-xo-x shadow-[0_0_16px_rgb(var(--c-xo-x)/0.35)]" : ""} ${isShaking ? "animate-shake-120" : ""}`}
                       style={{
@@ -327,63 +341,6 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                               style={{ animationDelay: "180ms" }}
                             />
                           )}
-                        </>
-                      )}
-
-                      {/* Boş Kare Köşe İşaretleri (35mm Kamera Vizörü — 6px iç pay) */}
-                      {!isOccupied && (
-                        <>
-                          <div
-                            className="absolute top-1.5 left-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
-                            style={{
-                              borderTop: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                              borderLeft: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                            }}
-                          />
-                          <div
-                            className="absolute top-1.5 right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
-                            style={{
-                              borderTop: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                              borderRight: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                            }}
-                          />
-                          <div
-                            className="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
-                            style={{
-                              borderBottom: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                              borderLeft: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                            }}
-                          />
-                          <div
-                            className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-2.5 md:h-2.5 pointer-events-none transition-colors"
-                            style={{
-                              borderBottom: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                              borderRight: isSelectedInReview
-                                ? "2px solid rgb(var(--c-xo-x))"
-                                : "1.5px solid rgb(var(--c-xo-x)/0.35)",
-                            }}
-                          />
-                          <div
-                            className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-200 ${
-                              isIntro ? "opacity-[0.12]" : "opacity-40 [@media(hover:hover)]:group-hover:opacity-100"
-                            }`}
-                          >
-                            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-xo-x/40 [@media(hover:hover)]:group-hover:text-xo-x transition-colors" />
-                          </div>
                         </>
                       )}
 
