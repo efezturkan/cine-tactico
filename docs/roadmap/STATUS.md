@@ -16,6 +16,13 @@ Son güncelleme: 2026-12-06 (iOS 1.0.1 yayında; `main` tek dal; web kimlik sert
 - **Efe'den beklenen:** `1.1.0 (7)` numarasının onayı, ASC App Privacy / Yaş Derecesi beyanı (doc 05 §13.9), üretim API dağıtımı.
 - `.eslintrc.json`a `root: true` eklendi: iç içe çalışma ağaçlarında lint artık çakışmıyor; `npm run gate` bu ağaçta baştan sona yeşil (çıkış 0).
 
+## 0b. Yayın öncesi sertleştirme turu (2026-12-07, dal `chore/release-hardening-2026-12`, PR #44)
+- Güvenlik: hash tabanlı sayfa CSP + derleme doğrulayıcı, OTP deneme hakkı atomik, günlük kota sırası, IPv6 /64 anahtarı, bootstrap URL sabitleme, saklama temizliği (`GET /api/identity?op=purge`, `CRON_SECRET` gerekir), hesap silmede PII temizliği, Apple iptal başarısızsa silme yok.
+- Oyun mantığı: sunucu dizi cevabını reddeder (havuz FILM); ø/ł/ß/æ/þ/ð harfleri isim eşleşmesinde korunur; bozuk maç geçmişi ve geçersiz tarih anahtarı elenir.
+- Bağımlılıklar: Next 16.5, React 19.3, ESLint 9 (flat config; React Compiler kuralları bilinçli `warn`), TypeScript 6.0.3, lucide-react 1.x, Capacitor 8.6.3, `tar` override; `npm audit` 0. **Ertelendi:** Tailwind 4 ve Capacitor 9 (güvenlik kazancı yok, görsel/native doğrulama gerekir).
+- Doğrulama: `npm run gate` yeşil, chromium e2e 274 geçti/1 atlandı, `ios-online` simülatör derleme+açılış tamam. Doğrulanamadı: Firefox/WebKit tam koşusu, Android derlemesi, gerçek cihaz.
+- **Efe'den beklenen:** Apple portalda Sign in with Apple yetkisi + provisioning; Play App Signing SHA-256 ile `assetlinks.json`; üretimde `CRON_SECRET`, `APPLE_*`, `REVIEW_TEST_*` kaldırma; canlı siteyi yeniden deploy; ASC gizlilik/yaş/DSA; hukuki metin kontrolü. Commit'lenmemiş ~190 MB medya (`promo/`, mağaza görselleri, avatar/ikon) için karar: depoya mı, LFS'e mi, depo dışı mı.
+
 ## 1. Şu anki durum (2026-12-06)
 - **iOS 1.0.1 YAYINDA** (etiket `v1.0.1-b6`). iOS uygulaması hâlâ çevrimdışıdır (`NEXT_PUBLIC_APP_TARGET=ios-offline`); online/PvP iOS'a sonraki yamada girer (1.0.1'e sığdırılmadı, karar: ayrı yama, çünkü App Privacy/yaş/inceleme notları ve Apple 4.8/5.1.1(v) hesap silme/Sign in with Apple gereksinimleri değişir).
 - **Web kimlik (2026-12-06):** üretimde yalnızca misafir oturumu açık (Google/e-posta/Apple kodu hazır ama env yok: `GOOGLE_CLIENT_*`, `EMAIL_FROM`; Apple `APPLE_AUTH_ENABLED=1` ile açılır). Sertleştirme: OTP yanlış denemesi atomik sayaç + e-posta başına saatlik 10 yanlış kilidi + IP hız sınırı; Apple jetonu için nonce zorunlu (ham nonce'un SHA-256'sı) + IP hız sınırı; `switchToken` tek kullanımlık; sunucu tarafı misafir maçı varsa sessiz ezme yok (`confirm_switch`); üretimde `http://localhost` CORS reddi; bozuk %-kodlu çerez artık 500 değil. Testler: `web-identity.test.ts` 111/111.

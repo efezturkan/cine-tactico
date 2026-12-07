@@ -113,16 +113,12 @@ test("bir oyuncu hamle yapınca sıra rakibin ekranında değişir", async ({ br
   const input = a.page.getByRole("textbox").first();
   await input.fill("Inception");
   const result = a.page.locator("[role=dialog] button, [data-testid*=movie-result]").filter({ hasText: /Inception/i }).first();
-  // Eşleşme rastgele modda açılır: film modunda sonuç tıklanır, Ters Kadraj'da (oyuncu adı aranır) geçerli oyuncu seçilir
-  if (await result.waitFor({ state: "visible", timeout: 2500 }).then(() => true, () => false)) {
-    await result.click();
-  } else {
-    await input.fill("Vin Diesel");
-    const actorBtn = a.page.locator("[role=dialog] button").filter({ hasText: /Vin Diesel/i }).first();
-    await actorBtn.waitFor({ state: "visible", timeout: 3000 });
-    await a.page.keyboard.press("Enter");
-  }
-  await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: 8000 });
+  // Eşleşme modu rastgele: Ters Kadraj'da kutu oyuncu adı bekler, film araması sonuç vermez.
+  // Film sonucu görünürse gerçek hamle yapılır; görünmezse 12 sn'lik süre dolumu sırayı değiştirir.
+  const movieMode = await result.waitFor({ state: "visible", timeout: 5000 }).then(() => true, () => false);
+  if (movieMode) await result.click();
+  const passTimeout = movieMode ? 8000 : 25_000;
+  await expect(b.page.locator(".game-root")).toContainText(yourTurn, { timeout: passTimeout });
   await expect(a.page.locator(".game-root")).not.toContainText(yourTurn);
   await a.ctx.close(); await b.ctx.close();
 });

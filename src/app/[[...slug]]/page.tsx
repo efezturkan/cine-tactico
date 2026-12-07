@@ -6,19 +6,21 @@ import { listStaticSlugs, parseRoute, routeToPath, getRouteMeta } from "@/lib/we
 // Yalnızca üretilen yollar geçerlidir; bilinmeyen yol 404 olur.
 export const dynamicParams = false;
 
-type Props = { params: { slug?: string[] } };
+type Props = { params: Promise<{ slug?: string[] }> };
+type Resolved = { slug?: string[] };
 
 export function generateStaticParams() {
   // iOS paketi: yalnızca kök. Web: modlar, günlük, arşiv, istatistik ve numaralı günlük sayfalar.
   return (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? listStaticSlugs() : [{ slug: [] }];
 }
 
-function pathOf(params: Props["params"]): string {
+function pathOf(params: Resolved): string {
   return "/" + (params.slug ?? []).join("/");
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!(process.env.NEXT_PUBLIC_APP_TARGET === "web")) return {};
+  const params = await props.params;
   const route = parseRoute(pathOf(params));
   if (!route || route.name === "HOME") return {};
   const meta = getRouteMeta(route);
@@ -52,7 +54,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function Page({ params }: Props) {
+export default async function Page(props: Props) {
+  const params = await props.params;
   const route = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? parseRoute(pathOf(params)) : null;
   const meta = route ? getRouteMeta(route) : null;
   const crumbs =
