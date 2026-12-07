@@ -612,8 +612,17 @@ async function handleCore(
       }
       return base;
     };
+    const withReward = async (base: PublicMatch, m: MatchState, side: Side): Promise<PublicMatch> => {
+      if (m.winner === null || !m.playerIds) return base;
+      try {
+        const raw = await store.get(`rw:${m.id}`);
+        const mine = raw ? (JSON.parse(raw) as Record<string, { xp: number; makara: number; ranked: boolean }>)[m.playerIds[side]] : undefined;
+        if (mine && (mine.xp > 0 || mine.makara > 0)) base.reward = { xp: mine.xp, makara: mine.makara, ranked: mine.ranked };
+      } catch { /* ödül satırı yoksa maç sonucu yine görünür */ }
+      return base;
+    };
     const enrichMatch = async (m: MatchState, side: Side): Promise<PublicMatch> => {
-      const base = await withCosmetics(toPublic(m, side, now), m);
+      const base = await withReward(await withCosmetics(toPublic(m, side, now), m), m, side);
       if (!m.roomCode) return base;
       const raw = await store.get(`room:${m.roomCode}`);
       if (!raw) return base;
@@ -1266,11 +1275,16 @@ async function handleCore(
           const durationMs = Math.max(0, now - m.createdAt);
           const endedBy = m.endedBy === "abandoned" && validMoves < 2 ? "aborted" : (m.endedBy ?? "line");
           const winner = m.winner;
-          const writes: Promise<unknown>[] = [
-            idb
-              .recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now })
-              .catch(() => {}),
-          ];
+          const progression = idb
+            .recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now })
+            .then(async (r) => {
+              // Rakip sonucu yoklamayla alır: oyuncu başına ödül özeti kısa süre saklanır (ham puan yok).
+              const rw: Record<string, { xp: number; makara: number; ranked: boolean }> = {};
+              for (const [pid, sm] of Object.entries(r.summaries ?? {})) rw[pid] = { xp: sm.xp, makara: sm.makara, ranked: sm.ranked };
+              if (Object.keys(rw).length) await store.set(`rw:${m.id}`, JSON.stringify(rw), 900);
+            })
+            .catch(() => {});
+          const writes: Promise<unknown>[] = [progression];
           if (winner !== "DRAW") {
             const loseSide: Side = winner === "X" ? "O" : "X";
             writes.push(

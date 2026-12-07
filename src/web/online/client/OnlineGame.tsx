@@ -1152,7 +1152,7 @@ export function OnlineGame(props: Props) {
   const attempts = Object.fromEntries(Object.entries(match.attempts));
   void attempts;
 
-  const onlinePostMatchSlot = (() => {
+  const postSlotBase = (() => {
     if (match.winner === null) return undefined;
     const myRematch = Boolean(match.rematch?.meRequested);
     const oppRematch = Boolean(match.rematch?.oppRequested);
@@ -1325,6 +1325,18 @@ export function OnlineGame(props: Props) {
       </div>
     );
   })();
+
+  const rewardLine = match.reward ? (
+    <p className="text-sm font-bold text-xo-x text-center tabular-nums" data-testid="online-reward" aria-live="polite">
+      {`+${match.reward.xp} XP, +${match.reward.makara} Makara`}
+    </p>
+  ) : null;
+  const onlinePostMatchSlot = postSlotBase ? (
+    <>
+      {rewardLine}
+      {postSlotBase}
+    </>
+  ) : undefined;
 
   return (
     <GameView

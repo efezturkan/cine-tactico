@@ -167,6 +167,21 @@ async function main() {
     assert(dbgO.progEvents.length === 2, "maç bitince iki oyuncu için ilerleme olayı yazılır");
     assert(dbgO.progEvents.every((e: any) => e.ranked === false), "0 hamlelik teslim derecelendirilmez");
     assert(dbgO.progress.get(hi.id)!.mmr === 1600 && JSON.parse(before).mmr === 1600, "derecesiz teslim puanı değiştirmez");
+
+    // Maç sonu ödül satırı: ödül özeti saklıdır, her oyuncu yalnız kendi ödülünü görür, ham puan sızmaz
+    const getMatch = (cookie: string, ip: string) =>
+      handleOnline(
+        new Request(`https://crosscut.test/api/online?op=match&id=${mid}`, { method: "GET", headers: { "x-forwarded-for": ip, cookie } }),
+        ost, NOW + 67_000, {}, { identityDb: odb, sessionSecret: SECRET }
+      ).then(async (r) => ({ status: r.status, body: (await r.json()) as any }));
+    const noRw = await getMatch(hi.cookie, "10.70.0.5");
+    assert(noRw.status === 200 && noRw.body.winner !== null && noRw.body.reward === undefined, "ödülsüz (0 hamle) maçta ödül satırı yok");
+    await ost.set(`rw:${mid}`, JSON.stringify({ [hi.id]: { xp: 30, makara: 10, ranked: true }, [lo.id]: { xp: 0, makara: 0, ranked: false } }), 900);
+    const rwHi = await getMatch(hi.cookie, "10.70.0.6");
+    const rwLo = await getMatch(lo.cookie, "10.70.0.7");
+    assert(rwHi.body.reward && rwHi.body.reward.xp === 30 && rwHi.body.reward.makara === 10 && rwHi.body.reward.ranked === true, "oyuncu kendi ödülünü görür");
+    assert(rwLo.body.reward === undefined, "sıfır ödül satırı gösterilmez ve rakibin ödülü sızmaz");
+    assert(!/mmr/.test(JSON.stringify(rwHi.body)), "ödül yanıtında ham puan yok");
   }
 
   console.log(`\n${passed} geçti, ${failed} kaldı`);
