@@ -195,7 +195,7 @@ export const MatchFoundModal: React.FC<MatchFoundModalProps> = ({
         </div>
 
         <p className="text-[10px] font-medium text-muted uppercase tracking-[0.2em] mt-1 font-mono">
-          {isEn ? "Curtain opening..." : "Perde açılıyor..."}
+          {isEn ? "35MM Curtain Opening..." : "35MM Perde Açılıyor..."}
         </p>
         {process.env.NEXT_PUBLIC_APP_TARGET === "web" && (
           <p className="text-[10px] text-muted mt-2 font-mono">

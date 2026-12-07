@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Globe,
   Bot,
+  ArrowRight,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { ContentPoolType } from "@/core";
@@ -65,6 +66,7 @@ interface HomeScreenProps {
   onToggleMute?: () => void;
 }
 
+// 35mm film kenar delikleri artık globals.css (.film-sprockets-left / .film-sprockets-right) ile GPU dostu CSS deseni olarak çizilir.
 
 function formatUtcResetCountdown(nowMs: number): string {
   const d = new Date(nowMs);
@@ -251,6 +253,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))",
       }}
     >
+      {/* ── 35mm Sprocket Borders ─── */}
+      <div
+        className="absolute left-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-left"
+        style={{
+          width: 13,
+          backgroundColor: "rgb(var(--c-canvas))",
+          borderRight: "1px solid rgb(var(--c-elevated))",
+        }}
+      />
+      <div
+        className="absolute right-0 top-0 bottom-0 overflow-hidden pointer-events-none z-0 film-sprockets-right"
+        style={{
+          width: 13,
+          backgroundColor: "rgb(var(--c-canvas))",
+          borderLeft: "1px solid rgb(var(--c-elevated))",
+        }}
+      />
+
       {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 
       {/* ── MAIN LOBBY CONTENT (NO SCROLL ON 390x844 & 430x932) ─── */}
@@ -369,6 +389,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-xo-x/10 to-transparent gpu-sheen-once motion-reduce:hidden"
           />
+          {/* Viewfinder Framing Brackets (İmza Öğesi 2: Köşe boşluğu >= 12px) */}
+          <div className="absolute top-2.5 left-2.5 w-3 h-3 border-t border-l rounded-tl-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+          <div className="absolute top-2.5 right-2.5 w-3 h-3 border-t border-r rounded-tr-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+          <div className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l rounded-bl-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+          <div className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r rounded-br-sm opacity-70 pointer-events-none transition-colors duration-300" style={{ borderColor: effectiveCornerColor }} />
+
           <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
             {activeMode !== null ? (
               <button
@@ -381,7 +407,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <span>{isEn ? "Back to random" : "Rastgele dön"}</span>
               </button>
             ) : (
-              <span />
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
+                <span>REC · 35MM</span>
+              </span>
             )}
             <span
               data-testid="hero-mode-badge"
@@ -496,6 +525,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-xo-x inline-flex items-center gap-1 transition"
               >
                 <span>{isEn ? "Private Room / Play a Friend" : "Özel Oda / Arkadaşla Oyna"}</span>
+                <ArrowRight className="w-3 h-3 shrink-0" />
               </button>
             )}
 
@@ -597,8 +627,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 haptic.light();
                 onOpenDaily();
               }}
-              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-board border border-white/10 hover:border-white/20"
+              className="w-full relative p-3 sm:p-3.5 rounded-2xl flex items-center justify-between transition active:scale-[0.98] cursor-pointer overflow-hidden text-left bg-board border border-dashed border-xo-x/35 hover:border-xo-x/60"
             >
+              {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
+              <div
+                className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
+                style={{
+                  background: "rgb(var(--c-canvas))",
+                  border: "1px solid rgb(var(--c-xo-x)/0.35)",
+                }}
+              />
+              <div
+                className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
+                style={{
+                  background: "rgb(var(--c-canvas))",
+                  border: "1px solid rgb(var(--c-xo-x)/0.35)",
+                }}
+              />
+
               {/* Sol Kupür İkon ve Kod */}
               <div className="flex items-center gap-3 pl-2 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
@@ -611,6 +657,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     NO.{dailyEditionNo}
                   </span>
                 </div>
+
+                {/* Perfore Delikli Ayrım Çizgisi */}
+                <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -639,6 +688,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </button>
           );
         })()}
+
+        {/* ── SIGNATURE FOOTER MICRO-LABEL (35MM · 24 FPS) ─── */}
+        {process.env.NEXT_PUBLIC_APP_TARGET !== "web" && (
+          <div className="pt-2 pb-1 text-center select-none pointer-events-none [@media(max-height:700px)]:hidden">
+            <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-fg/30">
+              35MM · 24 FPS
+            </p>
+          </div>
+        )}
 
       </div>
 

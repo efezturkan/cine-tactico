@@ -152,12 +152,12 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
 
         <CultPanel cells={cells} />
 
-        {/* 35mm PNG Biçim Seçici (9:16 Story / 1:1 Kare) + Aksiyonlar */}
+        {/* PNG Biçim Seçici (9:16 Story / 1:1 Kare) + Aksiyonlar */}
         <div className="flex flex-col gap-2 mt-1">
           <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-white/5">
             <span className="text-[11px] font-mono text-muted flex items-center gap-1.5">
               <ImageIcon className="w-3.5 h-3.5 text-xo-x" />
-              {isEn ? "35mm Ticket PNG" : "35mm Bilet Kartı"}
+              {isEn ? "PNG card" : "PNG kart"}
             </span>
             <div className="inline-flex rounded-lg bg-cell border border-white/10 p-0.5">
               <button
@@ -194,7 +194,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
             <span>
               {isRenderingCard
                 ? (isEn ? "Rendering card..." : "Kart hazırlanıyor...")
-                : (isEn ? "Share 35mm Ticket (PNG)" : "35mm Bileti Paylaş (PNG)")}
+                : (isEn ? "Share card (PNG)" : "Kartı paylaş (PNG)")}
             </span>
           </Button>
 

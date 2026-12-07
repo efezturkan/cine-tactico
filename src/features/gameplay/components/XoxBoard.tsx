@@ -230,6 +230,9 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
               }}
             >
               <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-xo-x" />
+              <span className="text-[9px] md:text-[10px] font-bold mt-0.5 tracking-wider text-xo-x uppercase font-mono">
+                35MM
+              </span>
             </div>
 
             {/* 3 Sütun Kriteri */}
