@@ -156,7 +156,7 @@ export default function PrivacyPage() {
                 </p>
                 <p className="mt-2">
                   <strong>Şikâyet ve engelleme.</strong> Maç sonunda rakibi şikâyet edersen maç kimliği, rakibin takma adı, seçtiğin neden ve zaman damgası en fazla 30 gün saklanır; engellediğin oyuncuyla yeniden eşleşmezsin. Bu kayıtlar yalnızca kötüye kullanımı incelemek için kullanılır.{" "}
-                  <Link href="/terms" className="text-[#D9A441] hover:underline">Kullanım Koşulları</Link>
+                  <Link href="/terms" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">Kullanım Koşulları</Link>
                 </p>
                 <p className="mt-2">
                   <strong>Kontrol sende.</strong> <em>Oturumu Kapat</em> oturum anahtarını geçersiz kılar; <em>Hesabı Sil</em> takma adını, bağlı e-postanı, giriş bağlantılarını, eski kullanıcı adı değişiklik kayıtlarını, avatar ve profil tercihlerini, maç/galibiyet sayaçlarını ve oturumunu kalıcı olarak siler. Geriye yalnızca sana bağlanamayan rastgele bir kimlik numarası, oluşturulma zamanı ve adil oyun/kötüye kullanım denetimi için tutulan teknik maç kayıtları kalır; bu kayıtlar kimliğini ya da e-postanı içermez. Çevrimiçi oynamazsan ve kimlik oluşturmazsan bu bilgilerin hiçbiri gönderilmez. iOS uygulamasının 1.0.x sürümleri çevrimdışıdır ve bunların hiçbirini içermez; 1.1 ile gelen çevrimiçi oyun aynı kayıtları kullanır ve <em>Sinefil Kartı &gt; Hesabı Sil</em> uygulamanın içinden de çalışır.
@@ -250,7 +250,7 @@ export default function PrivacyPage() {
                 </p>
                 <p className="mt-2">
                   <strong>Reporting and blocking.</strong> If you report an opponent after a match, the match ID, the opponent&apos;s nickname, the reason you chose and a timestamp are kept for at most 30 days; you will not be matched with a player you blocked. These records are used only to review abuse.{" "}
-                  <Link href="/terms" className="text-[#D9A441] hover:underline">Terms of Use</Link>
+                  <Link href="/terms" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">Terms of Use</Link>
                 </p>
                 <p className="mt-2">
                   <strong>You are in control.</strong> <em>End session</em> invalidates your session token; <em>Delete account</em> permanently deletes your nickname, linked email, sign-in links, prior handle history, avatar and profile choices, match and win counters and your session. Only a random ID that cannot be linked back to you, its creation time and technical match records kept for fair-play and abuse checks remain; they contain neither your identity nor your email. If you do not play online and do not create an identity, none of this is sent. Versions 1.0.x of the iOS app are offline and contain none of it; online play from 1.1 uses the same records, and <em>Cinephile Card &gt; Delete account</em> also works inside the app.
@@ -276,13 +276,13 @@ export default function PrivacyPage() {
           <p>
             <strong>{lang === "TR" ? "Geliştirici / Veri Sorumlusu:" : "Developer / Data Controller:"}</strong> Efe Öztürkan<br />
             <strong>{lang === "TR" ? "İletişim:" : "Contact:"}</strong>{" "}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#D9A441] hover:underline">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#D9A441] underline underline-offset-2 hover:no-underline">
               {SUPPORT_EMAIL}
             </a>
             <br />
-            <Link href="/terms" className="text-[#D9A441] hover:underline">{lang === "TR" ? "Kullanım Koşulları" : "Terms of Use"}</Link>
+            <Link href="/terms" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">{lang === "TR" ? "Kullanım Koşulları" : "Terms of Use"}</Link>
             {" · "}
-            <Link href="/delete-account" className="text-[#D9A441] hover:underline">{lang === "TR" ? "Hesabı sil" : "Delete account"}</Link>
+            <Link href="/delete-account" className="text-[#D9A441] underline underline-offset-2 hover:no-underline">{lang === "TR" ? "Hesabı sil" : "Delete account"}</Link>
           </p>
         </section>
       </div>

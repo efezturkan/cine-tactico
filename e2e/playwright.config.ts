@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3114;
+const PORT = Number(process.env.E2E_PORT || 3114);
 const REMOTE = process.env.E2E_BASE_URL; // canlı önizleme testi: yerel sunucu açılmaz
 export default defineConfig({
   testDir: "./tests",
