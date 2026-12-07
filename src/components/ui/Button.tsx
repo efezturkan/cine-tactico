@@ -10,7 +10,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", fullWidth = false, className = "", children, disabled, ...props }, ref) => {
     // 2.3 Buton sistemi (tek Button bileşeni)
-    let baseStyles = "inline-flex items-center justify-center font-sans transition-transform select-none active:scale-[0.97] focus:outline-none";
+    let baseStyles = "inline-flex items-center justify-center font-sans transition-transform select-none active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A441] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0C10]";
 
     let variantStyles = "";
 
