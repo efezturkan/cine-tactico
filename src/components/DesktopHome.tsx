@@ -462,7 +462,7 @@ function DesktopHomeImpl({
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
-                  {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
+                  {isEn ? "MODES" : "MODLAR"}
                 </span>
                 {activeMode === null ? (
                   <span className="text-[10px] font-mono font-semibold text-xo-x bg-xo-x/10 border border-xo-x/30 rounded-md px-2 py-0.5 whitespace-nowrap">

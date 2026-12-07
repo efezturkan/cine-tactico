@@ -10,11 +10,9 @@ import {
   VolumeX,
   Flame,
   Settings,
-  Ticket,
   RotateCcw,
   Globe,
   Bot,
-  ArrowRight,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
 import { ContentPoolType } from "@/core";
@@ -297,9 +295,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <span className="text-xs sm:text-sm font-bold text-fg truncate max-w-[120px] leading-tight">
                 {profile.guestName || profile.username}
               </span>
-              <span className="hidden min-[360px]:block text-[11px] text-muted truncate leading-tight mt-0.5">
-                {dict.nav.profile}
-              </span>
             </div>
           </button>
 
@@ -436,16 +431,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 : "Sinema Düellosu"}
             </h2>
 
+            {activeModeMeta && (
             <p
               data-testid="hero-mode-summary"
               className="text-xs sm:text-[13px] text-muted font-medium mt-1 leading-snug max-w-sm [@media(max-height:600px)]:hidden"
             >
-              {activeModeMeta
-                ? activeModeMeta.heroSummary
-                : isEn
-                ? "Classic, Reverse Frame, or Concept — drawn when the board opens."
-                : "Klasik, Ters Kadraj veya Konsept — tahta açılınca rastgele gelir."}
+              {activeModeMeta.heroSummary}
             </p>
+            )}
 
             {/* Web: Online (varsayılan) | Botla Oyna seçicisi */}
             {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && Boolean(onStartOnline) && (
@@ -523,8 +516,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 }}
                 className="relative before:content-[''] before:absolute before:inset-x-0 before:-inset-y-2 mt-2 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-xo-x inline-flex items-center gap-1 transition"
               >
-                <span>{isEn ? "Private Room / Play a Friend" : "Özel Oda / Arkadaşla Oyna"}</span>
-                <ArrowRight className="w-3 h-3 shrink-0" />
+                <span>{isEn ? "Play a friend" : "Arkadaşınla oyna"}</span>
               </button>
             )}
 
@@ -551,7 +543,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div className="w-full space-y-1.5">
           <div className="flex items-center justify-between gap-2 px-1 [@media(max-height:700px)]:hidden">
             <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
-              {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
+              {isEn ? "MODES" : "MODLAR"}
             </span>
           </div>
 
@@ -571,7 +563,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-pressed={isSelected}
                   data-testid={`mode-card-${m.id}`}
                   onClick={() => handleSelectModeCard(m.id)}
-                  className={`px-2 py-2.5 min-h-[92px] [@media(max-height:700px)]:min-h-[72px] [@media(max-height:600px)]:min-h-[64px] [@media(max-height:700px)]:py-1.5 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
+                  className={`px-2 py-2.5 min-h-[92px] [@media(max-height:700px)]:min-h-[72px] [@media(max-height:600px)]:min-h-[64px] [@media(max-height:700px)]:py-1.5 rounded-2xl flex flex-col items-center justify-start pt-3 text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
                     isSelected
                       ? "border-[1.5px] border-xo-x"
                       : "border border-white/10 hover:border-white/20"
@@ -646,10 +638,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               {/* Sol Kupür İkon ve Kod */}
               <div className="flex items-center gap-3 pl-2 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
-                  <Ticket className="w-4 h-4 text-xo-x" />
-                  <span className="text-[9px] font-mono text-xo-x font-bold">
-                    NO.{dailyEditionNo}
+                <div
+                  className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0 leading-none"
+                  suppressHydrationWarning
+                >
+                  <span className="text-[10px] font-semibold uppercase text-xo-x">
+                    {new Intl.DateTimeFormat(isEn ? "en" : "tr", { month: "short", timeZone: "UTC" }).format(new Date()).replace(".", "")}
+                  </span>
+                  <span className="text-base font-bold tabular-nums text-fg mt-0.5">
+                    {new Date().getUTCDate()}
                   </span>
                 </div>
 
@@ -677,7 +674,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               <div className="pl-3 pr-2 shrink-0">
                 <span className="text-xs font-bold text-xo-x font-sans flex items-center gap-0.5">
-                  {isDailyDone ? (isEn ? "View Card" : "Sonucu Gör") : (isEn ? "Open Ticket" : "Bileti Aç")}
+                  {isDailyDone ? (isEn ? "Result" : "Sonuç") : (isEn ? "Play" : "Oyna")}
                 </span>
               </div>
             </button>
