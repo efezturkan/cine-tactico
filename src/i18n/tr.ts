@@ -4,7 +4,7 @@ export const tr: TranslationDictionary = {
   nav: {
     home: "Gişe",
     gameSelect: "Vizyondakiler",
-    profile: "Sinefil Kartı",
+    profile: "Profil",
   },
   common: {
     close: "Kapat",

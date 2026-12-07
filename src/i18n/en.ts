@@ -4,7 +4,7 @@ export const en: TranslationDictionary = {
   nav: {
     home: "Box Office",
     gameSelect: "Now Showing",
-    profile: "Cinephile Card",
+    profile: "Profile",
   },
   common: {
     close: "Close",

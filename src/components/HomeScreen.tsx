@@ -273,7 +273,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 
       {/* ── MAIN LOBBY CONTENT (NO SCROLL ON 390x844 & 430x932) ─── */}
-      <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-24 w-full min-w-0 max-w-full">
+      <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-24 [@media(max-height:700px)]:pb-[88px] [@media(max-height:600px)]:pb-[72px] [@media(max-height:600px)]:pt-2 w-full min-w-0 max-w-full">
         {/* ── 1. TOP BAR: AVATAR + İSİM, SERİ SAYISI, SES, AYARLAR ─── */}
         <header className="flex items-center justify-between gap-2">
           {/* Avatar + İsim */}
@@ -350,7 +350,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </header>
 
         {/* ── 2. EDITORIAL CINEMA BRAND HEADER ─── */}
-        <div className="text-center my-1">
+        <div className="text-center my-1 [@media(max-height:600px)]:my-0">
           {process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
             <p className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-fg leading-none">
               {BRAND_WORDMARK[0]}
@@ -374,14 +374,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {BRAND_WORDMARK[1]}
             </h1>
           )}
-          <p className="text-xs text-muted font-medium mt-1">
+          <p className="text-xs text-muted font-medium mt-1 [@media(max-height:700px)]:hidden">
             {dict.home.subTagline}
           </p>
         </div>
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}
         <div
-          className="w-full pt-4 px-4 pb-5 rounded-2xl relative overflow-hidden transition bg-board border border-white/10"
+          className="w-full pt-4 px-4 pb-5 [@media(max-height:600px)]:pt-3 [@media(max-height:600px)]:pb-3 rounded-2xl relative overflow-hidden transition bg-board border border-white/10"
         >
           {/* Tek geçişli GPU sheen yansıması (Reduce Motion destekli) */}
           <div
@@ -438,7 +438,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <p
               data-testid="hero-mode-summary"
-              className="text-xs sm:text-[13px] text-muted font-medium mt-1 leading-snug max-w-sm"
+              className="text-xs sm:text-[13px] text-muted font-medium mt-1 leading-snug max-w-sm [@media(max-height:600px)]:hidden"
             >
               {activeModeMeta
                 ? activeModeMeta.heroSummary
@@ -452,7 +452,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div
                 role="group"
                 aria-label={isEn ? "Opponent type" : "Rakip seçimi"}
-                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-canvas border border-white/10 w-full mt-3"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-canvas border border-white/10 w-full mt-3 [@media(max-height:600px)]:mt-2"
               >
                 <button
                   type="button"
@@ -492,7 +492,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             )}
 
             {/* 2.3 & 7A.2 Tek Birincil Altın Buton */}
-            <div className="w-full mt-3">
+            <div className="w-full mt-3 [@media(max-height:600px)]:mt-2">
               <Button
                 variant="primary"
                 fullWidth
@@ -549,7 +549,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* ── 4. 3'LÜ İSTEĞE BAĞLI MOD KARTLARI (Başlangıçta nötr, dokununca aktif / tekrar dokununca rastgele) ─── */}
         <div className="w-full space-y-1.5">
-          <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center justify-between gap-2 px-1 [@media(max-height:700px)]:hidden">
             <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-muted">
               {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
             </span>
@@ -571,7 +571,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-pressed={isSelected}
                   data-testid={`mode-card-${m.id}`}
                   onClick={() => handleSelectModeCard(m.id)}
-                  className={`px-2 py-2.5 min-h-[92px] rounded-2xl flex flex-col items-center justify-center text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
+                  className={`px-2 py-2.5 min-h-[92px] [@media(max-height:700px)]:min-h-[72px] [@media(max-height:600px)]:min-h-[64px] [@media(max-height:700px)]:py-1.5 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5 transition active:scale-[0.98] relative cursor-pointer select-none ${
                     isSelected
                       ? "border-[1.5px] border-xo-x"
                       : "border border-white/10 hover:border-white/20"
@@ -602,7 +602,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   >
                     {m.title}
                   </span>
-                  <span className="text-[10px] font-sans text-muted leading-tight">
+                  <span className="text-[10px] font-sans text-muted leading-tight [@media(max-height:600px)]:hidden">
                     {m.subLabel}
                   </span>
                 </button>
