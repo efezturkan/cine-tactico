@@ -325,14 +325,6 @@ export function GameView(props: GameViewProps) {
   const filledCount = props.cells.filter((c) => c !== null).length;
   const xCount = props.cells.filter((c) => c?.answeredBy === "X").length;
   const oCount = props.cells.filter((c) => c?.answeredBy === "O").length;
-  const infoModeTitle =
-    props.mode === "DAILY_SOLO"
-      ? (isEn ? "Daily Reel" : "Günün Kadrajı")
-      : props.board.boardMode === "REVERSE_CAST"
-      ? (isEn ? "Reverse Frame" : "Ters Kadraj")
-      : props.board.boardMode === "CINE_CONCEPT"
-      ? (isEn ? "Cinephile Concept" : "Sinefil Konsept")
-      : (isEn ? "Classic Duel" : "Klasik Düello");
   const infoRuleLine =
     props.mode === "DAILY_SOLO"
       ? (isEn ? "Claim 5 cells in 9 moves." : "9 hakta en az 5 kare al.")
@@ -637,14 +629,6 @@ export function GameView(props: GameViewProps) {
           data-testid="desktop-game-info-panel"
           className="hidden lg:flex flex-col w-[240px] shrink-0 rounded-2xl bg-board border border-white/10 p-4 gap-3.5 text-left"
         >
-          <div>
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-xo-x">
-              {infoModeTitle}
-            </p>
-            <p className="font-serif text-base font-bold text-fg mt-1 leading-snug">
-              {displayTitle}
-            </p>
-          </div>
           <div className="grid grid-cols-2 gap-2 text-center">
             <div className="rounded-xl bg-cell border border-white/5 py-2.5 px-2">
               <span className="block text-[10px] font-bold uppercase text-muted">{isEn ? "You (X)" : "Sen (X)"}</span>
@@ -659,13 +643,12 @@ export function GameView(props: GameViewProps) {
               </span>
             </div>
           </div>
-          <p className="text-xs text-muted leading-relaxed">{infoRuleLine}</p>
-          <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-[11px] text-muted">
-            <p>{isEn ? "Click any clue header for details." : "İpucuna tıklayarak kural kartını aç."}</p>
-            <p className="font-mono text-[10px] text-muted/90">
-              {isEn ? "1-9 cell · ←↑↓→ · Enter · ESC" : "1-9 kare · ←↑↓→ · Enter · ESC"}
-            </p>
-          </div>
+          {(props.mode === "DAILY_SOLO" || props.board.boardMode === "REVERSE_CAST") && (
+            <p className="text-xs text-muted leading-relaxed">{infoRuleLine}</p>
+          )}
+          <p className="pt-2.5 border-t border-white/10 text-xs text-muted whitespace-nowrap">
+            1-9 · ←↑↓→ · Enter · Esc
+          </p>
         </aside>
       )}
       </div>

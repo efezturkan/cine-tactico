@@ -1,3 +1,4 @@
+import { commonWordPrefixLength, stripCommonPrefix } from "@/utils/labelPrefix";
 import { Criterion, GameBoard, BotDifficulty, Movie, movieFame } from "@/core";
 import { isMovieMatchingCriterion } from "@/core/engine/validator";
 import { calculateBoardValidCounts } from "@/core/engine/board-generator";
@@ -341,7 +342,11 @@ export function generateReverseBoard(seed: number, minShared = 1, minTotal = 14)
 
     const board: GameBoard = {
       id: `genrev_${seed}`,
-      title: `${films[rows[0]].title} · ${films[rows[1]].title} · ${films[rows[2]].title}`,
+      title: (() => {
+        const names = rows.map(r => films[r].title);
+        const n = commonWordPrefixLength(names);
+        return names.map(t => stripCommonPrefix(t, n)).join(" · ");
+      })(),
       difficulty: "MEDIUM",
       boardMode: "REVERSE_CAST",
       rows: rows.map((f, i) => ({ id: `gr${seed}_r${i}`, type: "MOVIE_INTERSECTION", label: films[f].title, value: films[f].title })),

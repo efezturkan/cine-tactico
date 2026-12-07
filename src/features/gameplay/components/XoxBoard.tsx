@@ -7,6 +7,7 @@ import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { Clapperboard, Award, Calendar, Shield, Lock, Compass } from "lucide-react";
 import { useTranslation } from "@/i18n";
+import { commonWordPrefixLength, stripCommonPrefix } from "@/utils/labelPrefix";
 
 interface XoxBoardProps {
   board: GameBoard;
@@ -130,6 +131,12 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
   const areRowColDifferent =
     rowTypes.size > 1 || colTypes.size > 1 || board.rows[0]?.type !== board.cols[0]?.type;
 
+  // Aynı serinin filmleri: ortak ön eki at, ayırt edici kısım kalsın
+  const filmLabels = [...board.rows, ...board.cols]
+    .filter((c) => c.type === "MOVIE_INTERSECTION")
+    .map((c) => tCriterion(c.label));
+  const filmPrefixWords = commonWordPrefixLength(filmLabels);
+
   const renderCriterionHeader = (crit: Criterion) => {
     let iconElement: React.ReactNode;
     let badgeLabel = "";
@@ -185,7 +192,9 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
           </span>
         )}
         <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full [overflow-wrap:break-word] max-[359px]:text-[9.5px]">
-          {tCriterion(crit.label)}
+          {crit.type === "MOVIE_INTERSECTION"
+            ? stripCommonPrefix(tCriterion(crit.label), filmPrefixWords)
+            : tCriterion(crit.label)}
         </span>
       </div>
     );

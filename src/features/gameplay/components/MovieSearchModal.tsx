@@ -296,11 +296,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
                       <span className="text-[11px] text-xo-x">
                         {isEn ? "..." : "..."}
                       </span>
-                    ) : (
-                      <span className="text-xo-x font-bold text-sm">
-                        &rarr;
-                      </span>
-                    )}
+                    ) : null}
                   </div>
                 </button>
               );
