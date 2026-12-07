@@ -1,0 +1,175 @@
+import {
+  START_MMR, PLACEMENT_MATCHES, MIN_RANKED_MOVES, ratingDelta, tierOf, visibleRank, seasonIdAt, softReset, type VisibleRank,
+} from "./rating";
+import {
+  levelFromXp, baseMatchReward, applyDiminishing, DAILY_MAKARA_FROM_MATCHES_CAP, LEVEL_UP_MAKARA, MIN_REWARD_MOVES,
+  type MatchOutcome,
+} from "./rewards";
+import {
+  QUEST_BY_ID, pickDailyQuests, pickWeeklyQuest, weekKeyOf, advanceQuests, type QuestState, type QuestEvent,
+} from "./quests";
+import { ITEM_BY_ID, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
+
+export interface PlayerProgress {
+  mmr: number;
+  mmrMatches: number;
+  peakTier: number;
+  xp: number;
+  makara: number;
+  streakFreezes: number;
+  seasonId: number;
+  day: string;
+  dayMatches: number;
+  dayMakara: number;
+  weekKey: string;
+  quests: QuestState[];
+  weekly: QuestState | null;
+  owned: string[];
+  equipped: Partial<Record<CosmeticSlot, string>>;
+}
+
+export const MAX_FREEZES = 2;
+const dayKeyOf = (nowMs: number) => new Date(nowMs).toISOString().slice(0, 10);
+
+export function newProgress(): PlayerProgress {
+  return {
+    mmr: START_MMR, mmrMatches: 0, peakTier: tierOf(START_MMR), xp: 0, makara: 0, streakFreezes: 0,
+    seasonId: 0, day: "", dayMatches: 0, dayMakara: 0, weekKey: "", quests: [], weekly: null, owned: [], equipped: {},
+  };
+}
+
+/** Sezon/gün/hafta geçişlerini uygular (tembel: okuma ve yazmadan önce çağrılır). Girdiyi değiştirmez. */
+export function rollover(p: PlayerProgress, playerId: string, nowMs: number): PlayerProgress {
+  const s: PlayerProgress = { ...p, quests: [...p.quests], owned: [...p.owned], equipped: { ...p.equipped } };
+  const season = seasonIdAt(nowMs);
+  if (s.seasonId === 0) {
+    s.seasonId = season;
+  } else if (season > s.seasonId) {
+    const tierEnd = tierOf(s.mmr);
+    if (s.mmrMatches >= PLACEMENT_MATCHES) {
+      const gift = `title_s${s.seasonId}_t${tierEnd}`;
+      if (!s.owned.includes(gift)) s.owned.push(gift);
+    }
+    s.mmr = softReset(s.mmr);
+    s.peakTier = tierOf(s.mmr);
+    s.seasonId = season;
+  }
+  const day = dayKeyOf(nowMs);
+  if (s.day !== day) {
+    s.day = day; s.dayMatches = 0; s.dayMakara = 0;
+    s.quests = pickDailyQuests(playerId, day);
+  }
+  const wk = weekKeyOf(nowMs);
+  if (s.weekKey !== wk) { s.weekKey = wk; s.weekly = pickWeeklyQuest(playerId, wk); }
+  return s;
+}
+
+function grantXp(s: PlayerProgress, xp: number): number[] {
+  const before = levelFromXp(s.xp);
+  s.xp += Math.max(0, Math.round(xp));
+  const after = levelFromXp(s.xp);
+  const gained: number[] = [];
+  for (let l = before + 1; l <= after; l++) {
+    gained.push(l);
+    s.makara += LEVEL_UP_MAKARA;
+    const gift = LEVEL_GIFTS[l];
+    if (gift && !s.owned.includes(gift)) s.owned.push(gift);
+  }
+  return gained;
+}
+
+export interface MatchContext {
+  playerId: string;
+  nowMs: number;
+  outcome: MatchOutcome;
+  oppMmr: number;
+  /** İki gerçek insan, sunucu-otoriteli hızlı eşleşme ve kötüye kullanım kapılarından geçti */
+  ranked: boolean;
+  validMoves: number;
+  reverse: boolean;
+  room: boolean;
+}
+
+export interface MatchSummary {
+  xp: number;
+  makara: number;
+  levelsGained: number[];
+  rankBefore: VisibleRank | null;
+  rankAfter: VisibleRank | null;
+  placementMatches: number;
+  ranked: boolean;
+}
+
+/** Bir maçın sonucunu bir oyuncuya uygular. Çıktıdaki özet ham puan içermez. */
+export function applyMatch(prev: PlayerProgress, c: MatchContext): { state: PlayerProgress; summary: MatchSummary } {
+  const s = rollover(prev, c.playerId, c.nowMs);
+  const rankBefore = visibleRank(s.mmr, s.peakTier, s.mmrMatches);
+  let xp = 0;
+  let makara = 0;
+  const levelsGained: number[] = [];
+
+  if (c.validMoves >= MIN_REWARD_MOVES) {
+    const base = applyDiminishing(baseMatchReward(c.outcome, s.dayMatches === 0), s.dayMatches);
+    const room = Math.max(0, DAILY_MAKARA_FROM_MATCHES_CAP - s.dayMakara);
+    makara = Math.min(base.makara, room);
+    xp = base.xp;
+    s.dayMatches += 1;
+    s.dayMakara += makara;
+    s.makara += makara;
+    levelsGained.push(...grantXp(s, xp));
+    const ev: QuestEvent = { won: c.outcome === "win", reverse: c.reverse, room: c.room, ranked: c.ranked };
+    s.quests = advanceQuests(s.quests, ev);
+    if (s.weekly) s.weekly = advanceQuests([s.weekly], ev)[0];
+  }
+
+  if (c.ranked && c.validMoves >= MIN_RANKED_MOVES) {
+    const score = c.outcome === "win" ? 1 : c.outcome === "draw" ? 0.5 : 0;
+    s.mmr = Math.max(0, s.mmr + ratingDelta(s.mmr, c.oppMmr, score, s.mmrMatches));
+    s.mmrMatches += 1;
+    s.peakTier = Math.max(s.peakTier, tierOf(s.mmr));
+  }
+  const rankAfter = visibleRank(s.mmr, s.peakTier, s.mmrMatches);
+  return { state: s, summary: { xp, makara, levelsGained, rankBefore, rankAfter, placementMatches: s.mmrMatches, ranked: c.ranked } };
+}
+
+export type ClaimResult =
+  | { ok: true; state: PlayerProgress; xp: number; makara: number; levelsGained: number[] }
+  | { ok: false; code: "not_found" | "not_done" | "claimed" };
+
+/** Görev ödülü. Tek kullanım: claimed bayrağı sunucuda kalıcıdır. */
+export function claimQuest(prev: PlayerProgress, playerId: string, questId: string, nowMs: number): ClaimResult {
+  const s = rollover(prev, playerId, nowMs);
+  const def = QUEST_BY_ID.get(questId);
+  const slot = def?.weekly ? s.weekly : s.quests.find((q) => q.id === questId) ?? null;
+  if (!def || !slot || slot.id !== questId) return { ok: false, code: "not_found" };
+  if (slot.claimed) return { ok: false, code: "claimed" };
+  if (slot.progress < def.target) return { ok: false, code: "not_done" };
+  if (def.weekly) s.weekly = { ...slot, claimed: true };
+  else s.quests = s.quests.map((q) => (q.id === questId ? { ...q, claimed: true } : q));
+  s.makara += def.makara;
+  const levelsGained = grantXp(s, def.xp);
+  if (def.weekly) s.streakFreezes = Math.min(MAX_FREEZES, s.streakFreezes + 1);
+  return { ok: true, state: s, xp: def.xp, makara: def.makara, levelsGained };
+}
+
+export type BuyResult =
+  | { ok: true; state: PlayerProgress }
+  | { ok: false; code: "unknown_item" | "owned" | "level" | "funds" };
+
+export function buyItem(prev: PlayerProgress, itemId: string): BuyResult {
+  const item = ITEM_BY_ID.get(itemId);
+  if (!item) return { ok: false, code: "unknown_item" };
+  if (prev.owned.includes(itemId)) return { ok: false, code: "owned" };
+  if (levelFromXp(prev.xp) < item.minLevel) return { ok: false, code: "level" };
+  if (prev.makara < item.price) return { ok: false, code: "funds" };
+  return { ok: true, state: { ...prev, makara: prev.makara - item.price, owned: [...prev.owned, itemId] } };
+}
+
+export function equipItem(prev: PlayerProgress, itemId: string | null, slot: CosmeticSlot): PlayerProgress | null {
+  if (itemId === null) { const eq = { ...prev.equipped }; delete eq[slot]; return { ...prev, equipped: eq }; }
+  const seasonTitle = /^title_s\d+_t[1-6]$/.test(itemId);
+  const item = ITEM_BY_ID.get(itemId);
+  const okSlot = seasonTitle ? slot === "title" : item?.slot === slot;
+  if ((!item && !seasonTitle) || !okSlot || !prev.owned.includes(itemId)) return null;
+  return { ...prev, equipped: { ...prev.equipped, [slot]: itemId } };
+}
