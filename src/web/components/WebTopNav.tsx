@@ -4,6 +4,7 @@ import React from "react";
 import { Flame, HelpCircle, Settings, Volume2, VolumeX } from "lucide-react";
 import { BRAND_WORDMARK } from "@/config/brand";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
+import { EquippedFrame } from "@/features/profile/cosmetics/CosmeticArt";
 import { useTranslation } from "@/i18n";
 import { audio } from "@/utils/audio";
 import type { UserProfile } from "@/types/profile";
@@ -147,9 +148,11 @@ function WebTopNavImpl({
               title={dict.nav.profile}
               className="flex items-center gap-2 h-9 pl-1 pr-1.5 xl:pr-2.5 rounded-lg hover:bg-white/[0.05] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
             >
-              <span className="w-7 h-7 rounded-lg overflow-hidden border border-white/15 bg-board shrink-0">
-                <AvatarIcon id={profile.avatarId} name={profile.guestName || profile.username} className="w-full h-full rounded-lg" />
-              </span>
+              <EquippedFrame rounded="rounded-lg">
+                <span className="w-7 h-7 rounded-lg overflow-hidden border border-white/15 bg-board shrink-0">
+                  <AvatarIcon id={profile.avatarId} name={profile.guestName || profile.username} className="w-full h-full rounded-lg" />
+                </span>
+              </EquippedFrame>
               <span className="hidden xl:inline text-sm font-medium text-fg max-w-[130px] truncate">
                 {displayHandle ?? profile.username}
               </span>

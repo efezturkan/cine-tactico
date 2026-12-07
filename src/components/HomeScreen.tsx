@@ -19,6 +19,7 @@ import { ContentPoolType } from "@/core";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { AvatarIcon } from "./ui/AvatarIcon";
+import { EquippedFrame } from "@/features/profile/cosmetics/CosmeticArt";
 import { Button } from "./ui/Button";
 import { getDailyEditionNumber, getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { loadDailyResult, type StoredDailyResult } from "@/utils/dailyResult";
@@ -272,11 +273,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="flex items-center gap-2.5 p-1 rounded-2xl hover:bg-white/5 active:translate-y-[1px] transition text-left min-w-0 group"
             title={dict.nav.profile}
           >
-            <div
-              className="w-9 h-9 rounded-xl overflow-hidden shrink-0 transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 border border-white/15 bg-board"
-            >
-              <AvatarIcon id={profile.avatarId} name={profile.guestName || profile.username} className="w-full h-full rounded-xl" />
-            </div>
+            <EquippedFrame rounded="rounded-xl">
+              <div
+                className="w-9 h-9 rounded-xl overflow-hidden shrink-0 transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 border border-white/15 bg-board"
+              >
+                <AvatarIcon id={profile.avatarId} name={profile.guestName || profile.username} className="w-full h-full rounded-xl" />
+              </div>
+            </EquippedFrame>
 
             <div className="min-w-0 flex flex-col">
               <span className="text-xs sm:text-sm font-bold text-fg truncate max-w-[120px] leading-tight">

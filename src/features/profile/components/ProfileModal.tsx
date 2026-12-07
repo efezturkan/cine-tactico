@@ -23,6 +23,8 @@ import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { wipeAllLocalData } from "@/utils/durableStore";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
+import { EquippedFrame, SealBadge, EquippedTitle, themeStyle } from "@/features/profile/cosmetics/CosmeticArt";
+import { useCosmetics } from "@/features/profile/cosmetics/cosmeticsStore";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
 
@@ -153,6 +155,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowDirectorPicker(false);
   };
 
+  const cosmetics = useCosmetics();
   const content = (
     <div className={`w-full max-w-[430px] ${isPage ? "lg:max-w-[920px]" : ""} mx-auto flex flex-col select-none text-fg p-4 sm:p-5`}>
       {/* 7D.1 Başlık: Serif 'Sinefil Kartı', mikro etiket yok, X yok */}
@@ -161,20 +164,25 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       <div className={isPage ? "lg:grid lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-6 lg:items-start" : ""}>
       <div className={isPage ? "lg:rounded-2xl lg:bg-board/60 lg:border lg:border-white/10 lg:p-6" : ""}>
       {/* Kimlik Bloğu: Avatar, İsim, Seviye, Favori Yönetmen */}
-      <div className="flex flex-col items-center text-center">
+      <div className={`flex flex-col items-center text-center ${cosmetics.equipped.theme ? "rounded-2xl py-4 px-3" : ""}`} style={themeStyle(cosmetics.equipped.theme)}>
         {/* Avatar + Kamera Rozeti */}
         <div className="relative mb-3">
-          <button
-            type="button"
-            onClick={() => setShowAvatarPicker(true)}
-            aria-label={dict.profile.avatarPicker}
-            className="w-20 h-20 rounded-2xl bg-cell border border-white/15 flex items-center justify-center shadow-md relative active:scale-95 transition-transform"
-          >
-            <AvatarIcon id={selectedAvatar} name={displayName} className="w-full h-full rounded-2xl" />
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-board text-xo-x border border-white/20 flex items-center justify-center shadow">
-              <Camera className="w-3 h-3" />
-            </div>
-          </button>
+          <EquippedFrame rounded="rounded-2xl">
+            <button
+              type="button"
+              onClick={() => setShowAvatarPicker(true)}
+              aria-label={dict.profile.avatarPicker}
+              className="w-20 h-20 rounded-2xl bg-cell border border-white/15 flex items-center justify-center shadow-md relative active:scale-95 transition-transform"
+            >
+              <AvatarIcon id={selectedAvatar} name={displayName} className="w-full h-full rounded-2xl" />
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-board text-xo-x border border-white/20 flex items-center justify-center shadow">
+                <Camera className="w-3 h-3" />
+              </div>
+            </button>
+          </EquippedFrame>
+          {cosmetics.equipped.seal && (
+            <span className="absolute -bottom-1 -left-1"><SealBadge sealId={cosmetics.equipped.seal} size={26} /></span>
+          )}
         </div>
 
         {/* İsim Satırı & Kalem İkonu + Silinemez Kalıcı Etiket */}
@@ -241,6 +249,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </button>
             </div>
           )}
+          <EquippedTitle isEn={isEn} />
           {playerTag && (
             <div className="inline-flex items-center gap-1">
               <span

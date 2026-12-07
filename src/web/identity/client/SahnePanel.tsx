@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Award, Disc, Flame, Lock } from "lucide-react";
 import type { ProgressView, QuestView } from "../../../core/progression/view";
+import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosmetics/CosmeticArt";
+import { publishCosmetics, clearCosmetics } from "../../../features/profile/cosmetics/cosmeticsStore";
 import { buyCosmetic, claimQuest, equipCosmetic, getProgress } from "./identityClient";
 
 const SLOT_LABEL = {
@@ -61,7 +63,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
 
   useEffect(() => {
     let live = true;
-    getProgress().then((v) => live && setP(v)).catch(() => live && setHidden(true));
+    getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); } }).catch(() => { if (live) { setHidden(true); clearCosmetics(); } });
     return () => { live = false; };
   }, []);
 
@@ -71,6 +73,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
     try {
       const r = await fn();
       setP(r.progress);
+      publishCosmetics(r.progress.equipped, r.progress.shop);
       if (r.reward) setMsg(isEn ? `+${r.reward.xp} XP, +${r.reward.makara} Makara` : `+${r.reward.xp} XP, +${r.reward.makara} Makara`);
     } catch (e) {
       setMsg(errText(e instanceof Error ? e.message : "", isEn));
@@ -121,7 +124,13 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
               const equipped = p.equipped[it.slot] === it.id;
               const lockedLevel = p.level.level < it.minLevel;
               return (
-                <li key={it.id} className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2">
+                <li key={it.id} className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2">
+                  <span className="relative w-9 h-9 shrink-0 flex items-center justify-center" aria-hidden="true">
+                    {it.slot === "frame" && (<><span className="w-7 h-7 rounded-lg bg-cell border border-white/15" /><FrameRing frameId={it.id} rounded="rounded-lg" /></>)}
+                    {it.slot === "seal" && <SealBadge sealId={it.id} size={30} />}
+                    {it.slot === "theme" && <span className="w-9 h-9 rounded-lg" style={themeStyle(it.id)} />}
+                    {it.slot === "title" && <span className="font-serif italic text-[#e8c060] text-base leading-none">Aa</span>}
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-fg truncate">{isEn ? it.en : it.tr}</p>
                     <p className="text-[10px] text-muted">{isEn ? SLOT_LABEL[it.slot].en : SLOT_LABEL[it.slot].tr}{lockedLevel ? ` · ${isEn ? "Level" : "Seviye"} ${it.minLevel}` : ""}</p>
