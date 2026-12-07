@@ -5,7 +5,7 @@
 no text, no gradients, no film props. Big simple shapes with sharp edges so
 iOS 26 can apply its own material. Tokens: #000000, #FF9F0A.
 
-Usage:  python3 scripts/assets/make-icon.py <outdir>
+Usage:  python3 scripts/assets/make-icon.py <outdir> [--shop]   (--shop: mağaza ikonları light/noir/gold/tech)
 Writes icon-default.png, icon-dark.png, icon-tinted.png (1024x1024, RGB, no alpha).
 """
 import math
@@ -23,6 +23,15 @@ PALETTES = {
     "dark":    dict(bg="#000000", cell="#1C1C1E", win="#D98200"),
     # tinted: iOS recolours luminance, so only value matters
     "tinted":  dict(bg="#000000", cell="#3A3A3C", win="#FFFFFF"),
+}
+
+
+# Mağaza ikonları (alternatif uygulama ikonu). Aynı kurallar: düz renk, parıltı yok, yazı yok.
+SHOP_PALETTES = {
+    "light": dict(bg="#F2F2F7", cell="#D1D1D6", win="#FF9F0A"),   # Gün ışığı
+    "noir":  dict(bg="#000000", cell="#2C2C2E", win="#F2F2F7"),   # Kara film
+    "gold":  dict(bg="#0B0A06", cell="#2A2412", win="#E8C060"),   # Altın makara
+    "tech":  dict(bg="#0A0F14", cell="#1E2A33", win="#2BB3C0"),   # Teknikolor
 }
 
 
@@ -51,7 +60,8 @@ def render(pal):
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, pal in PALETTES.items():
+    pals = SHOP_PALETTES if "--shop" in sys.argv else PALETTES
+    for name, pal in pals.items():
         render(pal).save(out / f"icon-{name}.png", optimize=True)
     print("ok", out)
 

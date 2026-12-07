@@ -1,5 +1,5 @@
 /** Kozmetik katalog. Hiçbir öğe tahtada avantaj vermez (AGENTS #5). Gerçek parayla satılmaz; yalnız Makara. */
-export type CosmeticSlot = "frame" | "theme" | "title" | "seal";
+export type CosmeticSlot = "frame" | "theme" | "title" | "seal" | "icon";
 export interface CosmeticItem {
   id: string;
   slot: CosmeticSlot;
@@ -19,6 +19,11 @@ export const CATALOG: readonly CosmeticItem[] = [
   { id: "title_editor", slot: "title", price: 500, minLevel: 18, tr: "Kurgu ustası", en: "Master editor" },
   { id: "seal_clap", slot: "seal", price: 120, minLevel: 4, tr: "Klaket mührü", en: "Clapper seal" },
   { id: "seal_reel", slot: "seal", price: 300, minLevel: 14, tr: "Makara mührü", en: "Reel seal" },
+  // Uygulama ikonu: iOS'ta alternatif ikon, web'de sekme simgesi. Aynı 3x3 çizgi, yalnız renk değişir.
+  { id: "icon_light", slot: "icon", price: 150, minLevel: 3, tr: "Gün ışığı ikonu", en: "Daylight icon" },
+  { id: "icon_noir", slot: "icon", price: 250, minLevel: 6, tr: "Kara film ikonu", en: "Noir icon" },
+  { id: "icon_gold", slot: "icon", price: 400, minLevel: 10, tr: "Altın makara ikonu", en: "Golden reel icon" },
+  { id: "icon_tech", slot: "icon", price: 450, minLevel: 16, tr: "Teknikolor ikonu", en: "Technicolor icon" },
 ];
 export const ITEM_BY_ID: ReadonlyMap<string, CosmeticItem> = new Map(CATALOG.map((i) => [i.id, i]));
 

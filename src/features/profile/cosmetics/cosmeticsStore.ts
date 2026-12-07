@@ -8,6 +8,7 @@ export interface EquippedCosmetics {
   theme?: string;
   title?: string;
   seal?: string;
+  icon?: string;
 }
 export interface CosmeticLabel { id: string; tr: string; en: string }
 

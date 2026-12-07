@@ -58,6 +58,7 @@ import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorag
 import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
 import { SahnePanel } from "@/web/identity/client/SahnePanel";
 import { LeaderboardPanel } from "@/web/identity/client/LeaderboardPanel";
+import { useAppIconSync } from "@/features/profile/cosmetics/appIcon";
 import { effectiveWins, type IdentityPlayer } from "@/web/identity/shared/protocol";
 import { wipeAllLocalData } from "@/utils/durableStore";
 import { LanguageProvider, useTranslation } from "@/i18n";
@@ -268,6 +269,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // Kayıtlı profil okunmadan varsayılan profil diske yazılmaz (ilk render'da kayıtlı veriyi ezmesin)
   const [profileHydrated, setProfileHydrated] = useState<boolean>(false);
   const [identityPlayer, setIdentityPlayer] = useState<IdentityPlayer | null>(null);
+  useAppIconSync();
   const [googleAuthEnabled, setGoogleAuthEnabled] = useState<boolean>(false);
   const [emailOtpEnabled, setEmailOtpEnabled] = useState<boolean>(false);
   const [appleAuthEnabled, setAppleAuthEnabled] = useState<boolean>(false);

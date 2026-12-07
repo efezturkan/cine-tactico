@@ -15,6 +15,8 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControll
         CAPPluginMethod(name: "keychainGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keychainDelete", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "signInWithApple", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setAppIcon", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getAppIcon", returnType: CAPPluginReturnPromise),
     ]
 
     private let keychainService = "com.crosscutgame.app.identity"
@@ -45,6 +47,42 @@ class CrosscutNativePlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControll
     deinit {
         if let obs = universalLinkObserver {
             NotificationCenter.default.removeObserver(obs)
+        }
+    }
+
+    // Magaza ikonu (alternatif uygulama ikonu). Yalnizca bu listedeki adlar kabul edilir; null/bos = varsayilan ikon.
+    private static let allowedIcons: Set<String> = ["AppIcon-Light", "AppIcon-Noir", "AppIcon-Gold", "AppIcon-Tech"]
+
+    @objc func getAppIcon(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["name": UIApplication.shared.alternateIconName ?? NSNull()])
+        }
+    }
+
+    @objc func setAppIcon(_ call: CAPPluginCall) {
+        let raw = call.getString("name")
+        let name: String? = (raw == nil || raw!.isEmpty) ? nil : raw
+        if let n = name, !CrosscutNativePlugin.allowedIcons.contains(n) {
+            call.reject("unknown icon")
+            return
+        }
+        DispatchQueue.main.async {
+            let app = UIApplication.shared
+            guard app.supportsAlternateIcons else {
+                call.resolve(["changed": false])
+                return
+            }
+            if app.alternateIconName == name {
+                call.resolve(["changed": false])
+                return
+            }
+            app.setAlternateIconName(name) { error in
+                if let error = error {
+                    call.reject(error.localizedDescription)
+                } else {
+                    call.resolve(["changed": true])
+                }
+            }
         }
     }
 

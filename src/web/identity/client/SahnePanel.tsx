@@ -14,6 +14,7 @@ const SLOT_LABEL = {
   theme: { tr: "Tema", en: "Theme" },
   title: { tr: "Unvan", en: "Title" },
   seal: { tr: "Mühür", en: "Seal" },
+  icon: { tr: "İkon", en: "Icon" },
 } as const;
 
 function errText(code: string, isEn: boolean): string {
@@ -67,7 +68,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
   useEffect(() => {
     let live = true;
     getDashboard().then((v) => live && setDash(v)).catch(() => { /* panel ilerleme olmadan da çalışır */ });
-    getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); } }).catch(() => { if (live) { setHidden(true); clearCosmetics(); } });
+    getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); } }).catch((e) => { if (live) { setHidden(true); if (e instanceof Error && e.message === "unauthorized") clearCosmetics(); } });
     return () => { live = false; };
   }, []);
 
@@ -141,6 +142,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
                     {it.slot === "seal" && <SealBadge sealId={it.id} size={30} />}
                     {it.slot === "theme" && <span className="w-9 h-9 rounded-lg" style={themeStyle(it.id)} />}
                     {it.slot === "title" && <span className="font-serif italic text-[#e8c060] text-base leading-none">Aa</span>}
+                    {it.slot === "icon" && <img src={`/shop-icons/${it.id.replace("_", "-")}.png`} alt="" width={36} height={36} draggable={false} className="w-9 h-9 rounded-[10px]" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-fg truncate">{isEn ? it.en : it.tr}</p>

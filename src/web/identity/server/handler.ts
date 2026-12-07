@@ -940,8 +940,8 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         res = await deps.db.buyCosmetic({ playerId: pid, tokenVersion: tv, itemId: id, now });
       } else {
         const slot = typeof body.slot === "string" ? body.slot : "";
-        if (!["frame", "theme", "title", "seal"].includes(slot)) return json({ error: "bad-input" }, 400, [], corsOrigin);
-        res = await deps.db.equipCosmetic({ playerId: pid, tokenVersion: tv, slot: slot as "frame" | "theme" | "title" | "seal", itemId: id || null, now });
+        if (!["frame", "theme", "title", "seal", "icon"].includes(slot)) return json({ error: "bad-input" }, 400, [], corsOrigin);
+        res = await deps.db.equipCosmetic({ playerId: pid, tokenVersion: tv, slot: slot as "frame" | "theme" | "title" | "seal" | "icon", itemId: id || null, now });
       }
       if (!res.ok) {
         if (res.code === "unauthorized") return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
