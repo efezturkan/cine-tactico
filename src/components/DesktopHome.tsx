@@ -230,9 +230,6 @@ function DesktopHomeImpl({
       className="hidden lg:flex w-full h-app overflow-y-auto overscroll-contain flex-col text-fg font-sans relative select-none antialiased transition-colors duration-500"
       style={{ backgroundColor: "var(--salon-bg, rgb(var(--c-canvas)))" }}
     >
-      {/* 35mm kenar perforasyonları + mod renginde ince üst çizgi */}
-      <div className="absolute left-0 top-0 bottom-0 w-3 film-sprockets-left pointer-events-none z-0 opacity-35" />
-      <div className="absolute right-0 top-0 bottom-0 w-3 film-sprockets-right pointer-events-none z-0 opacity-35" />
       <div
         className="absolute top-14 left-8 right-8 h-px pointer-events-none z-10 transition-colors duration-500"
         style={{
@@ -256,9 +253,6 @@ function DesktopHomeImpl({
       <main className="flex-[1_0_auto] w-full max-w-[1060px] mx-auto px-8 py-4 flex flex-col justify-center gap-4 relative z-10">
         {/* Kompakt Sinema Başlığı */}
         <header className="text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted mb-1">
-            35MM · 24 FPS
-          </p>
           <h1
             translate="no"
             className="text-3xl xl:text-4xl font-serif tracking-[0.16em] text-fg leading-none"
@@ -290,24 +284,6 @@ function DesktopHomeImpl({
               }}
             />
 
-            {/* Viewfinder vizör köşe işaretleri */}
-            <div
-              className="absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 rounded-tl-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-            <div
-              className="absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 rounded-tr-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-            <div
-              className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 rounded-bl-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-            <div
-              className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 rounded-br-sm transition-colors duration-500 pointer-events-none"
-              style={{ borderColor: activeColor }}
-            />
-
             {/* Üst Vizör Telemetri Satırı */}
             <div className="relative z-10 flex items-center justify-between gap-3">
               {activeMode !== null ? (
@@ -324,10 +300,7 @@ function DesktopHomeImpl({
                   <span>{t("Rastgele dön", "Back to random")}</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-muted uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-danger" />
-                  <span>REC · 35MM</span>
-                </span>
+                <span />
               )}
               <span
                 data-testid="desktop-hero-badge"
@@ -469,18 +442,7 @@ function DesktopHomeImpl({
                   <span className="text-[10px] font-mono font-semibold text-xo-x bg-xo-x/10 border border-xo-x/30 rounded-md px-2 py-0.5 whitespace-nowrap">
                     {isEn ? "3 Modes Random" : "3 Mod Rastgele"}
                   </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      audio.playSelect();
-                      onSelectMode(null);
-                    }}
-                    className="text-[10px] font-mono font-semibold text-muted hover:text-xo-x bg-board border border-white/10 hover:border-xo-x/40 rounded-md px-2 py-0.5 whitespace-nowrap transition"
-                  >
-                    {isEn ? "Back to Random" : "Rastgeleye dön"}
-                  </button>
-                )}
+                ) : null}
               </div>
 
               <div
@@ -544,18 +506,8 @@ function DesktopHomeImpl({
             <section
               data-testid="desktop-daily-card"
               aria-label={dict.home.dailyBoardTitle}
-              className="relative px-4 py-3.5 rounded-2xl flex flex-col gap-3 overflow-hidden bg-board border border-dashed border-xo-x/35 hover:border-xo-x/60 transition"
+              className="relative px-4 py-3.5 rounded-2xl flex flex-col gap-3 overflow-hidden bg-board border border-white/10 hover:border-white/20 transition"
             >
-              {/* Sol ve Sağ Bilet Kupürü Çentikleri */}
-              <div
-                className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full pointer-events-none"
-                style={{ background: "var(--salon-bg, rgb(var(--c-canvas)))", border: "1px solid rgb(var(--c-xo-x)/0.35)" }}
-              />
-              <div
-                className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full pointer-events-none"
-                style={{ background: "var(--salon-bg, rgb(var(--c-canvas)))", border: "1px solid rgb(var(--c-xo-x)/0.35)" }}
-              />
-
               <div className="flex items-center gap-3 pl-2 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0">
                   <Ticket className="w-4 h-4 text-xo-x" />
@@ -563,7 +515,6 @@ function DesktopHomeImpl({
                     NO.{edition}
                   </span>
                 </div>
-                <div className="h-8 w-px border-r border-dashed border-white/15 shrink-0" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-serif font-bold text-fg">

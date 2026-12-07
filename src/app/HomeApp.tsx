@@ -1349,9 +1349,6 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       <>
         {webEffects}
         <div className="fixed inset-0 z-50 bg-canvas flex flex-col items-center justify-center select-none animate-in fade-in duration-300">
-          <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-xo-x uppercase mb-1">
-            35MM · 24 FPS
-          </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-fg tracking-wider">
             {BRAND_NAME}
           </h1>

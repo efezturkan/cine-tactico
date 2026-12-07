@@ -382,10 +382,6 @@ export function GameView(props: GameViewProps) {
         />
       )}
 
-      {/* ── 2.7 CSS Perforasyon Kenar Şeritleri (DOM düğümleri yerine CSS deseni) ─── */}
-      <div className="hidden md:block absolute left-0 top-0 bottom-0 w-3 film-sprockets-left pointer-events-none z-10 opacity-30" />
-      <div className="hidden md:block absolute right-0 top-0 bottom-0 w-3 film-sprockets-right pointer-events-none z-10 opacity-30" />
-
       {/* ── 6C.3 Merkezi Oyun Arenası (Web masaüstünde ortalanmış 560px kadraj + sağ bilgi paneli) ─── */}
       <div className="w-full flex-1 flex flex-col lg:flex-row items-center justify-center lg:gap-8 min-h-0 px-2 sm:px-4 relative z-20">
       <div
@@ -394,13 +390,7 @@ export function GameView(props: GameViewProps) {
       >
         {/* ── 1. ÜST BAR: SOL REC | ORTA DISPLAYTITLE | SAĞ X BUTONU ─── */}
         <header className="w-full px-1 pt-1 pb-1 grid grid-cols-[56px_minmax(0,1fr)_56px] items-center z-30 relative select-none shrink-0">
-          {/* Sol: REC işareti. Statik ve küçük (yanıp sönmez); sağdaki 44 px çıkış düğmesiyle aynı genişlikte sütun, başlığı ortada tutar */}
-          <div className="flex items-center gap-1.5 justify-self-start" aria-hidden="true">
-            <span
-              className={`w-2 h-2 rounded-full ${props.winner === null ? "bg-danger" : "bg-muted/40"}`}
-            />
-            <span className="font-mono text-[10px] font-bold text-muted uppercase tracking-wider">REC</span>
-          </div>
+          <div aria-hidden="true" />
 
           {/* Orta: kısa ad. Klaket sürerken gizlenir; 320 px'te iki satıra iner, çıkış düğmesine binmez */}
           <h1

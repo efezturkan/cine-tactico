@@ -123,6 +123,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
       style={{
         top: vpStyle.top !== undefined ? `${vpStyle.top}px` : 0,
         height: vpStyle.height !== undefined ? `${vpStyle.height}px` : "100dvh",
+        paddingTop: "env(safe-area-inset-top, 0px)",
       }}
     >
       {/* 2.4 Alt Sheet (mobilde alttan, masaüstünde ortalanmış sinema penceresi) */}
@@ -131,7 +132,7 @@ export const MovieSearchModal: React.FC<MovieSearchModalProps> = ({
         style={{
           maxHeight:
             vpStyle.height !== undefined
-              ? `${Math.max(180, Math.min(vpStyle.height - 16, 520))}px`
+              ? `min(${Math.max(180, Math.min(vpStyle.height - 16, 520))}px, calc(${vpStyle.height - 16}px - env(safe-area-inset-top, 0px)))`
               : "92dvh",
         }}
       >
