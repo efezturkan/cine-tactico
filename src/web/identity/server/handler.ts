@@ -711,25 +711,25 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       return json({ error: "expired" }, 410, [], corsOrigin);
     }
 
-    // Yeni kod isteyerek sayaç sıfırlamayı önlemek için e-posta başına saatlik yanlış tahmin bütçesi (10).
+    // Deneme hakkı karşılaştırmadan ÖNCE atomik olarak rezerve edilir: paralel tahminler
+    // kontrol-sonra-artır (TOCTOU) aralığından sınırı aşamaz. Saatlik e-posta bütçesi (10) de
+    // yeni kod isteyerek sayaç sıfırlamayı önler.
     const failKey = `rl:id:otp:fail:${emailHash}`;
+    let nextAttempts: number;
+    let hourly: number;
     try {
-      const failed = Number((await deps.store.get(failKey)) ?? "0");
-      if (Number.isFinite(failed) && failed >= 10) return json({ error: "locked" }, 429, [], corsOrigin);
+      nextAttempts = await deps.store.incr(`otp:att:${emailHash}`, 600);
+      hourly = await deps.store.incr(failKey, 3600);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+    if (nextAttempts > 5 || hourly > 10) {
+      await deps.store.del(otpKey).catch(() => {});
+      return json({ error: "locked" }, 429, [], corsOrigin);
     }
 
     const expectedHash = await sha256Hex(`${code}:${emailHash}:${deps.secret}`);
     if (parsedOtp.codeHash !== expectedHash) {
-      // Atomik sayaç: paralel yanlış tahminler sınırı aşamaz.
-      let nextAttempts: number;
-      try {
-        nextAttempts = await deps.store.incr(`otp:att:${emailHash}`, 600);
-        await deps.store.incr(failKey, 3600);
-      } catch {
-        return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
-      }
       if (nextAttempts >= 5) {
         await deps.store.del(otpKey).catch(() => {});
         return json({ error: "locked" }, 429, [], corsOrigin);
