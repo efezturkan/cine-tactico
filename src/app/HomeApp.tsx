@@ -57,6 +57,7 @@ import { getMe, syncLegacyProgress, updateIdentityProfile } from "@/web/identity
 import { getSessionToken, isNativeApp } from "@/web/identity/client/secureStorage";
 import { AccountClaimCard } from "@/web/identity/client/AccountClaimCard";
 import { SahnePanel } from "@/web/identity/client/SahnePanel";
+import { LeaderboardPanel } from "@/web/identity/client/LeaderboardPanel";
 import { effectiveWins, type IdentityPlayer } from "@/web/identity/shared/protocol";
 import { wipeAllLocalData } from "@/utils/durableStore";
 import { LanguageProvider, useTranslation } from "@/i18n";
@@ -1536,6 +1537,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
               process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
                 <>
                 {identityPlayer && <SahnePanel isEn={locale === "en"} />}
+                <LeaderboardPanel isEn={locale === "en"} signedIn={identityPlayer?.accountTier === "verified"} />
                 <AccountClaimCard
                   isEn={locale === "en"}
                   player={identityPlayer}

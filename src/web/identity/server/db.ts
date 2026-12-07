@@ -15,7 +15,7 @@ import {
   recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp,
   type ProgTx, type MatchProgressionArgs, type MatchProgressionResult, type MutationResult,
 } from "./progressionDb";
-import type { PlayerProgress, CosmeticSlot } from "../../../core/progression";
+import type { PlayerProgress, CosmeticSlot, LeaderboardCandidate } from "../../../core/progression";
 
 export interface StoredPlayerRecord {
   player: IdentityPlayer;
@@ -129,6 +129,8 @@ export interface IdentityDb {
   /** Sahne: gizli puan, XP, Makara. Sunucu tek kaynaktır; istemciye ham puan verilmez (görünüm katmanı `toProgressView`). */
   getProgress(args: { playerId: string; now: number }): Promise<PlayerProgress>;
   recordMatchProgression(args: MatchProgressionArgs): Promise<MatchProgressionResult>;
+  /** Sıralama tablosu adayları: hesap bağlamış (verified), profili herkese açık, silinmemiş ve ilerlemesi olan oyuncular. En çok `cap` satır, gizli puana göre azalan. */
+  listLeaderboardCandidates(args: { cap: number }): Promise<LeaderboardCandidate[]>;
   claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[] }>>;
   buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<null>>;
   equipCosmetic(args: { playerId: string; tokenVersion: number; slot: CosmeticSlot; itemId: string | null; now: number }): Promise<MutationResult<null>>;
@@ -617,6 +619,18 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
 
     async getProgress({ playerId, now }) {
       return withTx(() => readProgress(memProgTx, playerId, now));
+    },
+    async listLeaderboardCandidates({ cap }) {
+      return withTx(() => {
+        const out: LeaderboardCandidate[] = [];
+        for (const p of Array.from(players.values())) {
+          const pr = progress.get(p.id);
+          if (!pr || p.deletedAt !== null || p.accountTier !== "verified" || p.profileVisibility !== "public") continue;
+          out.push({ playerId: p.id, handle: p.handle, publicCode: p.publicCode, avatarId: p.avatarId, progress: pr });
+        }
+        out.sort((a, b) => b.progress.mmr - a.progress.mmr);
+        return out.slice(0, cap);
+      });
     },
     async recordMatchProgression(a) {
       return withTx(() => recordMatchProgression(memProgTx, a));
@@ -1319,6 +1333,24 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
 
     async getProgress({ playerId, now }) {
       return withPgTx((q) => readProgress(pgProgTx(q), playerId, now));
+    },
+    async listLeaderboardCandidates({ cap }) {
+      const rows = (await sql.query(
+        `SELECT p.id, p.handle, p.public_code, p.avatar_id, pp.state
+         FROM player_progress pp
+         JOIN players p ON p.id = pp.player_id
+         WHERE p.deleted_at IS NULL AND p.account_tier = 'verified' AND p.profile_visibility = 'public'
+         ORDER BY pp.mmr DESC, pp.xp DESC
+         LIMIT $1`,
+        [Math.max(1, Math.min(1000, Math.floor(cap)))]
+      )) as Record<string, unknown>[];
+      return rows.map((r) => ({
+        playerId: String(r.id),
+        handle: String(r.handle),
+        publicCode: String(r.public_code),
+        avatarId: String(r.avatar_id || "avatar_director"),
+        progress: (typeof r.state === "string" ? JSON.parse(r.state) : r.state) as PlayerProgress,
+      }));
     },
     async recordMatchProgression(a) {
       return withPgTx((q) => recordMatchProgression(pgProgTx(q), a));

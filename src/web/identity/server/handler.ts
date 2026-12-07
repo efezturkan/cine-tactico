@@ -22,7 +22,7 @@ import {
   type AppleRefreshTokenRevoker,
 } from "./appleRevoke";
 import type { IdentityDb } from "./db";
-import { toProgressView } from "../../../core/progression";
+import { toProgressView, buildLeaderboard, LEADERBOARD_DEFAULT_LIMIT, type LeaderboardCandidate } from "../../../core/progression";
 import {
   buildClearCookie,
   buildOAuthStateClearCookie,
@@ -67,7 +67,7 @@ const ALLOWED_AVATARS = new Set(AVATAR_OPTIONS.map((a) => a.id));
 const NONCE_TTL_MS = 15_000;
 const CLIENT_NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
-const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress"]);
+const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress", "leaderboard"]);
 const POST_OPS = new Set([
   "session",
   "handle-set",
@@ -450,6 +450,39 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
     try {
       const available = await deps.db.isHandleAvailable(val.canonical, excludeId);
       return json({ available, canonical: val.canonical, ...(available ? {} : { code: "taken" }) }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 2A. GET ?op=leaderboard (Sıralama: herkes görür; yalnız hesap bağlamış ve profili açık oyuncular). Ham puan asla dönmez. ──
+  if (op === "leaderboard") {
+    const rl = await enforceRedisRate(deps.store, `rl:id:lb:${ipHash}`, 60, 60);
+    if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
+    try {
+      // Aday listesi 30 sn önbellekli (DB'yi yoklamaya karşı); yalnız sıralama için gereken alanlar tutulur.
+      const key = "lb:cand:v1";
+      let cands: LeaderboardCandidate[] | null = null;
+      const hit = await deps.store.get(key);
+      if (hit) cands = JSON.parse(hit) as LeaderboardCandidate[];
+      if (!cands) {
+        const rows = await deps.db.listLeaderboardCandidates({ cap: 500 });
+        cands = rows.map((c) => ({
+          playerId: c.playerId, handle: c.handle, publicCode: c.publicCode, avatarId: c.avatarId,
+          progress: {
+            mmr: c.progress.mmr, mmrMatches: c.progress.mmrMatches, peakTier: c.progress.peakTier,
+            xp: c.progress.xp, equipped: c.progress.equipped,
+          } as LeaderboardCandidate["progress"],
+        }));
+        await deps.store.set(key, JSON.stringify(cands), 30);
+      }
+      let viewerId: string | undefined;
+      const tokL = await verifySessionToken(rawToken, deps.secret, now);
+      if (tokL.valid) viewerId = tokL.payload.pid;
+      const limRaw = Number(url.searchParams.get("limit"));
+      const view = buildLeaderboard(cands, Number.isFinite(limRaw) && limRaw > 0 ? limRaw : LEADERBOARD_DEFAULT_LIMIT, viewerId);
+      return json({ ok: true, ...view }, 200, [], corsOrigin);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }

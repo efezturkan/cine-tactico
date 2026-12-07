@@ -309,3 +309,12 @@ async function progressPost(op: string, body: Record<string, unknown>): Promise<
 export const claimQuest = (id: string) => progressPost("quest-claim", { id });
 export const buyCosmetic = (id: string) => progressPost("shop-buy", { id });
 export const equipCosmetic = (slot: string, id: string | null) => progressPost("shop-equip", { slot, id });
+
+import type { LeaderboardView } from "../../../core/progression/leaderboard";
+
+/** Sıralama: herkes görür (oturum isteğe bağlı; varsa kendi satırın `me` olarak döner). */
+export async function getLeaderboard(limit = 10): Promise<LeaderboardView> {
+  const res = await apiFetch(`?op=leaderboard&limit=${limit}`, { method: "GET" });
+  if (!res.ok) throw new Error(res.status === 429 ? "rate" : "leaderboard");
+  return (await res.json()) as LeaderboardView;
+}

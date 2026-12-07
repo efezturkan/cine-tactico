@@ -4,3 +4,4 @@ export * from "./quests";
 export * from "./shop";
 export * from "./state";
 export * from "./view";
+export * from "./leaderboard";
