@@ -97,9 +97,9 @@ export function AccountClaimCard({
       }
     };
     if (h.startsWith("#google-switch=")) {
-      const raw = decodeURIComponent(h.slice("#google-switch=".length));
       cleanHash();
       try {
+        const raw = decodeURIComponent(h.slice("#google-switch=".length));
         const parsed = JSON.parse(raw) as {
           switchToken?: string;
           existingPlayer?: ClaimSwitchCandidate;
@@ -124,7 +124,12 @@ export function AccountClaimCard({
       return;
     }
     if (h.startsWith("#google-error=")) {
-      const reason = decodeURIComponent(h.slice("#google-error=".length));
+      let reason = "error";
+      try {
+        reason = decodeURIComponent(h.slice("#google-error=".length));
+      } catch {
+        /* bozuk kodlama: genel hata olarak ele al */
+      }
       cleanHash();
       if (reason && reason !== "cancelled") {
         setErrMsg(

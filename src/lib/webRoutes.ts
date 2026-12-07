@@ -59,7 +59,7 @@ export function parseRoute(pathname: string): WebRoute | null {
   const clean = pathname.split(/[?#]/)[0].replace(/\/+$/, "").replace(/^\/+/, "");
   const parts = clean === "" ? [] : clean.split("/");
   if (parts.length === 0) return { name: "HOME" };
-  if (parts.length === 1 && SIMPLE[parts[0]]) return { name: SIMPLE[parts[0]] };
+  if (parts.length === 1 && Object.hasOwn(SIMPLE, parts[0])) return { name: SIMPLE[parts[0]] };
   if (parts.length === 2 && parts[0] === "daily" && /^[1-9]\d{0,3}$/.test(parts[1])) {
     return { name: "DAILY", edition: Number(parts[1]) };
   }

@@ -50,5 +50,6 @@ assert(parseRoute("/room")?.name === "ROOM" && !parseRoute("/room")?.code, "/roo
 assert(parseRoute("/room/k7m2pq")?.code === "K7M2PQ", "/room/KOD kodu büyük harfe çevirir");
 assert(parseRoute("/room/AB") === null && parseRoute("/room/ABC123/x") === null, "geçersiz oda yolu tanınmaz");
 assert(routeToPath({ name: "ROOM", code: "K7M2PQ" }) === "/room/K7M2PQ", "oda yolu geri çevrilir");
+assert(parseRoute("/constructor") === null && parseRoute("/__proto__") === null && parseRoute("/toString") === null, "prototip anahtarları rota sayılmaz");
 console.log(`\nWEB ROUTES RESULT: ${passed}/${passed + failed} PASSED`);
 if (failed > 0) process.exit(1);
