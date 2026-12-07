@@ -869,3 +869,86 @@ Her zorunluluk karşılanır ama ilk ekranda durmaz; kullanıcı ihtiyaç duydu�
 4. `1.1.0 (7)` arşivle, TestFlight, gerçek cihazda davet bağlantısı, uçak modunda çevrimdışı açılış.
 5. ASC: App Privacy (§13.9), Yaş Derecesi anketi, inceleme notları (`docs/release/APP_REVIEW_NOTES.md`), "Yenilikler" metni; gönder.
 6. Geri alma: `bootstrap` bakım bayrağı çevrimiçi oyunu kapatır, asgari sürüm eski istemcileri uyarır; çevrimdışı oyun etkilenmez.
+
+## 16. Büyük güncelleme: Crosscut "Sahne" sürümü, tüm özellikler tek pakette (7 Aralık 2026, plan; karar Efe'de)
+
+**Efe'nin isteği:** iOS'ta çevrimiçi oyun, iOS'ta e-posta ile giriş, EXP, Elo, seviye, görev, gizli rank, görünen rank, eşleşme sistemi, puan ve oyun içi para ("Makara"). Hepsi iOS ve Android mağaza kurallarına uyumlu, web'de sorunsuz, mümkün olan en güvenli şekilde.
+
+**Dürüst not:** "%100 güvenli" kanıtlanamaz. Hedef: tanımlı kontrollerin hepsi uygulanmış ve testle kanıtlanmış olmak (§16.6). Kalan risk §16.9'da açık yazılır.
+
+### 16.1 Sürüm kararı (öneri)
+- **1.1.0 (build 7) olduğu gibi çıkar:** çevrimiçi eşleşme, odalar, misafir kimliği, davet bağlantısı, hesap silme. Kod hazır, canlıda; geriye Apple Developer Portal ve App Store Connect adımları kalıyor (§15.4).
+- **"Sahne" sürümü (1.2.0): bu bölümdeki her şey.** Sebep: Elo'nun doğru çalışması için gerçek oyuncu verisi gerekir; 1.1.0 çıkınca veri birikmeye başlar. İki sürümde de Apple incelemesi ayrı geçer; riskler karışmaz.
+- Eğer tek pakette istenirse: 1.1.0 gönderimi şu an beklemede olduğu için gecikir ve kontrol listesi iki katına çıkar (öneri değil, Efe'nin kararı).
+- Her özellik sunucuda **özellik bayrağı** (`bootstrap.features`) arkasında çıkar: kod mağazada, açma/kapama sunucudan. Hata çıkarsa çevrimdışı oyun etkilenmeden kapatılır.
+
+### 16.2 Özellik tasarımı (özet, ayrıntı §9)
+| Özellik | Karar | Kural |
+|---|---|---|
+| Gizli rank (`mmr`, Elo) | Tek havuz, başlangıç 1200, K 40/24/16 | Yalnız iki gerçek insan, sunucu-otoriteli hızlı eşleşme puan değiştirir. Bot, oda, `?ch=`, Daily puan yazmaz |
+| Görünen rank | 6 kademe x 3 bölüm, kademe tabanı | Ham sayı gizli; yerleştirme "Kast seçmeleri" 3 maç |
+| EXP + Seviye | Sinefil Seviyesi 1-50 | Eşleşmeye girmez; günlük tavan sonrası %25; ödül kozmetik |
+| Görev | Günde 3, haftada 1 | Sunucu üretir, UTC gün; kaçırma cezası yok |
+| Seri | Seri Kalkanı, "İkiye Bölüşelim" | Mevcut `dailyStreak` genişler |
+| **Makara (oyun içi para)** | **Yalnız kazanılır, yalnız kozmetik harcanır** | Gerçek paraya satılmaz, rekabet avantajı yok (AGENTS #5) |
+| Eşleşme | Gizli `mmr` bandı: ±100, bekledikçe genişler (5 sn'de +50), ~15 sn sonra etiketli bot ("Antrenman", puan yazmaz) | Aynı çift günde en çok 3 sıralı maç |
+
+**Makara kaynakları:** maç tamamlama (küçük), galibiyet (küçük), günlük görev, seri günü, ilk kez bilinen film, seviye atlama. **Harcama:** avatar mührü, tahta çerçevesi, bilet kartı teması, unvan. Tüm tablolar sunucuda; istemci hiçbir zaman "bana şu kadar XP/Makara ver" diye sayı göndermez, yalnız "şu maç bitti" der; ödülü sunucu hesaplar.
+
+### 16.3 İş paketleri (sıralı; her birinin "bitti" ölçütü)
+| # | Paket | Bitti ölçütü |
+|---|---|---|
+| P0 | 1.1.0'ı çıkar (Portal, ASC, TestFlight) ve e-posta altyapısını netleştir (§16.5) | Mağazada yayında; e-posta kodu gerçek kutuya düşer |
+| P1 | Sunucu temeli: şema göçü (`mmr`, `xp`, `level`, `wallet`, `quests`, `season`, `rating_events`, `reward_ledger`), tek idempotent ödül hattı, bayraklar | Göç geri alınabilir; aynı `match_id` iki kez ödül/puan yazmaz (test) |
+| P2 | Elo + yerleştirme + rank + eşleşme bandı + kötüye kullanım kapıları | 10.000 oyunculu simülasyonda tahmin kalibrasyonu ve `mmr` dağılımı kabul sınırında |
+| P3 | XP/seviye + Makara cüzdanı + görev + seri kalkanı | Tavanlar ve idempotentlik testleri; çifte talep edilemez |
+| P4 | İstemci arayüzü: rank rozeti, "Seçmeler 2/3", seviye çubuğu, görev paneli, cüzdan, kozmetik dükkânı (Makara) | 320-440 px ve masaüstü ekran görüntüsü gözle doğrulandı; ana ekran kalabalıklaşmadı |
+| P5 | E-posta ile giriş (iOS + web), misafir→hesap birleştirme | Kod kaba kuvvetle denenemez; hesap sızdırmaz; silme her şeyi siler |
+| P6 | Uyum: gizlilik manifesti, ASC App Privacy, Play veri güvenliği hazırlığı, koşullar/topluluk kuralları, hesap silme yeni tabloları kapsar | §16.4 tablosunun her satırı "geçti" |
+| P7 | Test ve denetim: birim, simülasyon, web e2e (chromium+webkit), iOS iki cihaz maçı, yük denemesi, güvenlik listesi | §16.6 listesi tam |
+| P8 | Kademeli açılış: bayrak kapalı yayın, önce kendi hesaplar, sonra herkes | Geri alma denendi |
+
+### 16.4 Mağaza uyumu (Apple, Google): ne gerekir `[B]` resmî kurallara göre, uygulamadan önce yeniden doğrulanır
+| Konu | Karar |
+|---|---|
+| Oyun içi para | Gerçek parayla satılmadığı sürece uygulama içi satın alma (IAP) gerekmez. **Satın alma eklenirse** Apple 3.1.1 (IAP) ve Google faturalama zorunlu olur; bu sürümde YOK |
+| Rastgele ödül | Rastgele kutu yok; ödüller sabit tablo. (Olsaydı olasılık açıklaması gerekirdi) |
+| E-posta girişi | Kendi hesap sistemimiz; Apple 4.8 (Apple ile giriş zorunluluğu) yalnız üçüncü taraf sosyal giriş eklenirse doğar. Google/Facebook girişi eklenmez |
+| Hesap silme | Uygulama içi, tüm yeni tabloları (`mmr`, `xp`, cüzdan, görev, ödül defteri) siler/anonimleştirir; web silme sayfası aynı |
+| Veri beyanı | Yeni veri: oyun içeriği ve kullanıcı kimliği (var), e-posta (var). Reklam/izleme yok. ASC App Privacy ve `PrivacyInfo.xcprivacy` yeniden kontrol; Play "Veri güvenliği" formu aynı beyanla |
+| Kullanıcı içeriği | Takma ad süzgeci, şikâyet+engel var (Apple 1.2). Sohbet yok |
+| Bildirim | Yalnız yerel bildirim (seri hatırlatma); izin ilk günlük sonrası; sunucu push YOK |
+| Yaş derecesi | Değişmez beklenir (şiddet/kumar yok); anket yeniden doldurulur ve sonuç yazılır |
+| Android | Bu sürümde yalnız hazırlık: API ve veri modeli platformdan bağımsız, Play kurallarına (hedef API 36, veri güvenliği, hesap silme) uyumlu. Yayın yok |
+| Barındırma | Vercel Hobby ticari olmayan kullanım içindir; Makara satılmadığı ve reklam olmadığı sürece sorun yok. Gelir modeli eklenirse Pro veya Cloudflare'e geçiş (§13) |
+
+### 16.5 E-posta ile giriş: bilinmesi gereken engel
+Canlıda e-posta kodu şu an **kapalı** (`EMAIL_FROM` yok). E-posta sağlayıcısının ücretsiz katmanı genelde **doğrulanmış alan adı olmadan yalnızca hesap sahibinin kendi adresine** gönderir `[B]` (Resend ve Cloudflare için §12.9-12.11 notları). Yani gerçek kullanıcılara kod göndermek için bir alan adı gerekir (öneri `crosscutgame.com`, yıllık ~11 dolar, §12). §13.7 "alan adı almadan ücretsiz deneme" kararıyla çelişir; **Efe'nin kararı gerekli** (§16.8 Soru 2).
+Güvenlik: kod 6 hane, 10 dk geçerli, tek kullanımlık, özetle saklanır; e-posta başına ve IP başına deneme sınırı; kod yanlışsa aynı mesaj (hesap var/yok sızmaz); oturum çerezi/Bearer yenilenir; misafir ilerlemesi hesaba birleşirken sayaçlar çifte sayılmaz.
+
+### 16.6 "Güvenli" ne demek: kontrol listesi (hepsi testle kanıtlanır)
+1. Sunucu-otoriteli: puan, XP, Makara, görev tamamlama yalnız sunucu hesaplar; istemci sayı gönderemez (sahte istek testi).
+2. İdempotentlik: aynı olay iki kez gelirse tek kez işlenir (eşzamanlı istek testi).
+3. Kötüye kullanım: aynı çift günlük 3 sıralı maç; 4'ten az geçerli hamle puan yazmaz; terk = yenilgi; Makara/XP günlük tavan; kendi hesaplarıyla maç (aynı IP/cihaz çifti) işaretlenir.
+4. Hız sınırı: giriş, kod gönderme, eşleşme, görev talebi, dükkân; dağıtık (Redis) ve test edilmiş.
+5. Gizlilik: PII günlüğe yazılmaz; hesap silme tüm tabloları kapsar (silme testi her yeni tablo için).
+6. Taşıma/origin: yalnız izinli kaynaklar (var: `capacitor://localhost`); yabancı kaynak 403 (canlıda doğrulandı).
+7. Gizli sayı sızmaz: yanıtlarda ham `mmr` yok (sızıntı testi).
+8. Geri alma: bayrakla kapatma + göç geri alma denenir.
+9. Bağımlılık ve sır taraması her sürümde (`gate` genişler).
+10. Hukuk: koşullar/topluluk kuralları yeni sistemi (rank, yasaklama, Makara değeri yoktur) açıklar; avukat gözden geçirir.
+
+### 16.7 Ölçüm (yayın sonrası, §9.10 ile aynı)
+Yerleştirmeyi bitirme, `mmr` dağılımı, kuyruk süresi ve bot yedeğine düşme oranı, aynı rakiple tekrar eşleşme, terk oranı, XP tavanına çarpanlar, D1/D7. Hedef sayı yok; önce taban ölçülür.
+
+### 16.8 Efe'nin kararları
+1. **Sürüm bölünmesi:** 1.1.0 şimdi (çevrimiçi + misafir), "Sahne" 1.2.0 (hepsi); mı, yoksa her şey tek sürümde mi?
+2. **E-posta girişi için alan adı:** `crosscutgame.com` alınsın mı (~11 dolar/yıl)? Almazsan e-posta girişi gerçek kullanıcıya çalışmaz.
+3. **Makara kapsamı:** yalnız kazanılır ve kozmetik harcanır (öneri); gerçek para satışı bu sürümde yok. Onay?
+4. §9'daki açık sayısal kararlar (rütbe isimleri, K değerleri, sezon süresi) önerilen değerlerle başlar; ölçüm sonrası ayarlanır.
+
+### 16.9 Kalan riskler (dürüst)
+- Düşük oyuncu sayısında Elo anlamsız kalır; çözüm: etiketli bot yedeği ve arkadaş sıralaması (§9.6).
+- Misafir hesaplar çok kolay açılır; kötüye kullanım tamamen sıfırlanamaz, yalnız maliyeti artırılır (tavan, çift sınırı).
+- Vercel Hobby + Upstash ücretsiz kotaları yük altında yetmeyebilir; yük denemesi P7'de.
+- Hiçbir mağaza kuralı "garanti" değildir; inceleme sonucu belirsizdir (`[D]`).
