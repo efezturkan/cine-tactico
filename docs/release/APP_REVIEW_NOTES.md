@@ -51,6 +51,7 @@ Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Pri
 - **Makara (in-game currency):** Earned only by playing (wins, daily and weekly quests, level-ups). It **cannot be bought** with real money: the app has no in-app purchases, no StoreKit, no ads and no external payment links, and Makara has no cash value. It only unlocks **cosmetics** (avatar frames, seals, themes, titles and alternate app icons) and never gives a competitive advantage.
 - **Alternate app icons:** Four icons (Light, Noir, Gold, Tech) are unlocked with Makara and switched with the system `setAlternateIconName` API, which shows the standard iOS confirmation alert. The default icon is always available.
 - **Where to see it:** Cinephile Card / Sinefil Kartı → Season progress (level, rank, quests, Makara shop) and Leaderboard. These need an online session; offline Bot Duels and Daily Reel are unaffected.
+- **Milestones and gifts:** The Cinephile Card shows local milestones (duels, wins, streak, combo, level, collection). They are recognition only: no Makara, no XP, no purchase. Seven level gifts (levels 5 to 40) grant free cosmetics. Milestone progress is stored on the device only.
 - **Account deletion** also removes progression, rating and shop records (`POST /api/identity?op=delete`).
 
 ---
