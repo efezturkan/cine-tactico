@@ -65,7 +65,7 @@ export const tr: TranslationDictionary = {
     defeatTitle: "Bu çekim olmadı.",
     drawTitle: "Berabere",
     playAgain: "YENİ ÇEKİM",
-    backToHome: "GİŞEYE DÖN",
+    backToHome: "Ana ekran",
     reviewKadraj: "İNCELE",
     reviewModeHeader: "DÜELLO TAMAMLANDI · KADRAJ İNCELEME",
     backToResult: "SONUCA DÖN",

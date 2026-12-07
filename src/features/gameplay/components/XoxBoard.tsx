@@ -60,7 +60,7 @@ const CellMoviePoster: React.FC<{
 
       {/* Film / Aktör adı serif (2 satıra kadar) - Temiz ve okunur */}
       <div className="flex-1 flex flex-col items-center justify-center text-center my-auto min-w-0 z-10 px-0.5 pt-2.5">
-        <span className="font-serif text-[11px] sm:text-xs md:text-sm font-semibold text-fg line-clamp-2 leading-tight">
+        <span className="font-serif text-[11px] sm:text-xs md:text-sm font-semibold text-fg line-clamp-4 leading-tight [overflow-wrap:break-word]">
           {actorName || formatMovieDisplayTitle(movie, locale)}
         </span>
         {!actorName && movie.year > 0 && (
@@ -191,7 +191,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
             {badgeLabel}
           </span>
         )}
-        <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full [overflow-wrap:break-word] max-[359px]:text-[9.5px]">
+        <span className={`${crit.type === "MOVIE_INTERSECTION" ? "tracking-tight" : "min-[360px]:text-[11px]"} text-[10px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full [overflow-wrap:break-word] max-[359px]:text-[9.5px]`}>
           {crit.type === "MOVIE_INTERSECTION"
             ? stripCommonPrefix(tCriterion(crit.label), filmPrefixWords)
             : tCriterion(crit.label)}

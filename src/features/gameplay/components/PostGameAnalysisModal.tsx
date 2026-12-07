@@ -34,28 +34,6 @@ interface PostGameAnalysisModalProps {
   onlinePostMatchSlot?: React.ReactNode;
 }
 
-// 35mm film edge perforations for modal
-const ModalSprocketColumn = ({ count = 12 }: { count?: number }) => (
-  <div className="flex flex-col items-center justify-around py-2 gap-2 h-full">
-    {Array.from({ length: count }).map((_, i) => (
-      <div
-        key={i}
-        className="w-2 h-3 rounded-[2px] bg-canvas border border-white/10 shrink-0"
-      />
-    ))}
-  </div>
-);
-
-const LOSS_SUBTITLES_TR = [
-  "Bir çekim daha?",
-  "Final kesimi bu değil.",
-];
-
-const LOSS_SUBTITLES_EN = [
-  "One more take?",
-  "This is not the final cut.",
-];
-
 export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   winner,
   board,
@@ -71,18 +49,6 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
   const { dict, locale, tBoardTitle, tBotName } = useTranslation();
   const isEn = locale === "en";
   const [copiedShare, setCopiedShare] = useState(false);
-
-  const lossSubtitleIndex = React.useMemo(() => {
-    let hash = 0;
-    for (let i = 0; i < board.id.length; i++) {
-      hash = (hash * 31 + board.id.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash) % LOSS_SUBTITLES_TR.length;
-  }, [board.id]);
-
-  const lossSubtitle = isEn
-    ? LOSS_SUBTITLES_EN[lossSubtitleIndex]
-    : LOSS_SUBTITLES_TR[lossSubtitleIndex];
 
   if (winner === null) return null;
 
@@ -137,20 +103,6 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
       <div
         className="w-full max-w-sm rounded-2xl p-6 flex flex-col relative text-fg bg-board border border-white/10 shadow-2xl max-h-[90dvh] overflow-y-auto overflow-x-hidden"
       >
-        {/* Left & Right 35mm Film Edge Perforations */}
-        <div className="absolute left-1.5 top-0 bottom-0 w-2.5 flex flex-col items-center overflow-hidden opacity-30 pointer-events-none">
-          <ModalSprocketColumn count={14} />
-        </div>
-        <div className="absolute right-1.5 top-0 bottom-0 w-2.5 flex flex-col items-center overflow-hidden opacity-30 pointer-events-none">
-          <ModalSprocketColumn count={14} />
-        </div>
-
-        {/* Viewfinder corner brackets */}
-        <div className="absolute top-2 left-5 w-2.5 h-2.5 border-t border-l border-white/20 pointer-events-none" />
-        <div className="absolute top-2 right-5 w-2.5 h-2.5 border-t border-r border-white/20 pointer-events-none" />
-        <div className="absolute bottom-2 left-5 w-2.5 h-2.5 border-b border-l border-white/20 pointer-events-none" />
-        <div className="absolute bottom-2 right-5 w-2.5 h-2.5 border-b border-r border-white/20 pointer-events-none" />
-
         {/* Main Result Serif Title */}
         <div className="text-center my-3">
           <h2
@@ -181,15 +133,6 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
             </p>
           )}
 
-          {!isVictory && !isDraw && (
-            <p className="text-xs text-muted font-sans mt-0.5">
-              {lossSubtitle}
-            </p>
-          )}
-
-          <p className="text-xs text-muted font-sans truncate mt-1 px-4">
-            {displayTitle}
-          </p>
         </div>
 
         {/* Centered MiniKadrajPreview */}
@@ -268,9 +211,9 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
                     audio.playSelect();
                     onReviewKadraj();
                   }}
-                  className="w-full gap-1.5 text-xs px-2 border border-xo-x/40 text-xo-x hover:bg-xo-x/10"
+                  className="w-full gap-1.5 text-xs px-2"
                 >
-                  <Film className="w-4 h-4 text-xo-x shrink-0" />
+                  <Film className="w-4 h-4 shrink-0" />
                   <span className="truncate">{dict.game.reviewKadraj}</span>
                 </Button>
               )}

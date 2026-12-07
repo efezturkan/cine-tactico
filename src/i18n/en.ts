@@ -65,7 +65,7 @@ export const en: TranslationDictionary = {
     defeatTitle: "BOX OFFICE DEFEAT",
     drawTitle: "TIED DUEL",
     playAgain: "NEW TAKE",
-    backToHome: "BACK TO BOX OFFICE",
+    backToHome: "Home",
     reviewKadraj: "REVIEW",
     reviewModeHeader: "DUEL COMPLETED · FRAME REVIEW",
     backToResult: "BACK TO RESULT",
