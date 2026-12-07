@@ -5,6 +5,9 @@ import path from "node:path";
 
 // Yerel test: çevrimiçi ve kimlik API'leri aynı oturum sırrını kullansın (üretimde Vercel ortam değişkeni verir).
 // DATABASE_URL/REDIS_URL verilmediği için bellek içi depo kullanılır; gerçek veriye dokunulmaz.
+// e2e yüzlerce maç açar; üretimdeki günlük kotalar (birim testlerde ayrıca sınanır) burada yükseltilir.
+process.env.ONLINE_DAILY_MATCH_CAP ??= "100000";
+process.env.ONLINE_DAILY_PER_PLAYER_CAP ??= "100000";
 process.env.SESSION_SECRET ??= "e2e-local-session-secret-0123456789abcdef";
 const ROOT = path.resolve(process.argv[2] || "../out");
 const PORT = Number(process.argv[3] || 3114);
