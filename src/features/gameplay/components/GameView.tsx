@@ -567,8 +567,8 @@ export function GameView(props: GameViewProps) {
                   <span className="font-serif text-base sm:text-lg font-bold text-xo-x tracking-wider">
                     {props.winner === "X"
                       ? isEn
-                        ? "Scene's yours!"
-                        : "Sahne senin!"
+                        ? "Scene's yours."
+                        : "Sahne senin."
                       : isEn
                       ? "Not this take."
                       : "Bu çekim olmadı."}
@@ -605,10 +605,10 @@ export function GameView(props: GameViewProps) {
                     : isPlayerTurn
                     ? isEn
                       ? "Your turn"
-                      : "Hamle sende"
+                      : "Sıra sende"
                     : isEn
                     ? "Opponent's turn"
-                    : "Rakip hamlede"}
+                    : "Sıra rakipte"}
                 </p>
               )}
               {props.mode !== "DAILY_SOLO" &&
@@ -617,7 +617,7 @@ export function GameView(props: GameViewProps) {
                 (props.consecutiveMisses ?? 0) >= 4 && (
                   <p
                     data-testid="stalemate-warning-pill"
-                    className="text-[11px] font-mono text-danger bg-danger/10 border border-danger/30 rounded-full px-2.5 py-0.5 mt-0.5"
+                    className="text-[11px] font-mono text-muted bg-cell border border-white/10 rounded-full px-2.5 py-0.5 mt-0.5"
                   >
                     {isEn
                       ? `${props.consecutiveMisses} misses in a row · duel ends at 6`

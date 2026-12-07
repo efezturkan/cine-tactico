@@ -109,7 +109,7 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
           id="ios-launch-title"
           className="mt-3 font-serif text-2xl font-bold text-fg leading-tight text-balance"
         >
-          {en ? "Crosscut is now on iPhone!" : "Crosscut artık iPhone'da!"}
+          {en ? "Crosscut is on iPhone." : "Crosscut artık iPhone'da."}
         </h2>
 
         <p className="mt-2 text-xs sm:text-sm text-muted leading-relaxed text-pretty">

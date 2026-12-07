@@ -298,7 +298,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <span className="text-xs sm:text-sm font-bold text-fg truncate max-w-[120px] leading-tight">
                 {profile.guestName || profile.username}
               </span>
-              <span className="text-[11px] text-muted truncate leading-tight mt-0.5">
+              <span className="hidden min-[360px]:block text-[11px] text-muted truncate leading-tight mt-0.5">
                 {dict.nav.profile}
               </span>
             </div>

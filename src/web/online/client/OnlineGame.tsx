@@ -1172,7 +1172,7 @@ export function OnlineGame(props: Props) {
           )}
           {oppRematch && !myRematch && (
             <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-xo-x bg-xo-x/10 border border-xo-x/35 rounded-lg py-1.5 px-3">
-              {isEn ? "Opponent wants a rematch!" : "Rakibin rövanş istiyor!"}
+              {isEn ? "Opponent wants a rematch." : "Rakip rövanş istiyor."}
             </p>
           )}
           <Button
@@ -1262,7 +1262,7 @@ export function OnlineGame(props: Props) {
       <div className="flex flex-col gap-2" data-testid="quick-post-match-actions">
         {oppRematch && !myRematch && (
           <p data-testid="rematch-opponent-banner" className="text-xs font-semibold text-xo-x bg-xo-x/10 border border-xo-x/35 rounded-lg py-1.5 px-3">
-            {isEn ? "Opponent wants a rematch!" : "Rakibin rövanş istiyor!"}
+            {isEn ? "Opponent wants a rematch." : "Rakip rövanş istiyor."}
           </p>
         )}
         <Button

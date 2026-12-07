@@ -183,7 +183,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
             {badgeLabel}
           </span>
         )}
-        <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full break-words">
+        <span className="text-[10px] min-[360px]:text-[11px] md:text-xs font-bold text-fg line-clamp-2 leading-tight max-w-full [overflow-wrap:anywhere]">
           {tCriterion(crit.label)}
         </span>
       </div>
@@ -440,21 +440,21 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                     style={{ animationDelay: "170ms" }}
                   >
                     <span
-                      className={`font-serif text-xl sm:text-2xl font-black tracking-widest ${
+                      className={`font-sans text-lg sm:text-xl font-bold tracking-wide ${
                         winningLine ? "text-xo-x-light" : "text-fg"
                       }`}
                     >
                       {winningLine
                         ? locale === "en"
-                          ? "CUT!"
-                          : "KESTİK!"
+                          ? "Line complete"
+                          : "Hat tamamlandı"
                         : decidedByFotoFinish
                         ? locale === "en"
-                          ? "PHOTO FINISH!"
-                          : "FOTO FİNİŞ!"
+                          ? "Photo finish"
+                          : "Foto finiş"
                         : locale === "en"
-                        ? "DRAW!"
-                        : "BERABERE!"}
+                        ? "Draw"
+                        : "Berabere"}
                     </span>
                   </div>
                 </div>

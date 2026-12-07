@@ -60,7 +60,7 @@ function assert(c: boolean, m: string) { if (c) { passed++; console.log(`  ✓ P
   });
   assert(
     duelEn.text.includes("3–1 vs TarantinoCult") &&
-      duelEn.text.includes("Scene's yours!") &&
+      duelEn.text.includes("Scene's yours.") &&
       duelEn.text.includes("https://crosscutgame.vercel.app") &&
       !duelEn.text.includes("Secret Answer Film"),
     "Duel share payload (EN) formats 3x3 grid, score, opponent, URL, and leaks zero movie titles"

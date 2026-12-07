@@ -164,8 +164,8 @@ export const PostGameAnalysisModal: React.FC<PostGameAnalysisModalProps> = ({
           >
             {isVictory
               ? isEn
-                ? "Scene's yours!"
-                : "Sahne senin!"
+                ? "Scene's yours."
+                : "Sahne senin."
               : isDraw
               ? isEn
                 ? "Tied duel"

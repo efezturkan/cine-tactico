@@ -101,12 +101,12 @@ export function buildDuelSharePayload(opts: DuelShareOptions): { title: string; 
 
   const outcomeLabel = isEn
     ? opts.winner === "X"
-      ? "Scene's yours!"
+      ? "Scene's yours."
       : opts.winner === "DRAW"
       ? "Tied duel"
       : "Not this take."
     : opts.winner === "X"
-    ? "Sahne senin!"
+    ? "Sahne senin."
     : opts.winner === "DRAW"
     ? "Berabere"
     : "Bu çekim olmadı.";

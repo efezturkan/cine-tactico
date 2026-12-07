@@ -137,7 +137,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               </div>
             </div>
             <p className="text-xs text-muted text-center mt-2.5">
-              {isEn ? "Three cells in a row, column, or diagonal: Scene's yours!" : "Yatay, dikey ya da çapraz üç kare: Sahne senin!"}
+              {isEn ? "Three cells in a row, column, or diagonal: Scene's yours." : "Yatay, dikey ya da çapraz üç kare: Sahne senin."}
             </p>
           </div>
 

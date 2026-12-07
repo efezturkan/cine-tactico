@@ -165,8 +165,8 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                       >
                         {isWin
                           ? isEn
-                            ? "Scene's yours!"
-                            : "Sahne senin!"
+                            ? "Scene's yours."
+                            : "Sahne senin."
                           : isDraw
                           ? isEn
                             ? "Tied duel"

@@ -183,7 +183,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
       const res = await onSubmitAnswer(movie, currentTurn);
       if (!res.success) {
         submittedRef.current = false;
-        setErrorMessage(res.message || (isEn ? "Wrong film!" : "Hatalı film!"));
+        setErrorMessage(res.message || (isEn ? "Not that film." : "Bu film değil."));
         audio.playError();
         haptic.error();
       }
@@ -270,7 +270,7 @@ export const GoldenReelModal: React.FC<GoldenReelModalProps> = ({
         {isPhotoFinish ? (
           <div className="my-3 p-3 rounded-xl bg-gold/15 border border-gold text-gold text-xs font-bold flex items-center justify-center gap-2">
             <Clock className="w-4 h-4 animate-spin text-gold" />
-            <span>{isEn ? "Time is up. Calculating the result..." : "Süre Doldu! Karar hesaplanıyor..."}</span>
+            <span>{isEn ? "Time's up. Calculating the result…" : "Süre doldu. Sonuç hesaplanıyor…"}</span>
           </div>
         ) : (
           <div className="w-full mt-2">
