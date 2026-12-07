@@ -92,7 +92,7 @@ export async function recordMatchProgression(tx: ProgTx, a: MatchProgressionArgs
     });
     await tx.save(id, r.state);
     await tx.insertEvent({ matchId: a.matchId, playerId: id, utcDay: a.utcDay, pairKey, ranked, rewarded: true, now: a.now });
-    if (ranked) await tx.insertRating({ matchId: a.matchId, playerId: id, before: prev.mmr, after: r.state.mmr, reason: "ranked", now: a.now });
+    if (ranked) await tx.insertRating({ matchId: a.matchId, playerId: id, before: prev.mmr, after: r.state.mmr, reason: `ranked:${outcomeFor(side)}`, now: a.now });
     summaries[id] = r.summary;
   }
   return { recorded: true, alreadyRecorded: false, ranked: Boolean(ranked && rewardedOk), rewarded: rewardedOk, reason: rewardedOk ? (ranked ? "ranked" : "unranked") : "pair_reward_cap", summaries };

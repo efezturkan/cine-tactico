@@ -15,7 +15,7 @@ import {
   recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp,
   type ProgTx, type MatchProgressionArgs, type MatchProgressionResult, type MutationResult,
 } from "./progressionDb";
-import type { PlayerProgress, CosmeticSlot, LeaderboardCandidate } from "../../../core/progression";
+import { parseResult, type PlayerProgress, type CosmeticSlot, type LeaderboardCandidate, type ResultKind } from "../../../core/progression";
 
 export interface StoredPlayerRecord {
   player: IdentityPlayer;
@@ -131,6 +131,8 @@ export interface IdentityDb {
   recordMatchProgression(args: MatchProgressionArgs): Promise<MatchProgressionResult>;
   /** Sıralama tablosu adayları: hesap bağlamış (verified), profili herkese açık, silinmemiş ve ilerlemesi olan oyuncular. En çok `cap` satır, gizli puana göre azalan. */
   listLeaderboardCandidates(args: { cap: number }): Promise<LeaderboardCandidate[]>;
+  /** Gösterge paneli: son dereceli maç sonuçları, en yeni önce (puan değil, yalnız galibiyet/mağlubiyet/beraberlik). */
+  listRecentResults(args: { playerId: string; limit: number }): Promise<ResultKind[]>;
   claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[] }>>;
   buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<null>>;
   equipCosmetic(args: { playerId: string; tokenVersion: number; slot: CosmeticSlot; itemId: string | null; now: number }): Promise<MutationResult<null>>;
@@ -619,6 +621,16 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
 
     async getProgress({ playerId, now }) {
       return withTx(() => readProgress(memProgTx, playerId, now));
+    },
+    async listRecentResults({ playerId, limit }) {
+      return withTx(() =>
+        ratingEvents
+          .filter((e) => e.playerId === playerId)
+          .sort((a, b) => b.createdAt - a.createdAt)
+          .slice(0, limit)
+          .map((e) => parseResult(e.reason))
+          .filter((r): r is ResultKind => r !== null)
+      );
     },
     async listLeaderboardCandidates({ cap }) {
       return withTx(() => {
@@ -1333,6 +1345,13 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
 
     async getProgress({ playerId, now }) {
       return withPgTx((q) => readProgress(pgProgTx(q), playerId, now));
+    },
+    async listRecentResults({ playerId, limit }) {
+      const rows = (await sql.query(
+        `SELECT reason FROM rating_events WHERE player_id = $1::uuid ORDER BY created_at DESC LIMIT $2`,
+        [playerId, Math.max(1, Math.min(50, Math.floor(limit)))]
+      )) as Record<string, unknown>[];
+      return rows.map((r) => parseResult(String(r.reason))).filter((r): r is ResultKind => r !== null);
     },
     async listLeaderboardCandidates({ cap }) {
       const rows = (await sql.query(

@@ -22,7 +22,7 @@ import {
   type AppleRefreshTokenRevoker,
 } from "./appleRevoke";
 import type { IdentityDb } from "./db";
-import { toProgressView, buildLeaderboard, LEADERBOARD_DEFAULT_LIMIT, type LeaderboardCandidate } from "../../../core/progression";
+import { toProgressView, buildDashboard, RECENT_RESULTS, buildLeaderboard, LEADERBOARD_DEFAULT_LIMIT, type LeaderboardCandidate } from "../../../core/progression";
 import {
   buildClearCookie,
   buildOAuthStateClearCookie,
@@ -67,7 +67,7 @@ const ALLOWED_AVATARS = new Set(AVATAR_OPTIONS.map((a) => a.id));
 const NONCE_TTL_MS = 15_000;
 const CLIENT_NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
-const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress", "leaderboard"]);
+const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress", "leaderboard", "dashboard"]);
 const POST_OPS = new Set([
   "session",
   "handle-set",
@@ -483,6 +483,33 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       const limRaw = Number(url.searchParams.get("limit"));
       const view = buildLeaderboard(cands, Number.isFinite(limRaw) && limRaw > 0 ? limRaw : LEADERBOARD_DEFAULT_LIMIT, viewerId);
       return json({ ok: true, ...view }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 2C. GET ?op=dashboard (Gösterge paneli: rütbe, seviye, son sonuçlar, kariyer). Ham puan asla dönmez. ──
+  if (op === "dashboard") {
+    const tokD = await verifySessionToken(rawToken, deps.secret, now);
+    if (!tokD.valid) return json({ error: "unauthorized" }, 401, [], corsOrigin);
+    const rl = await enforceRedisRate(deps.store, `rl:id:dash:${tokD.payload.pid}`, 60, 60);
+    if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
+    try {
+      const rec = await deps.db.getPlayerById(tokD.payload.pid);
+      if (!rec || rec.deletedAt !== null || rec.tokenVersion !== tokD.payload.tv) {
+        return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+      }
+      const [p, recent] = await Promise.all([
+        deps.db.getProgress({ playerId: rec.player.id, now }),
+        deps.db.listRecentResults({ playerId: rec.player.id, limit: RECENT_RESULTS }),
+      ]);
+      const career = {
+        matches: rec.player.careerMatches + rec.player.legacyMatchesClaimed,
+        wins: rec.player.careerWins + rec.player.legacyWinsClaimed,
+        dailyStreak: rec.player.dailyStreak,
+      };
+      return json({ ok: true, dashboard: buildDashboard(p, career, recent) }, 200, [], corsOrigin);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }

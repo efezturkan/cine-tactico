@@ -5,7 +5,9 @@ import { Award, Disc, Flame, Lock } from "lucide-react";
 import type { ProgressView, QuestView } from "../../../core/progression/view";
 import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosmetics/CosmeticArt";
 import { publishCosmetics, clearCosmetics } from "../../../features/profile/cosmetics/cosmeticsStore";
-import { buyCosmetic, claimQuest, equipCosmetic, getProgress } from "./identityClient";
+import { DashboardHero } from "./DashboardHero";
+import type { DashboardView } from "../../../core/progression/dashboard";
+import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress } from "./identityClient";
 
 const SLOT_LABEL = {
   frame: { tr: "Çerçeve", en: "Frame" },
@@ -56,6 +58,7 @@ function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; bus
 
 export function SahnePanel({ isEn }: { isEn: boolean }) {
   const [p, setP] = useState<ProgressView | null>(null);
+  const [dash, setDash] = useState<DashboardView | null>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -63,6 +66,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
 
   useEffect(() => {
     let live = true;
+    getDashboard().then((v) => live && setDash(v)).catch(() => { /* panel ilerleme olmadan da çalışır */ });
     getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); } }).catch(() => { if (live) { setHidden(true); clearCosmetics(); } });
     return () => { live = false; };
   }, []);
@@ -73,6 +77,7 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
     try {
       const r = await fn();
       setP(r.progress);
+      getDashboard().then(setDash).catch(() => {});
       publishCosmetics(r.progress.equipped, r.progress.shop);
       if (r.reward) setMsg(isEn ? `+${r.reward.xp} XP, +${r.reward.makara} Makara` : `+${r.reward.xp} XP, +${r.reward.makara} Makara`);
     } catch (e) {
@@ -88,20 +93,26 @@ export function SahnePanel({ isEn }: { isEn: boolean }) {
 
   return (
     <section aria-label={isEn ? "Season progress" : "Sezon ilerlemesi"} className="mb-3 rounded-xl bg-board border border-white/10 p-3.5 text-left space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-serif font-bold text-fg truncate">
-            {rankName ? `${rankName} ${div}`.trim() : isEn ? `Placement ${p.placement.done}/${p.placement.total}` : `Seçmeler ${p.placement.done}/${p.placement.total}`}
-          </p>
-          <p className="text-[11px] text-muted">{isEn ? "Level" : "Seviye"} {p.level.level}</p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          {dash ? (
+            <DashboardHero d={dash} isEn={isEn} />
+          ) : (
+            <>
+              <p className="text-xs font-serif font-bold text-fg truncate">
+                {rankName ? `${rankName} ${div}`.trim() : isEn ? `Placement ${p.placement.done}/${p.placement.total}` : `Seçmeler ${p.placement.done}/${p.placement.total}`}
+              </p>
+              <p className="text-[11px] text-muted">{isEn ? "Level" : "Seviye"} {p.level.level}</p>
+              <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.level.ratio * 100)} aria-label={isEn ? "Level progress" : "Seviye ilerlemesi"}>
+                <div className="h-full bg-xo-x" style={{ width: `${Math.round(p.level.ratio * 100)}%` }} />
+              </div>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-3 text-[11px] text-fg shrink-0">
-          <span className="inline-flex items-center gap-1"><Disc className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.makara}</span>
+          <span className="inline-flex items-center gap-1" title="Makara"><Disc className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.makara}</span>
           <span className="inline-flex items-center gap-1" title={isEn ? "Streak freezes" : "Seri koruma"}><Flame className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.streakFreezes}</span>
         </div>
-      </div>
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.level.ratio * 100)} aria-label={isEn ? "Level progress" : "Seviye ilerlemesi"}>
-        <div className="h-full bg-xo-x" style={{ width: `${Math.round(p.level.ratio * 100)}%` }} />
       </div>
 
       <div>

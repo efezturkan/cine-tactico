@@ -318,3 +318,11 @@ export async function getLeaderboard(limit = 10): Promise<LeaderboardView> {
   if (!res.ok) throw new Error(res.status === 429 ? "rate" : "leaderboard");
   return (await res.json()) as LeaderboardView;
 }
+
+import type { DashboardView } from "../../../core/progression/dashboard";
+
+export async function getDashboard(): Promise<DashboardView> {
+  const res = await apiFetch("?op=dashboard", { method: "GET" });
+  if (!res.ok) throw new Error(res.status === 429 ? "rate" : "dashboard");
+  return ((await res.json()) as { dashboard: DashboardView }).dashboard;
+}
