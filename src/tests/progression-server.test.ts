@@ -1,6 +1,8 @@
 import { memoryIdentityDb, type IdentityDb } from "../web/identity/server/db";
 import { handleIdentity } from "../web/identity/server/handler";
 import { memoryStore, type Store } from "../web/online/server/store";
+import { handle as handleOnline } from "../web/online/server/handler";
+import { newProgress } from "../core/progression";
 
 let passed = 0;
 let failed = 0;
@@ -32,7 +34,7 @@ async function guest(db: IdentityDb, store: Store, n: number) {
   return { id: r.body.player.id as string, cookie: r.cookie };
 }
 
-const match = (id: string, x: string, o: string, winner: "X" | "O" | "DRAW", extra: Partial<Parameters<IdentityDb["recordMatchProgression"]>[0]> = {}) => ({
+const match = (id: string, x: string, o: string | null, winner: "X" | "O" | "DRAW", extra: Partial<Parameters<IdentityDb["recordMatchProgression"]>[0]> = {}) => ({
   matchId: id, queueType: "quick" as const, utcDay: DAY, xId: x, oId: o, winner,
   validMoves: 7, durationMs: 90_000, endedBy: "win", mode: "CLASSIC", now: NOW, ...extra,
 });
@@ -138,6 +140,34 @@ async function main() {
   assert(!dbg.progEvents.some((e: any) => String(e.pairKey).includes(a.id)), "rakibin kayıtlarında silinen kimlik kalmaz");
   const afterDel = await db.recordMatchProgression(match("post-del", a.id, b.id, "X"));
   assert(!afterDel.ranked, "silinmiş hesapla maç derecelendirilmez");
+
+  // Eşleşme bandı ve maç sonu kancası (çevrimiçi sunucu)
+  {
+    const odb = memoryIdentityDb(() => NOW);
+    const ost = memoryStore();
+    const hi = await guest(odb, ost, 11);
+    const lo = await guest(odb, ost, 12);
+    const dbgO = (odb as any)._debug;
+    dbgO.progress.set(hi.id, { ...newProgress(), mmr: 1600, mmrMatches: 8 });
+    const onl = (op: string, cookie: string, body: Record<string, unknown>, now: number, ip: string) =>
+      handleOnline(
+        new Request(`https://crosscut.test/api/online?op=${op}`, { method: "POST", headers: { "x-forwarded-for": ip, "content-type": "application/json", cookie }, body: JSON.stringify(body) }),
+        ost, now, {}, { identityDb: odb, sessionSecret: SECRET }
+      ).then(async (r) => ({ status: r.status, body: (await r.json()) as any }));
+    const j1 = await onl("join", hi.cookie, { mode: "CLASSIC" }, NOW, "10.70.0.1");
+    assert(j1.body.status === "waiting", "yüksek puanlı oyuncu bekler");
+    const j2 = await onl("join", lo.cookie, { mode: "CLASSIC" }, NOW + 1000, "10.70.0.2");
+    assert(j2.body.status === "waiting", "400 puan uzaktaki oyuncu bant dışı: eşleşmez");
+    assert(!/mmr|"r":/.test(JSON.stringify(j1.body) + JSON.stringify(j2.body)), "çevrimiçi yanıtta puan yok");
+    const j3 = await onl("join", lo.cookie, { mode: "CLASSIC" }, NOW + 65_000, "10.70.0.3");
+    assert(j3.body.status === "matched", "bekleme uzayınca bant genişler ve eşleşir");
+    const mid = j3.body.matchId as string;
+    const before = JSON.stringify(dbgO.progress.get(hi.id));
+    await onl("forfeit", lo.cookie, { id: mid }, NOW + 66_000, "10.70.0.4");
+    assert(dbgO.progEvents.length === 2, "maç bitince iki oyuncu için ilerleme olayı yazılır");
+    assert(dbgO.progEvents.every((e: any) => e.ranked === false), "0 hamlelik teslim derecelendirilmez");
+    assert(dbgO.progress.get(hi.id)!.mmr === 1600 && JSON.parse(before).mmr === 1600, "derecesiz teslim puanı değiştirmez");
+  }
 
   console.log(`\n${passed} geçti, ${failed} kaldı`);
   if (failed > 0) process.exit(1);

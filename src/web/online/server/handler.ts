@@ -19,6 +19,7 @@ import {
   OnlineMode, QuickQueueMode, RoomMode, RoomPhase, SeriesScore, Lane, ClockSeconds, RoomSettings, PublicMatch, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
+import { isWithinBand } from "../../../core/progression/rating";
 import { buildClearCookie, parseBearerHeader, parseCookieHeader, uuidV7, verifySessionToken } from "../../identity/server/session";
 import { applyCorsHeaders, resolveCorsOrigin } from "../../identity/server/cors";
 
@@ -105,7 +106,8 @@ async function enforceOnlineRate(store: Store, key: string, max: number, ttlS: n
   }
 }
 
-interface Ticket { h: string; name: string; ts: number; playerId?: string }
+/** `r` = gizli puan (yalnız sunucuda, eşleşme bandı için); istemciye asla dönmez. */
+interface Ticket { h: string; name: string; ts: number; playerId?: string; r?: number }
 
 async function loadMatch(store: Store, id: string): Promise<MatchState | null> {
   const raw = await store.get(`m:${id}`);
@@ -225,6 +227,11 @@ async function tryPairFromQueue(
     // Engellenen çift (iki yönlü) eşleştirilmez; bekleyen bilet kuyruğa geri konur, kaybolmaz.
     const [blockedByMe, blockedByThem] = await store.mget([`blk:${me.h}:${t.h}`, `blk:${t.h}:${me.h}`]);
     if (blockedByMe || blockedByThem) { skipped.push(raw); continue; }
+    // Puan bandı: bekleyen biletin süresine göre genişler (±100, 5 sn'de +50). Dışında kalan bekler, kaybolmaz.
+    if (typeof t.r === "number" && typeof me.r === "number" && !isWithinBand(t.r, me.r, Math.max(0, now - t.ts))) {
+      skipped.push(raw);
+      continue;
+    }
     const { board } = getBoardForMode(matchMode);
     const id = await startMatch(store, limits, now, {
       mode: matchMode,
@@ -464,6 +471,11 @@ async function handleCore(
       if (rlIp === "redis-down") return json({ error: "busy" }, 503);
       if (rlIp === "rate") return json({ error: "rate" }, 429);
       const me: Ticket = { h, name: resolvedName(), ts: now, playerId };
+      if (playerId && deps?.identityDb) {
+        // Puan okunamazsa bantsız eşleşir (eşleşme DB arızasında durmaz)
+        const pr = await deps.identityDb.getProgress({ playerId, now }).catch(() => null);
+        if (pr) me.r = pr.mmr;
+      }
       await store.set(`hb:${h}`, "1", QUEUE_TTL_S);
       await store.del(`ticket:${h}`);
       const found = await withLock(store, "lock:pair", async () => {
@@ -1239,6 +1251,26 @@ async function handleCore(
               validMoves: m.usedMovieIds.length,
               durationMs: Math.max(0, now - m.createdAt),
               endedBy: endedReason,
+              now,
+            })
+            .catch(() => {});
+        }
+
+        if (m0.winner === null && m.winner !== null && deps?.identityDb && m.playerIds) {
+          const endedForProg =
+            m.endedBy === "abandoned" && m.usedMovieIds.length < 2 ? "aborted" : (m.endedBy ?? "line");
+          await deps.identityDb
+            .recordMatchProgression({
+              matchId: m.id,
+              queueType: m.queueType ?? "quick",
+              utcDay: new Date(now).toISOString().slice(0, 10),
+              xId: m.playerIds.X,
+              oId: m.playerIds.O,
+              winner: m.winner,
+              validMoves: m.usedMovieIds.length,
+              durationMs: Math.max(0, now - m.createdAt),
+              endedBy: endedForProg,
+              mode: m.mode,
               now,
             })
             .catch(() => {});
