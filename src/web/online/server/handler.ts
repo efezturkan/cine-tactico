@@ -589,8 +589,31 @@ async function handleCore(
       });
     };
 
+    /** Tarafların takılı kozmetikleri. Yalnız slot->öğe kimliği; 60 sn önbellekli, hata maçı bozmaz. */
+    const equippedOf = async (playerId: string | undefined): Promise<Record<string, string> | undefined> => {
+      if (!playerId || !deps?.identityDb) return undefined;
+      try {
+        const key = `cos:${playerId}`;
+        const hit = await store.get(key);
+        if (hit) return JSON.parse(hit) as Record<string, string>;
+        const eq = (await deps.identityDb.getProgress({ playerId, now })).equipped as Record<string, string>;
+        const clean: Record<string, string> = {};
+        for (const k of ["frame", "theme", "title", "seal"]) if (typeof eq?.[k] === "string") clean[k] = eq[k];
+        await store.set(key, JSON.stringify(clean), 60);
+        return clean;
+      } catch {
+        return undefined;
+      }
+    };
+    const withCosmetics = async (base: PublicMatch, m: MatchState): Promise<PublicMatch> => {
+      if (m.playerIds) {
+        const [cx, co] = await Promise.all([equippedOf(m.playerIds.X), equippedOf(m.playerIds.O)]);
+        if (cx || co) base.cosmetics = { ...(cx ? { X: cx } : {}), ...(co ? { O: co } : {}) };
+      }
+      return base;
+    };
     const enrichMatch = async (m: MatchState, side: Side): Promise<PublicMatch> => {
-      const base = toPublic(m, side, now);
+      const base = await withCosmetics(toPublic(m, side, now), m);
       if (!m.roomCode) return base;
       const raw = await store.get(`room:${m.roomCode}`);
       if (!raw) return base;
@@ -1213,11 +1236,11 @@ async function handleCore(
           const cell = typeof body.cell === "number" ? body.cell : NaN;
           const r = applyMove(m, side, cell, String(body.answer ?? body.movieId ?? ""), now);
           m = r.state;
-          result = { ok: r.ok, code: r.code, match: toPublic(m, side, now) };
+          result = { ok: r.ok, code: r.code, match: await withCosmetics(toPublic(m, side, now), m) };
         } else if (op === "golden") {
           const r = applyGoldenReelAnswer(m, side, String(body.movieId ?? ""), now);
           m = r.state;
-          result = { ok: r.ok, code: r.code, match: toPublic(m, side, now) };
+          result = { ok: r.ok, code: r.code, match: await withCosmetics(toPublic(m, side, now), m) };
         } else if (op === "forfeit") {
           m = forfeit(m, side);
         } else {

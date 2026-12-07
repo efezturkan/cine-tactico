@@ -124,6 +124,8 @@ export interface PublicMatch {
   board: GameBoard;
   me: Side;
   names: { X: string; O: string };
+  /** Takılı kozmetikler (yalnız görünüm; kimliği oyuncu kimliği olan taraflar için). Ham puan asla taşınmaz. */
+  cosmetics?: { X?: Record<string, string>; O?: Record<string, string> };
   cells: (WireCell | null)[];
   attempts: Record<number, { X: boolean; O: boolean }>;
   usedMovieIds: string[];

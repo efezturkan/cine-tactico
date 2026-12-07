@@ -1,5 +1,6 @@
 "use client";
 
+import { SealBadge, OpponentTitle } from "@/features/profile/cosmetics/CosmeticArt";
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   GameBoard,
@@ -62,6 +63,8 @@ export interface GameViewProps {
   showSurrenderConfirm: boolean;
   pendingSwitchMode: GameMode | null;
   pendingOpponent: BotOpponentProfile;
+  /** Çevrimiçi rakibin takılı kozmetikleri (slot -> öğe). Yoksa hiçbir şey çizilmez. */
+  opponentCosmetics?: Record<string, string>;
   pendingBoardIndex: number;
   isIntroActive?: boolean;
   onCompleteIntro?: () => void;
@@ -428,6 +431,7 @@ export function GameView(props: GameViewProps) {
               !isPlayerTurn ? "opacity-100 font-bold" : "opacity-60"
             }`}
           >
+            {props.opponentCosmetics?.seal && <SealBadge sealId={props.opponentCosmetics.seal} size={16} />}
             <span className="text-xo-o tracking-[0.06em] uppercase text-[11px] truncate">
               {props.pendingOpponent?.name ? tBotName(props.pendingOpponent.name) : isEn ? "Opponent" : "Rakip"}
             </span>
@@ -713,8 +717,11 @@ export function GameView(props: GameViewProps) {
             {props.pendingOpponent && props.mode !== "DAILY_SOLO" && (
               <div className="w-full p-2.5 rounded-lg bg-canvas border border-white/5 text-[11px] text-muted mb-5 flex items-center justify-between">
                 <span>{isEn ? "Opponent:" : "Rakip:"}</span>
-                <span className="font-semibold text-fg">
+                <span className="font-semibold text-fg text-right">
                   {tBotName(props.pendingOpponent.name)}
+                  {props.opponentCosmetics?.title && (
+                    <OpponentTitle id={props.opponentCosmetics.title} isEn={isEn} />
+                  )}
                 </span>
               </div>
             )}

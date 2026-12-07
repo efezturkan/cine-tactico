@@ -1137,6 +1137,7 @@ export function OnlineGame(props: Props) {
   }
 
   const oppSide: Side = me === "X" ? "O" : "X";
+  const oppCosmetics = match.cosmetics?.[oppSide];
   const opponent = {
     name: match.names[oppSide],
     rankTitle: "",
@@ -1360,6 +1361,7 @@ export function OnlineGame(props: Props) {
       showSurrenderConfirm={confirmLeave}
       pendingSwitchMode={null}
       pendingOpponent={opponent}
+      opponentCosmetics={oppCosmetics}
       pendingBoardIndex={0}
       isIntroActive={intro}
       onCompleteIntro={() => setIntro(false)}
