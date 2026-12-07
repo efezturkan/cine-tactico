@@ -478,7 +478,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       const key = activeDailyDateKeyRef.current ?? activeDailyKey ?? dailyAnchorTodayKey ?? getGlobalDailyDateKey();
       const frames = countDailyFrames(cells);
       setProfile(prev => applyDailyResultToProfile(prev, winner === "X" ? "X" : "O", cells, key));
-      if (frames >= 1) {
+      if (winner === "X" && frames >= 5) {
         requestSmartStoreReview({ event: "DAILY_COMPLETE", totalWins: 0, dailyFrames: frames });
       }
       return;

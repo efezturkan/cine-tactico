@@ -30,14 +30,14 @@ export function sanitizeStoreReviewMeta(raw: unknown): StoreReviewMeta {
 /**
  * Apple StoreKit SKStoreReviewController / AppStore.requestReview kurallari:
  * - Ilk acilista, maglubiyette veya yarida birakmada ASLA acilmaz.
- * - Yalnızca 3+ bot galibiyetinde veya >=1 kareli Gunun Kadraji tamamlanmasinda tetiklenir.
+ * - Yalnızca 3+ bot galibiyetinde veya >=5 kareli Gunun Kadraji basarisinda tetiklenir.
  * - Yilda 3 gosterim / en az 30 gun ara korumasi uygular.
  */
 export function shouldTriggerStoreReview(meta: StoreReviewMeta, ctx: StoreReviewContext): boolean {
   if (ctx.event === "LOSS" || ctx.event === "COLD_START") return false;
   const eligible =
     (ctx.event === "BOT_WIN" && ctx.totalWins >= 3) ||
-    (ctx.event === "DAILY_COMPLETE" && ctx.dailyFrames >= 1);
+    (ctx.event === "DAILY_COMPLETE" && ctx.dailyFrames >= 5);
   if (!eligible) return false;
 
   const now = ctx.nowMs ?? Date.now();

@@ -554,11 +554,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="text-[11px] font-sans font-semibold tracking-wider uppercase text-[#8A8F9A]">
               {isEn ? "PICK A MODE (OPTIONAL)" : "MOD SEÇ (İSTEĞE BAĞLI)"}
             </span>
-            {activeMode === null ? (
-              <span className="text-[10px] font-mono font-semibold text-[#D9A441] bg-[#D9A441]/10 border border-[#D9A441]/30 rounded-md px-2 py-0.5 whitespace-nowrap">
-                {isEn ? "3 Modes Random" : "3 Mod Rastgele"}
-              </span>
-            ) : (
+            {activeMode !== null && (
               <button
                 type="button"
                 onClick={() => handleSelectModeCard(null)}

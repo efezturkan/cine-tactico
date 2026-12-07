@@ -74,25 +74,6 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
     };
   }, [isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-    const trimmed = query.trim();
-    if (!trimmed) {
-      // 1.3 & 6E.2: Boş girişte "Bir isim yaz." uyarısı
-      setLocalError(isEn ? "Type a name." : "Bir isim yaz.");
-      return;
-    }
-    if (usedActors?.has(normalizeActorName(trimmed))) {
-      setLocalError(dict.game.msgActorUsed);
-      return;
-    }
-    setLocalError(null);
-    audio.playSelect();
-    haptic.light();
-    onSelectActor(trimmed);
-  };
-
   const suggestedActors = useMemo(() => {
     const q = normalizeCinemaString(query.trim());
     if (q.length < 2) return [];
@@ -104,6 +85,40 @@ export const ActorSearchModal: React.FC<ActorSearchModalProps> = ({
       return matchPrimary || matchAlias;
     }).slice(0, 8);
   }, [query]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+    const trimmed = query.trim();
+    if (!trimmed) {
+      // 1.3 & 6E.2: Boş girişte "Bir isim yaz." uyarısı
+      setLocalError(isEn ? "Type a name." : "Bir isim yaz.");
+      return;
+    }
+    const qNorm = normalizeCinemaString(trimmed);
+    const exactMatch = ACTORS_DATABASE.find(
+      (a) => a.normalizedName === qNorm || a.normalizedAliases.includes(qNorm)
+    );
+    const resolvedName =
+      exactMatch?.primaryName ??
+      (suggestedActors.length === 1 ? suggestedActors[0].primaryName : null);
+    if (!resolvedName) {
+      // Yazım hatası veya belirsiz Enter basımı oyuncunun hakkını yakmamalı
+      setLocalError(
+        isEn ? "Pick an actor from the list." : "Listeden bir oyuncu seç."
+      );
+      inputRef.current?.focus();
+      return;
+    }
+    if (usedActors?.has(normalizeActorName(resolvedName))) {
+      setLocalError(dict.game.msgActorUsed);
+      return;
+    }
+    setLocalError(null);
+    audio.playSelect();
+    haptic.light();
+    onSelectActor(resolvedName);
+  };
 
   const activeError = errorMessage || localError;
 

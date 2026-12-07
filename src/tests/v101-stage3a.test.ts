@@ -61,7 +61,8 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
   assert(!shouldTriggerStoreReview({ promptTimestamps: [] }, { event: "LOSS", totalWins: 10, dailyFrames: 9, nowMs: now }), "mağlubiyette review açılmaz");
   assert(!shouldTriggerStoreReview({ promptTimestamps: [] }, { event: "BOT_WIN", totalWins: 2, dailyFrames: 0, nowMs: now }), "2. galibiyette henüz review açılmaz");
   assert(shouldTriggerStoreReview({ promptTimestamps: [] }, { event: "BOT_WIN", totalWins: 3, dailyFrames: 0, nowMs: now }), "3. galibiyette review açılır");
-  assert(shouldTriggerStoreReview({ promptTimestamps: [] }, { event: "DAILY_COMPLETE", totalWins: 0, dailyFrames: 1, nowMs: now }), "Günün Kadrajı >=1 karede review açılır");
+  assert(!shouldTriggerStoreReview({ promptTimestamps: [] }, { event: "DAILY_COMPLETE", totalWins: 0, dailyFrames: 1, nowMs: now }), "Günün Kadrajı 1/9 skorda review açılmaz");
+  assert(shouldTriggerStoreReview({ promptTimestamps: [] }, { event: "DAILY_COMPLETE", totalWins: 0, dailyFrames: 5, nowMs: now }), "Günün Kadrajı >=5 karede review açılır");
   assert(!shouldTriggerStoreReview({ promptTimestamps: [now - 10 * DAY] }, { event: "BOT_WIN", totalWins: 5, dailyFrames: 0, nowMs: now }), "30 günden kısa sürede ikinci kez açılmaz");
   assert(!shouldTriggerStoreReview({ promptTimestamps: [now - 120 * DAY, now - 80 * DAY, now - 40 * DAY] }, { event: "BOT_WIN", totalWins: 15, dailyFrames: 0, nowMs: now }), "365 günde 3 gösterim sınırı korunur");
 }

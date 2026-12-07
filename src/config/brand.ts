@@ -9,7 +9,7 @@ export const BRAND_WORDMARK: [string, string] = ["CROSS", "CUT"];
  * Genel site adresi. Kendi alan adı alınınca (örn. crosscutgame.com) yalnızca burası ve
  * public/robots.txt, sitemap.xml, llms.txt güncellenir.
  */
-export const SITE_URL = "https://crosscutgame.vercel.app";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://crosscutgame.vercel.app").replace(/\/+$/, "");
 
 /** Kanonik App Store paylaşım bağlantısı (35mm Günün Kadrajı bilet kartları). */
 export const APP_STORE_SHARE_URL = "https://apps.apple.com/app/crosscut/id6840294898";

@@ -16,6 +16,8 @@ import {
   Info,
   ChevronRight,
   Globe,
+  Mail,
+  Trash2,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
@@ -317,6 +319,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </Link>
               )}
             </div>
+          )}
+
+          {/* 6b. Destek & İletişim (Katman 3) */}
+          <Link
+            href="/support"
+            onClick={() => audio.playSelect()}
+            className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+                <Mail className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-xs font-medium text-[#E8E6E1] block">
+                  {locale === "tr" ? "Destek ve İletişim" : "Support & Contact"}
+                </span>
+                <span className="text-[11px] text-[#8A8F9A]">
+                  {locale === "tr" ? "Yardım, hata bildirimi ve geri bildirim" : "Help, bug reports, and feedback"}
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+          </Link>
+
+          {process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && (
+            <Link
+              href="/delete-account"
+              onClick={() => audio.playSelect()}
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0D12] border border-white/5 hover:border-white/15 transition text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#181B22] flex items-center justify-center text-[#8A8F9A]">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-[#E8E6E1] block">
+                    {locale === "tr" ? "Hesap ve Veri Silme" : "Delete Account"}
+                  </span>
+                  <span className="text-[11px] text-[#8A8F9A]">
+                    {locale === "tr" ? "Çevrimiçi hesabını kalıcı olarak kapat" : "Permanently close your online account"}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#8A8F9A]" />
+            </Link>
           )}
 
           {/* 7. Lisanslar: yalnızca paketteki yazı tipleri ve veri kaynağı. Görsel/portre atfı yoktur. */}
