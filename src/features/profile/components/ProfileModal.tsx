@@ -1,5 +1,6 @@
 "use client";
 
+import { MasteryCard } from "./MasteryCard";
 import { SheetHandle } from "@/components/ui/SheetHandle";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -331,6 +332,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         </div>
       </div>
+      <MasteryCard history={profile.matchHistory} isEn={isEn} />
       </div>
 
       <div className="flex flex-col">
