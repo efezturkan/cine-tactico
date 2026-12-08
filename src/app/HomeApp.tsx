@@ -38,7 +38,7 @@ import { getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { applyDailyResultToProfile } from "@/utils/dailyProfile";
 import { countDailyFrames } from "@/core";
 import { requestSmartStoreReview } from "@/utils/storeReview";
-import { parseStoredProfile, serializeProfile, isNewerSchema, generatePlayerTag } from "@/utils/profileStore";
+import { parseStoredProfile, serializeProfile, isNewerSchema, generatePlayerTag, mergeIdentityIntoProfile } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
 import { getRouteMeta, parseRoute, routeToPath, routeToMode, modeToRoute, currentEdition, editionToDateKey } from "@/lib/webRoutes";
@@ -279,13 +279,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   const syncIdentityToProfile = useCallback((p: IdentityPlayer) => {
     setIdentityPlayer(p);
-    setProfile((prev) => ({
-      ...prev,
-      username: p.handle,
-      avatarId: p.avatarId || prev.avatarId,
-      ...(p.favoriteDirector ? { favoriteDirector: p.favoriteDirector } : {}),
-      dailyStreak: Math.max(prev.dailyStreak, p.dailyStreak || 0),
-    }));
+    setProfile((prev) => mergeIdentityIntoProfile(prev, p));
   }, []);
 
   const refreshIdentity = useCallback(async () => {

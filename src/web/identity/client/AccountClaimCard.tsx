@@ -369,7 +369,7 @@ export function AccountClaimCard({
             ))}
           </div>
           <span className="font-mono text-muted">
-            {effectiveMatches(player)}M · {effectiveWins(player)}W · {player.dailyStreak || 0}S
+            {fmtOnline(c.summary, { matches: effectiveMatches(player), wins: effectiveWins(player), streak: player.dailyStreak || 0 })}
           </span>
         </div>
 

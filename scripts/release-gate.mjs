@@ -132,6 +132,8 @@ runStep(
 );
 
 if (!isFast) {
+  // Ağ gerektirir; denetim çalışamazsa kapı kapanır. Kabul edilen advisory'ler scripts/audit-baseline.json içinde gerekçeli.
+  runStep("[Kapı 3b/6] Bağımlılık Güvenliği (npm audit: yeni yüksek/kritik açık yok)", "node scripts/audit-gate.mjs");
   runStep("[Kapı 4/6] Tam Oyun Motoru, Fuzz ve Paket Regresyon Testleri", "npm run build:ios && npm test");
   // Gerçek derlenmiş paket: atlanamaz. out/ yoksa derler, sonra ham paketi tarar (--strict: out/ yoksa HATA)
   // Çevrimiçi iOS (1.1.x): kendi izinli listesi (yalnızca bizim sunucu, Google girişi/web kabuğu yok). Son derleme ios-offline kalır.

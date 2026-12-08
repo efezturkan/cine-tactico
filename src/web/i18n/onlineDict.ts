@@ -152,6 +152,7 @@ export interface OnlineUiDict {
     cancel: string;
     guest: string;
     email: string;
+    summary: string;
     linkApple: string;
     linkEmail: string;
     couldNotUpdate: string;
@@ -350,6 +351,7 @@ export const ONLINE_DICT: Record<"tr" | "en", OnlineUiDict> = {
       cancel: "Vazgeç",
       guest: "Misafir",
       email: "E-posta",
+      summary: "{matches} maç · {wins} galibiyet · {streak} gün seri",
       linkApple: "Apple ile Bağla",
       linkEmail: "E-posta ile Bağla",
       couldNotUpdate: "Güncellenemedi",
@@ -551,6 +553,7 @@ export const ONLINE_DICT: Record<"tr" | "en", OnlineUiDict> = {
       cancel: "Cancel",
       guest: "Guest",
       email: "Email",
+      summary: "{matches} matches · {wins} wins · {streak}-day streak",
       linkApple: "Link Apple",
       linkEmail: "Link Email",
       couldNotUpdate: "Could not update",

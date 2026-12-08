@@ -64,7 +64,7 @@ Sinema trivia + 3×3 taktik oyununda saldırılar FPS oyunlarındaki gibi değil
 ## 5. Veri Minimizasyonu, Güvenlik Logları ve Bağımlılık Denetimi
 - **Veri Minimizasyonu (KVKK & Apple Gizlilik İlkesi):** Oyunu çalıştırmak için kesinlikle gerekmeyen hiçbir kişisel veri toplanmaz.
 - **PII Maskeli Güvenlik Logları:** Rate-limit ihlalleri, şüpheli hile bayrakları, başarısız doğrulamalar ve kritik sunucu hataları yapılandırılmış formatta kaydedilir; loglarda token, şifre, e-posta veya ham hassas veri bulunmaz.
-- **Bağımlılık Zafiyet Kapısı:** Her sürüm öncesinde otomatik güvenlik taraması (`npm audit` / eşdeğeri) çalıştırılır; yüksek/kritik zafiyet içeren bağımlılıkla canlıya çıkılmaz.
+- **Bağımlılık Zafiyet Kapısı:** `npm run gate` (Kapı 3b, `scripts/audit-gate.mjs`) her sürüm öncesi `npm audit --omit=dev` çalıştırır; yüksek/kritik her advisory, `scripts/audit-baseline.json` içinde tam kimlikle ve yazılı gerekçeyle kabul edilmemişse kapı kırılır. Denetim çalışamazsa (ağ yok, bozuk çıktı) kapı sessizce geçmez, kapanır. Baz listeye yeni kimlik eklemek bilinçli karar ister; kabul gerekçesi yalnız "o advisory'nin hedef çalışma zamanı üretimde yok" olabilir (ör. statik dışa aktarımda Next sunucusu). Alt bağımlılık açığı için önce `npm audit fix`, olmazsa `overrides` ile düzeltilir.
 - **Olay Müdahale Hazırlığı (Kill-Switch):** Kritik bir açık, hatalı günlük bulmaca veya saldırı anında tüm uygulamayı kapatmadan yalnızca ilgili özelliği (ör. online eşleşme veya belirli bir kozmetik/etkinlik) sunucudan anında durdurabilecek basit bir özellik anahtarı (*feature flag / kill-switch*) bulunur.
 
 ---

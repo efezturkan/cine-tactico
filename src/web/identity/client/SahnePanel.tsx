@@ -56,7 +56,7 @@ function QuestRow({ q, isEn, busy, onClaim, onSwap }: { q: QuestView; isEn: bool
           type="button"
           disabled={!done || busy}
           onClick={onClaim}
-          className="min-h-[44px] min-w-[64px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 shrink-0"
+          className="min-h-[44px] min-w-[64px] px-3 rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:bg-cell disabled:text-muted shrink-0"
         >
           {t.claim}
         </button>

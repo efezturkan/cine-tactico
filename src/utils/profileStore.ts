@@ -20,6 +20,26 @@ export function generatePlayerTag(rand: () => number = Math.random): string {
   return `CC-${code}`;
 }
 
+/**
+ * Sunucu kimliğini yerel profile işler. Oyuncunun tek bir kodu olur: sunucu `publicCode`
+ * geçerli biçimdeyse yerel `playerTag`'in yerine geçer (üstte ve hesap kartında iki kod görünmez).
+ */
+export function mergeIdentityIntoProfile<
+  P extends { username: string; playerTag?: string; avatarId?: string; favoriteDirector?: string; dailyStreak: number },
+>(
+  prev: P,
+  id: { publicCode: string; handle: string; avatarId: string; favoriteDirector: string | null; dailyStreak: number },
+): P {
+  return {
+    ...prev,
+    username: id.handle,
+    ...(PLAYER_TAG_RE.test(id.publicCode) ? { playerTag: id.publicCode } : {}),
+    avatarId: id.avatarId || prev.avatarId,
+    ...(id.favoriteDirector ? { favoriteDirector: id.favoriteDirector } : {}),
+    dailyStreak: Math.max(prev.dailyStreak, id.dailyStreak || 0),
+  };
+}
+
 /** v1 varsayılan `"Sinefil #3095"` / `"Cinephile #4821"` adından `#XXXX` ekini ayırır; özel adları korur. */
 export function splitLegacyUsername(raw: string): { guestName: string; hadSuffix: boolean } {
   const trimmed = raw.trim();

@@ -1,0 +1,24 @@
+{
+  "reviewed": "2026-12-08",
+  "packages": [
+    "next",
+    "postcss"
+  ],
+  "reason": "Üretim çıktısı Next.js statik dışa aktarımıdır (output: export): Next sunucusu, Image Optimizer, Server Actions, middleware ve rewrites çalışmaz; bu advisory'lerin hedefi sunucu çalışma zamanıdır. Kapanış yolu Next 16 majör geçişidir (ayrı, testli faz). Listeye yeni kimlik eklemek bilinçli karar ister.",
+  "ids": [
+    1112653,
+    1116376,
+    1117931,
+    1118954,
+    1118962,
+    1124172,
+    1124185,
+    1124193,
+    1124252,
+    1139510,
+    1193677,
+    1193733,
+    1242817,
+    1242819
+  ]
+}
