@@ -1,12 +1,14 @@
 # 08 — MARKETING, VIDEO/ADS PRODUCTION, SOCIAL & RELEASE OPS
 
 ## 1. Mağaza Vitrin Standardı (5 Kare Kuralı)
-App Store ve Google Play ekran görüntüleri özellik dökümü değil, **5 saniyelik sessiz fragmandır**. Saf koyu zemin (`#000000` / `#0A0A0C`), kırık beyaz (`#F5F5F7`) tek satır başlık ve kehribar (`#FF9F0A`) odak korunur. Sahte 3D eğim, konfeti ve kalabalık etiketler yasaktır:
-1. **Kare 1 (Hook):** 3×3 tahta + kehribar kazanan çapraz hat — *"İki ipucu. Tek film."*
-2. **Kare 2 (Taktik & Hız):** Aktif kesişim + anlık arama — *"12 saniyede hamleni yap."*
-3. **Kare 3 (Online & Özel Oda):** `Ready` lobisi + `Rematch` — *"Linki at, anında düello."*
-4. **Kare 4 (Günlük & Çevrimdışı):** *Günün Kadrajı* + Bot maçı — *"Her gün tek kadraj. Çevrimdışı da."*
-5. **Kare 5 (Sessiz Lüks Sözü):** Maç sonu başarım satırı + sade kimlik — *"Reklamsız. Gürültüsüz. Saf sinema."*
+App Store ve Google Play ekran görüntüleri özellik dökümü değil, **3 saniyelik sessiz fragmandır**. Arama sonucunda yalnızca ilk 3 kare ~110 px genişlikte yan yana görünür; kare okunurluğu bu boyutta sınanır. Zemin `brand-tokens.json` obsidyen (`#121216` → `#08080A`), başlık kırık beyaz (`#F5F5F7`, en çok 2 kısa satır, 88 px, -0.03em), tek vurgu kelimesi kehribar (`#FF9F0A`). Sahte 3D eğim, konfeti, rozet kalabalığı ve "ÜCRETSİZ/EN İYİ" ibaresi yasaktır. Ekran, tuval genişliğinin ~%86'sı, alt kenardan taşan büyük kadrajdır; ekran içeriği gerçek uygulamadır (sahte bileşen yok, afiş/IP yok).
+1. **Kare 1 (Beyni yakalayan kanca):** canlı tahta, sayaç `00:04`, mühürlü iki kehribar kare çaprazda, üçüncü kare seçili (örn. `Tom Hardy × Sci-Fi`; herkesin 2 saniyede çözeceği kesişim) — *"İki ipucu. Tek film."*
+2. **Kare 2 (Sürtünmesiz hız):** arama sayfası açık, iki ipucu etiketi net, aramanın ilk sonucu doğru film — *"Hızlı düşün. Kareyi kilitle."*
+3. **Kare 3 (Canlı 1v1):** iki gerçek kullanıcı adı, gerçek oda, doğru mühürler (X kehribar, O camgöbeği) — *"Sinefil arkadaşınla canlı kapış."*
+4. **Kare 4 (Günlük ritüel):** Günün Kadrajı çözülmüş + spoilersız paylaşım kartı — *"Her gün tek kadraj. Sıfır spoiler."*
+5. **Kare 5 (Sessiz lüks):** profil, sinefil kartı ve oynayarak açılan 4 alternatif ikon (`public/shop-icons`) — *"Sıfır reklam. Saf sinema."*
+
+**Üretim:** `npm run build:web && npm run assets:store` → `assets/store/screenshots/{en,tr}/01..05.png` (1206×2622, opak RGB). Yerel sunucu + Playwright, `page.clock` sabit saat, tohumlu `Math.random` (sunucu), doğru cevaplar oyun verisinden hesaplanır; kare 3 yeterli mühür yoksa hat hata verir. Ekran görüntüsü yüklemek (ASC) sahibin onayı gerektirir; test `src/tests/store-screenshots.test.ts` boyut/opaklık/boyut tabanını kapılar.
 
 ---
 
