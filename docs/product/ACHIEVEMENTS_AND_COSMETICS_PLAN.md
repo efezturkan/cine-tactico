@@ -4,6 +4,8 @@ Durum: PLAN, kod yok. Tarih 2026-12-08. Karar sahibi Efe. Kural önceliği: `MAS
 Kaynak notu: Game Center sınırları Apple belgesinden doğrulandı (bölüm 6). Rakip ayrıntıları hafızadan yazıldı, doğrulanmadı; "ders" olarak okunmalı, sayı olarak değil.
 
 ## 0. Karar bekleyenler (Efe)
+Güncelleme 2026-12-08: karar 1 (kozmetik yönü) ONAYLANDI ve F2 uygulandı; karar 2: film şeridi kozmetikten çıktı, yerine Bilet kenarı geldi. Kararlar 3, 4, 5 açık.
+
 1. Kozmetik yönü: bölüm 2'deki "gerçek sinema nesneleri, tek malzeme dili" yönü onaylanıyor mu? Onaylanırsa önce 3 ürünlük bir prototip yapılır, beğenilmezse hiçbiri yayına girmez.
 2. 35mm delik şeridi: 2026-12-08'de arayüzden kaldırıldı (DESIGN 2.5). "Film şeridi çerçeve" kozmetiği aynı motifi geri getiriyor. Kozmetik olarak kalsın mı, yeniden mi çizilsin, kalksın mı?
 3. Başarımlar Game Center'a yansıtılsın mı (bölüm 6)? Yansıtılırsa kimlikler ve puanlar kalıcıdır, geri alınamaz.

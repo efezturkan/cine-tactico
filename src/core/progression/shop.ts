@@ -9,11 +9,11 @@ export interface CosmeticItem {
   en: string;
 }
 export const CATALOG: readonly CosmeticItem[] = [
-  { id: "frame_film", slot: "frame", price: 150, minLevel: 3, tr: "Film şeridi çerçeve", en: "Film strip frame" },
-  { id: "frame_gold", slot: "frame", price: 400, minLevel: 10, tr: "Altın makara çerçeve", en: "Golden reel frame" },
-  { id: "frame_neon", slot: "frame", price: 600, minLevel: 20, tr: "Neon tabela çerçeve", en: "Neon marquee frame" },
-  { id: "theme_noir", slot: "theme", price: 200, minLevel: 5, tr: "Kara film teması", en: "Noir card theme" },
-  { id: "theme_tech", slot: "theme", price: 350, minLevel: 12, tr: "Teknikolor teması", en: "Technicolor card theme" },
+  { id: "frame_film", slot: "frame", price: 150, minLevel: 3, tr: "Bilet kenarı", en: "Ticket edge" },
+  { id: "frame_gold", slot: "frame", price: 400, minLevel: 10, tr: "Altın levha", en: "Gold plaque" },
+  { id: "frame_neon", slot: "frame", price: 600, minLevel: 20, tr: "Neon tabela", en: "Neon sign" },
+  { id: "theme_noir", slot: "theme", price: 200, minLevel: 5, tr: "Lobi kartı", en: "Lobby card" },
+  { id: "theme_tech", slot: "theme", price: 350, minLevel: 12, tr: "Teknikolor", en: "Technicolor" },
   { id: "title_extra", slot: "title", price: 100, minLevel: 2, tr: "Figüran", en: "Extra" },
   { id: "title_cast", slot: "title", price: 250, minLevel: 8, tr: "Başrol adayı", en: "Lead contender" },
   { id: "title_editor", slot: "title", price: 500, minLevel: 18, tr: "Kurgu ustası", en: "Master editor" },

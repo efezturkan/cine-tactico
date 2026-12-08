@@ -2,44 +2,76 @@ import React from "react";
 import { TIERS } from "@/core/progression/rating";
 import { useCosmetics, type CosmeticLabel } from "./cosmeticsStore";
 
-/** Halka: kutunun dışına 3-4 px'lik bir kuşak çizer, içi boş (mask). Kutunun köşe yarıçapını `rounded` sınıfı belirler. */
-const RING_BASE: React.CSSProperties = {
-  WebkitMask: "linear-gradient(rgb(0 0 0) 0 0) content-box exclude, linear-gradient(rgb(0 0 0) 0 0)",
-  mask: "linear-gradient(rgb(0 0 0) 0 0) content-box exclude, linear-gradient(rgb(0 0 0) 0 0)",
-  WebkitMaskComposite: "xor",
-  maskComposite: "exclude",
-};
+/*
+ * Çerçeveler: SVG, yalnız token, ışıma ve gölge yok. Halka kutunun DIŞINA çizilir (kutu boyutu değişmez):
+ * SVG, kutunun %8,14 dışına taşar; viewBox 100 birim, kutu içteki 7..93 aralığına denk gelir (halka kalınlığı 7).
+ * `rounded` yalnız eski çağıranlarla uyum için kabul edilir; iç deliğin yarıçapı sabittir.
+ */
+const RING_OUTSET = "-8.14%";
+const HOLE = "M19 7H81A12 12 0 0 1 93 19V81A12 12 0 0 1 81 93H19A12 12 0 0 1 7 81V19A12 12 0 0 1 19 7Z";
+const OUTER = "M20 0H80A20 20 0 0 1 100 20V80A20 20 0 0 1 80 100H20A20 20 0 0 1 0 80V20A20 20 0 0 1 20 0Z";
+const RING_PATH = `${OUTER} ${HOLE}`;
+const CENTER_LINE = "M20 3.5H80A16.5 16.5 0 0 1 96.5 20V80A16.5 16.5 0 0 1 80 96.5H20A16.5 16.5 0 0 1 3.5 80V20A16.5 16.5 0 0 1 20 3.5Z";
 
-// Işıma ve gölge yok (DESIGN 2.1: derinlik yüzey parlaklığıyla). Renkler yalnız token'dan.
-const FRAME_STYLE: Record<string, { pad: number; style: React.CSSProperties }> = {
-  // Film şeridi: koyu şerit, kâğıt rengi delik sırası
-  frame_film: {
-    pad: 4,
-    style: { background: "radial-gradient(circle, rgb(var(--c-paper)) 0 1.1px, transparent 1.5px) 0 0 / 6px 6px, rgb(var(--c-board))" },
-  },
-  // Altın makara: tek yönlü, iki tonlu yaldız
-  frame_gold: {
-    pad: 3,
-    style: { background: "linear-gradient(135deg, rgb(var(--c-gilt-dark)), rgb(var(--c-gilt-light)) 50%, rgb(var(--c-gilt-dark)))" },
-  },
-  // Neon tabela: vurgu renginde ampul sırası
-  frame_neon: {
-    pad: 4,
-    style: { background: "radial-gradient(circle, rgb(var(--c-paper)) 0 1.3px, rgb(var(--c-xo-x)) 1.7px, transparent 2.6px) 0 0 / 7px 7px, rgb(var(--c-board))" },
-  },
-};
+const FRAME_IDS = new Set(["frame_film", "frame_gold", "frame_neon"]);
 
-/** Avatarın (veya herhangi bir kutunun) çevresine takılı çerçeveyi çizer. `rounded` kutununkiyle aynı olmalı. */
-export function FrameRing({ frameId, rounded = "rounded-xl" }: { frameId?: string; rounded?: string }) {
-  const f = frameId ? FRAME_STYLE[frameId] : undefined;
-  if (!f) return null;
+function FrameSvg({ frameId }: { frameId: string }) {
+  const uid = React.useId().replace(/:/g, "");
+  if (frameId === "frame_film") {
+    // Bilet kenarı: mat kâğıt, kenar ortalarında çentik, içte yırtma çizgisi
+    return (
+      <>
+        <defs>
+          <mask id={`m${uid}`}>
+            <rect width="100" height="100" fill="white" />
+            {[[50, 0], [100, 50], [50, 100], [0, 50]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.6" fill="black" />)}
+          </mask>
+        </defs>
+        <g mask={`url(#m${uid})`}>
+          <path fillRule="evenodd" d={RING_PATH} style={{ fill: "rgb(var(--c-paper))" }} />
+          <path d={CENTER_LINE} fill="none" strokeWidth="0.7" strokeDasharray="1.6 2.4" style={{ stroke: "rgb(var(--c-board))" }} />
+        </g>
+      </>
+    );
+  }
+  if (frameId === "frame_gold") {
+    // Altın levha: iki tonlu yaldız, köşelerde perçin
+    return (
+      <>
+        <defs>
+          <linearGradient id={`g${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style={{ stopColor: "rgb(var(--c-gilt-light))" }} />
+            <stop offset="1" style={{ stopColor: "rgb(var(--c-gilt))" }} />
+          </linearGradient>
+        </defs>
+        <path fillRule="evenodd" d={RING_PATH} fill={`url(#g${uid})`} />
+        <path d={HOLE} fill="none" strokeWidth="0.8" style={{ stroke: "rgb(var(--c-gilt-dark))" }} />
+        {[[8.3, 8.3], [91.7, 8.3], [8.3, 91.7], [91.7, 91.7]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" style={{ fill: "rgb(var(--c-gilt-dark))" }} />)}
+      </>
+    );
+  }
+  // Neon tabela: tek tel, sol üst köşede kırık; ışıma yok
   return (
-    <span
+    <>
+      <path d={CENTER_LINE} pathLength={100} fill="none" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="95 5" style={{ stroke: "rgb(var(--c-xo-x))" }} />
+      <path d={CENTER_LINE} pathLength={100} fill="none" strokeWidth="0.8" strokeLinecap="round" strokeDasharray="95 5" style={{ stroke: "rgb(var(--c-paper))" }} />
+    </>
+  );
+}
+
+/** Avatarın (veya herhangi bir kutunun) çevresine takılı çerçeveyi çizer. Kutu `relative` olmalı. */
+export function FrameRing({ frameId }: { frameId?: string; rounded?: string }) {
+  if (!frameId || !FRAME_IDS.has(frameId)) return null;
+  return (
+    <svg
       aria-hidden="true"
       data-cosmetic-frame={frameId}
-      className={`pointer-events-none absolute ${rounded}`}
-      style={{ inset: -f.pad, padding: f.pad, ...RING_BASE, ...f.style }}
-    />
+      viewBox="0 0 100 100"
+      className="pointer-events-none absolute overflow-visible"
+      style={{ inset: RING_OUTSET }}
+    >
+      <FrameSvg frameId={frameId} />
+    </svg>
   );
 }
 
@@ -54,46 +86,68 @@ export function EquippedFrame({ children, rounded = "rounded-xl", className = ""
   );
 }
 
-/** Mühür: avatarın köşesine oturan küçük rozet. */
+/**
+ * Mühür: tek rozet silueti (yuvarlatılmış kare, pirinç), simge içine oyulmuş (zemin renginde).
+ * Bütün mühürler aynı rozeti paylaşır, yalnız oyma değişir: set tutarlı kalır.
+ */
 export function SealBadge({ sealId, size = 24 }: { sealId?: string; size?: number }) {
   if (sealId !== "seal_clap" && sealId !== "seal_reel") return null;
   const isClap = sealId === "seal_clap";
   return (
-    <span
-      aria-hidden="true"
-      data-cosmetic-seal={sealId}
-      className="inline-flex items-center justify-center rounded-full border border-gilt/60 bg-board"
-      style={{ width: size, height: size }}
-    >
-      <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62} fill="none" stroke="currentColor" className="text-gilt" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        {isClap ? (
-          <>
-            <rect x="4" y="10" width="16" height="9" rx="1.2" />
-            <path d="M4 10 L6.2 5.2 L20 8.4 L20 10" />
-            <path d="M8.4 6.1 L10.4 10 M13 7.1 L15 10" />
-          </>
-        ) : (
-          <>
-            <circle cx="12" cy="12" r="8" />
-            <circle cx="12" cy="12" r="1.8" />
-            <circle cx="12" cy="6.8" r="1.2" /><circle cx="12" cy="17.2" r="1.2" />
-            <circle cx="6.8" cy="12" r="1.2" /><circle cx="17.2" cy="12" r="1.2" />
-          </>
-        )}
-      </svg>
-    </span>
+    <svg aria-hidden="true" data-cosmetic-seal={sealId} viewBox="0 0 24 24" width={size} height={size} className="shrink-0">
+      <rect x="1" y="1" width="22" height="22" rx="7" style={{ fill: "rgb(var(--c-gilt))" }} />
+      <rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="none" strokeWidth="0.8" style={{ stroke: "rgb(var(--c-gilt-dark))" }} />
+      {isClap ? (
+        <>
+          <g style={{ fill: "rgb(var(--c-board))" }}>
+            <rect x="5.6" y="11" width="12.8" height="7.4" rx="1.5" />
+            <g transform="rotate(-10 5.6 9.6)"><rect x="5.6" y="6.4" width="12.8" height="3.2" rx="1" /></g>
+          </g>
+          <rect x="7.6" y="13" width="6" height="1.1" rx="0.55" style={{ fill: "rgb(var(--c-gilt))" }} />
+          <rect x="7.6" y="15.4" width="3.8" height="1.1" rx="0.55" style={{ fill: "rgb(var(--c-gilt))" }} />
+          <g strokeWidth="1" strokeLinecap="round" transform="rotate(-10 5.6 9.6)" style={{ stroke: "rgb(var(--c-gilt))" }}>
+            <path d="M9.6 6.9 8.4 9.7" /><path d="M13.4 6.9 12.2 9.7" /><path d="M17.2 6.9 16 9.7" />
+          </g>
+        </>
+      ) : (
+        <>
+          <circle cx="12" cy="12" r="7" style={{ fill: "rgb(var(--c-board))" }} />
+          <g style={{ fill: "rgb(var(--c-gilt))" }}>
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="12" cy="7.9" r="1.35" /><circle cx="12" cy="16.1" r="1.35" />
+            <circle cx="7.9" cy="12" r="1.35" /><circle cx="16.1" cy="12" r="1.35" />
+          </g>
+        </>
+      )}
+    </svg>
   );
 }
 
-/** Kart teması. Yalnızca arka plan ve ince bir kenar; metin kontrastı bozulmaz. */
+/**
+ * Kart teması: yüzey stili. Işıma yok, metin kontrastı bozulmaz.
+ * Lobi kartı: baskı gibi çift ince çerçeve + üstte kısa altın çizgi.
+ * Teknikolor: tek hairline + sağ üstte üç baskı kayıt noktası (camgöbeği, eflatun, sarı).
+ */
 export function themeStyle(themeId?: string): React.CSSProperties | undefined {
   if (themeId === "theme_noir") {
-    return { background: "linear-gradient(180deg, rgb(var(--c-elevated)) 0%, rgb(var(--c-canvas)) 100%)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.16)" };
+    return {
+      backgroundColor: "rgb(var(--c-board))",
+      backgroundImage: "linear-gradient(rgb(var(--c-gilt)), rgb(var(--c-gilt)))",
+      backgroundRepeat: "no-repeat",
+      backgroundSize: "28px 2px",
+      backgroundPosition: "16px 1px",
+      boxShadow: "inset 0 0 0 1px rgb(var(--c-paper) / 0.24)",
+      outline: "1px solid rgb(var(--c-paper) / 0.12)",
+      outlineOffset: -6,
+    };
   }
   if (themeId === "theme_tech") {
+    const dot = (c: string, from: number) => `radial-gradient(circle 2.5px at calc(100% - ${from}px) 14px, rgb(var(--c-tcolor-${c})) 96%, transparent 100%)`;
     return {
-      background: "linear-gradient(90deg, rgb(var(--c-tcolor-c)) 0 33.3%, rgb(var(--c-tcolor-m)) 33.3% 66.6%, rgb(var(--c-tcolor-y)) 66.6% 100%) top / 100% 3px no-repeat, rgb(var(--c-board))",
-      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.10)",
+      backgroundColor: "rgb(var(--c-board))",
+      backgroundImage: `${dot("c", 14)}, ${dot("m", 26)}, ${dot("y", 38)}`,
+      backgroundRepeat: "no-repeat",
+      boxShadow: "inset 0 0 0 1px rgb(var(--c-paper) / 0.14)",
     };
   }
   return undefined;
