@@ -182,6 +182,8 @@ Mevcut: günlük 3 + haftalık 1 (görev türleri play/win/reverse/room/ranked).
 4. **Sezon yolu (ücretsiz):** sezon XP ile 30 basamak, Makara + sezon kozmetiği. Para yok, geçiş bileti yok. Bugünkü `title_sN_tX` rütbe unvanları devam eder.
 5. **Seri ve dondurma:** mevcut `streakFreezes` korunur, mesajlar suçlayıcı değil bilgilendirici.
 
+> Güncelleme 2026-12-08: koddaki gerçek tek seferlik Makara toplamı 2.280'dir (metindeki ≈2.800 tahmindi); puanlar kodda 6/14/30 olarak sabitlendi (bölüm 4.6'daki 10/25/50 eskidir); toplam 1000'in altındadır.
+
 ## 6. Game Center (doğrulanmış kısıtlar)
 Kaynak: Apple App Store Connect belgesi (2026-12-08'de okundu).
 - Uygulama başına en fazla 100 başarım; hepsinin toplam puanı en fazla 1000, tek başarım en fazla 100.
