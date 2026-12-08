@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Disc, Lock } from "lucide-react";
 import type { ProgressView } from "../../../core/progression/view";
 import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosmetics/CosmeticArt";
+import { AvatarIcon } from "../../../components/ui/AvatarIcon";
 
 type Item = ProgressView["shop"][number];
 type Slot = Item["slot"];
@@ -16,20 +17,58 @@ const SLOTS: { id: Slot; tr: string; en: string }[] = [
   { id: "icon", tr: "İkon", en: "Icons" },
 ];
 
-function Preview({ it }: { it: Item }) {
+/** Önizleme kalemi, takıldığı yerde gösterir: çerçeve avatarda, mühür avatar köşesinde, tema profil kartında, unvan adın altında. */
+function Preview({ it, avatarId, name, isEn }: { it: Item; avatarId?: string; name: string; isEn: boolean }) {
+  if (it.slot === "frame") {
+    return (
+      <span className="relative w-14 h-14 flex items-center justify-center" aria-hidden="true">
+        <span className="relative w-11 h-11 inline-flex">
+          <AvatarIcon id={avatarId} className="w-full h-full rounded-xl" />
+          <FrameRing frameId={it.id} rounded="rounded-xl" />
+        </span>
+      </span>
+    );
+  }
+  if (it.slot === "seal") {
+    return (
+      <span className="relative w-14 h-14 flex items-center justify-center" aria-hidden="true">
+        <span className="relative w-11 h-11 inline-flex">
+          <AvatarIcon id={avatarId} className="w-full h-full rounded-xl" />
+          <span className="absolute -bottom-1 -left-1"><SealBadge sealId={it.id} size={22} /></span>
+        </span>
+      </span>
+    );
+  }
+  if (it.slot === "theme") {
+    return (
+      <span className="w-full h-14 rounded-xl flex items-center gap-2 px-2.5" style={themeStyle(it.id)} aria-hidden="true">
+        <AvatarIcon id={avatarId} className="w-8 h-8 rounded-lg" />
+        <span className="flex-1 space-y-1.5">
+          <span className="block h-1.5 w-3/4 rounded-full bg-white/25" />
+          <span className="block h-1.5 w-1/2 rounded-full bg-white/12" />
+        </span>
+      </span>
+    );
+  }
+  if (it.slot === "title") {
+    return (
+      <span className="w-full h-14 flex flex-col items-center justify-center leading-tight" aria-hidden="true">
+        <span className="text-xs text-fg">{name}</span>
+        <span className="mt-0.5 text-[11px] font-semibold tracking-wide text-gilt">{isEn ? it.en : it.tr}</span>
+      </span>
+    );
+  }
   return (
     <span className="relative w-14 h-14 flex items-center justify-center" aria-hidden="true">
-      {it.slot === "frame" && (<><span className="w-11 h-11 rounded-xl bg-cell border border-white/15" /><FrameRing frameId={it.id} rounded="rounded-xl" /></>)}
-      {it.slot === "seal" && <SealBadge sealId={it.id} size={48} />}
-      {it.slot === "theme" && <span className="w-14 h-14 rounded-xl" style={themeStyle(it.id)} />}
-      {it.slot === "title" && <span className="font-serif italic text-[#e8c060] text-2xl leading-none">Aa</span>}
-      {it.slot === "icon" && <img src={`/shop-icons/${it.id.replace("_", "-")}.png`} alt="" width={56} height={56} draggable={false} className="w-14 h-14 rounded-[14px]" />}
+      <img src={`/shop-icons/${it.id.replace("_", "-")}.png`} alt="" width={56} height={56} draggable={false} className="w-14 h-14 rounded-[14px]" />
     </span>
   );
 }
 
-export function ShopPanel({ p, isEn, busy, onEquip, onBuy }: {
+export function ShopPanel({ p, isEn, busy, onEquip, onBuy, avatarId, name = "Sinefil" }: {
   p: ProgressView;
+  avatarId?: string;
+  name?: string;
   isEn: boolean;
   busy: boolean;
   onEquip: (slot: Slot, id: string | null) => void;
@@ -86,8 +125,8 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy }: {
           const afford = p.makara >= it.price;
           return (
             <li key={it.id} className={`rounded-xl px-2.5 pt-3 pb-2.5 flex flex-col items-center text-center ${equipped ? "bg-white/10 border border-xo-x/60" : "bg-white/5 border border-transparent"}`}>
-              <Preview it={it} />
-              <p className="mt-2 text-xs text-fg leading-tight min-h-[2.2em]">{isEn ? it.en : it.tr}</p>
+              <Preview it={it} avatarId={avatarId} name={name} isEn={isEn} />
+              <p className={it.slot === "title" ? "sr-only" : "mt-2 text-xs text-fg leading-tight min-h-[2.2em]"}>{isEn ? it.en : it.tr}</p>
               <p className="mt-0.5 text-[11px] text-muted leading-tight min-h-[1.1em]">
                 {owned
                   ? ""

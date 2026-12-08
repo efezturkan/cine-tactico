@@ -1549,7 +1549,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             webIdentitySlot={
               process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
                 <>
-                {identityPlayer ? <SahnePanel isEn={locale === "en"} /> : <SahneGuestHint isEn={locale === "en"} />}
+                {identityPlayer ? <SahnePanel isEn={locale === "en"} avatarId={profile.avatarId} name={profile.guestName || profile.username} /> : <SahneGuestHint isEn={locale === "en"} />}
                 <LeaderboardPanel isEn={locale === "en"} signedIn={identityPlayer?.accountTier === "verified"} />
                 <AccountClaimCard
                   isEn={locale === "en"}

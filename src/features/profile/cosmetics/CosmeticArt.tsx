@@ -4,29 +4,28 @@ import { useCosmetics, type CosmeticLabel } from "./cosmeticsStore";
 
 /** Halka: kutunun dışına 3-4 px'lik bir kuşak çizer, içi boş (mask). Kutunun köşe yarıçapını `rounded` sınıfı belirler. */
 const RING_BASE: React.CSSProperties = {
-  WebkitMask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
-  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+  WebkitMask: "linear-gradient(rgb(0 0 0) 0 0) content-box exclude, linear-gradient(rgb(0 0 0) 0 0)",
+  mask: "linear-gradient(rgb(0 0 0) 0 0) content-box exclude, linear-gradient(rgb(0 0 0) 0 0)",
   WebkitMaskComposite: "xor",
   maskComposite: "exclude",
 };
 
-const FRAME_STYLE: Record<string, { pad: number; style: React.CSSProperties; glow?: string }> = {
-  // Film şeridi: koyu şerit, bej delik sırası
+// Işıma ve gölge yok (DESIGN 2.1: derinlik yüzey parlaklığıyla). Renkler yalnız token'dan.
+const FRAME_STYLE: Record<string, { pad: number; style: React.CSSProperties }> = {
+  // Film şeridi: koyu şerit, kâğıt rengi delik sırası
   frame_film: {
     pad: 4,
-    style: { background: "radial-gradient(circle, #efe3c6 0 1.1px, transparent 1.5px) 0 0 / 6px 6px, #17140f" },
+    style: { background: "radial-gradient(circle, rgb(var(--c-paper)) 0 1.1px, transparent 1.5px) 0 0 / 6px 6px, rgb(var(--c-board))" },
   },
-  // Altın makara: konik altın ışıltısı
+  // Altın makara: tek yönlü, iki tonlu yaldız
   frame_gold: {
     pad: 3,
-    style: { background: "conic-gradient(from 210deg, #7a5410, #f4d27a, #b88418, #fff0b8, #8a6112, #e8c060, #7a5410)" },
-    glow: "0 0 10px rgba(232,192,96,0.35)",
+    style: { background: "linear-gradient(135deg, rgb(var(--c-gilt-dark)), rgb(var(--c-gilt-light)) 50%, rgb(var(--c-gilt-dark)))" },
   },
-  // Neon tabela: sıcak ampuller, amber ışıma
+  // Neon tabela: vurgu renginde ampul sırası
   frame_neon: {
     pad: 4,
-    style: { background: "radial-gradient(circle, #fff3c8 0 1.3px, rgba(255,159,10,0.9) 1.7px, transparent 2.6px) 0 0 / 7px 7px, #2a1500" },
-    glow: "0 0 12px rgba(255,159,10,0.55)",
+    style: { background: "radial-gradient(circle, rgb(var(--c-paper)) 0 1.3px, rgb(var(--c-xo-x)) 1.7px, transparent 2.6px) 0 0 / 7px 7px, rgb(var(--c-board))" },
   },
 };
 
@@ -39,7 +38,7 @@ export function FrameRing({ frameId, rounded = "rounded-xl" }: { frameId?: strin
       aria-hidden="true"
       data-cosmetic-frame={frameId}
       className={`pointer-events-none absolute ${rounded}`}
-      style={{ inset: -f.pad, padding: f.pad, boxShadow: f.glow, ...RING_BASE, ...f.style }}
+      style={{ inset: -f.pad, padding: f.pad, ...RING_BASE, ...f.style }}
     />
   );
 }
@@ -63,10 +62,10 @@ export function SealBadge({ sealId, size = 24 }: { sealId?: string; size?: numbe
     <span
       aria-hidden="true"
       data-cosmetic-seal={sealId}
-      className="inline-flex items-center justify-center rounded-full border border-[#e8c060]/60 bg-[#14110a] shadow"
+      className="inline-flex items-center justify-center rounded-full border border-gilt/60 bg-board"
       style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62} fill="none" stroke="#e8c060" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62} fill="none" stroke="currentColor" className="text-gilt" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
         {isClap ? (
           <>
             <rect x="4" y="10" width="16" height="9" rx="1.2" />
@@ -89,11 +88,11 @@ export function SealBadge({ sealId, size = 24 }: { sealId?: string; size?: numbe
 /** Kart teması. Yalnızca arka plan ve ince bir kenar; metin kontrastı bozulmaz. */
 export function themeStyle(themeId?: string): React.CSSProperties | undefined {
   if (themeId === "theme_noir") {
-    return { background: "linear-gradient(180deg, #202022 0%, #0c0c0d 100%)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.16)" };
+    return { background: "linear-gradient(180deg, rgb(var(--c-elevated)) 0%, rgb(var(--c-canvas)) 100%)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.16)" };
   }
   if (themeId === "theme_tech") {
     return {
-      background: "linear-gradient(90deg, #2bb3c0 0 33.3%, #d2467f 33.3% 66.6%, #e6c13a 66.6% 100%) top / 100% 3px no-repeat, #141416",
+      background: "linear-gradient(90deg, rgb(var(--c-tcolor-c)) 0 33.3%, rgb(var(--c-tcolor-m)) 33.3% 66.6%, rgb(var(--c-tcolor-y)) 66.6% 100%) top / 100% 3px no-repeat, rgb(var(--c-board))",
       boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.10)",
     };
   }
@@ -120,5 +119,5 @@ export function EquippedTitle({ isEn, className = "" }: { isEn: boolean; classNa
   const { equipped, labels } = useCosmetics();
   const text = titleText(equipped.title, labels, isEn);
   if (!text) return null;
-  return <span data-cosmetic-title={equipped.title} className={`text-[11px] font-serif italic text-[#e8c060] leading-tight ${className}`}>{text}</span>;
+  return <span data-cosmetic-title={equipped.title} className={`text-[11px] font-semibold tracking-wide text-gilt leading-tight ${className}`}>{text}</span>;
 }

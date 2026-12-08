@@ -20,6 +20,14 @@
   --c-valid: 48 209 88;         /* #30D158 doğru, bağlı */
   --c-mode-teal: 95 179 168;    /* Ters Kadraj modu */
   --c-mode-violet: 154 143 216; /* Sinefil Konsept modu */
+  /* Kozmetik malzemeleri: yalnız kozmetik çizimlerinde kullanılır (CosmeticArt, mağaza önizlemesi) */
+  --c-gilt: 232 192 96;         /* #E8C060 altın yaldız */
+  --c-gilt-light: 244 210 122;  /* #F4D27A yaldız vurgusu */
+  --c-gilt-dark: 122 84 16;     /* #7A5410 yaldız gölgesi */
+  --c-paper: 239 227 198;       /* #EFE3C6 kâğıt, film deliği */
+  --c-tcolor-c: 43 179 192;     /* #2BB3C0 teknikolor camgöbeği */
+  --c-tcolor-m: 210 70 127;     /* #D2467F teknikolor eflatun */
+  --c-tcolor-y: 230 193 58;     /* #E6C13A teknikolor sarı */
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 

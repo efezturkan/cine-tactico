@@ -34,6 +34,12 @@ const config: Config = {
           "x-dark": "rgb(var(--c-xo-x-dark) / <alpha-value>)",
           o: "rgb(var(--c-xo-o) / <alpha-value>)",
         },
+        gilt: {
+          DEFAULT: "rgb(var(--c-gilt) / <alpha-value>)",
+          light: "rgb(var(--c-gilt-light) / <alpha-value>)",
+          dark: "rgb(var(--c-gilt-dark) / <alpha-value>)",
+        },
+        paper: "rgb(var(--c-paper) / <alpha-value>)",
         mode: {
           teal: "rgb(var(--c-mode-teal) / <alpha-value>)",
           violet: "rgb(var(--c-mode-violet) / <alpha-value>)",

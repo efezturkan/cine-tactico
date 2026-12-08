@@ -29,11 +29,11 @@ export const ITEM_BY_ID: ReadonlyMap<string, CosmeticItem> = new Map(CATALOG.map
 
 /** Seviye atlayınca ücretsiz gelen ödüller (yalnız kozmetik). */
 export const LEVEL_GIFTS: Readonly<Record<number, string>> = {
-  5: "title_extra",
-  10: "frame_film",
-  15: "seal_clap",
-  20: "theme_noir",
-  25: "icon_light",
-  30: "seal_reel",
-  40: "frame_gold",
+  5: "seal_clap",
+  10: "theme_noir",
+  15: "title_cast",
+  20: "seal_reel",
+  25: "theme_tech",
+  30: "frame_gold",
+  40: "title_editor",
 };
