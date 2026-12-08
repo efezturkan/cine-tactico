@@ -6,7 +6,7 @@ import {
   type MatchOutcome,
 } from "./rewards";
 import {
-  QUEST_BY_ID, pickDailyQuests, pickWeeklyQuest, weekKeyOf, advanceQuests, type QuestState, type QuestEvent,
+  QUEST_BY_ID, DAILY_QUESTS, pickDailyQuests, pickWeeklyQuest, weekKeyOf, advanceQuests, type QuestState, type QuestEvent,
 } from "./quests";
 import { ITEM_BY_ID, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
 import { evaluateAchievements, ACH_BY_ID, type AchState, type AchEvent, type DerivedMatchFacts, type Unlocked } from "./achievements";
@@ -31,6 +31,8 @@ export interface PlayerProgress {
   ach?: AchState;
   /** Profil vitrini: en çok 3 başarım kimliği (yalnız en az 1 basamağı açılmış olanlar). */
   showcase?: string[];
+  /** Görev değiştirme hakkının kullanıldığı UTC günü (günde bir kez) */
+  swapDay?: string;
 }
 
 export const MAX_FREEZES = 2;
@@ -236,4 +238,36 @@ export function setShowcase(prev: PlayerProgress, ids: string[]): PlayerProgress
     if (!ACH_BY_ID.has(id) || (prev.ach?.tiers[id] ?? 0) < 1) return null;
   }
   return { ...prev, showcase: [...ids] };
+}
+
+export type SwapResult =
+  | { ok: true; state: PlayerProgress; newId: string }
+  | { ok: false; code: "not_found" | "used" | "started" | "none" };
+
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/**
+ * Günlük görev değiştirme: günde bir kez, yalnız başlanmamış (ilerleme 0) ve alınmamış günlük görev.
+ * Yeni görev mevcut günlük görevlerden farklı olur, tercihen diğerlerinin türünden de farklı. Haftalık görev değişmez.
+ * Aynı (oyuncu, gün, görev) için sonuç sabittir; yeniden yükleyerek farklı görev çekilemez.
+ */
+export function swapQuest(prev: PlayerProgress, playerId: string, questId: string, nowMs: number): SwapResult {
+  const s = rollover(prev, playerId, nowMs);
+  if (s.swapDay === s.day) return { ok: false, code: "used" };
+  const idx = s.quests.findIndex((q) => q.id === questId);
+  if (idx < 0) return { ok: false, code: "not_found" };
+  if (s.quests[idx].claimed || s.quests[idx].progress > 0) return { ok: false, code: "started" };
+  const taken = new Set(s.quests.map((q) => q.id));
+  const otherKinds = new Set(s.quests.filter((_, i) => i !== idx).map((q) => QUEST_BY_ID.get(q.id)?.kind));
+  const free = DAILY_QUESTS.filter((d) => !taken.has(d.id));
+  const fresh = free.filter((d) => !otherKinds.has(d.kind));
+  const pool = fresh.length > 0 ? fresh : free;
+  if (pool.length === 0) return { ok: false, code: "none" };
+  const pick = pool[hashStr(`${playerId}|${s.day}|${questId}`) % pool.length];
+  const quests = s.quests.map((q, i) => (i === idx ? { id: pick.id, progress: 0, claimed: false } : q));
+  return { ok: true, state: { ...s, quests, swapDay: s.day }, newId: pick.id };
 }

@@ -308,6 +308,7 @@ async function progressPost(op: string, body: Record<string, unknown>): Promise<
 
 export const claimQuest = (id: string) => progressPost("quest-claim", { id });
 export const buyCosmetic = (id: string) => progressPost("shop-buy", { id });
+export const swapQuest = (id: string) => progressPost("quest-swap", { id });
 export const setAchievementShowcase = (ids: string[]) => progressPost("ach-showcase", { ids });
 export const equipCosmetic = (slot: string, id: string | null) => progressPost("shop-equip", { slot, id });
 

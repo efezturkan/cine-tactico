@@ -37,6 +37,8 @@ export interface ProgressView {
   /** Kazanılan Sinefil Puanı */
   points: number;
   showcase: string[];
+  /** Bugün görev değiştirme hakkı var mı */
+  canSwap: boolean;
 }
 
 const qv = (s: QuestState): QuestView | null => {
@@ -61,6 +63,7 @@ export function toProgressView(p: PlayerProgress): ProgressView {
     achievements: achievementView(p.ach),
     points: earnedPoints(p.ach),
     showcase: [...(p.showcase ?? [])],
+    canSwap: p.swapDay !== p.day,
     shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en })),
   };
 }

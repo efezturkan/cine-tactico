@@ -11,7 +11,8 @@ import type { DashboardView } from "../../../core/progression/dashboard";
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
 import { AchievementsPanel } from "./AchievementsPanel";
-import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase } from "./identityClient";
+import { buildGuide, guideComplete } from "../../../core/progression/guide";
+import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase, swapQuest } from "./identityClient";
 
 function errText(code: string, isEn: boolean): string {
   switch (code) {
@@ -23,7 +24,7 @@ function errText(code: string, isEn: boolean): string {
   }
 }
 
-function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; busy: boolean; onClaim: () => void }) {
+function QuestRow({ q, isEn, busy, onClaim, onSwap }: { q: QuestView; isEn: boolean; busy: boolean; onClaim: () => void; onSwap?: () => void }) {
   const done = q.progress >= q.target;
   const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
   return (
@@ -37,6 +38,11 @@ function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; bus
           {Math.min(q.progress, q.target)}/{q.target} · {q.xp} XP · {q.makara} Makara
         </p>
       </div>
+      {!q.claimed && onSwap && q.progress === 0 && (
+        <button type="button" disabled={busy} onClick={onSwap} data-testid="quest-swap" className="min-h-[44px] px-2 rounded-lg bg-cell text-[11px] font-semibold text-muted shrink-0">
+          {isEn ? "Swap" : "Değiştir"}
+        </button>
+      )}
       {q.claimed ? (
         <span className="text-[11px] text-valid font-bold shrink-0">{isEn ? "Claimed" : "Alındı"}</span>
       ) : (
@@ -50,6 +56,30 @@ function QuestRow({ q, isEn, busy, onClaim }: { q: QuestView; isEn: boolean; bus
         </button>
       )}
     </li>
+  );
+}
+
+const GUIDE_KEY = "crosscut.guide.hidden.v1";
+
+function GuideCard({ p, isEn, onHide }: { p: ProgressView; isEn: boolean; onHide: () => void }) {
+  const steps = buildGuide(p);
+  const done = steps.filter((s) => s.done).length;
+  return (
+    <div className="rounded-lg bg-cell p-3" data-testid="sahne-guide">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-bold text-fg">{isEn ? "Getting started" : "Başlangıç"} <span className="text-muted font-normal tabular-nums">{done}/{steps.length}</span></p>
+        <button type="button" onClick={onHide} className="min-h-[44px] px-2 text-[11px] text-muted">{isEn ? "Hide" : "Gizle"}</button>
+      </div>
+      <ul className="space-y-1">
+        {steps.map((s) => (
+          <li key={s.id} className="flex items-center gap-2 text-[11px]">
+            <span aria-hidden="true" className={`w-2 h-2 rounded-full border border-xo-x shrink-0 ${s.done ? "bg-xo-x" : "bg-transparent"}`} />
+            <span className={s.done ? "text-muted line-through" : "text-fg"}>{isEn ? s.en : s.tr}</span>
+            <span className="sr-only">{s.done ? (isEn ? "done" : "tamam") : (isEn ? "not done" : "yapılmadı")}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -72,6 +102,8 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [shopOpen, setShopOpen] = useState(false);
+  const [guideHidden, setGuideHidden] = useState(true);
+  useEffect(() => { try { setGuideHidden(localStorage.getItem(GUIDE_KEY) === "1"); } catch { setGuideHidden(false); } }, []);
 
   useEffect(() => {
     let live = true;
@@ -102,6 +134,7 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
   }, [isEn]);
 
   if (hidden || !p) return null;
+  const guideOpen = !guideHidden && !guideComplete(buildGuide(p));
   const rankName = p.rank ? (isEn ? p.rank.nameEn : p.rank.nameTr) : null;
   const div = p.rank && p.rank.tier < 6 ? ["", "I", "II", "III"][p.rank.division] : "";
 
@@ -129,10 +162,12 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
         </div>
       </div>
 
+      {guideOpen && <GuideCard p={p} isEn={isEn} onHide={() => { try { localStorage.setItem(GUIDE_KEY, "1"); } catch { /* yerel depo yoksa bu oturumda gizle */ } setGuideHidden(true); }} />}
+
       <div>
         <p className="text-xs font-bold text-fg">{isEn ? "Quests" : "Görevler"}</p>
         <ul className="divide-y divide-white/5">
-          {p.quests.map((q) => <QuestRow key={q.id} q={q} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(q.id), "claim")} />)}
+          {p.quests.map((q) => <QuestRow key={q.id} q={q} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(q.id), "claim")} onSwap={p.canSwap ? () => run(() => swapQuest(q.id), "equip") : undefined} />)}
           {p.weekly && <QuestRow q={p.weekly} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(p.weekly!.id), "claim")} />}
         </ul>
       </div>

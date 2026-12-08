@@ -77,6 +77,7 @@ const POST_OPS = new Set([
   "shop-buy",
   "shop-equip",
   "ach-showcase",
+  "quest-swap",
   "revoke",
   "delete",
   "email-start",
@@ -927,7 +928,7 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
   const { pid, tv } = tok.payload;
 
   // ── 3B. Sahne: görev ödülü, mağaza satın alma, kuşanma (sunucu tüm sayıları hesaplar) ──
-  if (op === "quest-claim" || op === "shop-buy" || op === "shop-equip") {
+  if (op === "quest-claim" || op === "quest-swap" || op === "shop-buy" || op === "shop-equip") {
     const rl = await enforceRedisRate(deps.store, `rl:id:prog-w:${pid}`, 40, 60);
     if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
@@ -937,6 +938,8 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       let res;
       if (op === "quest-claim") {
         res = await deps.db.claimQuestReward({ playerId: pid, tokenVersion: tv, questId: id, now });
+      } else if (op === "quest-swap") {
+        res = await deps.db.swapQuest({ playerId: pid, tokenVersion: tv, questId: id, now });
       } else if (op === "shop-buy") {
         res = await deps.db.buyCosmetic({ playerId: pid, tokenVersion: tv, itemId: id, now });
       } else {
