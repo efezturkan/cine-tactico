@@ -103,14 +103,14 @@ Varsayılan: hiçbir şey zorunlu değil. Hepsi kapalıyken oyun aynı oynanır.
 | F2 | Kozmetik yeni dil (14 kalem) | Bitti, commit |
 | F3 | Başarım motoru + testler | Bu sürüm |
 | F4 | Sunucu bağlantısı: maç olguları türet, `applyMatch` sonrası motoru çağır, özet satırı | Bitti (2026-12-08) |
-| F5 | Başarımlar ekranı, rozet madalyonları, vitrin, bildirim | |
-| F6 | İlk hafta rehberi, görev değiştirme | |
-| F7 | Kazanılmış kozmetikler (unvan/mühür/ikon), 6 ikon, market "dene" ve istek listesi | |
-| F8 | Sezon sonu özeti ve sezon kozmetiği, rütbe geçmişi | |
-| F9 | Modüler profil + görünürlük + "Kimliğim" ekranı | |
-| F10 | Dört Favori Film | |
-| F11 | Sinefil Yılı kartı | |
-| F12 | Nadirlik yüzdesi, sinema bilgisi başarımları (veri alanları doğrulanınca) | |
+| F5 | Başarımlar ekranı, rozet madalyonları, vitrin, bildirim | Bitti (2026-12-08); bildirim = maç sonu satırı |
+| F6 | İlk hafta rehberi, görev değiştirme | Bitti (rehber sunucu görünümünden türetilir; günde 1 değiştirme) |
+| F7 | Kazanılmış kozmetikler (unvan/mühür/ikon), 6 ikon, market "dene" ve istek listesi | Kısmen: 3 kazanılan unvan + "hepsini çıkar". YAPILMADI: kazanılan mühür/ikon, 6 ikon (yeni PNG/Xcode varlığı), "dene", istek listesi |
+| F8 | Sezon sonu özeti ve sezon kozmetiği, rütbe geçmişi | Bitti (özet bir kez, 12 sezonluk geçmiş; sezon unvanı zaten vardı) |
+| F9 | Modüler profil + görünürlük + "Kimliğim" ekranı | YAPILMADI: başkasının profilini gösteren bir ekran yok, modül görünürlüğünün tüketicisi sıralama tablosu (gizle/göster düğmesi var) |
+| F10 | Dört Favori Film | Bitti (yalnız metin, yalnız oyuncunun kendi ekranında) |
+| F11 | Sinefil Yılı kartı | Bitti (yerel, çevrimdışı, paylaşılabilir PNG) |
+| F12 | Nadirlik yüzdesi, sinema bilgisi başarımları (veri alanları doğrulanınca) | YAPILMADI: toplu sayım için sorgu/tablo ve film veri alanlarının doğrulanması gerekir |
 Her faz sonunda: `tsc`, testler, iki bundle taraması, `npm run gate`, 390 px ekran görüntüsü, görülmeyenin açık yazımı.
 
 ## 9. Karar bekleyenler (Efe)
