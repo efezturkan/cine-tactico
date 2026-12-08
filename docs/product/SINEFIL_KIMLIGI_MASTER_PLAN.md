@@ -93,8 +93,8 @@ Varsayılan: hiçbir şey zorunlu değil. Hepsi kapalıyken oyun aynı oynanır.
 - `evaluateAchievements(prev, event)` → `{ state, unlocked[] }`; aynı maç ikinci kez no-op; yalnız `rewarded` maç sayılır.
 - `achievementView(state)`: istemci görünümü, gizli kilitliyse ad/açıklama yok.
 - Bütçe: Bronz 20 / Gümüş 40 / Altın 80 Makara; tekil 50; gizli 100. Toplam tanımlardan hesaplanır: bugün 2.280 Makara; testle 3.000 ile sınırlıdır. Sinefil Puanı: 6/14/30 (merdiven), rütbe 8-24, gizli 40; toplam testle 1000'in altında tutulur (F12 ek başarımlarına ve olası Game Center yansımasına yer kalır).
-- Henüz sunucuya BAĞLI DEĞİL (F4). Bu yüzden canlıda hiçbir değişiklik yok.
-- Maç olguları (`flawless`, `foto`, `comeback`, `goldenReel`, `lastSecond`, `sameOppStreak`) bugün `MatchProgressionArgs`'ta yok; F4'te motor olaylarından türetilir. O zamana kadar bu ölçütler `undefined` olarak güvenle yok sayılır (sayaç artmaz).
+- F4 ile sunucuya bağlandı (2026-12-08): canlıda tek görünen etki maç sonu başarım satırı ve tek seferlik Makara.
+- Maç olguları sunucu motorundan türetilir (`matchFacts.ts`); sayacı olmayan eski maçta olgu yok sayılır, uydurulmaz.
 
 ## 8. Fazlar
 | Faz | İçerik | Durum |

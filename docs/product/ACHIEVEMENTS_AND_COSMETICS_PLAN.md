@@ -96,7 +96,7 @@ Basamak eşikleri B/G/A (Bronz/Gümüş/Altın). "Y" yerel (çevrimdışı çal�
 1. Perde Açılışı (Y+S): oynanan düello 10/50/250
 2. Kazanan (S): galibiyet 5/25/100
 3. Seri Galibiyet (S): üst üste çevrimiçi galibiyet 3/5/10
-4. Temiz Kesim (S): hiç yanlış cevap vermeden galibiyet 1/5/20
+4. Temiz Kesim (S): hiç ıska yapmadan (yanlış cevap ve süre aşımı dahil) galibiyet 1/5/20
 5. Foto Finiş (S): foto finişle karar verilen galibiyet 1/5/15
 6. Geri Dönüş (S): rakip bir hamle uzağındayken galibiyet 1/5/15 (kesin tanım motor olaylarına göre spec'te netleşir)
 7. Kombo (Y): en yüksek kombo 3/5/7

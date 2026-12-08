@@ -37,7 +37,7 @@ export const ACHIEVEMENTS: readonly AchDef[] = [
   { id: "a_matches", category: "duel", metric: "matches", steps: ladder3(10, 50, 250), tr: "Perde açılışı", en: "Curtain up", descTr: "{n} ödüllü çevrimiçi düello oyna", descEn: "Play {n} rewarded online duels" },
   { id: "a_wins", category: "duel", metric: "wins", steps: ladder3(5, 25, 100), tr: "Kazanan", en: "Winner", descTr: "{n} çevrimiçi düello kazan", descEn: "Win {n} online duels" },
   { id: "a_streak", category: "duel", metric: "streakBest", steps: ladder3(3, 5, 10), tr: "Seri galibiyet", en: "Win streak", descTr: "Üst üste {n} çevrimiçi düello kazan", descEn: "Win {n} online duels in a row" },
-  { id: "a_flawless", category: "duel", metric: "flawless", steps: ladder3(1, 5, 20), tr: "Temiz kesim", en: "Clean cut", descTr: "Hiç yanlış cevap vermeden {n} düello kazan", descEn: "Win {n} duels without a wrong answer" },
+  { id: "a_flawless", category: "duel", metric: "flawless", steps: ladder3(1, 5, 20), tr: "Temiz kesim", en: "Clean cut", descTr: "Hiç ıska yapmadan {n} düello kazan", descEn: "Win {n} duels without a single miss" },
   { id: "a_foto", category: "duel", metric: "foto", steps: ladder3(1, 5, 15), tr: "Foto finiş", en: "Photo finish", descTr: "Foto finişle karar verilen {n} düello kazan", descEn: "Win {n} duels decided by photo finish" },
   { id: "a_comeback", category: "duel", metric: "comeback", steps: ladder3(1, 5, 15), tr: "Geri dönüş", en: "Comeback", descTr: "Geriden gelerek {n} düello kazan", descEn: "Win {n} duels from behind" },
   { id: "a_golden", category: "duel", metric: "golden", steps: ladder3(1, 10, 30), tr: "Altın makara", en: "Golden reel", descTr: "Altın makara ile {n} hücre al", descEn: "Take {n} cells with the golden reel" },
