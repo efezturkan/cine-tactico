@@ -32,5 +32,5 @@ Dosyalar: `docs/release/store/{en,tr}` (1320×2868) ve `*-1206x2622`.
 5. 17-20 sn: ikon + "Crosscut".
 Kural: en az %85 gerçek ekran kaydı, vaat edilen özellik dışında gösterim yok, ses olmadan anlaşılır.
 
-## Çevrimiçi (1.1.0) blok: yalnızca yayında eklenir
-Rütbeli maç, Salonlar, hızlı eşleşme. Gizlilik etiketi, yaş notu ve inceleme notları o sürümde güncellenir (`APP_REVIEW_NOTES.md`).
+## Çevrimiçi (1.1.0) metni (ASC taslağına yazıldı, 9 Aralık 2026)
+Alt başlık EN `3×3 Movie Grid & 1v1 Trivia`, TR `3×3 Film Izgarası ve 1v1`. Açıklama ilk üç satırı mekanik, 12 saniye ve "reklam yok, satın alınacak bir şey yok" ile açar; çevrimdışı mod ve isteğe bağlı hesap dürüstçe ikinci planda yazılır. Uygulama içi adlandırma: EN `Daily Reel`, `Reverse Frame`, `Cinephile Concept`; TR `Günün Kadrajı`, `Ters Kadraj`, `Sinefil Konsept`. Anahtar kelimelerde marka/tescilli ad yok (Oscar, stüdyo, IMDb yasak; Apple 2.3.7 ve 5.2). Film sayısı koddan sayıldı (1045), metin `1.000+`. Yalnızca koddan doğrulanan iddia yazılır (16 başarım, günlük ve haftalık görev, ses diğer sesle karışır).

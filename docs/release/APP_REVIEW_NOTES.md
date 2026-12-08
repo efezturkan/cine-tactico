@@ -27,8 +27,7 @@ Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Pri
    - To test real 2-player PvP or **Private Rooms**: create a room on Device 1 and join from a second iPhone or via browser at `https://crosscutgame.vercel.app` using the 6-character code or invite link.
 3. **Universal Links (`applinks:crosscutgame.vercel.app`):**
    - Opening `https://crosscutgame.vercel.app/room/CODE` (or `/r/CODE`) launches Crosscut on cold or warm start, gates through Terms if not yet accepted, and joins the room. Invalid or expired room codes show a clear non-blocking fallback screen (`Room expired` / `Invalid room code`).
-4. **Email OTP Sign-In Test (if testing account claim):**
-   - Use the test email and static OTP configured on the server via `REVIEW_TEST_EMAIL` and `REVIEW_TEST_OTP` (provided in App Store Connect **Sign-in Information** — never hardcoded in the repository; removed after approval).
+4. **Sign-in is not needed for any review step.** Everything above works as an anonymous guest. Optional email-code accounts (6-digit code) are not part of the review path. If a test email and fixed code are later enabled on the server (`REVIEW_TEST_EMAIL`, `REVIEW_TEST_OTP`), they go in the App Store Connect **Sign-in Information** fields only, never in the repository, and this note is updated first.
 5. **Offline / Airplane Mode (4.2):**
    - Turn on Airplane Mode (Wi-Fi + Cellular off). **Solo / Bot Duels** (`ENTER DUEL / DÜELLOYA GİR`) and **Daily Reel** (`Open Ticket / Bileti Aç`) work 100% locally using the bundled film catalog and engine.
 6. **Language Switch (TR / EN):**
