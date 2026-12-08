@@ -162,7 +162,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           {compareButton}
         </div>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 lg:bottom-6 w-full max-w-lg mx-auto bg-[#10131A]/95 border-t border-x lg:border border-white/10 rounded-t-[20px] lg:rounded-2xl px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col gap-2.5 shadow-2xl animate-in slide-in-from-bottom-3 duration-150">
+        <div className="absolute inset-x-0 bottom-0 lg:bottom-6 w-full max-w-lg mx-auto bg-board/95 border-t border-x lg:border border-white/10 rounded-t-[20px] lg:rounded-2xl px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col gap-2.5 shadow-2xl animate-in slide-in-from-bottom-3 duration-150">
           {/* Başlık + karşılaştır */}
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">

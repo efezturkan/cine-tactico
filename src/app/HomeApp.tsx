@@ -1550,7 +1550,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
               process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
                 <>
                 {identityPlayer ? <SahnePanel isEn={locale === "en"} avatarId={profile.avatarId} name={profile.guestName || profile.username} /> : <SahneGuestHint isEn={locale === "en"} />}
-                <LeaderboardPanel isEn={locale === "en"} signedIn={identityPlayer?.accountTier === "verified"} />
+                <LeaderboardPanel isEn={locale === "en"} signedIn={identityPlayer?.accountTier === "verified"} visibility={identityPlayer?.profileVisibility} />
                 <AccountClaimCard
                   isEn={locale === "en"}
                   player={identityPlayer}

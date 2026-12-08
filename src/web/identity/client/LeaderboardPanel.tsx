@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import type { LeaderboardEntry, LeaderboardView } from "../../../core/progression/leaderboard";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { FrameRing } from "@/features/profile/cosmetics/CosmeticArt";
-import { getLeaderboard } from "./identityClient";
+import { getLeaderboard, updateIdentityProfile } from "./identityClient";
+import type { ProfileVisibility } from "../shared/protocol";
 
 const DIV = ["", "I", "II", "III"];
 
@@ -34,10 +35,22 @@ function Row({ e, isEn }: { e: LeaderboardEntry; isEn: boolean }) {
 }
 
 /** Sıralama tablosu: hesap bağlayan herkes görünür, herkes görür. Ham puan gösterilmez, yalnız sıra ve rütbe. */
-export function LeaderboardPanel({ isEn, signedIn }: { isEn: boolean; signedIn: boolean }) {
+export function LeaderboardPanel({ isEn, signedIn, visibility }: { isEn: boolean; signedIn: boolean; visibility?: ProfileVisibility }) {
   const [v, setV] = useState<LeaderboardView | null>(null);
   const [err, setErr] = useState(false);
   const [open, setOpen] = useState(false);
+  const [vis, setVis] = useState<ProfileVisibility>(visibility ?? "public");
+  const [visBusy, setVisBusy] = useState(false);
+  useEffect(() => { if (visibility) setVis(visibility); }, [visibility]);
+  const toggleVis = () => {
+    if (visBusy) return;
+    const next: ProfileVisibility = vis === "public" ? "private" : "public";
+    setVisBusy(true);
+    updateIdentityProfile({ profileVisibility: next })
+      .then((r) => { if (r.ok) { setVis(next); setV(null); } })
+      .catch(() => {})
+      .finally(() => setVisBusy(false));
+  };
 
   useEffect(() => {
     if (!open || v) return;
@@ -69,6 +82,25 @@ export function LeaderboardPanel({ isEn, signedIn }: { isEn: boolean; signedIn: 
               {isEn ? "Your rank" : "Senin sıran"}: <span className="font-bold text-xo-x tabular-nums">{v.me.position}.</span>
               <span className="text-muted"> / {v.total}</span>
             </p>
+          )}
+          {signedIn && (
+            <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-3">
+              <p className="text-[11px] text-muted leading-snug">
+                {vis === "public"
+                  ? (isEn ? "Your handle, rank and level are listed here." : "Takma adın, rütben ve seviyen burada listelenir.")
+                  : (isEn ? "You are not listed." : "Listede görünmüyorsun.")}
+              </p>
+              <button
+                type="button"
+                onClick={toggleVis}
+                disabled={visBusy}
+                aria-pressed={vis === "public"}
+                data-testid="leaderboard-visibility"
+                className="min-h-[44px] px-3 shrink-0 rounded-lg bg-cell text-xs font-semibold text-fg active:scale-[0.98] disabled:opacity-50"
+              >
+                {vis === "public" ? (isEn ? "Hide me" : "Beni gizle") : (isEn ? "Show me" : "Beni göster")}
+              </button>
+            </div>
           )}
           {v && !signedIn && (
             <p className="mt-2 text-[11px] text-muted leading-snug">{isEn ? "Link an account to appear here." : "Listede görünmek için hesabını bağla."}</p>

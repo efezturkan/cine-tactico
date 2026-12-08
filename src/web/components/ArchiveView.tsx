@@ -116,7 +116,7 @@ export function ArchiveView({
                   data-testid={`archive-trace-${d.edition}`}
                 >
                   {d.trace.split("").map((t, i) => (
-                    <span key={i} className={`w-2 h-2 rounded-[2px] ${t === "X" ? "bg-xo-x" : t === "O" ? "bg-[#5B6B8C]" : t === "N" ? "bg-white/25" : "bg-white/10"}`} />
+                    <span key={i} className={`w-2 h-2 rounded-[2px] ${t === "X" ? "bg-xo-x" : t === "O" ? "bg-xo-o" : t === "N" ? "bg-white/25" : "bg-white/10"}`} />
                   ))}
                 </span>
               )}
