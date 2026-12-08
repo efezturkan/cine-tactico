@@ -22,12 +22,12 @@ for (const vp of VIEWPORTS) {
     await page.waitForTimeout(1500);
     const m = await page.evaluate(() => {
       const d = document.documentElement;
-      const cells = [...document.querySelectorAll(".game-root .aspect-square")].map((e) => e.getBoundingClientRect());
+      const cells = [...document.querySelectorAll('.game-root button[aria-label*=" × "]')].map((e) => e.getBoundingClientRect());
       const bottom = Math.max(0, ...cells.map((r) => r.bottom));
       const top = Math.min(1e9, ...cells.map((r) => r.top));
       return { dy: d.scrollHeight - innerHeight, dx: d.scrollWidth - innerWidth, bottom, top, h: innerHeight, n: cells.length };
     });
-    expect(m.n).toBeGreaterThan(8);
+    expect(m.n).toBeGreaterThanOrEqual(9);
     expect(m.dx).toBeLessThanOrEqual(1);
     expect(m.dy).toBeLessThanOrEqual(1);
     expect(m.top).toBeGreaterThanOrEqual(0);
