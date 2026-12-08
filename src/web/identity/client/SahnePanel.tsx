@@ -10,6 +10,7 @@ import { DashboardHero } from "./DashboardHero";
 import type { DashboardView } from "../../../core/progression/dashboard";
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
+import { seasonTitle } from "../../../features/profile/cosmetics/CosmeticArt";
 import { AchievementsPanel } from "./AchievementsPanel";
 import { buildGuide, guideComplete } from "../../../core/progression/guide";
 import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase, swapQuest } from "./identityClient";
@@ -60,6 +61,47 @@ function QuestRow({ q, isEn, busy, onClaim, onSwap }: { q: QuestView; isEn: bool
 }
 
 const GUIDE_KEY = "crosscut.guide.hidden.v1";
+const SEASON_KEY = "crosscut.season.seen.v1";
+
+/** Sezon sonu: bir kez gösterilir (görüldü bilgisi bu cihazda), geçmiş açılır liste. */
+function SeasonCard({ p, isEn }: { p: ProgressView; isEn: boolean }) {
+  const [seen, setSeen] = useState(Number.MAX_SAFE_INTEGER);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { try { setSeen(Number(localStorage.getItem(SEASON_KEY) ?? 0) || 0); } catch { setSeen(0); } }, []);
+  const last = p.lastSeason;
+  const fresh = last !== null && last.seasonId > seen;
+  const title = last?.gift ? seasonTitle(last.gift, isEn) : null;
+  if (!fresh && p.seasonHistory.length === 0) return null;
+  return (
+    <div className="rounded-lg bg-cell p-3" data-testid="season-card">
+      {fresh && last && (
+        <>
+          <p className="text-xs font-bold text-fg">{isEn ? `Season ${last.seasonId} ended` : `Sezon ${last.seasonId} sona erdi`}</p>
+          <p className="mt-1 text-[11px] text-muted leading-snug">
+            {isEn ? `Final tier: ${last.nameEn}.` : `Son kademen: ${last.nameTr}.`}
+            {title ? (isEn ? ` Title added: ${title}.` : ` Unvan eklendi: ${title}.`) : ""}
+          </p>
+          <button type="button" onClick={() => { try { localStorage.setItem(SEASON_KEY, String(last.seasonId)); } catch { /* yerel depo yoksa bu oturumda kalır */ } setSeen(last.seasonId); }} className="mt-1 min-h-[44px] px-3 rounded-lg bg-white/10 text-xs font-bold text-fg">{isEn ? "OK" : "Tamam"}</button>
+        </>
+      )}
+      {p.seasonHistory.length > 0 && (
+        <>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg">
+            <span>{isEn ? "Season history" : "Sezon geçmişi"}</span>
+            <span className="text-[11px] text-muted font-normal">{open ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
+          </button>
+          {open && (
+            <ul className="space-y-1" data-testid="season-history">
+              {[...p.seasonHistory].reverse().map((h) => (
+                <li key={h.seasonId} className="flex justify-between text-[11px] text-muted"><span>{isEn ? `Season ${h.seasonId}` : `Sezon ${h.seasonId}`}</span><span className="text-fg">{isEn ? h.nameEn : h.nameTr}</span></li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 function GuideCard({ p, isEn, onHide }: { p: ProgressView; isEn: boolean; onHide: () => void }) {
   const steps = buildGuide(p);
@@ -162,6 +204,7 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
         </div>
       </div>
 
+      <SeasonCard p={p} isEn={isEn} />
       {guideOpen && <GuideCard p={p} isEn={isEn} onHide={() => { try { localStorage.setItem(GUIDE_KEY, "1"); } catch { /* yerel depo yoksa bu oturumda gizle */ } setGuideHidden(true); }} />}
 
       <div>

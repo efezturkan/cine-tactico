@@ -33,6 +33,10 @@ export interface PlayerProgress {
   showcase?: string[];
   /** Görev değiştirme hakkının kullanıldığı UTC günü (günde bir kez) */
   swapDay?: string;
+  /** Biten sezonların son kademesi (yalnız yerleştirmesini bitirenler), en çok 12 */
+  history?: { seasonId: number; tier: number }[];
+  /** En son biten sezonun özeti; istemci bir kez gösterir (görüldü bilgisi yerelde) */
+  lastSeason?: { seasonId: number; tier: number; gift: string | null };
 }
 
 export const MAX_FREEZES = 2;
@@ -56,6 +60,8 @@ export function rollover(p: PlayerProgress, playerId: string, nowMs: number): Pl
     if (s.mmrMatches >= PLACEMENT_MATCHES) {
       const gift = `title_s${s.seasonId}_t${tierEnd}`;
       if (!s.owned.includes(gift)) s.owned.push(gift);
+      s.history = [...(s.history ?? []), { seasonId: s.seasonId, tier: tierEnd }].slice(-12);
+      s.lastSeason = { seasonId: s.seasonId, tier: tierEnd, gift };
     }
     s.mmr = softReset(s.mmr);
     s.peakTier = tierOf(s.mmr);

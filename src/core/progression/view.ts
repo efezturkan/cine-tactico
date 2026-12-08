@@ -1,4 +1,4 @@
-import { PLACEMENT_MATCHES, visibleRank, type VisibleRank } from "./rating";
+import { PLACEMENT_MATCHES, TIERS, visibleRank, type VisibleRank } from "./rating";
 import { levelProgress, MAX_LEVEL } from "./rewards";
 import { QUEST_BY_ID, type QuestState } from "./quests";
 import { CATALOG, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
@@ -39,7 +39,16 @@ export interface ProgressView {
   showcase: string[];
   /** Bugün görev değiştirme hakkı var mı */
   canSwap: boolean;
+  /** Biten sezonlar (en yeni sonda) ve en son bitenin özeti */
+  seasonHistory: SeasonRow[];
+  lastSeason: (SeasonRow & { gift: string | null }) | null;
 }
+
+export interface SeasonRow { seasonId: number; tier: number; nameTr: string; nameEn: string }
+const seasonRow = (h: { seasonId: number; tier: number }): SeasonRow => {
+  const t = TIERS[Math.max(1, Math.min(6, h.tier)) - 1];
+  return { seasonId: h.seasonId, tier: t.tier, nameTr: t.tr, nameEn: t.en };
+};
 
 const qv = (s: QuestState): QuestView | null => {
   const d = QUEST_BY_ID.get(s.id);
@@ -64,6 +73,8 @@ export function toProgressView(p: PlayerProgress): ProgressView {
     points: earnedPoints(p.ach),
     showcase: [...(p.showcase ?? [])],
     canSwap: p.swapDay !== p.day,
+    seasonHistory: (p.history ?? []).map(seasonRow),
+    lastSeason: p.lastSeason ? { ...seasonRow(p.lastSeason), gift: p.lastSeason.gift } : null,
     shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en, earned: Boolean(i.earned) })),
   };
 }
