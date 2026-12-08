@@ -50,7 +50,7 @@ function FrameSvg({ frameId }: { frameId: string }) {
       </>
     );
   }
-  // Neon tabela: tek tel, sol üst köşede kırık; ışıma yok
+  // Klasik Pano (`frame_neon`): tek çerçeve hattı, sol üst köşede açık köprü; ışıma yok
   return (
     <>
       <path d={CENTER_LINE} pathLength={100} fill="none" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="95 5" style={{ stroke: "rgb(var(--c-xo-x))" }} />

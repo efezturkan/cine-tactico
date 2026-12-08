@@ -72,6 +72,20 @@ interface Props {
 }
 
 const WAIT_ROOM_KEY = "crosscut_waiting_room";
+function saveWaitingRoom(payload: { code: string; cfg: RoomSettings; pub: boolean }): void {
+  try {
+    sessionStorage.setItem(WAIT_ROOM_KEY, JSON.stringify(payload));
+  } catch {
+    /* sessionStorage kapalıysa yeniden yüklemede oda kodu korunmaz */
+  }
+}
+function clearWaitingRoom(): void {
+  try {
+    sessionStorage.removeItem(WAIT_ROOM_KEY);
+  } catch {
+    /* sessionStorage kapalıysa temizlenecek kayıt yoktur */
+  }
+}
 type Intent =
   | { kind: "choose" }
   | { kind: "resume"; id: string }
@@ -229,7 +243,7 @@ export function OnlineGame(props: Props) {
       if (uiTimer) clearInterval(uiTimer);
       if (handoverTimer) clearTimeout(handoverTimer);
       removeVis?.();
-      try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+      clearWaitingRoom();
       activeMatch.set(id);
       void online.match(id).then((m) => {
         if (dead) return;
@@ -333,16 +347,16 @@ export function OnlineGame(props: Props) {
         onRefreshIdentityRef.current?.();
         setRoomCode(r.code);
         if (r.title) setRoomTitle(r.title);
-        try { sessionStorage.setItem(WAIT_ROOM_KEY, JSON.stringify({ code: r.code, cfg: intent.cfg, pub: intent.pub })); } catch {}
+        saveWaitingRoom({ code: r.code, cfg: intent.cfg, pub: intent.pub });
         poll(ROOM_LOBBY_POLL_MS, 900, () => {
-          try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+          clearWaitingRoom();
           if (!dead) { setErrKind("room-gone"); setPhase("error"); }
         });
       }).catch(fail);
     } else if (intent.kind === "wait_room") {
       setRoomCode(intent.code);
       poll(ROOM_LOBBY_POLL_MS, 900, () => {
-        try { sessionStorage.removeItem(WAIT_ROOM_KEY); } catch {}
+        clearWaitingRoom();
         if (!dead) { setErrKind("room-gone"); setPhase("error"); }
       }, true);
     } else if (intent.kind === "resume") {
@@ -662,9 +676,7 @@ export function OnlineGame(props: Props) {
 
   const exitCleanly = useCallback(
     (backToChoose = false) => {
-      try {
-        sessionStorage.removeItem(WAIT_ROOM_KEY);
-      } catch {}
+      clearWaitingRoom();
       activeMatch.clear();
       const rc = match?.roomCode ?? roomCode;
       if (rc) {
@@ -687,9 +699,7 @@ export function OnlineGame(props: Props) {
       recordOnlineResult(match.id, "LOSS");
     }
     activeMatch.clear();
-    try {
-      sessionStorage.removeItem(WAIT_ROOM_KEY);
-    } catch {}
+    clearWaitingRoom();
     if (matchIdRef.current && match && match.winner === null) {
       void online
         .forfeit(matchIdRef.current)
@@ -863,11 +873,11 @@ export function OnlineGame(props: Props) {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-xo-x">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-xo-x">
                           {s.roleLabel}
                         </span>
                         <span
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                          className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded ${
                             s.ready ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-muted"
                           }`}
                         >
@@ -884,7 +894,7 @@ export function OnlineGame(props: Props) {
                 {roomLobby.isHost ? (
                   <div className="w-full rounded-xl border border-white/10 bg-canvas/65 p-3 space-y-2 text-left" data-testid="lobby-host-config">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                         {isEn ? "Room Mode & Clock" : "Mod & Süre (Hazır sıfırlanır)"}
                       </span>
                       <span className="text-[11px] font-mono text-xo-x">
@@ -1042,7 +1052,7 @@ export function OnlineGame(props: Props) {
                 {/* 2 Koltuklu Bekleme Odası Kartı */}
                 <div className="w-full grid grid-cols-2 gap-2 text-left" data-testid="online-room-seats">
                   <div className="rounded-xl border border-xo-x/35 bg-canvas/85 px-3 py-2.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-xo-x block">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-xo-x block">
                       {isEn ? "Host · X" : "Kurucu · X"}
                     </span>
                     <span className="text-xs font-mono font-bold text-fg truncate block mt-0.5">
@@ -1050,7 +1060,7 @@ export function OnlineGame(props: Props) {
                     </span>
                   </div>
                   <div className="rounded-xl border border-dashed border-white/15 bg-canvas/50 px-3 py-2.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted block">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted block">
                       {isEn ? "Empty Seat · O" : "Boş Koltuk · O"}
                     </span>
                     <span className="text-xs text-muted truncate block mt-0.5">
@@ -1090,11 +1100,11 @@ export function OnlineGame(props: Props) {
                   <div className="rounded-xl border border-xo-x/35 bg-canvas/85 px-2.5 py-2 flex items-center gap-2 min-w-0">
                     <AvatarIcon id={props.profile.avatarId} name={props.profile.guestName || props.profile.username} className="w-5 h-5 text-xo-x shrink-0" />
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-xo-x block">X</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-xo-x block">X</span>
                       <span className="text-xs font-mono font-bold text-fg truncate block">@{playName}</span>
                     </div>
                   </div>
-                  <span className="px-2 py-1 rounded-md bg-cell border border-white/10 text-[10px] font-mono font-bold text-xo-x">
+                  <span className="px-2 py-1 rounded-md bg-cell border border-white/10 text-[11px] font-mono font-bold text-xo-x">
                     VS
                   </span>
                   <div
@@ -1112,7 +1122,7 @@ export function OnlineGame(props: Props) {
                       </span>
                     )}
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-xo-o block">O</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-xo-o block">O</span>
                       <span className={`text-xs truncate block ${botHandover ? "font-bold text-fg" : "text-muted"}`}>
                         {botHandover ? "Sinefil Bot" : (isEn ? "Searching…" : "Taranıyor…")}
                       </span>

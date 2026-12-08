@@ -5,6 +5,7 @@ import { levelUpMoment, type LevelUpMoment } from "../../../core/progression/lev
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
 import { getProgress } from "./identityClient";
+import { fmtOnline, getOnlineDict } from "../../i18n/onlineDict";
 
 const KEY = "crosscut.levelseen.v1";
 
@@ -24,6 +25,7 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
   const [moment, setMoment] = useState<LevelUpMoment | null>(null);
   const inflight = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const t = getOnlineDict(isEn).levelUp;
 
   const check = useCallback(() => {
     if (!playerId || inflight.current) return;
@@ -68,19 +70,19 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
       className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 px-6 animate-in fade-in duration-300"
       role="dialog"
       aria-modal="true"
-      aria-label={isEn ? `Level ${moment.to}` : `Seviye ${moment.to}`}
+      aria-label={fmtOnline(t.ariaLabel, { level: moment.to })}
       data-testid="level-up"
       onClick={dismiss}
     >
       <div className="w-full max-w-xs text-center" onClick={(e) => e.stopPropagation()}>
-        <p className="text-xs tracking-[0.2em] text-muted uppercase">{isEn ? "Level" : "Seviye"}</p>
+        <p className="text-xs tracking-[0.2em] text-muted uppercase">{t.level}</p>
         <p className="mt-1 text-8xl font-black text-xo-x tabular-nums leading-none animate-in zoom-in-50 duration-500" data-testid="level-up-number">{moment.to}</p>
-        {multi && <p className="mt-2 text-sm text-muted">{isEn ? `${moment.from} to ${moment.to}` : `${moment.from} → ${moment.to}`}</p>}
+        {multi && <p className="mt-2 text-sm text-muted">{fmtOnline(t.range, { from: moment.from, to: moment.to })}</p>}
         <p className="mt-4 text-base font-bold text-white">+{moment.makara} Makara</p>
         {moment.gifts.length > 0 && (
           <div className="mt-4" data-testid="level-up-gifts">
-            <p className="text-[11px] tracking-[0.16em] text-muted uppercase">{isEn ? "Gift" : "Hediye"}</p>
-            <ul className="mt-1 space-y-0.5" aria-label={isEn ? "Free gifts" : "Ücretsiz hediyeler"}>
+            <p className="text-[11px] tracking-[0.16em] text-muted uppercase">{t.gift}</p>
+            <ul className="mt-1 space-y-0.5" aria-label={t.freeGiftsAria}>
               {moment.gifts.map((g) => (
                 <li key={g.id} className="text-base font-semibold text-xo-x">{isEn ? g.en : g.tr}</li>
               ))}
@@ -88,7 +90,7 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
           </div>
         )}
         {moment.unlocked.filter((u) => !moment.gifts.some((g) => g.id === u.id)).length > 0 && (
-          <ul className="mt-3 space-y-1" aria-label={isEn ? "Now available in the shop" : "Mağazada açıldı"}>
+          <ul className="mt-3 space-y-1" aria-label={t.nowInShopAria}>
             {moment.unlocked.filter((u) => !moment.gifts.some((g) => g.id === u.id)).map((u) => (
               <li key={u.id} className="text-sm text-white/80">{isEn ? u.en : u.tr}</li>
             ))}
@@ -100,7 +102,7 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
           onClick={dismiss}
           className="mt-6 w-full min-h-[44px] rounded-xl bg-xo-x text-black font-bold active:scale-[0.97] transition-transform"
         >
-          {isEn ? "Continue" : "Devam"}
+          {t.continueBtn}
         </button>
       </div>
     </div>

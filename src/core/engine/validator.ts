@@ -8,6 +8,7 @@ import {
   BASE_CELL_POINTS,
 } from "../types";
 import { ACTORS_DATABASE, MOVIES_DATABASE } from "@/content/adapters/gameCatalog";
+import { normalizeCinemaString } from "@/content/search/normalize";
 
 export function matchesContentPool(movie: Movie, pool: ContentPoolType = "HYBRID"): boolean {
   if (pool === "HYBRID") return true;
@@ -169,32 +170,9 @@ export function calculateCellRarity(
 export const calculateMovieRarity = calculateCellRarity;
 
 /**
- * Standart Türkçe karakter, noktalama ve aksan duyarsız normalizasyon (DATA_GOVERNANCE.md standardı)
+ * Standart Türkçe karakter, noktalama ve aksan duyarsız normalizasyon (tek kaynak: content/search/normalize.ts)
  */
-export function normalizeCinemaString(input: string): string {
-  if (!input) return "";
-  return input
-    .trim()
-    .toLowerCase()
-    .replace(/ı/g, "i")
-    .replace(/ğ/g, "g")
-    .replace(/ü/g, "u")
-    .replace(/ş/g, "s")
-    .replace(/ö/g, "o")
-    .replace(/ç/g, "c")
-    .replace(/ß/g, "ss")
-    .replace(/[æǽ]/g, "ae")
-    .replace(/œ/g, "oe")
-    .replace(/[øǿ]/g, "o")
-    .replace(/[łŀ]/g, "l")
-    .replace(/[đð]/g, "d")
-    .replace(/þ/g, "th")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { normalizeCinemaString };
 
 // Geriye dönük uyumluluk için alias
 export const normalizeName = normalizeCinemaString;

@@ -5,6 +5,7 @@ import { Check, RefreshCw, AlertCircle } from "lucide-react";
 import { generateCuratedHandle, validateHandle } from "../shared/handle";
 import type { IdentityPlayer } from "../shared/protocol";
 import { checkHandle, ensureSession, setHandle } from "./identityClient";
+import { getOnlineDict } from "../../i18n/onlineDict";
 
 interface QuickIdentityCardProps {
   isEn: boolean;
@@ -13,23 +14,16 @@ interface QuickIdentityCardProps {
 }
 
 function rejectMessage(code: string | undefined, isEn: boolean): string {
+  const t = getOnlineDict(isEn).identity;
   switch (code) {
-    case "length":
-      return isEn ? "Use 3–18 characters" : "3–18 karakter olmalı";
-    case "chars":
-      return isEn ? "ASCII only: A-Z, 0-9, _ and ." : "Yalnızca A-Z, 0-9, _ ve . kullan";
-    case "dots":
-      return isEn ? "No leading/trailing dot or .." : "Başta/sonda nokta veya .. yasak";
-    case "reserved":
-      return isEn ? "This name is reserved" : "Bu isim ayrılmış";
-    case "profanity":
-      return isEn ? "Choose another name" : "Başka bir isim seç";
-    case "taken":
-      return isEn ? "Already taken" : "Bu isim alınmış";
-    case "cooldown":
-      return isEn ? "Changed recently (7-day limit)" : "Yakın zamanda değiştirildi (7 gün kuralı)";
-    default:
-      return isEn ? "Unavailable" : "Kullanılamıyor";
+    case "length": return t.rejectLength;
+    case "chars": return t.rejectChars;
+    case "dots": return t.rejectDots;
+    case "reserved": return t.rejectReserved;
+    case "profanity": return t.rejectProfanity;
+    case "taken": return t.rejectTaken;
+    case "cooldown": return t.rejectCooldown;
+    default: return t.rejectDefault;
   }
 }
 
@@ -39,11 +33,12 @@ function rejectMessage(code: string | undefined, isEn: boolean): string {
  * yeni öneri isteyebilir veya anlık yeşil/kırmızı kontrolle kendi ASCII @handle'ını seçer.
  */
 export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCardProps) {
+  const t = getOnlineDict(isEn).identity;
   const initialSuggestion = useMemo(() => player?.handle ?? generateCuratedHandle(Math.random, 0), [player?.handle]);
   const [draft, setDraft] = useState(initialSuggestion);
   const [status, setStatus] = useState<{ state: "idle" | "checking" | "ok" | "bad"; msg?: string }>({
     state: "ok",
-    msg: isEn ? "Ready to use" : "Kullanıma hazır",
+    msg: t.readyToUse,
   });
   const [saving, setSaving] = useState(false);
   // Kullanıcı yazdıkça artar: uçuştaki "Yeni Öneri" yanıtı, kullanıcının yazdığını ezmesin.
@@ -54,9 +49,10 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
   }, [player?.handle]);
 
   useEffect(() => {
+    const dict = getOnlineDict(isEn).identity;
     const trimmed = draft.trim().replace(/^@+/, "");
     if (!trimmed || (player && trimmed === player.handle)) {
-      setStatus({ state: "ok", msg: isEn ? "Ready to use" : "Kullanıma hazır" });
+      setStatus({ state: "ok", msg: dict.readyToUse });
       return;
     }
     const local = validateHandle(trimmed);
@@ -64,15 +60,15 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
       setStatus({ state: "bad", msg: rejectMessage(local.code, isEn) });
       return;
     }
-    setStatus({ state: "checking", msg: isEn ? "Checking..." : "Kontrol ediliyor..." });
+    setStatus({ state: "checking", msg: dict.checking });
     // Eski taslağın geç gelen yanıtı, yeni taslağın durumunu ezmesin (ör. sonradan yazılan geçersiz isim "Uygun" görünmesin).
     let stale = false;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       checkHandle(local.handle)
         .then((r) => {
           if (stale) return;
           if (r.available) {
-            setStatus({ state: "ok", msg: isEn ? "Available" : "Uygun" });
+            setStatus({ state: "ok", msg: dict.available });
           } else {
             setStatus({ state: "bad", msg: rejectMessage(r.code, isEn) });
           }
@@ -81,7 +77,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
     }, 220);
     return () => {
       stale = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [draft, player, isEn]);
 
@@ -136,11 +132,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
       const down = code === "IDENTITY_UNAVAILABLE";
       setStatus({
         state: "bad",
-        msg: code === "rate"
-          ? isEn ? "Too many attempts from this network. Wait a few minutes and try again." : "Bu ağdan çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene."
-          : down
-          ? isEn ? "Handles are temporarily unavailable. Try again in a minute." : "Kullanıcı adı servisi geçici olarak kapalı. Bir dakika sonra tekrar dene."
-          : isEn ? "Connection error" : "Bağlantı hatası",
+        msg: code === "rate" ? t.rateErr : down ? t.serviceDownErr : t.connectionErr,
       });
     } finally {
       setSaving(false);
@@ -151,18 +143,12 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
     <section
       data-testid="quick-identity-card"
       className="rounded-2xl border border-white/10 bg-board p-4 flex flex-col gap-3 text-left"
-      aria-label={isEn ? "Quick player identity" : "Hızlı oyuncu kimliği"}
+      aria-label={t.cardAria}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
-            {isEn ? "Your handle" : "Kullanıcı adın"}
-          </h2>
-          <p className="text-[13px] text-muted mt-0.5">
-            {isEn
-              ? "Keep this one or choose your own, 3 to 18 letters or digits."
-              : "Bunu kullan ya da kendininkini seç, 3 ile 18 harf veya rakam."}
-          </p>
+          <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">{t.yourHandle}</h2>
+          <p className="text-[13px] text-muted mt-0.5">{t.handleHint}</p>
         </div>
         {player && <span className="font-mono text-[11px] text-muted shrink-0">{player.publicCode}</span>}
       </div>
@@ -181,7 +167,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
               autoComplete="off"
               spellCheck={false}
               data-testid="quick-identity-input"
-              aria-label={isEn ? "Unique handle" : "Benzersiz kullanıcı adı"}
+              aria-label={t.uniqueHandleAria}
               className="w-full h-10 rounded-lg border border-white/15 bg-canvas pl-7 pr-3 font-mono text-base sm:text-sm text-fg focus:border-xo-x focus:outline-none"
             />
           </div>
@@ -189,11 +175,11 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             type="button"
             onClick={handleSuggest}
             data-testid="quick-identity-suggest"
-            title={isEn ? "New suggestion" : "Yeni öneri"}
+            title={t.newSuggestion}
             className="h-10 px-3 rounded-lg border border-white/15 bg-cell hover:border-white/30 text-xs font-medium text-fg inline-flex items-center gap-1.5 shrink-0 transition"
           >
             <RefreshCw className="w-3.5 h-3.5 text-xo-x" />
-            <span>{isEn ? "Suggest" : "Yeni Öneri"}</span>
+            <span>{t.suggest}</span>
           </button>
         </div>
 
@@ -218,7 +204,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             data-testid="quick-identity-continue"
             className="h-9 px-4 rounded-lg bg-xo-x hover:bg-xo-x disabled:opacity-45 text-canvas text-xs font-bold transition shrink-0"
           >
-            {saving ? (isEn ? "Saving..." : "Kaydediliyor...") : isEn ? "Continue" : "Devam Et"}
+            {saving ? t.saving : t.continueBtn}
           </button>
         </div>
       </form>

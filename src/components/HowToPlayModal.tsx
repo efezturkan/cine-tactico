@@ -70,7 +70,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
                 </span>
               </div>
               {/* Kesişim Hücresi (Altın çerçeveli, içinde film adı) */}
-              <div className="h-9 px-2 rounded-lg bg-cell border border-xo-x shadow-[0_0_12px_rgb(var(--c-xo-x)/0.12)] flex items-center justify-center text-center">
+              <div className="h-9 px-2 rounded-lg bg-cell border border-xo-x ring-1 ring-xo-x/35 flex items-center justify-center text-center">
                 <span className="text-[13px] font-semibold text-xo-x truncate">
                   Inception
                 </span>

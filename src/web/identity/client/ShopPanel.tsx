@@ -5,17 +5,11 @@ import { Disc, Lock } from "lucide-react";
 import type { ProgressView } from "../../../core/progression/view";
 import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosmetics/CosmeticArt";
 import { AvatarIcon } from "../../../components/ui/AvatarIcon";
+import { fmtOnline, getOnlineDict } from "../../i18n/onlineDict";
 
 type Item = ProgressView["shop"][number];
 type Slot = Item["slot"];
-
-const SLOTS: { id: Slot; tr: string; en: string }[] = [
-  { id: "frame", tr: "Çerçeve", en: "Frames" },
-  { id: "seal", tr: "Mühür", en: "Seals" },
-  { id: "theme", tr: "Tema", en: "Themes" },
-  { id: "title", tr: "Unvan", en: "Titles" },
-  { id: "icon", tr: "İkon", en: "Icons" },
-];
+const SLOT_IDS: Slot[] = ["frame", "seal", "theme", "title", "icon"];
 
 /** Önizleme kalemi, takıldığı yerde gösterir: çerçeve avatarda, mühür avatar köşesinde, tema profil kartında, unvan adın altında. */
 function Preview({ it, avatarId, name, isEn }: { it: Item; avatarId?: string; name: string; isEn: boolean }) {
@@ -77,6 +71,7 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
   onClearAll?: () => void;
 }) {
   const [slot, setSlot] = useState<Slot>("frame");
+  const t = getOnlineDict(isEn).shop;
   const giftLevel = useMemo(() => new Map(p.gifts.map((g) => [g.id, g.level])), [p.gifts]);
   const items = p.shop.filter((it) => it.slot === slot);
   const nextGift = p.gifts.find((g) => g.level > p.level.level);
@@ -87,7 +82,7 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
   return (
     <div data-testid="shop-panel">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] text-muted">{isEn ? "Cosmetics only. No advantage in play." : "Yalnızca kozmetik. Oyunda avantaj vermez."}</p>
+        <p className="text-[11px] text-muted">{t.cosmeticsOnly}</p>
         <span className="inline-flex items-center gap-1 text-xs text-fg" aria-label={`Makara ${p.makara}`}>
           <Disc className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.makara}
         </span>
@@ -95,30 +90,30 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
 
       {onClearAll && Object.keys(p.equipped).length > 0 && (
         <button type="button" disabled={busy} onClick={onClearAll} data-testid="shop-clear-all" className="mt-1 min-h-[44px] text-[11px] font-semibold text-muted">
-          {isEn ? "Remove everything I wear" : "Taktığım her şeyi çıkar"}
+          {t.removeAll}
         </button>
       )}
 
       {nextGift && nextGiftItem && (
         <p className="mt-1 text-[11px] text-muted leading-snug" data-testid="shop-next-gift">
-          {isEn ? `Level ${nextGift.level} gift: ${nextGiftItem.en}` : `Seviye ${nextGift.level} hediyesi: ${nextGiftItem.tr}`}
+          {fmtOnline(t.nextGift, { level: nextGift.level, name: isEn ? nextGiftItem.en : nextGiftItem.tr })}
         </p>
       )}
 
-      <div role="tablist" aria-label={isEn ? "Cosmetic type" : "Kozmetik türü"} className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar -mx-0.5 px-0.5">
-        {SLOTS.map((s) => {
-          const on = s.id === slot;
+      <div role="tablist" aria-label={t.typeAria} className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar -mx-0.5 px-0.5">
+        {SLOT_IDS.map((sid) => {
+          const on = sid === slot;
           return (
             <button
-              key={s.id}
+              key={sid}
               type="button"
               role="tab"
               aria-selected={on}
-              onClick={() => setSlot(s.id)}
+              onClick={() => setSlot(sid)}
               className={`min-h-[44px] px-3 rounded-lg text-xs font-bold shrink-0 flex-1 active:scale-[0.97] transition-transform duration-100 ${on ? "bg-xo-x text-canvas" : "bg-white/5 text-fg"}`}
             >
-              {isEn ? s.en : s.tr}
-              <span className="sr-only">{`, ${ownedCount(s.id)}/${totalCount(s.id)}`}</span>
+              {t.slots[sid]}
+              <span className="sr-only">{`, ${ownedCount(sid)}/${totalCount(sid)}`}</span>
             </button>
           );
         })}
@@ -139,11 +134,11 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
                 {owned
                   ? ""
                   : it.earned
-                    ? (isEn ? "Earned by achievement" : "Başarımla kazanılır")
+                    ? t.earnedByAchievement
                     : gift
-                    ? (isEn ? `Gift at level ${gift}` : `Seviye ${gift} hediyesi`)
+                    ? fmtOnline(t.giftAtLevel, { level: gift })
                     : lockedLevel
-                      ? (isEn ? `Opens at level ${it.minLevel}` : `Seviye ${it.minLevel}'de açılır`)
+                      ? fmtOnline(t.opensAtLevel, { level: it.minLevel })
                       : ""}
               </p>
               {owned ? (
@@ -153,12 +148,12 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
                   onClick={() => onEquip(it.slot, equipped ? null : it.id)}
                   className={`mt-2 min-h-[44px] w-full rounded-lg text-xs font-bold active:scale-[0.97] transition-transform duration-100 ${equipped ? "bg-white/10 text-xo-x" : "bg-white/10 text-fg"}`}
                 >
-                  {equipped ? (isEn ? "Equipped" : "Takılı") : (isEn ? "Equip" : "Tak")}
+                  {equipped ? t.equipped : t.equip}
                 </button>
               ) : it.earned ? (
                 <p className="mt-2 min-h-[44px] w-full rounded-lg bg-white/5 text-[11px] text-muted inline-flex items-center justify-center gap-1" data-testid="shop-earned">
                   <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                  {isEn ? "Locked" : "Kilitli"}
+                  {t.locked}
                 </p>
               ) : (
                 <button

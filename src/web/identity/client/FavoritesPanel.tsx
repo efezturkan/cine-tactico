@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { MOVIES_DATABASE } from "../../../content/adapters/gameCatalog";
 import { normalizeForSearch } from "../../../content/search/normalize";
 import type { ProgressView } from "../../../core/progression/view";
+import { getOnlineDict } from "../../i18n/onlineDict";
 
 const byId = new Map(MOVIES_DATABASE.map((m) => [m.id, m]));
 
@@ -11,6 +12,7 @@ const byId = new Map(MOVIES_DATABASE.map((m) => [m.id, m]));
 export function FavoritesPanel({ p, isEn, busy, onSave }: { p: ProgressView; isEn: boolean; busy: boolean; onSave: (ids: string[]) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
   const [q, setQ] = useState("");
+  const t = getOnlineDict(isEn).favorites;
   const favs = p.favorites.filter((id) => byId.has(id));
   const results = useMemo(() => {
     const n = normalizeForSearch(q);
@@ -28,7 +30,7 @@ export function FavoritesPanel({ p, isEn, busy, onSave }: { p: ProgressView; isE
   };
   return (
     <div data-testid="favorites-panel">
-      <p className="text-xs font-bold text-fg">{isEn ? "Four favorite films" : "Dört favori film"}</p>
+      <p className="text-xs font-bold text-fg">{t.title}</p>
       <ul className="mt-1 grid grid-cols-2 gap-2">
         {[0, 1, 2, 3].map((i) => {
           const m = favs[i] ? byId.get(favs[i]) : undefined;
@@ -47,7 +49,7 @@ export function FavoritesPanel({ p, isEn, busy, onSave }: { p: ProgressView; isE
                     <span className="block text-[11px] text-muted tabular-nums">{m.year}</span>
                   </>
                 ) : (
-                  <span className="text-[11px] text-muted">{isEn ? "Add a film" : "Film ekle"}</span>
+                  <span className="text-[11px] text-muted">{t.addFilm}</span>
                 )}
               </button>
             </li>
@@ -56,14 +58,14 @@ export function FavoritesPanel({ p, isEn, busy, onSave }: { p: ProgressView; isE
       </ul>
       {editing !== null && (
         <div className="mt-2 rounded-lg bg-cell p-2" data-testid="favorites-picker">
-          <label className="block text-[11px] text-muted" htmlFor="fav-q">{isEn ? "Film title" : "Film adı"}</label>
+          <label className="block text-[11px] text-muted" htmlFor="fav-q">{t.filmTitleLabel}</label>
           <input
             id="fav-q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             autoFocus
             autoComplete="off"
-            className="mt-1 w-full min-h-[44px] rounded-lg bg-canvas px-3 text-sm text-fg border border-white/10"
+            className="mt-1 w-full min-h-[44px] rounded-lg bg-canvas px-3 text-base sm:text-sm text-fg border border-white/10"
           />
           <ul className="mt-1">
             {results.map((m) => (
@@ -77,7 +79,7 @@ export function FavoritesPanel({ p, isEn, busy, onSave }: { p: ProgressView; isE
           </ul>
           {editing < favs.length && (
             <button type="button" disabled={busy} onClick={() => put(editing, null)} className="min-h-[44px] px-2 text-[11px] font-semibold text-muted">
-              {isEn ? "Remove this film" : "Bu filmi çıkar"}
+              {t.removeFilm}
             </button>
           )}
         </div>

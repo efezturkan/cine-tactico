@@ -40,16 +40,14 @@ export function isDailyWin(frames: number): boolean {
 export interface DailyFeedback {
   sound: "victory" | "select" | "error";
   haptic: "success" | "medium" | "error";
-  confettiParticles: number;
-  sideBursts: number;
 }
 
 export const DAILY_FEEDBACK: Record<DailyTier, DailyFeedback> = {
-  PERFECT: { sound: "victory", haptic: "success", confettiParticles: 140, sideBursts: 2 },
-  LEAD: { sound: "victory", haptic: "success", confettiParticles: 100, sideBursts: 0 },
-  WIN: { sound: "victory", haptic: "success", confettiParticles: 60, sideBursts: 0 },
-  HALF: { sound: "select", haptic: "medium", confettiParticles: 0, sideBursts: 0 },
-  NONE: { sound: "error", haptic: "error", confettiParticles: 0, sideBursts: 0 },
+  PERFECT: { sound: "victory", haptic: "success" },
+  LEAD: { sound: "victory", haptic: "success" },
+  WIN: { sound: "victory", haptic: "success" },
+  HALF: { sound: "select", haptic: "medium" },
+  NONE: { sound: "error", haptic: "error" },
 };
 
 function utcDayNumber(dateKey: string): number {

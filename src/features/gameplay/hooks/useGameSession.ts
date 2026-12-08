@@ -39,7 +39,6 @@ import {
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { useTranslation } from "@/i18n";
-import confetti from "canvas-confetti";
 
 export interface MoveResult {
   success: boolean;
@@ -134,17 +133,7 @@ export function useGameSession(
     setSecondsRemaining(shotClockLimit);
   }, [shotClockLimit, mode]);
 
-  // Konfeti, hareket azaltma tercihinde hiç çalışmaz (erişilebilirlik)
-  const burstConfetti = useCallback((particleCount: number, extra: Record<string, unknown> = {}) => {
-    try {
-      if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-      confetti({ particleCount, spread: 70, origin: { y: 0.6 }, colors: ["#FF9F0A", "#C9A27A", "#F5F5F7"], ...extra });
-    } catch {
-      // Confetti env fallback
-    }
-  }, []);
-
-  // Günlük'te geri bildirim kademeye göre orantılıdır (DAILY_FEEDBACK); diğer modlar eskisi gibi
+  // Günlük'te geri bildirim kademeye göre orantılıdır (DAILY_FEEDBACK); ses ve haptikle sakin kapanır (konfeti yok).
   const dailyFeedbackEffects = useCallback(() => {
     const fb = DAILY_FEEDBACK[dailyTierFor(countDailyFrames(cellsRef.current))];
     if (fb.sound === "victory") audio.playVictory();
@@ -153,12 +142,7 @@ export function useGameSession(
     if (fb.haptic === "success") haptic.success();
     else if (fb.haptic === "medium") haptic.medium();
     else haptic.error();
-    if (fb.confettiParticles > 0) burstConfetti(fb.confettiParticles);
-    for (let i = 0; i < fb.sideBursts; i++) {
-      const left = i % 2 === 0;
-      burstConfetti(70, { angle: left ? 60 : 120, spread: 55, origin: { x: left ? 0.1 : 0.9, y: 0.7 }, colors: ["#FF9F0A", "#F2C96B", "#F5F5F7"] });
-    }
-  }, [burstConfetti]);
+  }, []);
 
   const handleVictoryEffects = useCallback((winningPlayer: PlayerSymbol | "DRAW") => {
     if (isSoloMode(mode)) {
@@ -171,7 +155,6 @@ export function useGameSession(
       setScoreX(s => s + 1);
       audio.playVictory();
       haptic.victory();
-      burstConfetti(100);
     } else if (winningPlayer === "O") {
       setScoreO(s => s + 1);
       audio.playDefeat();
@@ -180,7 +163,7 @@ export function useGameSession(
       audio.playPhotoFinish();
       haptic.photoFinish();
     }
-  }, [mode, dailyFeedbackEffects, burstConfetti]);
+  }, [mode, dailyFeedbackEffects]);
 
   // Günlük'te 9 kare oynanır (hat erken bitirmez); diğer modlarda tahta moduna göre karar verilir
   const outcomeFor = useCallback(

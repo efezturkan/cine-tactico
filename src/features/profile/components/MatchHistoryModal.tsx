@@ -156,7 +156,7 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-sans font-bold uppercase tracking-wider border ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-sans font-bold uppercase tracking-wider border ${
                           isWin
                             ? "bg-xo-x/15 text-xo-x border-xo-x/40"
                             : isDraw

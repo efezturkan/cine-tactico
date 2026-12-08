@@ -6,10 +6,12 @@ import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { FrameRing } from "@/features/profile/cosmetics/CosmeticArt";
 import { getLeaderboard, updateIdentityProfile } from "./identityClient";
 import type { ProfileVisibility } from "../shared/protocol";
+import { getOnlineDict } from "../../i18n/onlineDict";
 
 const DIV = ["", "I", "II", "III"];
 
 function Row({ e, isEn }: { e: LeaderboardEntry; isEn: boolean }) {
+  const t = getOnlineDict(isEn).leaderboard;
   const rankName = isEn ? e.rank.nameEn : e.rank.nameTr;
   const div = e.rank.tier < 6 ? DIV[e.rank.division] : "";
   return (
@@ -26,16 +28,17 @@ function Row({ e, isEn }: { e: LeaderboardEntry; isEn: boolean }) {
         <FrameRing frameId={e.equipped.frame} rounded="rounded-lg" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-fg truncate">@{e.handle}{e.you ? ` (${isEn ? "you" : "sen"})` : ""}</p>
+        <p className="text-xs font-semibold text-fg truncate">@{e.handle}{e.you ? ` (${t.youTag})` : ""}</p>
         <p className="text-[11px] text-muted truncate">{`${rankName} ${div}`.trim()}</p>
       </div>
-      <span className="text-[11px] text-muted shrink-0 tabular-nums">{isEn ? "Lv" : "Sv"} {e.level}</span>
+      <span className="text-[11px] text-muted shrink-0 tabular-nums">{t.lvShort} {e.level}</span>
     </li>
   );
 }
 
 /** Sıralama tablosu: hesap bağlayan herkes görünür, herkes görür. Ham puan gösterilmez, yalnız sıra ve rütbe. */
 export function LeaderboardPanel({ isEn, signedIn, visibility }: { isEn: boolean; signedIn: boolean; visibility?: ProfileVisibility }) {
+  const t = getOnlineDict(isEn).leaderboard;
   const [v, setV] = useState<LeaderboardView | null>(null);
   const [err, setErr] = useState(false);
   const [open, setOpen] = useState(false);
@@ -48,7 +51,7 @@ export function LeaderboardPanel({ isEn, signedIn, visibility }: { isEn: boolean
     setVisBusy(true);
     updateIdentityProfile({ profileVisibility: next })
       .then((r) => { if (r.ok) { setVis(next); setV(null); } })
-      .catch(() => {})
+      .catch(() => { /* görünürlük değişikliği başarısız olursa mevcut değer korunur */ })
       .finally(() => setVisBusy(false));
   };
 
@@ -60,17 +63,17 @@ export function LeaderboardPanel({ isEn, signedIn, visibility }: { isEn: boolean
   }, [open, v]);
 
   return (
-    <section aria-label={isEn ? "Leaderboard" : "Sıralama"} className="mb-3 rounded-xl bg-board border border-white/10 p-3.5 text-left">
+    <section aria-label={t.title} className="mb-3 rounded-xl bg-board border border-white/10 p-3.5 text-left">
       <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg">
-        <span>{isEn ? "Leaderboard" : "Sıralama"}</span>
-        <span className="text-[11px] text-muted font-normal">{open ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
+        <span>{t.title}</span>
+        <span className="text-[11px] text-muted font-normal">{open ? t.hide : t.show}</span>
       </button>
       {open && (
         <div className="mt-1">
-          {err && <p className="text-[11px] text-muted py-2">{isEn ? "Could not load. Try again later." : "Yüklenemedi. Biraz sonra dene."}</p>}
-          {!err && !v && <p className="text-[11px] text-muted py-2" role="status">{isEn ? "Loading" : "Yükleniyor"}</p>}
+          {err && <p className="text-[11px] text-muted py-2">{t.loadError}</p>}
+          {!err && !v && <p className="text-[11px] text-muted py-2" role="status">{t.loading}</p>}
           {v && v.entries.length === 0 && (
-            <p className="text-[11px] text-muted py-2">{isEn ? "Nobody is ranked yet. Finish your placement matches to be first." : "Henüz sıralamaya giren yok. Seçme maçlarını bitiren ilk sen ol."}</p>
+            <p className="text-[11px] text-muted py-2">{t.empty}</p>
           )}
           {v && v.entries.length > 0 && (
             <ol className="space-y-0.5">
@@ -79,16 +82,14 @@ export function LeaderboardPanel({ isEn, signedIn, visibility }: { isEn: boolean
           )}
           {v && v.me && (
             <p data-testid="leaderboard-my-rank" className="mt-2 pt-2 border-t border-white/10 text-xs text-fg">
-              {isEn ? "Your rank" : "Senin sıran"}: <span className="font-bold text-xo-x tabular-nums">{v.me.position}.</span>
+              {t.yourRank}: <span className="font-bold text-xo-x tabular-nums">{v.me.position}.</span>
               <span className="text-muted"> / {v.total}</span>
             </p>
           )}
           {signedIn && (
             <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-3">
               <p className="text-[11px] text-muted leading-snug">
-                {vis === "public"
-                  ? (isEn ? "Your handle, rank and level are listed here." : "Takma adın, rütben ve seviyen burada listelenir.")
-                  : (isEn ? "You are not listed." : "Listede görünmüyorsun.")}
+                {vis === "public" ? t.listedHint : t.hiddenHint}
               </p>
               <button
                 type="button"
@@ -98,12 +99,12 @@ export function LeaderboardPanel({ isEn, signedIn, visibility }: { isEn: boolean
                 data-testid="leaderboard-visibility"
                 className="min-h-[44px] px-3 shrink-0 rounded-lg bg-cell text-xs font-semibold text-fg active:scale-[0.98] disabled:opacity-50"
               >
-                {vis === "public" ? (isEn ? "Hide me" : "Beni gizle") : (isEn ? "Show me" : "Beni göster")}
+                {vis === "public" ? t.hideMe : t.showMe}
               </button>
             </div>
           )}
           {v && !signedIn && (
-            <p className="mt-2 text-[11px] text-muted leading-snug">{isEn ? "Link an account to appear here." : "Listede görünmek için hesabını bağla."}</p>
+            <p className="mt-2 text-[11px] text-muted leading-snug">{t.linkAccountHint}</p>
           )}
         </div>
       )}

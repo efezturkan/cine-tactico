@@ -13,7 +13,7 @@ export interface CosmeticItem {
 export const CATALOG: readonly CosmeticItem[] = [
   { id: "frame_film", slot: "frame", price: 150, minLevel: 3, tr: "Bilet kenarı", en: "Ticket edge" },
   { id: "frame_gold", slot: "frame", price: 400, minLevel: 10, tr: "Altın levha", en: "Gold plaque" },
-  { id: "frame_neon", slot: "frame", price: 600, minLevel: 20, tr: "Neon tabela", en: "Neon sign" },
+  { id: "frame_neon", slot: "frame", price: 600, minLevel: 20, tr: "Klasik Pano", en: "Classic Marquee" },
   { id: "theme_noir", slot: "theme", price: 200, minLevel: 5, tr: "Lobi kartı", en: "Lobby card" },
   { id: "theme_tech", slot: "theme", price: 350, minLevel: 12, tr: "Teknikolor", en: "Technicolor" },
   { id: "title_extra", slot: "title", price: 100, minLevel: 2, tr: "Figüran", en: "Extra" },

@@ -451,7 +451,7 @@ function DesktopHomeImpl({
               className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0 leading-none"
               suppressHydrationWarning
             >
-              <span className="text-[10px] font-semibold uppercase text-xo-x">
+              <span className="text-[11px] font-semibold uppercase text-xo-x">
                 {new Intl.DateTimeFormat(isEn ? "en" : "tr", { month: "short", timeZone: "UTC" }).format(new Date()).replace(".", "")}
               </span>
               <span className="text-base font-bold tabular-nums text-fg mt-0.5">{new Date().getUTCDate()}</span>

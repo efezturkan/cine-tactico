@@ -43,7 +43,9 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
   const dismiss = () => {
     try {
       window.localStorage.setItem(SEEN_KEY, "1");
-    } catch {}
+    } catch {
+      /* depolama erişimi yoksa modal bu oturumda kapatılır */
+    }
     setOpen(false);
   };
 
@@ -101,7 +103,7 @@ function IosLaunchModalImpl({ en, matchesPlayed }: { en: boolean; matchesPlayed:
           className="w-16 h-16 rounded-2xl border border-xo-x/50 bg-cell shadow-lg mb-3 mt-1"
         />
 
-        <span className="inline-flex items-center px-3 py-1 rounded-full border border-xo-x/40 bg-xo-x/10 font-mono text-[10px] font-bold tracking-[0.16em] text-xo-x-light uppercase">
+        <span className="inline-flex items-center px-3 py-1 rounded-full border border-xo-x/40 bg-xo-x/10 font-mono text-[11px] font-bold tracking-[0.16em] text-xo-x-light uppercase">
           {en ? "NOW ON THE APP STORE" : "APP STORE'DA YAYINDA"}
         </span>
 

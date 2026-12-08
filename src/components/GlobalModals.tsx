@@ -12,10 +12,8 @@ import {
 
 import { ProfileModal } from "@/features/profile";
 
-import {
-  DailyShareModal,
-  OpponentPickerSheet,
-} from "@/components";
+import { DailyShareModal } from "./DailyShareModal";
+import { OpponentPickerSheet } from "./OpponentPickerSheet";
 import { HowToPlayModal } from "./HowToPlayModal";
 import { SettingsModal } from "./SettingsModal";
 import { SalonLightSheet } from "./SalonLightSheet";

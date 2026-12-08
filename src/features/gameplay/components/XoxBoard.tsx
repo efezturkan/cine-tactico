@@ -347,8 +347,8 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                         onCellClick(cellIndex);
                       }}
                       className={`w-full h-full min-h-0 relative rounded-[10px] sm:rounded-xl overflow-hidden min-w-0 transition ${isDisabled ? "cursor-default" : "active:scale-[0.98]"} group focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                        isWinning ? "z-10 anim-tile-win-pop ring-1 ring-xo-x-light/80 shadow-[0_0_18px_rgb(var(--c-xo-x)/0.34)]" : placedCell === cellIndex ? "anim-cell-lock" : ""
-                      } ${dimNonWinning ? "opacity-45" : ""} ${isSelectedInReview ? "ring-2 ring-xo-x shadow-[0_0_16px_rgb(var(--c-xo-x)/0.35)]" : ""} ${isShaking ? "animate-shake-120" : ""}`}
+                        isWinning ? "z-10 anim-tile-win-pop ring-1 ring-xo-x-light/80" : placedCell === cellIndex ? "anim-cell-lock" : ""
+                      } ${dimNonWinning ? "opacity-45" : ""} ${isSelectedInReview ? "ring-2 ring-xo-x" : ""} ${isShaking ? "animate-shake-120" : ""}`}
                       style={{
                         background: cellBg,
                         border: `${isWinning ? "1.5px" : "1px"} solid ${cellBorder}`,
@@ -401,7 +401,7 @@ export const XoxBoard: React.FC<XoxBoardProps> = React.memo(({
                       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted mb-0.5">
                         {dict.game.clapperScene}
                       </span>
-                      <span className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-xo-x tracking-wider action-text-flash drop-shadow-[0_2px_12px_rgb(var(--c-xo-x)/0.4)]">
+                      <span className="font-serif text-xl sm:text-2xl md:text-3xl font-black text-xo-x tracking-wider action-text-flash">
                         {dict.game.clapperAction}
                       </span>
                     </div>

@@ -2,15 +2,10 @@
 
 import React, { useState } from "react";
 import { online } from "./client";
+import { getOnlineDict } from "../../i18n/onlineDict";
 
 type Reason = "nickname" | "cheating" | "abuse" | "other";
-
-const REASONS: { id: Reason; tr: string; en: string }[] = [
-  { id: "nickname", tr: "Uygunsuz takma ad", en: "Inappropriate nickname" },
-  { id: "cheating", tr: "Hile şüphesi", en: "Suspected cheating" },
-  { id: "abuse", tr: "Kötü davranış", en: "Abusive behavior" },
-  { id: "other", tr: "Diğer", en: "Other" },
-];
+const REASON_IDS: Reason[] = ["nickname", "cheating", "abuse", "other"];
 
 /**
  * Maç sonu "Şikâyet et ve engelle" (Apple 1.2 / Google UGC). Rakip bu oyuncuyla bir daha eşleşmez.
@@ -18,6 +13,7 @@ const REASONS: { id: Reason; tr: string; en: string }[] = [
  */
 export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boolean }) {
   const [step, setStep] = useState<"idle" | "choose" | "busy" | "done" | "error">("idle");
+  const t = getOnlineDict(isEn).report;
 
   const send = async (reason: Reason) => {
     setStep("busy");
@@ -32,7 +28,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
   if (step === "done") {
     return (
       <p data-testid="report-done" role="status" className="text-[11px] text-muted text-center py-1">
-        {isEn ? "Reported and blocked. You won't be matched again." : "Bildirildi ve engellendi. Bir daha eşleşmezsiniz."}
+        {t.done}
       </p>
     );
   }
@@ -45,7 +41,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
         onClick={() => setStep("choose")}
         className="text-[11px] text-muted underline underline-offset-2 hover:text-fg py-1 self-center"
       >
-        {isEn ? "Report and block opponent" : "Rakibi şikâyet et ve engelle"}
+        {t.openBtn}
       </button>
     );
   }
@@ -53,21 +49,19 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
   return (
     <div data-testid="report-choices" className="flex flex-col gap-1.5 bg-canvas border border-white/10 rounded-lg p-2">
       <p className="text-[11px] text-muted text-center">
-        {step === "error"
-          ? (isEn ? "Could not send. Try again." : "Gönderilemedi. Tekrar dene.")
-          : (isEn ? "What's the problem?" : "Sorun ne?")}
+        {step === "error" ? t.errorPrompt : t.choosePrompt}
       </p>
       <div className="grid grid-cols-2 gap-1.5">
-        {REASONS.map((r) => (
+        {REASON_IDS.map((rid) => (
           <button
-            key={r.id}
+            key={rid}
             type="button"
             disabled={step === "busy"}
-            data-testid={`report-reason-${r.id}`}
-            onClick={() => send(r.id)}
+            data-testid={`report-reason-${rid}`}
+            onClick={() => send(rid)}
             className="text-[11px] font-semibold text-fg border border-white/15 rounded-lg py-2 px-2 hover:border-white/30 disabled:opacity-40"
           >
-            {isEn ? r.en : r.tr}
+            {t.reasons[rid]}
           </button>
         ))}
       </div>
@@ -76,7 +70,7 @@ export function ReportOpponent({ matchId, isEn }: { matchId: string; isEn: boole
         onClick={() => setStep("idle")}
         className="text-[11px] text-muted underline underline-offset-2 self-center py-0.5"
       >
-        {isEn ? "Cancel" : "Vazgeç"}
+        {t.cancel}
       </button>
     </div>
   );
