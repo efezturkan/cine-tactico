@@ -235,6 +235,15 @@ put(ios + "AppIcon-512@2x.png", opaquePng(square(1024, 1), 1024, 1024));
 put(ios + "AppIcon-Dark-512@2x.png", opaquePng(square(1024, 1, { bg: [C.obsidianBottom, C.pureBlack] }), 1024, 1024));
 put(ios + "AppIcon-Tinted-512@2x.png", opaquePng(square(1024, 1, { bg: C.pureBlack, fillA: C.monochrome, fillW: C.monochrome, mono: true }), 1024, 1024));
 
+// 2b. Store alternate icons (Light/Noir/Gold/Tech): same geometry, token colourways, full square, no alpha
+for (const v of Object.values(T.variants)) {
+  const col = (k) => C[k];
+  const bg = v.bg.length === 2 ? [col(v.bg[0]), col(v.bg[1])] : col(v.bg[0]);
+  const alt = (px) => compose({ w: px, h: px, bg, scale: px / N, fillA: col(v.a), fillW: col(v.w), compact: px <= G.microMaxPx ? "micro" : px <= G.compactMaxPx ? "compact" : "full" });
+  put(`${ios}../${v.asset}.appiconset/${v.asset}-1024.png`.replace(`${ios}../`, "ios/App/App/Assets.xcassets/"), opaquePng(alt(1024), 1024, 1024));
+  put(`public/shop-icons/${v.shop}.png`, opaquePng(alt(192), 192, 192));
+}
+
 // 3. iOS splash: OLED black, three scales (Capacitor 2732 convention)
 const splashSvg = compose({ w: 2732, h: 2732, bg: C.pureBlack, scale: 1.25, fillA: C.amber, fillW: C.ceramicWhite, title: "Crosscut splash" });
 const splash = opaquePng(splashSvg, 2732, 2732);

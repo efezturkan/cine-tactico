@@ -28,6 +28,8 @@ const sizes: Array<[string, number, number, boolean]> = [
   [ios + "Splash.imageset/splash-2732x2732.png", 2732, 2732, false],
   [ios + "Splash.imageset/splash-2732x2732-1.png", 2732, 2732, false],
   [ios + "Splash.imageset/splash-2732x2732-2.png", 2732, 2732, false],
+  ...["Light", "Noir", "Gold", "Tech"].map((n): [string, number, number, boolean] => [`${ios}AppIcon-${n}.appiconset/AppIcon-${n}-1024.png`, 1024, 1024, false]),
+  ...["light", "noir", "gold", "tech"].map((n): [string, number, number, boolean] => [`public/shop-icons/icon-${n}.png`, 192, 192, false]),
   ["public/apple-touch-icon.png", 180, 180, false],
   ["public/icon-192.png", 192, 192, false],
   ["public/icon-512.png", 512, 512, false],
@@ -82,6 +84,11 @@ for (const [rel, colors] of svgs) {
 const css = read("src/app/globals.css").toString();
 const hexToRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(" ");
 assert(css.includes(`--c-xo-x: ${hexToRgb(C.amber)};`), "amber token = globals.css --c-xo-x");
+assert(css.includes(`--c-gilt: ${hexToRgb(C.gilt)};`) && css.includes(`--c-paper: ${hexToRgb(C.paper)};`), "gilt/paper token = globals.css");
+assert(css.includes(`--c-tcolor-c: ${hexToRgb(C.technicolorCyan)};`) && css.includes(`--c-tcolor-m: ${hexToRgb(C.technicolorMagenta)};`), "teknikolor token = globals.css");
+const variants = Object.values(tokens.variants) as Array<{ asset: string; shop: string; bg: string[]; a: string; w: string }>;
+assert(variants.length === 4 && variants.every((v) => [...v.bg, v.a, v.w].every((k) => C[k])), "4 alternatif ikonun tüm renkleri tokenda tanımlı");
+assert(variants.every((v) => fs.existsSync(path.join(root, `ios/App/App/Assets.xcassets/${v.asset}.appiconset/${v.asset}-1024.png`)) && fs.existsSync(path.join(root, `public/shop-icons/${v.shop}.png`))), "alternatif ikonlar iOS ve web için var");
 
 // Geometri: kesim tam 45° (x+y sabit) ve beyaz yarı = amber'in 180° dönmüşü
 const master = read("assets/brand/logo-icon-master.svg").toString();

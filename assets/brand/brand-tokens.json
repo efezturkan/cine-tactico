@@ -9,7 +9,11 @@
     "pureBlack": "#000000",
     "lightSurface": "#F5F5F7",
     "graphite": "#121216",
-    "monochrome": "#FFFFFF"
+    "monochrome": "#FFFFFF",
+    "gilt": "#E8C060",
+    "paper": "#EFE3C6",
+    "technicolorCyan": "#2BB3C0",
+    "technicolorMagenta": "#D2467F"
   },
   "logo": {
     "canvas": 1024,
@@ -18,12 +22,69 @@
     "outer": 236,
     "bar": 108,
     "topEdgeEnd": 720,
-    "tip": [816, 184],
+    "tip": [
+      816,
+      184
+    ],
     "innerDiagonal": 950,
-    "full": { "margin": 33, "across": 42, "along": 51, "start": 346, "pitch": 94 },
-    "compact": { "margin": 28, "across": 52, "along": 64, "start": 376, "pitch": 120 },
+    "full": {
+      "margin": 33,
+      "across": 42,
+      "along": 51,
+      "start": 346,
+      "pitch": 94
+    },
+    "compact": {
+      "margin": 28,
+      "across": 52,
+      "along": 64,
+      "start": 376,
+      "pitch": 120
+    },
     "compactMaxPx": 40,
     "microMaxPx": 24,
-    "micro": { "gapShift": 14 }
+    "micro": {
+      "gapShift": 14
+    }
+  },
+  "variants": {
+    "light": {
+      "asset": "AppIcon-Light",
+      "shop": "icon-light",
+      "bg": [
+        "lightSurface"
+      ],
+      "a": "amber",
+      "w": "graphite"
+    },
+    "noir": {
+      "asset": "AppIcon-Noir",
+      "shop": "icon-noir",
+      "bg": [
+        "pureBlack"
+      ],
+      "a": "ceramicWhite",
+      "w": "ceramicWhite"
+    },
+    "gold": {
+      "asset": "AppIcon-Gold",
+      "shop": "icon-gold",
+      "bg": [
+        "obsidianTop",
+        "obsidianBottom"
+      ],
+      "a": "gilt",
+      "w": "paper"
+    },
+    "tech": {
+      "asset": "AppIcon-Tech",
+      "shop": "icon-tech",
+      "bg": [
+        "obsidianTop",
+        "obsidianBottom"
+      ],
+      "a": "technicolorCyan",
+      "w": "technicolorMagenta"
+    }
   }
 }
