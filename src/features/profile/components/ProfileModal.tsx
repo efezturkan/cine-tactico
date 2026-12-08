@@ -2,6 +2,7 @@
 
 import { MasteryCard } from "./MasteryCard";
 import { MilestoneCard } from "./MilestoneCard";
+import { YearCard } from "./YearCard";
 import { SheetHandle } from "@/components/ui/SheetHandle";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -334,6 +335,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       </div>
       <MasteryCard history={profile.matchHistory} isEn={isEn} />
+      <YearCard history={profile.matchHistory} isEn={isEn} />
       <MilestoneCard input={{ matches: profile.totalMatches, wins: profile.wins, streak: profile.dailyStreak, combo: profile.highestCombo }} isEn={isEn} />
       </div>
 
