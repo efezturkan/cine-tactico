@@ -22,8 +22,10 @@ export function deriveMatchFacts(m: MatchState, side: Side): DerivedMatchFacts {
   if (st?.lastSecondBy === side) facts.lastSecond = true;
   if (m.h2h) {
     const t = h2hFor(m, side);
-    // Seri farkı bu galibiyetle tam 2'ye ulaştığında sayılır (fark 1'e düşüp yeniden 2 olursa tekrar sayılabilir; günlük çift tavanı sınırlar)
-    if (t.me >= 2 && t.me - t.opp === 2) facts.rematchSeriesWonBy2 = true;
+    // Aynı rövanş serisinde fark 2'nin altına inip yeniden 2'ye çıkarsa ikinci kez verilmez (`awardedBy` seride tek seferlik kilitler)
+    if (t.me >= 2 && t.me - t.opp === 2 && !m.h2h.awardedBy?.[m.auth[side]]) {
+      facts.rematchSeriesWonBy2 = true;
+    }
   }
   return facts;
 }

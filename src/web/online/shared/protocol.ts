@@ -72,7 +72,7 @@ export interface Limits {
   /** 15 dakikada en çok kaç oda kurulur (özel + açık) */
   roomsPer15Min: number;
 }
-export const DEFAULT_LIMITS: Limits = { dailyMatches: 30, dailyPerPlayer: 8, publicRooms: 20, roomsPer15Min: 150 };
+export const DEFAULT_LIMITS: Limits = { dailyMatches: 400, dailyPerPlayer: 20, publicRooms: 20, roomsPer15Min: 150 };
 
 export type Side = "X" | "O";
 export type QueueType = "quick" | "room_private" | "room_public";

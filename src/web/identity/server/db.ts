@@ -1379,8 +1379,12 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
         sql.query(`SELECT count(*)::int AS n FROM player_progress pp JOIN players p ON p.id = pp.player_id WHERE p.deleted_at IS NULL AND pp.state ? 'ach'`),
         sql.query(
           `SELECT t.key AS id, t.value::int AS tier, count(*)::int AS n
-           FROM player_progress pp JOIN players p ON p.id = pp.player_id, jsonb_each_text(pp.state->'ach'->'tiers') t
-           WHERE p.deleted_at IS NULL AND t.value::int > 0
+           FROM player_progress pp
+           JOIN players p ON p.id = pp.player_id
+           CROSS JOIN LATERAL jsonb_each_text(
+             CASE WHEN jsonb_typeof(pp.state->'ach'->'tiers') = 'object' THEN pp.state->'ach'->'tiers' ELSE '{}'::jsonb END
+           ) t
+           WHERE p.deleted_at IS NULL AND t.value ~ '^[0-9]+$' AND t.value::int > 0
            GROUP BY t.key, t.value::int`
         ),
       ])) as Record<string, unknown>[][];

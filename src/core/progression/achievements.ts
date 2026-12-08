@@ -140,6 +140,21 @@ function applyEvent(c: Record<string, number>, e: AchEvent): boolean {
   }
 }
 
+/** Rakip UUID'sini istemci/sunucu durumuna ham haliyle yazmamak için tek yönlü deterministik 64-bit özet. */
+function hashOppId(raw: string): string {
+  if (raw.startsWith("h:")) return raw;
+  let h1 = 2166136261;
+  let h2 = 3735928559;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 16777619);
+    h2 ^= (ch + i) & 0xff;
+    h2 = Math.imul(h2, 2246822519);
+  }
+  return `h:${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+}
+
 /** Olayı uygular; yeni açılan basamakları döndürür. Girdi durumu değişmez. */
 export function evaluateAchievements(prev: AchState | undefined, e: AchEvent): { state: AchState; unlocked: Unlocked[] } {
   const base = prev ?? newAchState();
@@ -148,8 +163,10 @@ export function evaluateAchievements(prev: AchState | undefined, e: AchEvent): {
     if (!e.matchId || e.matchId === state.lastMatchId) return { state: base, unlocked: [] };
     state.lastMatchId = e.matchId;
     if (e.rewarded && e.oppId) {
-      const run = base.opp?.id === e.oppId ? base.opp.run + 1 : 1;
-      state.opp = { id: e.oppId, run };
+      const oppKey = hashOppId(e.oppId);
+      const samePrev = base.opp?.id === oppKey || base.opp?.id === e.oppId;
+      const run = samePrev && base.opp ? base.opp.run + 1 : 1;
+      state.opp = { id: oppKey, run };
       e = { ...e, sameOppStreak: run };
     }
   }

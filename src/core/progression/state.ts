@@ -88,7 +88,10 @@ function grantXp(s: PlayerProgress, xp: number): number[] {
     gained.push(l);
     s.makara += LEVEL_UP_MAKARA;
     const gift = LEVEL_GIFTS[l];
-    if (gift && !s.owned.includes(gift)) s.owned.push(gift);
+    if (gift) {
+      if (!s.owned.includes(gift)) s.owned.push(gift);
+      else s.makara += ITEM_BY_ID.get(gift)?.price ?? 0;
+    }
   }
   return gained;
 }

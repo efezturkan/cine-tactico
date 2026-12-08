@@ -15,5 +15,6 @@
     "ios": "https://apps.apple.com/app/id6840294898"
   },
   "maintenance": false,
+  "online_enabled": true,
   "maintenance_message": null
 }

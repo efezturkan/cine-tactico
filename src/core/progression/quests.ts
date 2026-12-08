@@ -26,7 +26,7 @@ export const DAILY_QUESTS: readonly QuestDef[] = [
 export const WEEKLY_QUESTS: readonly QuestDef[] = [
   { id: "w_play12", kind: "play", target: 12, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 12 maç oyna", en: "Play 12 matches this week" },
   { id: "w_win6", kind: "win", target: 6, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 6 maç kazan", en: "Win 6 matches this week" },
-  { id: "w_room3", kind: "room", target: 3, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 3 oda maçı oyna", en: "Play 3 room matches this week" },
+  { id: "w_room3", kind: "play", target: 3, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 3 online maç oyna", en: "Play 3 online matches this week" },
   { id: "w_rev4", kind: "reverse", target: 4, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 4 Ters Kadraj oyna", en: "Play 4 Reverse Frame this week" },
   { id: "w_rank6", kind: "ranked", target: 6, xp: 150, makara: 50, weekly: true, tr: "Bu hafta hızlı eşleşmede 6 maç", en: "Play 6 Quick Matches this week" },
 ];

@@ -78,6 +78,20 @@ function resolveRoomMode(mode: RoomMode): OnlineMode {
   return mode;
 }
 
+async function withOneRetry<T>(label: string, meta: Record<string, unknown>, fn: () => Promise<T>): Promise<T | null> {
+  try {
+    return await fn();
+  } catch {
+    await new Promise((r) => setTimeout(r, 120));
+    try {
+      return await fn();
+    } catch (err) {
+      console.error(`[online] ${label} failed after retry`, { ...meta, error: err instanceof Error ? err.message : String(err) });
+      return null;
+    }
+  }
+}
+
 async function withLock<T>(store: Store, key: string, fn: () => Promise<T>): Promise<T> {
   const token = randomHex(16);
   for (let i = 0; i < 25; i++) {
@@ -1102,10 +1116,17 @@ async function handleCore(
             o: { name: m.names.X, authHash: m.auth.X, playerId: m.playerIds?.X },
             h2h: (() => {
               const wins = { ...(m.h2h?.wins ?? {}) };
+              const awardedBy = { ...(m.h2h?.awardedBy ?? {}) };
               let draws = m.h2h?.draws ?? 0;
-              if (m.winner === "X" || m.winner === "O") wins[m.auth[m.winner]] = (wins[m.auth[m.winner]] ?? 0) + 1;
-              else draws++;
-              return { wins, draws };
+              if (m.winner === "X" || m.winner === "O") {
+                if (deriveBothFacts(m)[m.winner].rematchSeriesWonBy2) {
+                  awardedBy[m.auth[m.winner]] = true;
+                }
+                wins[m.auth[m.winner]] = (wins[m.auth[m.winner]] ?? 0) + 1;
+              } else {
+                draws++;
+              }
+              return { wins, draws, ...(Object.keys(awardedBy).length ? { awardedBy } : {}) };
             })(),
             clockMs: m.clockMs,
             lane: m.lane,
@@ -1212,8 +1233,8 @@ async function handleCore(
       await store.set(`blk:${h}:${m.auth[opp]}`, "1", REPORT_TTL_S);
       if (fresh) {
         if (deps?.identityDb) {
-          await deps.identityDb
-            .recordModerationReport({
+          await withOneRetry("moderation-report", { matchId: id }, () =>
+            deps.identityDb!.recordModerationReport({
               id: uuidV7(now),
               matchId: id,
               mode: m.mode,
@@ -1224,7 +1245,7 @@ async function handleCore(
               now,
               expiresAt: now + REPORT_TTL_S * 1000,
             })
-            .catch(() => {});
+          );
         }
         await store.rpush(
           "reports",
@@ -1306,27 +1327,26 @@ async function handleCore(
           const durationMs = Math.max(0, now - m.createdAt);
           const endedBy = m.endedBy === "abandoned" && validMoves < 2 ? "aborted" : (m.endedBy ?? "line");
           const winner = m.winner;
-          const progression = idb
-            .recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now, facts: deriveBothFacts(m) })
-            .then(async (r) => {
-              // Rakip sonucu yoklamayla alır: oyuncu başına ödül özeti kısa süre saklanır (ham puan yok).
-              const rw: Record<string, { xp: number; makara: number; ranked: boolean; ach?: PublicAchievementUnlock[] }> = {};
-              for (const [pid, sm] of Object.entries(r.summaries ?? {})) {
-                rw[pid] = { xp: sm.xp, makara: sm.makara, ranked: sm.ranked };
-                if (sm.achievements?.length) rw[pid].ach = sm.achievements.flatMap((u) => { const d = ACH_BY_ID.get(u.id); return d ? [{ id: u.id, step: u.step, steps: d.steps.length, makara: u.makara, tr: d.tr, en: d.en }] : []; });
-              }
-              if (Object.keys(rw).length) await store.set(`rw:${m.id}`, JSON.stringify(rw), 900);
-            })
-            .catch(() => {});
+          const progression = withOneRetry("match-progression", { matchId: m.id, mode: m.mode }, async () => {
+            const r = await idb.recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now, facts: deriveBothFacts(m) });
+            // Rakip sonucu yoklamayla alır: oyuncu başına ödül özeti kısa süre saklanır (ham puan yok).
+            const rw: Record<string, { xp: number; makara: number; ranked: boolean; ach?: PublicAchievementUnlock[] }> = {};
+            for (const [pid, sm] of Object.entries(r.summaries ?? {})) {
+              rw[pid] = { xp: sm.xp, makara: sm.makara, ranked: sm.ranked };
+              if (sm.achievements?.length) rw[pid].ach = sm.achievements.flatMap((u) => { const d = ACH_BY_ID.get(u.id); return d ? [{ id: u.id, step: u.step, steps: d.steps.length, makara: u.makara, tr: d.tr, en: d.en }] : []; });
+            }
+            if (Object.keys(rw).length) await store.set(`rw:${m.id}`, JSON.stringify(rw), MATCH_TTL_S);
+          });
           const writes: Promise<unknown>[] = [progression];
           if (winner !== "DRAW") {
             const loseSide: Side = winner === "X" ? "O" : "X";
             writes.push(
-              idb
-                .recordMatchProgress({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, winnerId: pids[winner], loserId: pids[loseSide], validMoves, durationMs, endedBy, now })
-                .catch(() => {}),
+              withOneRetry("match-progress-legacy", { matchId: m.id }, () =>
+                idb.recordMatchProgress({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, winnerId: pids[winner], loserId: pids[loseSide], validMoves, durationMs, endedBy, now })
+              ),
             );
           }
+          // Yanıt dönmeden önce iki yazım (ve gerekirse 1 yeniden deneme) tamamlanır; Serverless yarıda kesmez.
           await Promise.all(writes);
         }
 

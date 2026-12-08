@@ -10,12 +10,16 @@ function getStore() {
   if (!cachedStore) cachedStore = storeFromEnv(env);
   return cachedStore;
 }
-// Güvenli sınırlar (ücretsiz katman): ortam değişkeniyle değiştirilebilir, geçersiz değer varsayılana düşer.
-const num = (v: string | undefined) => (v && /^\d{1,5}$/.test(v) ? Number(v) : undefined);
+// Güvenli sınırlar: ortam değişkeniyle değiştirilebilir, geçersiz değer varsayılana düşer, üst sınırla korunur.
+const num = (v: string | undefined, max: number) => {
+  if (!v || !/^\d{1,5}$/.test(v)) return undefined;
+  const n = Number(v);
+  return n >= 1 && n <= max ? n : undefined;
+};
 const limits = {
-  ...(num(env.ONLINE_DAILY_MATCH_CAP) !== undefined ? { dailyMatches: num(env.ONLINE_DAILY_MATCH_CAP)! } : {}),
-  ...(num(env.ONLINE_DAILY_PER_PLAYER_CAP) !== undefined ? { dailyPerPlayer: num(env.ONLINE_DAILY_PER_PLAYER_CAP)! } : {}),
-  ...(num(env.ONLINE_PUBLIC_ROOM_CAP) !== undefined ? { publicRooms: num(env.ONLINE_PUBLIC_ROOM_CAP)! } : {}),
+  ...(num(env.ONLINE_DAILY_MATCH_CAP, 50_000) !== undefined ? { dailyMatches: num(env.ONLINE_DAILY_MATCH_CAP, 50_000)! } : {}),
+  ...(num(env.ONLINE_DAILY_PER_PLAYER_CAP, 500) !== undefined ? { dailyPerPlayer: num(env.ONLINE_DAILY_PER_PLAYER_CAP, 500)! } : {}),
+  ...(num(env.ONLINE_PUBLIC_ROOM_CAP, 200) !== undefined ? { publicRooms: num(env.ONLINE_PUBLIC_ROOM_CAP, 200)! } : {}),
 };
 // Yerel geliştirmede/testte DB yoksa takma adlı misafir modu açılır; preview/prod veya ortam değişkeni tanımlıyken hata yutulmaz (fail-closed -> 503).
 function resolveOnlineIdentityDeps(): { identityDb?: ReturnType<typeof identityDbFromEnv>; sessionSecret?: string } {

@@ -43,7 +43,7 @@ export interface MatchState {
   roomHostHash?: string;
   rematch?: { X: boolean; O: boolean; requestedAt?: number; nextMatchId?: string };
   /** Hızlı eşleşme rövanş zinciri: bu maçtan ÖNCEKİ oyunların tablosu (anahtar: gizli anahtar özeti, yalnız sunucuda). */
-  h2h?: { wins: Record<string, number>; draws: number };
+  h2h?: { wins: Record<string, number>; draws: number; awardedBy?: Record<string, boolean> };
   board: GameBoard;
   /** Gizli anahtarın SHA-256 özeti: yalnızca sunucuda durur, istemciye gitmez */
   auth: { X: string; O: string };
@@ -85,9 +85,13 @@ export interface MatchStats {
   deficit: { X: number; O: number };
   /** Kazandıran hamle son saniyede (hamle süresinin ≤1 sn'si kala) geldiyse o taraf */
   lastSecondBy?: Side;
+  /** İnsan-dışı hızlı (< 400 ms) doğru hamle sayacı (shadow flag, yalnız sunucuda) */
+  fastMoves?: { X: number; O: number };
+  /** Aynı maçta ≥2 kez < 400 ms doğru eşleşme yapıldığında sessiz denetim bayrağı */
+  shadowFlagged?: boolean;
 }
 
-const emptyStats = (): MatchStats => ({ miss: { X: 0, O: 0 }, deficit: { X: 0, O: 0 } });
+const emptyStats = (): MatchStats => ({ miss: { X: 0, O: 0 }, deficit: { X: 0, O: 0 }, fastMoves: { X: 0, O: 0 } });
 
 const other = (s: Side): Side => (s === "X" ? "O" : "X");
 const nextDeadline = (clockMs: number, now: number) => (clockMs === 0 ? 0 : now + clockMs + CLOCK_GRACE_MS);
@@ -135,7 +139,7 @@ export function createMatch(args: {
   x: { name: string; authHash: string; playerId?: string };
   o: { name: string; authHash: string; playerId?: string };
   now: number;
-  h2h?: { wins: Record<string, number>; draws: number };
+  h2h?: { wins: Record<string, number>; draws: number; awardedBy?: Record<string, boolean> };
   /** Hamle süresi ms (0 = süresiz); verilmezse hızlı eşleşmenin 12 sn'si */
   clockMs?: number;
   lane?: Lane | null;
@@ -260,17 +264,29 @@ export function applyTimeouts(state: MatchState, now: number): MatchState {
   return s;
 }
 
-/** Hamle sonrası başarım sayaçları: geride kalma farkı ve "son saniye" galibiyeti. Yalnız stats varsa çalışır. */
+const FAST_MOVE_MS = 400;
+
+/** Hamle sonrası başarım sayaçları ve sessiz hız anomalisi bayrağı (shadow flag). Yalnız stats varsa çalışır. */
 function trackMove(s: MatchState, side: Side, turnStart: number, now: number): MatchState {
   if (!s.stats) return s;
   const cx = s.cells.filter((c) => c?.by === "X").length;
   const co = s.cells.filter((c) => c?.by === "O").length;
   const lastSecond = s.winner === side && s.endedBy === "line" && s.clockMs > 0 && turnStart + s.clockMs - now <= 1000;
+  const prevFast = s.stats.fastMoves ?? { X: 0, O: 0 };
+  const isTooFast = s.clockMs > 0 && now >= turnStart && now - turnStart < FAST_MOVE_MS;
+  const nextFastSide = isTooFast ? prevFast[side] + 1 : prevFast[side];
+  const nextFast = isTooFast ? { ...prevFast, [side]: nextFastSide } : prevFast;
+  const flagged = Boolean(s.stats.shadowFlagged) || nextFastSide >= 2;
+  if (isTooFast && !s.stats.shadowFlagged && nextFastSide >= 2) {
+    console.warn("[online] shadow-flag fast-moves", { matchId: s.id, side, fastCount: nextFastSide });
+  }
   return {
     ...s,
     stats: {
       ...s.stats,
       deficit: { X: Math.max(s.stats.deficit.X, co - cx), O: Math.max(s.stats.deficit.O, cx - co) },
+      fastMoves: nextFast,
+      ...(flagged ? { shadowFlagged: true } : {}),
       ...(lastSecond ? { lastSecondBy: side } : {}),
     },
   };
@@ -386,7 +402,15 @@ export function applyGoldenReelAnswer(state: MatchState, side: Side, movieId: st
 export function forfeit(state: MatchState, side: Side): MatchState {
   if (state.winner !== null) return state;
   const w = other(side);
-  return { ...state, winner: w, endedBy: "forfeit", scoreX: w === "X" ? 1 : 0, scoreO: w === "O" ? 1 : 0, version: state.version + 1 };
+  return {
+    ...state,
+    winner: w,
+    endedBy: "forfeit",
+    scoreX: w === "X" ? 1 : 0,
+    scoreO: w === "O" ? 1 : 0,
+    ...(state.goldenReel?.active ? { goldenReel: { ...state.goldenReel, active: false } } : {}),
+    version: state.version + 1,
+  };
 }
 
 /** Rövanş zinciri tablosu, bakan oyuncunun gözünden. Bitmiş maçın kendi sonucu da eklenir. */
