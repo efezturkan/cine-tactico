@@ -28,15 +28,12 @@ for (let n = 0; n <= 9; n++) {
 const noLine = Array.from({ length: 9 }, (_, i) => ([0, 1, 5, 6, 8].includes(i) ? x(i) : createLockedNeutralCell(i)));
 assert((evaluateSoloOutcome(noLine) as { winner: string }).winner === "X", "hat olmasa da 5/9 kazandırır");
 
-// Geri bildirim orantılı (game-feel): kademe yükseldikçe konfeti artar, düşük kademede yok; hiçbiri yanıp sönmez
+// Geri bildirim orantılı (sessiz lüks: konfeti yok, yalnızca ses ve haptik kademeye göre uyarlanır)
 const order = ["NONE", "HALF", "WIN", "LEAD", "PERFECT"] as const;
-const conf = order.map(t => DAILY_FEEDBACK[t].confettiParticles);
-assert(conf.every((v, i) => i === 0 || v >= conf[i - 1]), "konfeti kademeyle azalmaz (0,0,60,100,140)");
-assert(DAILY_FEEDBACK.NONE.confettiParticles === 0 && DAILY_FEEDBACK.HALF.confettiParticles === 0, "düşük kademelerde konfeti yok");
+assert(order.every((t) => !("confettiParticles" in DAILY_FEEDBACK[t])), "konfeti patlaması kaldırıldı");
 assert(DAILY_FEEDBACK.HALF.sound !== "error" && DAILY_FEEDBACK.HALF.haptic !== "error", "'Yarım çekim' hata sesi/titreşimi vermez (ödül aldığı kademe)");
 assert(DAILY_FEEDBACK.NONE.sound === "error" && DAILY_FEEDBACK.PERFECT.sound === "victory", "kayıp hata sesi, kusursuz fanfar");
-assert(DAILY_FEEDBACK.PERFECT.sideBursts === 2 && order.slice(0, 4).every(t => DAILY_FEEDBACK[t].sideBursts === 0), "yalnızca 9/9 yan patlamalar alır");
-assert(Object.values(DAILY_FEEDBACK).every(f => f.confettiParticles + f.sideBursts * 70 <= 300), "toplam parçacık sınırlı (aşırı efekt yok)");
+assert(DAILY_FEEDBACK.WIN.haptic === "success" && DAILY_FEEDBACK.LEAD.haptic === "success", "kazanma kademelerinde başarı haptiği");
 
 // Seri: art arda UTC günleri
 assert(nextDailyStreak(0, undefined, "2026-11-24") === 1, "ilk gün: seri 1");

@@ -1,5 +1,6 @@
 import { tr } from "../i18n/tr";
 import { en } from "../i18n/en";
+import { ONLINE_DICT } from "../web/i18n/onlineDict";
 import {
   translateBoardTitle,
   translateCriterionLabel,
@@ -55,6 +56,12 @@ assert(missingInEn.length === 0, `No keys missing in EN dictionary: ${missingInE
 
 const missingInTr = enKeys.filter((k) => !trKeys.includes(k));
 assert(missingInTr.length === 0, `No keys missing in TR dictionary: ${missingInTr.join(", ") || "None"}`);
+
+// 1b. Online / Identity UI Dictionary Parity
+const onlineTrKeys = getKeys(ONLINE_DICT.tr).sort();
+const onlineEnKeys = getKeys(ONLINE_DICT.en).sort();
+assert(onlineTrKeys.length === onlineEnKeys.length, `Online UI TR and EN dictionaries match (${onlineTrKeys.length} keys)`);
+assert(onlineTrKeys.every((k, i) => k === onlineEnKeys[i]), "Online UI TR and EN keys match 1:1");
 
 // 2. Criteria Translation
 assert(

@@ -80,6 +80,11 @@ r = run(undefined, m({ lastSecond: true }));
 v = achievementView(r.st);
 ok("açılınca gizli ad görünür", v.find((x) => x.id === "h_last")!.tr === "Son kare");
 ok("gizli: aynı rakip 3", run(undefined, m({ sameOppStreak: 3 })).st.tiers.h_rival === 1 && !run(undefined, m({ sameOppStreak: 2 })).st.tiers.h_rival);
+{
+  const rawUuid = "550e8400-e29b-41d4-a716-446655440000";
+  const r1 = run(undefined, m({ oppId: rawUuid }), m({ oppId: rawUuid }), m({ oppId: rawUuid }));
+  ok("rakip kimliği ham UUID olarak saklanmaz (geri döndürülemez h: özet) ama 3'lü seri sayılır", Boolean(r1.st.opp?.id.startsWith("h:") && r1.st.opp?.id !== rawUuid && r1.st.tiers.h_rival === 1));
+}
 ok("görünüm şablonu eşiği yerleştirir", achievementView(undefined).find((x) => x.id === "a_wins")!.descTr === "5 çevrimiçi düello kazan");
 
 // Meta: Tam kadro

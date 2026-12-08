@@ -121,6 +121,8 @@ function engineTests() {
   assert(deriveMatchFacts(series2, "X").rematchSeriesWonBy2 === undefined, "fark 3'e çıkınca tekrar sayılmaz");
   const series3 = play([["X", 0], ["O", 3], ["X", 1], ["O", 4], ["X", 2]], { h2h: { wins: { xh: 1, oh: 1 }, draws: 0 } });
   assert(deriveMatchFacts(series3, "X").rematchSeriesWonBy2 === undefined, "seri 2-1 ise fark 1: sayılmaz");
+  const seriesReCross = play([["X", 0], ["O", 3], ["X", 1], ["O", 4], ["X", 2]], { h2h: { wins: { xh: 2, oh: 1 }, draws: 0, awardedBy: { xh: true } } });
+  assert(deriveMatchFacts(seriesReCross, "X").rematchSeriesWonBy2 === undefined, "aynı seride fark 2'nin altına inip tekrar 3-1'e çıkarsa yeniden tetiklenmez");
 }
 
 // ── Sunucu: applyMatch sonrası başarım bağlantısı ───────────────────────────────────

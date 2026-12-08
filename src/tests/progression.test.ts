@@ -147,6 +147,32 @@ const ctx = (o: Partial<MatchContext> = {}): MatchContext => ({
   assert(CATALOG.every((i) => (i.earned ? i.price === 0 : i.price > 0)), "satılan öğe bedava/negatif fiyatlı değil; kazanılan öğe fiyatsız");
 }
 
+// ── Adversarial TDD: LEVEL_GIFTS çift-sahiplik iadesi & w_room3 solo online ──
+{
+  // LEVEL_GIFTS[5] = "seal_clap" (fiyat 120): oyuncu bunu marketten aldıysa Sv.5'te 120 Makara iade almalı
+  const sealPrice = CATALOG.find((i) => i.id === "seal_clap")!.price;
+  const preLvl5: PlayerProgress = {
+    ...rollover(newProgress(), "pGift", T0),
+    xp: xpToReach(5) - 5,
+    makara: 100,
+    owned: ["seal_clap"],
+  };
+  const lvlUp = applyMatch(preLvl5, ctx({ playerId: "pGift", ranked: false, nowMs: T0 + 1000 }));
+  assert(
+    lvlUp.summary.levelsGained.includes(5) &&
+      lvlUp.state.makara === 100 + lvlUp.summary.makara + 25 + sealPrice,
+    `LEVEL_GIFTS önceden sahip olunan öge için %100 Makara iadesi (${sealPrice}) verir`
+  );
+
+  // w_room3: solo hızlı eşleşme (room: false) haftalık görevi ilerletir
+  const baseWeekly: PlayerProgress = {
+    ...rollover(newProgress(), "pSoloW", T0),
+    weekly: { id: "w_room3", progress: 0, claimed: false },
+  };
+  const afterSoloQuick = applyMatch(baseWeekly, ctx({ playerId: "pSoloW", ranked: true, room: false, nowMs: T0 + 2000 }));
+  assert(afterSoloQuick.state.weekly?.progress === 1, "w_room3 hızlı eşleşmede (room: false) ilerler");
+}
+
 // ── Sezon geçişi ──
 {
   let s: PlayerProgress = { ...rollover(newProgress(), "pA", T0), mmr: 1420, mmrMatches: 8, peakTier: 5 };

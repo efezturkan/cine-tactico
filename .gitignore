@@ -38,9 +38,13 @@ skills-lock.json
 
 # Yerel araç yapılandırması (depoya girmez)
 AGENTS.md
+CLAUDE.md
+GEMINI.md
+.github/copilot-instructions.md
 .cursor/
 .claude/
 .gemini/
+promo/
 
 # e2e
 e2e/node_modules/
