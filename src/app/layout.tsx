@@ -18,8 +18,8 @@ const TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
   ? `${BRAND_NAME}: Free movie trivia game in your browser | Tarayıcıda sinema trivia`
   : `${BRAND_NAME}: A 12-second movie duel for iPhone | 12 saniyelik sinema düellosu`;
 const DESCRIPTION = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
-  ? "Play Crosscut free in your browser on phone or computer: name a film that fits two clues, beat the bot in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, tarayıcıda ücretsiz film bilgi oyunu: iki ipucunun kesiştiği filmi bul."
-  : "Crosscut is a free offline movie trivia game. Name a film that fits two clues, beat bots in 12 seconds, and play one shared Daily Reel puzzle. Crosscut, ücretsiz çevrimdışı film bilgi oyunu: iki ipucunun kesiştiği filmi bul.";
+  ? "Play Crosscut free in your browser: live 12-second 1v1 online movie duels, private rooms with friends, Daily Reel, and offline bot matches. Crosscut, tarayıcıda ücretsiz sinema düellosu: iki ipucu, tek film, 12 saniye."
+  : "Crosscut is a free movie trivia duel. Name a film that fits two clues in 12 seconds, duel online or against bots, and play the shared Daily Reel puzzle. Crosscut, ücretsiz sinema düellosu: iki ipucu, tek film, 12 saniye.";
 const OG_TITLE = (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? `${BRAND_NAME}: Free movie trivia game` : `${BRAND_NAME}: A 12-second movie duel for iPhone`;
 
 const WEB_APP_STORE_ID = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
@@ -64,8 +64,7 @@ export const metadata: Metadata = {
 };
 
 // Yapılandırılmış veri (SEO/GEO): yalnızca doğru olanlar. Puan/yorum, indirme bağlantısı ve sameAs, gerçekleşince eklenecek.
-const JSON_LD = {
-  "@context": "https://schema.org",
+const APP_JSON_LD = {
   "@type": (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? ["WebApplication", "VideoGame"] : ["SoftwareApplication", "VideoGame"],
   name: BRAND_NAME,
   url: SITE_URL,
@@ -80,6 +79,32 @@ const JSON_LD = {
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
+
+const FAQ_JSON_LD = {
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How do you play Crosscut?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Pick any square on the 3x3 grid and name a film that matches both its row and column clues within 12 seconds. Claim three in a row, column, or diagonal to win.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Is Crosscut free and playable with friends?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. Crosscut is free with no ads or pay-to-win. You can duel in quick ranked matches, share an instant private room link with a friend, solve the daily puzzle, or play offline against bots.",
+      },
+    },
+  ],
+};
+
+const JSON_LD = (process.env.NEXT_PUBLIC_APP_TARGET === "web")
+  ? { "@context": "https://schema.org", "@graph": [APP_JSON_LD, FAQ_JSON_LD] }
+  : { "@context": "https://schema.org", ...APP_JSON_LD };
 
 export const viewport: Viewport = {
   width: "device-width",

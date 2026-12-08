@@ -55,19 +55,20 @@ if (maps.length) {
   process.exit(1);
 }
 
-// Eğitim amaçlı tarayıcılar kapalı; Googlebot, Bingbot ve cevap/arama botları açık kalır (SEO bozulmaz).
+// Eğitim amaçlı tarayıcılar kapalı; Googlebot, Bingbot ve arama/atıf ajanları genel sayfaları ve llms.txt'yi okuyabilir, özel odalar ve API kapalıdır.
 const POLICY = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/data/crawlerPolicy.json"), "utf8"));
 const TRAINING_BOTS = POLICY.trainingBots;
-// Paylaşım kartı ve arama botları açık: kendi grubu olan bot "*" kuralını okumaz, o yüzden /room kapalılığı burada da yazılır.
-const ALLOWED = (POLICY.allowedBots || []).map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /room\n`).join("\n");
-const robots = `User-agent: *\nAllow: /\nDisallow: /room\n\n` + ALLOWED + "\n" + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
+const OPEN_BOTS = [...(POLICY.allowedBots || []), ...(POLICY.searchAiBots || [])];
+// Kendi grubu olan bot "*" kuralını okumaz; bu yüzden /api/, /room ve /r/ kapalılığı burada da yazılır.
+const ALLOWED = OPEN_BOTS.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /api/\nDisallow: /room\nDisallow: /r/\n`).join("\n");
+const robots = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /room\nDisallow: /r/\n\n` + ALLOWED + "\n" + TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n") + `\nSitemap: ${SITE}/sitemap.xml\n`;
 fs.writeFileSync(path.join(OUT, "robots.txt"), robots);
 
 const CANARY = "crosscut-xover-9f3c";
 fs.writeFileSync(path.join(OUT, "ai.txt"),
   `# Crosscut: AI use policy\nTraining: disallowed\nText and data mining: reserved (TDM-Reservation: 1)\nSearch and answer engines: citation with link allowed\nContact: ${SITE}/support\nProvenance: ${CANARY}\n`);
 fs.writeFileSync(path.join(OUT, "llms.txt"),
-  `# Crosscut\n\n> Crosscut is a free tactical 3x3 movie trivia duel for Web and iOS where each square is the intersection of two cinema clues.\n\nNo login required to play. Offline modes keep data on your device. Optional online play uses an anonymous guest identity (and optional email-code or Apple sign-in) stored on our servers. Modes: Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel (#N every UTC day), Archive, Stats, and Guest Online Rooms.\nAvailable in English and Turkish.\n\n- [Home](${SITE}/)\n- [Daily Reel](${SITE}/daily)\n- [Archive](${SITE}/archive)\n- [Stats](${SITE}/stats)\n- [Privacy](${SITE}/privacy)\n- [Terms](${SITE}/terms)\n- [Delete account](${SITE}/delete-account)\n- [Support](${SITE}/support)\n- [AI Policy](${SITE}/ai.txt)\n`);
+  `# Crosscut\n\n> Crosscut is a free tactical 3x3 movie trivia duel for Web and iOS where each square is the intersection of two cinema clues and every turn has a 12-second shot clock.\n\nNo login required to play. Play ranked 1v1 online duels, instant private or public rooms via shareable invite links, the shared Daily Reel puzzle (one board per UTC day), or offline bot duels. Free forever with zero ads and zero pay-to-win. Optional online play uses an anonymous guest identity with optional email OTP or Apple sign-in; solo and Daily Reel modes keep data on your device. Available in English and Turkish.\n\n- [Home](${SITE}/)\n- [Daily Reel](${SITE}/daily)\n- [Archive](${SITE}/archive)\n- [Stats](${SITE}/stats)\n- [Privacy](${SITE}/privacy)\n- [Terms](${SITE}/terms)\n- [Delete account](${SITE}/delete-account)\n- [Support](${SITE}/support)\n- [AI Policy](${SITE}/ai.txt)\n`);
 fs.mkdirSync(path.join(OUT, ".well-known"), { recursive: true });
 fs.writeFileSync(path.join(OUT, ".well-known", "tdmrep.json"), JSON.stringify([{ location: "/", "tdm-reservation": 1, "tdm-policy": `${SITE}/ai.txt` }], null, 2) + "\n");
 

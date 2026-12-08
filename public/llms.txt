@@ -1,10 +1,15 @@
 # Crosscut
 
-> Crosscut is a free movie trivia game where each square of a 3x3 grid is the crossing of two film clues.
+> Crosscut is a free tactical 3x3 movie trivia duel for Web and iOS where each square is the intersection of two cinema clues and every turn has a 12-second shot clock.
 
-Offline modes (Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel) keep their data on your device. Optional online play uses an anonymous guest identity, with optional email-code or Apple sign-in, stored on our servers. No ads and no in-app purchases. Available in English and Turkish.
+No login required to play. Play ranked 1v1 online duels, instant private or public rooms via shareable invite links, the shared Daily Reel puzzle (one board per UTC day), or offline bot duels. Free forever with zero ads and zero pay-to-win. Optional online play uses an anonymous guest identity with optional email OTP or Apple sign-in; solo and Daily Reel modes keep data on your device. Available in English and Turkish.
 
+- [Home](https://crosscutgame.vercel.app/)
+- [Daily Reel](https://crosscutgame.vercel.app/daily)
+- [Archive](https://crosscutgame.vercel.app/archive)
+- [Stats](https://crosscutgame.vercel.app/stats)
 - [Privacy](https://crosscutgame.vercel.app/privacy)
 - [Terms](https://crosscutgame.vercel.app/terms)
 - [Delete account](https://crosscutgame.vercel.app/delete-account)
 - [Support](https://crosscutgame.vercel.app/support)
+- [AI Policy](https://crosscutgame.vercel.app/ai.txt)

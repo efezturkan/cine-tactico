@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /room/
+Disallow: /r/
 
 Sitemap: https://crosscutgame.vercel.app/sitemap.xml

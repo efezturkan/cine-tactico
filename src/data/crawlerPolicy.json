@@ -1,7 +1,6 @@
 {
   "trainingBots": [
     "GPTBot",
-    "OAI-SearchBot",
     "ClaudeBot",
     "anthropic-ai",
     "CCBot",
@@ -14,7 +13,10 @@
     "ImagesiftBot",
     "omgili",
     "PetalBot",
-    "Amazonbot",
+    "Amazonbot"
+  ],
+  "searchAiBots": [
+    "OAI-SearchBot",
     "ChatGPT-User",
     "Claude-Web",
     "Claude-User",
