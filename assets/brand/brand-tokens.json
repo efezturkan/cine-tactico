@@ -1,0 +1,29 @@
+{
+  "name": "Crosscut brand tokens",
+  "version": 1,
+  "color": {
+    "amber": "#FF9F0A",
+    "ceramicWhite": "#F5F5F7",
+    "obsidianTop": "#121216",
+    "obsidianBottom": "#08080A",
+    "pureBlack": "#000000",
+    "lightSurface": "#F5F5F7",
+    "graphite": "#121216",
+    "monochrome": "#FFFFFF"
+  },
+  "logo": {
+    "canvas": 1024,
+    "cutLine": 1000,
+    "whiteCutLine": 1048,
+    "outer": 236,
+    "bar": 108,
+    "topEdgeEnd": 720,
+    "tip": [816, 184],
+    "innerDiagonal": 950,
+    "full": { "margin": 33, "across": 42, "along": 51, "start": 346, "pitch": 94 },
+    "compact": { "margin": 28, "across": 52, "along": 64, "start": 376, "pitch": 120 },
+    "compactMaxPx": 40,
+    "microMaxPx": 24,
+    "micro": { "gapShift": 14 }
+  }
+}

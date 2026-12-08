@@ -53,7 +53,10 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: OG_TITLE, description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png?v=103"] },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
     apple: "/apple-touch-icon.png",
   },
   appleWebApp: {

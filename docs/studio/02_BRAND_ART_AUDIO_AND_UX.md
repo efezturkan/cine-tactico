@@ -31,6 +31,7 @@ Tüm web, iOS ve gelecek Android bileşenleri renkleri ham hex olarak değil, te
   - **iOS (`1024×1024`):** Apple `squircle` maskelemesine uygun güvenli iç boşluk; köşeye yapışan veya dışarı taşan iğne uçlar yasak.
   - **Gelecek Android (Adaptive Icon):** Ön plan ve arka plan katmanları ayrı hazırlanır; dairesel, kare ve damla maskelemelerinde merkezdeki form asla kesilmez.
   - **Web:** `favicon.svg` / `favicon.ico`, `apple-touch-icon` ve net tipografili `og-image` aynı marka sistemini kullanır.
+  - **Tek kaynak (kilitli logo):** Onaylı logonun tek kaynağı `assets/brand/brand-tokens.json` + `scripts/build-brand-assets.mjs`'tir (`npm run assets:brand`). Tüm SVG/PNG/ICO çıktıları parametrik vektörden doğrudan hedef boyutta çizilir, elle düzenlenmez, raster'dan küçültülmez. iOS AppIcon köşesiz ve alpha'sız (RGB) üretilir; 24 px ve altı favicon deliksiz `micro`, 40 px ve altı `compact` varyant kullanır. `src/tests/brand-assets.test.ts` boyut, alpha, token rengi, 45° kesim ve bayt-bayt tekrar üretilebilirliği doğrular. Renk/geometri değişikliği önce tokenda yapılır, hat yeniden çalıştırılır.
   - **Merch & Sticker:** Tek/iki renkte serigrafiye ve `die-cut` kesime dayanıklı, kalın ve temiz kütleli vektör standardı korunur.
 - **İkon Ailesi Birliği:** Tüm arayüzde tek bir ikon kütüphanesi, tek bir çizgi kalınlığı (`stroke-width`) ve tek bir köşe yarıçapı dili kullanılır.
 
