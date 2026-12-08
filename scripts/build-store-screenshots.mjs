@@ -24,6 +24,7 @@ const { chromium } = require("playwright");
 const PORT = 3118;
 const BASE = `http://localhost:${PORT}`;
 const OUT = path.join(ROOT, "assets", "store", "screenshots");
+const OUT67 = path.join(ROOT, "assets", "store", "screenshots-67");
 const W = 1206, H = 2622;
 const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/brand/brand-tokens.json"), "utf8")).color;
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -367,6 +368,15 @@ async function main() {
         const png = ensureOpaqueRgb(await page.screenshot({ type: "png" }));
         fs.writeFileSync(path.join(OUT, lang, `0${i + 1}.png`), png);
         await page.context().close();
+        // 6,7" yuvası (1290x2796): aynı kare, ölçeklenip alt kenardan kırpılır (cihaz zaten alttan taşar)
+        const k = 1290 / W;
+        const p67 = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: k })).newPage();
+        await p67.setContent(frameHtml({ rawFile: raw, l1, l2, sub, icons: i === 4 }));
+        await p67.waitForTimeout(250);
+        const png67 = ensureOpaqueRgb(await p67.screenshot({ type: "png", clip: { x: 0, y: 0, width: W, height: Math.ceil(2796 / k) } }));
+        fs.mkdirSync(path.join(OUT67, lang), { recursive: true });
+        fs.writeFileSync(path.join(OUT67, lang, `0${i + 1}.png`), png67);
+        await p67.context().close();
         console.log(`${lang}/0${i + 1}.png  ${(png.length / 1024).toFixed(0)} KB`);
       }
     }
