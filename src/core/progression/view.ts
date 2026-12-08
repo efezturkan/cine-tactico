@@ -39,6 +39,7 @@ export interface ProgressView {
   showcase: string[];
   /** Bugün görev değiştirme hakkı var mı */
   canSwap: boolean;
+  favorites: string[];
   /** Biten sezonlar (en yeni sonda) ve en son bitenin özeti */
   seasonHistory: SeasonRow[];
   lastSeason: (SeasonRow & { gift: string | null }) | null;
@@ -73,6 +74,7 @@ export function toProgressView(p: PlayerProgress): ProgressView {
     points: earnedPoints(p.ach),
     showcase: [...(p.showcase ?? [])],
     canSwap: p.swapDay !== p.day,
+    favorites: [...(p.favorites ?? [])],
     seasonHistory: (p.history ?? []).map(seasonRow),
     lastSeason: p.lastSeason ? { ...seasonRow(p.lastSeason), gift: p.lastSeason.gift } : null,
     shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en, earned: Boolean(i.earned) })),

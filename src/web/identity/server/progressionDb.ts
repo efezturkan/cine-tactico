@@ -3,7 +3,7 @@
  * Tüm sayılar sunucuda hesaplanır; istemci yalnız "maç bitti / görevi al / satın al" der.
  */
 import {
-  applyMatch, claimQuest, buyItem, equipItem, setShowcase, swapQuest, rollover, newProgress, tierOf,
+  applyMatch, claimQuest, buyItem, equipItem, setShowcase, setFavorites, swapQuest, rollover, newProgress, tierOf,
   MIN_RANKED_MOVES, MIN_RANKED_DURATION_MS, RANKED_PAIR_DAILY_CAP,
   type PlayerProgress, type MatchSummary, type CosmeticSlot, type MatchOutcome, type DerivedMatchFacts,
 } from "../../../core/progression";
@@ -139,4 +139,8 @@ export const showcaseOp = (ids: string[]) => (s: PlayerProgress) => {
 export const swapOp = (questId: string, playerId: string, now: number) => (s: PlayerProgress) => {
   const r = swapQuest(s, playerId, questId, now);
   return r.ok ? ({ ok: true as const, state: r.state, value: { newId: r.newId } }) : ({ ok: false as const, code: r.code });
+};
+export const favoritesOp = (ids: string[]) => (s: PlayerProgress) => {
+  const n = setFavorites(s, ids);
+  return n ? ({ ok: true as const, state: n, value: null }) : ({ ok: false as const, code: "bad_favorites" });
 };

@@ -11,9 +11,10 @@ import type { DashboardView } from "../../../core/progression/dashboard";
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
 import { seasonTitle } from "../../../features/profile/cosmetics/CosmeticArt";
+import { FavoritesPanel } from "./FavoritesPanel";
 import { AchievementsPanel } from "./AchievementsPanel";
 import { buildGuide, guideComplete } from "../../../core/progression/guide";
-import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase, swapQuest } from "./identityClient";
+import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase, setFavoriteFilms, swapQuest } from "./identityClient";
 
 function errText(code: string, isEn: boolean): string {
   switch (code) {
@@ -214,6 +215,8 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
           {p.weekly && <QuestRow q={p.weekly} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(p.weekly!.id), "claim")} />}
         </ul>
       </div>
+
+      <FavoritesPanel p={p} isEn={isEn} busy={busy} onSave={(ids) => run(() => setFavoriteFilms(ids), "equip")} />
 
       <AchievementsPanel p={p} isEn={isEn} busy={busy} onShowcase={(ids) => run(() => setAchievementShowcase(ids), "equip")} />
 

@@ -12,7 +12,7 @@ import {
 } from "../shared/handle";
 import { sha256Hex, uuidV7 } from "./session";
 import {
-  recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp, showcaseOp, swapOp,
+  recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp, showcaseOp, favoritesOp, swapOp,
   type ProgTx, type MatchProgressionArgs, type MatchProgressionResult, type MutationResult,
 } from "./progressionDb";
 import { parseResult, type Unlocked, type PlayerProgress, type CosmeticSlot, type LeaderboardCandidate, type ResultKind } from "../../../core/progression";
@@ -136,6 +136,7 @@ export interface IdentityDb {
   claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[]; achievements: Unlocked[] }>>;
   buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<{ achievements: Unlocked[] }>>;
   swapQuest(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ newId: string }>>;
+  setFavorites(args: { playerId: string; tokenVersion: number; ids: string[]; now: number }): Promise<MutationResult<null>>;
   setShowcase(args: { playerId: string; tokenVersion: number; ids: string[]; now: number }): Promise<MutationResult<null>>;
   equipCosmetic(args: { playerId: string; tokenVersion: number; slot: CosmeticSlot; itemId: string | null; now: number }): Promise<MutationResult<null>>;
   revokeSession(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
@@ -657,6 +658,9 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
     },
     async swapQuest({ playerId, tokenVersion, questId, now }) {
       return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, swapOp(questId, playerId, now)));
+    },
+    async setFavorites({ playerId, tokenVersion, ids, now }) {
+      return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, favoritesOp(ids)));
     },
     async setShowcase({ playerId, tokenVersion, ids, now }) {
       return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, showcaseOp(ids)));
@@ -1390,6 +1394,9 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
     },
     async swapQuest({ playerId, tokenVersion, questId, now }) {
       return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, swapOp(questId, playerId, now)));
+    },
+    async setFavorites({ playerId, tokenVersion, ids, now }) {
+      return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, favoritesOp(ids)));
     },
     async setShowcase({ playerId, tokenVersion, ids, now }) {
       return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, showcaseOp(ids)));

@@ -33,6 +33,8 @@ export interface PlayerProgress {
   showcase?: string[];
   /** Görev değiştirme hakkının kullanıldığı UTC günü (günde bir kez) */
   swapDay?: string;
+  /** Dört Favori Film: yalnız film kimlikleri (en çok 4). Metin kartı olarak gösterilir; afiş yok. */
+  favorites?: string[];
   /** Biten sezonların son kademesi (yalnız yerleştirmesini bitirenler), en çok 12 */
   history?: { seasonId: number; tier: number }[];
   /** En son biten sezonun özeti; istemci bir kez gösterir (görüldü bilgisi yerelde) */
@@ -288,4 +290,14 @@ export function swapQuest(prev: PlayerProgress, playerId: string, questId: strin
   const pick = pool[hashStr(`${playerId}|${s.day}|${questId}`) % pool.length];
   const quests = s.quests.map((q, i) => (i === idx ? { id: pick.id, progress: 0, claimed: false } : q));
   return { ok: true, state: { ...s, quests, swapDay: s.day }, newId: pick.id };
+}
+
+export const FAVORITES_MAX = 4;
+const MOVIE_ID_RE = /^[A-Za-z0-9_-]{1,48}$/;
+
+/** Dört Favori Film: biçim doğrulanır, tekrar ve 4'ten fazlası reddedilir. Kimliğin gerçek bir film olduğunu istemci kataloğu çözer. */
+export function setFavorites(prev: PlayerProgress, ids: string[]): PlayerProgress | null {
+  if (ids.length > FAVORITES_MAX || new Set(ids).size !== ids.length) return null;
+  if (!ids.every((id) => MOVIE_ID_RE.test(id))) return null;
+  return { ...prev, favorites: [...ids] };
 }
