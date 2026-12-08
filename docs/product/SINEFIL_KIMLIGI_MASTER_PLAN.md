@@ -110,7 +110,7 @@ Varsayılan: hiçbir şey zorunlu değil. Hepsi kapalıyken oyun aynı oynanır.
 | F9 | Modüler profil + görünürlük + "Kimliğim" ekranı | YAPILMADI: başkasının profilini gösteren bir ekran yok, modül görünürlüğünün tüketicisi sıralama tablosu (gizle/göster düğmesi var) |
 | F10 | Dört Favori Film | Bitti (yalnız metin, yalnız oyuncunun kendi ekranında) |
 | F11 | Sinefil Yılı kartı | Bitti (yerel, çevrimdışı, paylaşılabilir PNG) |
-| F12 | Nadirlik yüzdesi, sinema bilgisi başarımları (veri alanları doğrulanınca) | YAPILMADI: toplu sayım için sorgu/tablo ve film veri alanlarının doğrulanması gerekir |
+| F12 | Nadirlik yüzdesi, sinema bilgisi başarımları (veri alanları doğrulanınca) | Nadirlik YAPILDI (2026-12-08): `GET ?op=ach-stats`, ≥200 oyuncu eşiği, 10 dk önbellek, gizli başarım yok, kişi verisi yok. Sinema bilgisi başarımları YAPILMADI: film veri alanları doğrulanmadı |
 Her faz sonunda: `tsc`, testler, iki bundle taraması, `npm run gate`, 390 px ekran görüntüsü, görülmeyenin açık yazımı.
 
 ## 9. Karar bekleyenler (Efe)

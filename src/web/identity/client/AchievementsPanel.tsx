@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { ProgressView } from "../../../core/progression/view";
 import type { AchRowView, AchCategory } from "../../../core/progression/achievements";
+import type { AchStatsView } from "../../../core/progression/achStats";
 
 const GLYPH: Record<AchCategory, React.ReactNode> = {
   duel: <path d="M41 28v44M59 28v44M28 41h44M28 59h44" />,
@@ -40,7 +41,7 @@ function Pips({ step, steps, isEn }: { step: number; steps: number; isEn: boolea
   );
 }
 
-function Row({ a, isEn, pinned, canPin, busy, onPin }: { a: AchRowView; isEn: boolean; pinned: boolean; canPin: boolean; busy: boolean; onPin: () => void }) {
+function Row({ a, isEn, pinned, canPin, busy, onPin, pct }: { a: AchRowView; isEn: boolean; pinned: boolean; canPin: boolean; busy: boolean; onPin: () => void; pct?: number }) {
   const locked = a.step === 0;
   const secret = a.hidden && locked;
   const name = secret ? (isEn ? "Hidden achievement" : "Gizli başarım") : (isEn ? a.en : a.tr);
@@ -53,6 +54,11 @@ function Row({ a, isEn, pinned, canPin, busy, onPin }: { a: AchRowView; isEn: bo
           {name} <Pips step={a.step} steps={a.steps} isEn={isEn} />
         </p>
         <p className="text-[11px] text-muted leading-snug">{desc}</p>
+        {pct !== undefined && pct > 0 && !secret && (
+          <p className="text-[11px] text-muted tabular-nums" data-testid="ach-rarity">
+            {isEn ? `${pct}% of players reached this step` : `Oyuncuların %${pct}'i bu basamağa ulaştı`}
+          </p>
+        )}
         {a.next && !secret && (
           <p className="text-[11px] text-muted tabular-nums">{a.next.value}/{a.next.at}</p>
         )}
@@ -74,7 +80,7 @@ function Row({ a, isEn, pinned, canPin, busy, onPin }: { a: AchRowView; isEn: bo
 }
 
 /** Başarımlar: vitrin (en çok 3 rozet) ve liste. Ad ve açıklama gizli kilitli başarım için gelmez. */
-export function AchievementsPanel({ p, isEn, busy, onShowcase }: { p: ProgressView; isEn: boolean; busy: boolean; onShowcase: (ids: string[]) => void }) {
+export function AchievementsPanel({ p, isEn, busy, onShowcase, stats }: { p: ProgressView; isEn: boolean; busy: boolean; onShowcase: (ids: string[]) => void; stats?: AchStatsView | null }) {
   const [open, setOpen] = useState(false);
   const rows = p.achievements;
   const unlocked = rows.filter((r) => r.step > 0).length;
@@ -101,7 +107,7 @@ export function AchievementsPanel({ p, isEn, busy, onShowcase }: { p: ProgressVi
           </div>
           <ul className="mt-2 divide-y divide-white/5">
             {rows.map((a) => (
-              <Row key={a.id} a={a} isEn={isEn} busy={busy} pinned={p.showcase.includes(a.id)} canPin={p.showcase.length < 3} onPin={() => toggle(a.id)} />
+              <Row key={a.id} a={a} isEn={isEn} busy={busy} pct={stats?.pct[a.id]?.[Math.max(a.step, 1) - 1]} pinned={p.showcase.includes(a.id)} canPin={p.showcase.length < 3} onPin={() => toggle(a.id)} />
             ))}
           </ul>
         </div>

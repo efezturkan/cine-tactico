@@ -22,7 +22,7 @@ import {
   type AppleRefreshTokenRevoker,
 } from "./appleRevoke";
 import type { IdentityDb } from "./db";
-import { toProgressView, buildDashboard, RECENT_RESULTS, buildLeaderboard, LEADERBOARD_DEFAULT_LIMIT, type LeaderboardCandidate } from "../../../core/progression";
+import { buildAchStats, type AchStatsView, toProgressView, buildDashboard, RECENT_RESULTS, buildLeaderboard, LEADERBOARD_DEFAULT_LIMIT, type LeaderboardCandidate } from "../../../core/progression";
 import {
   buildClearCookie,
   buildOAuthStateClearCookie,
@@ -67,7 +67,7 @@ const ALLOWED_AVATARS = new Set(AVATAR_OPTIONS.map((a) => a.id));
 const NONCE_TTL_MS = 15_000;
 const CLIENT_NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
-const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress", "leaderboard", "dashboard"]);
+const GET_OPS = new Set(["me", "handle-check", "google-start", "google-callback", "progress", "leaderboard", "dashboard", "ach-stats"]);
 const POST_OPS = new Set([
   "session",
   "handle-set",
@@ -486,6 +486,28 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
       const limRaw = Number(url.searchParams.get("limit"));
       const view = buildLeaderboard(cands, Number.isFinite(limRaw) && limRaw > 0 ? limRaw : LEADERBOARD_DEFAULT_LIMIT, viewerId);
       return json({ ok: true, ...view }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 2D. GET ?op=ach-stats (başarım nadirliği: toplu yüzdeler, kişi yok; yeterli oyuncu yoksa null) ──
+  if (op === "ach-stats") {
+    const rl = await enforceRedisRate(deps.store, `rl:id:achs:${ipHash}`, 30, 60);
+    if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
+    try {
+      const key = "ach:stats:v1";
+      const hit = await deps.store.get(key);
+      let stats: AchStatsView | null;
+      if (hit) {
+        stats = (JSON.parse(hit) as { s: AchStatsView | null }).s;
+      } else {
+        const c = await deps.db.achievementCounts();
+        stats = buildAchStats(c.players, c.tierCounts);
+        await deps.store.set(key, JSON.stringify({ s: stats }), 600);
+      }
+      return json({ ok: true, stats }, 200, [], corsOrigin);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }

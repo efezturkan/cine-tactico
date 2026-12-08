@@ -329,3 +329,12 @@ export async function getDashboard(): Promise<DashboardView> {
   if (!res.ok) throw new Error(res.status === 429 ? "rate" : "dashboard");
   return ((await res.json()) as { dashboard: DashboardView }).dashboard;
 }
+
+import type { AchStatsView } from "../../../core/progression/achStats";
+
+/** Başarım nadirliği (toplu yüzde); yeterli oyuncu yoksa null. Hata sessizce null sayılır, ekran çalışmaya devam eder. */
+export async function getAchStats(): Promise<AchStatsView | null> {
+  const res = await apiFetch("?op=ach-stats", { method: "GET" });
+  if (!res.ok) return null;
+  return ((await res.json()) as { stats: AchStatsView | null }).stats ?? null;
+}

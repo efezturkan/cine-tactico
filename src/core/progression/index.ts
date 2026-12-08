@@ -9,3 +9,4 @@ export * from "./dashboard";
 export * from "./levelUp";
 export * from "./achievements";
 export * from "./guide";
+export * from "./achStats";

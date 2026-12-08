@@ -7,6 +7,7 @@ import { ShopPanel } from "./ShopPanel";
 import { writeMilestoneExtra } from "../../../utils/milestoneStore";
 import { publishCosmetics, clearCosmetics } from "../../../features/profile/cosmetics/cosmeticsStore";
 import { DashboardHero } from "./DashboardHero";
+import type { AchStatsView } from "../../../core/progression/achStats";
 import type { DashboardView } from "../../../core/progression/dashboard";
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
@@ -14,7 +15,7 @@ import { seasonTitle } from "../../../features/profile/cosmetics/CosmeticArt";
 import { FavoritesPanel } from "./FavoritesPanel";
 import { AchievementsPanel } from "./AchievementsPanel";
 import { buildGuide, guideComplete } from "../../../core/progression/guide";
-import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase, setFavoriteFilms, swapQuest } from "./identityClient";
+import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, getAchStats, setAchievementShowcase, setFavoriteFilms, swapQuest } from "./identityClient";
 
 function errText(code: string, isEn: boolean): string {
   switch (code) {
@@ -141,6 +142,7 @@ export function SahneGuestHint({ isEn }: { isEn: boolean }) {
 export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?: string; name?: string }) {
   const [p, setP] = useState<ProgressView | null>(null);
   const [dash, setDash] = useState<DashboardView | null>(null);
+  const [achStats, setAchStats] = useState<AchStatsView | null>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -150,6 +152,7 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
 
   useEffect(() => {
     let live = true;
+    getAchStats().then((v) => live && setAchStats(v)).catch(() => {});
     getDashboard().then((v) => live && setDash(v)).catch(() => { /* panel ilerleme olmadan da çalışır */ });
     getProgress().then((v) => { if (live) { setP(v); publishCosmetics(v.equipped, v.shop); writeMilestoneExtra(v.level.level, v.owned.length); } }).catch((e) => { if (live) { setHidden(true); if (e instanceof Error && e.message === "unauthorized") clearCosmetics(); } });
     return () => { live = false; };
@@ -218,7 +221,7 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
 
       <FavoritesPanel p={p} isEn={isEn} busy={busy} onSave={(ids) => run(() => setFavoriteFilms(ids), "equip")} />
 
-      <AchievementsPanel p={p} isEn={isEn} busy={busy} onShowcase={(ids) => run(() => setAchievementShowcase(ids), "equip")} />
+      <AchievementsPanel p={p} stats={achStats} isEn={isEn} busy={busy} onShowcase={(ids) => run(() => setAchievementShowcase(ids), "equip")} />
 
       <button type="button" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg" data-testid="shop-toggle">
         <span>{isEn ? "Shop" : "Mağaza"}</span>

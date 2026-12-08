@@ -15,7 +15,7 @@ import {
   recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp, showcaseOp, favoritesOp, swapOp,
   type ProgTx, type MatchProgressionArgs, type MatchProgressionResult, type MutationResult,
 } from "./progressionDb";
-import { parseResult, type Unlocked, type PlayerProgress, type CosmeticSlot, type LeaderboardCandidate, type ResultKind } from "../../../core/progression";
+import { parseResult, type TierCount, type Unlocked, type PlayerProgress, type CosmeticSlot, type LeaderboardCandidate, type ResultKind } from "../../../core/progression";
 
 export interface StoredPlayerRecord {
   player: IdentityPlayer;
@@ -132,6 +132,8 @@ export interface IdentityDb {
   /** Sıralama tablosu adayları: hesap bağlamış (verified), profili herkese açık, silinmemiş ve ilerlemesi olan oyuncular. En çok `cap` satır, gizli puana göre azalan. */
   listLeaderboardCandidates(args: { cap: number }): Promise<LeaderboardCandidate[]>;
   /** Gösterge paneli: son dereceli maç sonuçları, en yeni önce (puan değil, yalnız galibiyet/mağlubiyet/beraberlik). */
+  /** Toplu başarım sayımı (kişi bilgisi yok): başarım durumu olan oyuncu sayısı ve başarım/basamak başına oyuncu sayısı. */
+  achievementCounts(): Promise<{ players: number; tierCounts: TierCount[] }>;
   listRecentResults(args: { playerId: string; limit: number }): Promise<ResultKind[]>;
   claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[]; achievements: Unlocked[] }>>;
   buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<{ achievements: Unlocked[] }>>;
@@ -624,6 +626,20 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
 
     async getProgress({ playerId, now }) {
       return withTx(() => readProgress(memProgTx, playerId, now));
+    },
+    async achievementCounts() {
+      return withTx(() => {
+        let counted = 0;
+        const m = new Map<string, number>();
+        for (const [id, pr] of Array.from(progress.entries())) {
+          const rec = players.get(id);
+          if (!pr.ach || !rec || rec.deletedAt !== null) continue;
+          counted++;
+          for (const [aid, tier] of Object.entries(pr.ach.tiers)) if (tier > 0) m.set(`${aid}|${tier}`, (m.get(`${aid}|${tier}`) ?? 0) + 1);
+        }
+        const tierCounts: TierCount[] = Array.from(m.entries()).map(([k, n]) => { const [id, t] = k.split("|"); return { id, tier: Number(t), n }; });
+        return { players: counted, tierCounts };
+      });
     },
     async listRecentResults({ playerId, limit }) {
       return withTx(() =>
@@ -1357,6 +1373,18 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
 
     async getProgress({ playerId, now }) {
       return withPgTx((q) => readProgress(pgProgTx(q), playerId, now));
+    },
+    async achievementCounts() {
+      const [tot, tiers] = (await Promise.all([
+        sql.query(`SELECT count(*)::int AS n FROM player_progress pp JOIN players p ON p.id = pp.player_id WHERE p.deleted_at IS NULL AND pp.state ? 'ach'`),
+        sql.query(
+          `SELECT t.key AS id, t.value::int AS tier, count(*)::int AS n
+           FROM player_progress pp JOIN players p ON p.id = pp.player_id, jsonb_each_text(pp.state->'ach'->'tiers') t
+           WHERE p.deleted_at IS NULL AND t.value::int > 0
+           GROUP BY t.key, t.value::int`
+        ),
+      ])) as Record<string, unknown>[][];
+      return { players: Number(tot[0]?.n ?? 0), tierCounts: tiers.map((r) => ({ id: String(r.id), tier: Number(r.tier), n: Number(r.n) })) };
     },
     async listRecentResults({ playerId, limit }) {
       const rows = (await sql.query(
