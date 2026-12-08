@@ -10,7 +10,8 @@ import { DashboardHero } from "./DashboardHero";
 import type { DashboardView } from "../../../core/progression/dashboard";
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
-import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress } from "./identityClient";
+import { AchievementsPanel } from "./AchievementsPanel";
+import { buyCosmetic, claimQuest, equipCosmetic, getDashboard, getProgress, setAchievementShowcase } from "./identityClient";
 
 function errText(code: string, isEn: boolean): string {
   switch (code) {
@@ -135,6 +136,8 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
           {p.weekly && <QuestRow q={p.weekly} isEn={isEn} busy={busy} onClaim={() => run(() => claimQuest(p.weekly!.id), "claim")} />}
         </ul>
       </div>
+
+      <AchievementsPanel p={p} isEn={isEn} busy={busy} onShowcase={(ids) => run(() => setAchievementShowcase(ids), "equip")} />
 
       <button type="button" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen} className="min-h-[44px] w-full flex items-center justify-between text-xs font-bold text-fg" data-testid="shop-toggle">
         <span>{isEn ? "Shop" : "Mağaza"}</span>

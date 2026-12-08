@@ -76,6 +76,7 @@ const POST_OPS = new Set([
   "quest-claim",
   "shop-buy",
   "shop-equip",
+  "ach-showcase",
   "revoke",
   "delete",
   "email-start",
@@ -948,6 +949,27 @@ export async function handleIdentity(req: Request, deps: IdentityHandlerDeps): P
         return json({ ok: false, code: res.code }, res.code === "not_found" || res.code === "unknown_item" ? 404 : 409, [], corsOrigin);
       }
       return json({ ok: true, ...(op === "quest-claim" ? { reward: res.value } : {}), progress: toProgressView(res.state) }, 200, [], corsOrigin);
+    } catch {
+      return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    }
+  }
+
+  // ── 3C. Vitrin: en çok 3 açılmış başarım rozeti ──
+  if (op === "ach-showcase") {
+    const rl = await enforceRedisRate(deps.store, `rl:id:prog-w:${pid}`, 40, 60);
+    if (rl === "redis-down") return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
+    if (rl === "rate") return json({ error: "rate" }, 429, [], corsOrigin);
+    const ids = body.ids;
+    if (!Array.isArray(ids) || ids.length > 3 || !ids.every((x) => typeof x === "string" && x.length <= 32 && /^[a-z0-9_]+$/.test(x))) {
+      return json({ error: "bad-input" }, 400, [], corsOrigin);
+    }
+    try {
+      const res = await deps.db.setShowcase({ playerId: pid, tokenVersion: tv, ids: ids as string[], now });
+      if (!res.ok) {
+        if (res.code === "unauthorized") return json({ error: "unauthorized" }, 401, bearerToken ? [] : [buildClearCookie(secure)], corsOrigin);
+        return json({ ok: false, code: res.code }, 409, [], corsOrigin);
+      }
+      return json({ ok: true, progress: toProgressView(res.state) }, 200, [], corsOrigin);
     } catch {
       return json({ error: "IDENTITY_UNAVAILABLE" }, 503, [], corsOrigin);
     }

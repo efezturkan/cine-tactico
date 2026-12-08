@@ -3,6 +3,7 @@ import { levelProgress, MAX_LEVEL } from "./rewards";
 import { QUEST_BY_ID, type QuestState } from "./quests";
 import { CATALOG, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
 import type { PlayerProgress } from "./state";
+import { achievementView, earnedPoints, type AchRowView } from "./achievements";
 
 export interface QuestView {
   id: string;
@@ -31,6 +32,11 @@ export interface ProgressView {
   shop: { id: string; slot: CosmeticSlot; price: number; minLevel: number; tr: string; en: string }[];
   /** Seviye atlayınca ücretsiz gelen kozmetikler (yalnız görünüm; sunucu verir). */
   gifts: { level: number; id: string }[];
+  /** Başarımlar: gizli ve kilitliyken ad/açıklama null (sızmaz). Ham sayaç ve rakip kimliği yok. */
+  achievements: AchRowView[];
+  /** Kazanılan Sinefil Puanı */
+  points: number;
+  showcase: string[];
 }
 
 const qv = (s: QuestState): QuestView | null => {
@@ -52,6 +58,9 @@ export function toProgressView(p: PlayerProgress): ProgressView {
     owned: [...p.owned],
     equipped: { ...p.equipped },
     gifts: Object.entries(LEVEL_GIFTS).map(([level, id]) => ({ level: Number(level), id })).sort((a, b) => a.level - b.level),
+    achievements: achievementView(p.ach),
+    points: earnedPoints(p.ach),
+    showcase: [...(p.showcase ?? [])],
     shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en })),
   };
 }

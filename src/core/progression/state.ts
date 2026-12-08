@@ -9,7 +9,7 @@ import {
   QUEST_BY_ID, pickDailyQuests, pickWeeklyQuest, weekKeyOf, advanceQuests, type QuestState, type QuestEvent,
 } from "./quests";
 import { ITEM_BY_ID, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
-import { evaluateAchievements, type AchState, type AchEvent, type DerivedMatchFacts, type Unlocked } from "./achievements";
+import { evaluateAchievements, ACH_BY_ID, type AchState, type AchEvent, type DerivedMatchFacts, type Unlocked } from "./achievements";
 
 export interface PlayerProgress {
   mmr: number;
@@ -29,6 +29,8 @@ export interface PlayerProgress {
   equipped: Partial<Record<CosmeticSlot, string>>;
   /** Başarım durumu. Eski satırlarda yoktur; ilk olayda oluşur (şema değişikliği gerekmez). */
   ach?: AchState;
+  /** Profil vitrini: en çok 3 başarım kimliği (yalnız en az 1 basamağı açılmış olanlar). */
+  showcase?: string[];
 }
 
 export const MAX_FREEZES = 2;
@@ -223,4 +225,15 @@ export function equipItem(prev: PlayerProgress, itemId: string | null, slot: Cos
   const okSlot = seasonTitle ? slot === "title" : item?.slot === slot;
   if ((!item && !seasonTitle) || !okSlot || !prev.owned.includes(itemId)) return null;
   return { ...prev, equipped: { ...prev.equipped, [slot]: itemId } };
+}
+
+export const SHOWCASE_MAX = 3;
+
+/** Vitrin: yalnız bilinen ve en az bir basamağı açılmış başarımlar, tekrarsız, en çok 3. Aksi halde reddedilir. */
+export function setShowcase(prev: PlayerProgress, ids: string[]): PlayerProgress | null {
+  if (ids.length > SHOWCASE_MAX || new Set(ids).size !== ids.length) return null;
+  for (const id of ids) {
+    if (!ACH_BY_ID.has(id) || (prev.ach?.tiers[id] ?? 0) < 1) return null;
+  }
+  return { ...prev, showcase: [...ids] };
 }
