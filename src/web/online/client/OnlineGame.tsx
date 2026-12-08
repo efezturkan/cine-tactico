@@ -1360,9 +1360,21 @@ export function OnlineGame(props: Props) {
       {`+${match.reward.xp} XP, +${match.reward.makara} Makara`}
     </p>
   ) : null;
+  const achUnlocked = (match.reward?.ach ?? []).map((u) => ({ ...u, name: isEn ? u.en : u.tr }));
+  const achLine = achUnlocked.length ? (
+    <p className="text-xs text-gilt text-center tabular-nums" data-testid="online-achievement" aria-live="polite">
+      {achUnlocked
+        .slice(0, 2)
+        .map((u) => (u.steps > 1 ? `${u.name} ${u.step}/${u.steps}` : u.name))
+        .join(", ")}
+      {achUnlocked.length > 2 ? ` +${achUnlocked.length - 2}` : ""}
+      {` · +${achUnlocked.reduce((n, u) => n + u.makara, 0)} Makara`}
+    </p>
+  ) : null;
   const onlinePostMatchSlot = postSlotBase ? (
     <>
       {rewardLine}
+      {achLine}
       {postSlotBase}
     </>
   ) : undefined;

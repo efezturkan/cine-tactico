@@ -134,7 +134,7 @@ const ctx = (o: Partial<MatchContext> = {}): MatchContext => ({
   const base: PlayerProgress = { ...newProgress(), xp: xpToReach(10), makara: 500 };
   const it = CATALOG.find((i) => i.id === "frame_film")!;
   const ok = buyItem(base, it.id);
-  assert(ok.ok && ok.state.makara === 500 - it.price && ok.state.owned.includes(it.id), "satın alma Makara düşer, öğe eklenir");
+  assert(ok.ok && ok.state.makara === 500 - it.price + ok.achievements.reduce((n, u) => n + u.makara, 0) && ok.state.owned.includes(it.id), "satın alma Makara düşer (yalnız başarım ödülü eklenir), öğe eklenir");
   if (ok.ok) {
     assert(!buyItem(ok.state, it.id).ok && (buyItem(ok.state, it.id) as any).code === "owned", "aynı öğe iki kez alınamaz");
     assert(equipItem(ok.state, it.id, "frame")?.equipped.frame === it.id, "sahip olunan öğe takılır");

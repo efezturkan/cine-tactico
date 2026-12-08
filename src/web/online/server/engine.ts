@@ -71,7 +71,23 @@ export interface MatchState {
   scoreO: number;
   version: number;
   createdAt: number;
+  /**
+   * Başarım olguları için sunucu sayaçları (istemciye gitmez: toPublic alanları tek tek seçer).
+   * Eski maçlarda yoktur; yoksa bu olgular "bilinmiyor" sayılır ve sayaç artmaz.
+   */
+  stats?: MatchStats;
 }
+
+export interface MatchStats {
+  /** Taraf başına ıska (yanlış cevap, kullanılmış cevap ve süre aşımı) */
+  miss: { X: number; O: number };
+  /** Taraf başına en büyük geride kalma (hücre farkı) */
+  deficit: { X: number; O: number };
+  /** Kazandıran hamle son saniyede (hamle süresinin ≤1 sn'si kala) geldiyse o taraf */
+  lastSecondBy?: Side;
+}
+
+const emptyStats = (): MatchStats => ({ miss: { X: 0, O: 0 }, deficit: { X: 0, O: 0 } });
 
 const other = (s: Side): Side => (s === "X" ? "O" : "X");
 const nextDeadline = (clockMs: number, now: number) => (clockMs === 0 ? 0 : now + clockMs + CLOCK_GRACE_MS);
@@ -155,6 +171,7 @@ export function createMatch(args: {
     scoreO: 0,
     version: 0,
     createdAt: args.now,
+    stats: emptyStats(),
   };
 }
 
@@ -184,7 +201,9 @@ function settle(s: MatchState, now: number): MatchState {
  * Kare açık kalır, yalnızca ardışık boş/hatalı tur sayacı artar ve sıra rakibe geçer.
  * 6 ardışık başarısız hamlede maç deterministik olarak sonlandırılır.
  */
-function recordMiss(s: MatchState, side: Side, now: number): MatchState {
+function recordMiss(s0: MatchState, side: Side, now: number): MatchState {
+  const st = s0.stats ?? emptyStats();
+  const s: MatchState = s0.stats ? { ...s0, stats: { ...st, miss: { ...st.miss, [side]: st.miss[side] + 1 } } } : s0;
   const consecutiveMisses = (s.consecutiveMisses ?? 0) + 1;
   if (consecutiveMisses >= MAX_CONSECUTIVE_MISSES) {
     const stalemate = evaluateStalemateOutcome(s.board.boardMode, toCellAnswers(s.cells), s.rarity.X, s.rarity.O);
@@ -241,6 +260,22 @@ export function applyTimeouts(state: MatchState, now: number): MatchState {
   return s;
 }
 
+/** Hamle sonrası başarım sayaçları: geride kalma farkı ve "son saniye" galibiyeti. Yalnız stats varsa çalışır. */
+function trackMove(s: MatchState, side: Side, turnStart: number, now: number): MatchState {
+  if (!s.stats) return s;
+  const cx = s.cells.filter((c) => c?.by === "X").length;
+  const co = s.cells.filter((c) => c?.by === "O").length;
+  const lastSecond = s.winner === side && s.endedBy === "line" && s.clockMs > 0 && turnStart + s.clockMs - now <= 1000;
+  return {
+    ...s,
+    stats: {
+      ...s.stats,
+      deficit: { X: Math.max(s.stats.deficit.X, co - cx), O: Math.max(s.stats.deficit.O, cx - co) },
+      ...(lastSecond ? { lastSecondBy: side } : {}),
+    },
+  };
+}
+
 /** `answer`: klasik/konsept modda film kimliği, Ters Kadrajda yazılan oyuncu adı. */
 export function applyMove(state: MatchState, side: Side, cell: number, answer: string, now: number): MoveResult {
   let s = applyTimeouts(state, now);
@@ -250,6 +285,7 @@ export function applyMove(state: MatchState, side: Side, cell: number, answer: s
   if (s.cells[cell] !== null) return { state: s, ok: false, code: "taken" };
   const row = s.board.rows[Math.floor(cell / 3)];
   const col = s.board.cols[cell % 3];
+  const turnStart = s.turnStartedAt ?? s.createdAt;
   const answerSeconds =
     s.clockMs === 0 ? undefined : Math.max(0, Math.round((now - (s.turnStartedAt ?? s.createdAt)) / 1000));
 
@@ -279,7 +315,7 @@ export function applyMove(state: MatchState, side: Side, cell: number, answer: s
       rarity: { ...s.rarity, [side]: s.rarity[side] + ar.totalPoints },
       version: s.version + 1,
     };
-    s = settle(s, now);
+    s = trackMove(settle(s, now), side, turnStart, now);
     if (s.winner === null && !s.goldenReel?.active) {
       s = { ...s, turn: other(side), turnStartedAt: now, deadline: nextDeadline(s.clockMs, now) };
     }
@@ -318,7 +354,7 @@ export function applyMove(state: MatchState, side: Side, cell: number, answer: s
     rarity: { ...s.rarity, [side]: s.rarity[side] + rarity.totalPoints },
     version: s.version + 1,
   };
-  s = settle(s, now);
+  s = trackMove(settle(s, now), side, turnStart, now);
   if (s.winner === null && !s.goldenReel?.active) {
     s = { ...s, turn: other(side), turnStartedAt: now, deadline: nextDeadline(s.clockMs, now) };
   }
@@ -354,7 +390,7 @@ export function forfeit(state: MatchState, side: Side): MatchState {
 }
 
 /** Rövanş zinciri tablosu, bakan oyuncunun gözünden. Bitmiş maçın kendi sonucu da eklenir. */
-function h2hFor(state: MatchState, me: Side): { me: number; opp: number; draws: number } {
+export function h2hFor(state: MatchState, me: Side): { me: number; opp: number; draws: number } {
   const opp: Side = me === "X" ? "O" : "X";
   const w = state.h2h?.wins ?? {};
   let mine = w[state.auth[me]] ?? 0;

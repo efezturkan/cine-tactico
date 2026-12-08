@@ -12,11 +12,14 @@ import policy from "../../../data/crawlerPolicy.json";
 import { getBoardForMode } from "@/data/boards";
 import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts, forfeit, toPublic } from "./engine";
+import { deriveBothFacts } from "./matchFacts";
+import { ACH_BY_ID } from "../../../core/progression/achievements";
 import { cleanNick } from "../shared/nicknames";
 import { containsProfanity } from "../../identity/shared/handle";
 import {
   MATCH_TTL_S, QUEUE_TTL_S, DISCONNECT_S, ROOM_CODE_LEN, DEFAULT_ROOM, DEFAULT_LIMITS, REMATCH_TIMEOUT_MS, cleanRoomTitle,
   OnlineMode, QuickQueueMode, RoomMode, RoomPhase, SeriesScore, Lane, ClockSeconds, RoomSettings, PublicMatch, PublicRoom, PublicRoomLobby, Limits, Side, JoinResponse, MoveResponse,
+  PublicAchievementUnlock,
 } from "../shared/protocol";
 import type { IdentityDb } from "../../identity/server/db";
 import { isWithinBand } from "../../../core/progression/rating";
@@ -635,8 +638,10 @@ async function handleCore(
       if (m.winner === null || !m.playerIds) return base;
       try {
         const raw = await store.get(`rw:${m.id}`);
-        const mine = raw ? (JSON.parse(raw) as Record<string, { xp: number; makara: number; ranked: boolean }>)[m.playerIds[side]] : undefined;
-        if (mine && (mine.xp > 0 || mine.makara > 0)) base.reward = { xp: mine.xp, makara: mine.makara, ranked: mine.ranked };
+        const mine = raw ? (JSON.parse(raw) as Record<string, { xp: number; makara: number; ranked: boolean; ach?: PublicAchievementUnlock[] }>)[m.playerIds[side]] : undefined;
+        if (mine && (mine.xp > 0 || mine.makara > 0 || mine.ach?.length)) {
+          base.reward = { xp: mine.xp, makara: mine.makara, ranked: mine.ranked, ...(mine.ach?.length ? { ach: mine.ach } : {}) };
+        }
       } catch { /* ödül satırı yoksa maç sonucu yine görünür */ }
       return base;
     };
@@ -1302,11 +1307,14 @@ async function handleCore(
           const endedBy = m.endedBy === "abandoned" && validMoves < 2 ? "aborted" : (m.endedBy ?? "line");
           const winner = m.winner;
           const progression = idb
-            .recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now })
+            .recordMatchProgression({ matchId: m.id, queueType: m.queueType ?? "quick", utcDay, xId: pids.X, oId: pids.O, winner, validMoves, durationMs, endedBy, mode: m.mode, now, facts: deriveBothFacts(m) })
             .then(async (r) => {
               // Rakip sonucu yoklamayla alır: oyuncu başına ödül özeti kısa süre saklanır (ham puan yok).
-              const rw: Record<string, { xp: number; makara: number; ranked: boolean }> = {};
-              for (const [pid, sm] of Object.entries(r.summaries ?? {})) rw[pid] = { xp: sm.xp, makara: sm.makara, ranked: sm.ranked };
+              const rw: Record<string, { xp: number; makara: number; ranked: boolean; ach?: PublicAchievementUnlock[] }> = {};
+              for (const [pid, sm] of Object.entries(r.summaries ?? {})) {
+                rw[pid] = { xp: sm.xp, makara: sm.makara, ranked: sm.ranked };
+                if (sm.achievements?.length) rw[pid].ach = sm.achievements.flatMap((u) => { const d = ACH_BY_ID.get(u.id); return d ? [{ id: u.id, step: u.step, steps: d.steps.length, makara: u.makara, tr: d.tr, en: d.en }] : []; });
+              }
               if (Object.keys(rw).length) await store.set(`rw:${m.id}`, JSON.stringify(rw), 900);
             })
             .catch(() => {});

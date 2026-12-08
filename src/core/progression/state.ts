@@ -9,6 +9,7 @@ import {
   QUEST_BY_ID, pickDailyQuests, pickWeeklyQuest, weekKeyOf, advanceQuests, type QuestState, type QuestEvent,
 } from "./quests";
 import { ITEM_BY_ID, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
+import { evaluateAchievements, type AchState, type AchEvent, type DerivedMatchFacts, type Unlocked } from "./achievements";
 
 export interface PlayerProgress {
   mmr: number;
@@ -26,6 +27,8 @@ export interface PlayerProgress {
   weekly: QuestState | null;
   owned: string[];
   equipped: Partial<Record<CosmeticSlot, string>>;
+  /** Başarım durumu. Eski satırlarda yoktur; ilk olayda oluşur (şema değişikliği gerekmez). */
+  ach?: AchState;
 }
 
 export const MAX_FREEZES = 2;
@@ -78,6 +81,34 @@ function grantXp(s: PlayerProgress, xp: number): number[] {
   return gained;
 }
 
+/**
+ * Başarım olaylarını sırayla uygular ve açılan basamakların Makara'sını verir.
+ * XP vermez ve günlük maç Makara tavanına dahil olmaz (tek seferlik, kimlik+basamak başına bir kez).
+ * Girdiyi değiştirmez.
+ */
+export function awardAchievements(prev: PlayerProgress, events: AchEvent[]): { state: PlayerProgress; unlocked: Unlocked[] } {
+  let ach = prev.ach;
+  let makara = prev.makara;
+  const unlocked: Unlocked[] = [];
+  for (const e of events) {
+    const r = evaluateAchievements(ach, e);
+    ach = r.state;
+    for (const u of r.unlocked) { makara += u.makara; unlocked.push(u); }
+  }
+  if (!ach) return { state: prev, unlocked };
+  return { state: { ...prev, ach, makara }, unlocked };
+}
+
+/** Seviye, kozmetik sayısı ve (yerleştirme bittiyse) rütbe anlık görüntüsü. Yerleştirmede rütbe çıkarılmaz: gizli Elo sızmaz. */
+function snapshotEvents(s: PlayerProgress, nowMs: number): AchEvent[] {
+  const ev: AchEvent[] = [
+    { kind: "level", level: levelFromXp(s.xp), nowMs },
+    { kind: "owned", count: s.owned.length, nowMs },
+  ];
+  if (s.mmrMatches >= PLACEMENT_MATCHES) ev.push({ kind: "tier", tier: s.peakTier, nowMs });
+  return ev;
+}
+
 export interface MatchContext {
   playerId: string;
   nowMs: number;
@@ -88,6 +119,10 @@ export interface MatchContext {
   validMoves: number;
   reverse: boolean;
   room: boolean;
+  /** Başarımlar için: maç kimliği (yoksa başarım işlenmez) ve rakip kimliği */
+  matchId?: string;
+  oppId?: string;
+  facts?: DerivedMatchFacts;
 }
 
 export interface MatchSummary {
@@ -98,6 +133,8 @@ export interface MatchSummary {
   rankAfter: VisibleRank | null;
   placementMatches: number;
   ranked: boolean;
+  /** Bu maçta açılan başarım basamakları (yalnız açılanlar; gizli olanın adı ancak açılınca görünür) */
+  achievements: Unlocked[];
 }
 
 /** Bir maçın sonucunu bir oyuncuya uygular. Çıktıdaki özet ham puan içermez. */
@@ -107,8 +144,9 @@ export function applyMatch(prev: PlayerProgress, c: MatchContext): { state: Play
   let xp = 0;
   let makara = 0;
   const levelsGained: number[] = [];
+  const rewarded = c.validMoves >= MIN_REWARD_MOVES;
 
-  if (c.validMoves >= MIN_REWARD_MOVES) {
+  if (rewarded) {
     const base = applyDiminishing(baseMatchReward(c.outcome, s.dayMatches === 0), s.dayMatches);
     const room = Math.max(0, DAILY_MAKARA_FROM_MATCHES_CAP - s.dayMakara);
     makara = Math.min(base.makara, room);
@@ -128,12 +166,22 @@ export function applyMatch(prev: PlayerProgress, c: MatchContext): { state: Play
     s.mmrMatches += 1;
     s.peakTier = Math.max(s.peakTier, tierOf(s.mmr));
   }
-  const rankAfter = visibleRank(s.mmr, s.peakTier, s.mmrMatches);
-  return { state: s, summary: { xp, makara, levelsGained, rankBefore, rankAfter, placementMatches: s.mmrMatches, ranked: c.ranked } };
+  let state = s;
+  let achievements: Unlocked[] = [];
+  if (rewarded && c.matchId) {
+    const a = awardAchievements(s, [
+      { kind: "match", matchId: c.matchId, nowMs: c.nowMs, outcome: c.outcome, rewarded: true, room: c.room, oppId: c.oppId, ...(c.facts ?? {}) },
+      ...snapshotEvents(s, c.nowMs),
+    ]);
+    state = a.state;
+    achievements = a.unlocked;
+  }
+  const rankAfter = visibleRank(state.mmr, state.peakTier, state.mmrMatches);
+  return { state, summary: { xp, makara, levelsGained, rankBefore, rankAfter, placementMatches: state.mmrMatches, ranked: c.ranked, achievements } };
 }
 
 export type ClaimResult =
-  | { ok: true; state: PlayerProgress; xp: number; makara: number; levelsGained: number[] }
+  | { ok: true; state: PlayerProgress; xp: number; makara: number; levelsGained: number[]; achievements: Unlocked[] }
   | { ok: false; code: "not_found" | "not_done" | "claimed" };
 
 /** Görev ödülü. Tek kullanım: claimed bayrağı sunucuda kalıcıdır. */
@@ -149,20 +197,23 @@ export function claimQuest(prev: PlayerProgress, playerId: string, questId: stri
   s.makara += def.makara;
   const levelsGained = grantXp(s, def.xp);
   if (def.weekly) s.streakFreezes = Math.min(MAX_FREEZES, s.streakFreezes + 1);
-  return { ok: true, state: s, xp: def.xp, makara: def.makara, levelsGained };
+  const a = awardAchievements(s, [{ kind: "quest", nowMs }, ...snapshotEvents(s, nowMs)]);
+  return { ok: true, state: a.state, xp: def.xp, makara: def.makara, levelsGained, achievements: a.unlocked };
 }
 
 export type BuyResult =
-  | { ok: true; state: PlayerProgress }
+  | { ok: true; state: PlayerProgress; achievements: Unlocked[] }
   | { ok: false; code: "unknown_item" | "owned" | "level" | "funds" };
 
-export function buyItem(prev: PlayerProgress, itemId: string): BuyResult {
+export function buyItem(prev: PlayerProgress, itemId: string, nowMs = 0): BuyResult {
   const item = ITEM_BY_ID.get(itemId);
   if (!item) return { ok: false, code: "unknown_item" };
   if (prev.owned.includes(itemId)) return { ok: false, code: "owned" };
   if (levelFromXp(prev.xp) < item.minLevel) return { ok: false, code: "level" };
   if (prev.makara < item.price) return { ok: false, code: "funds" };
-  return { ok: true, state: { ...prev, makara: prev.makara - item.price, owned: [...prev.owned, itemId] } };
+  const bought: PlayerProgress = { ...prev, makara: prev.makara - item.price, owned: [...prev.owned, itemId] };
+  const a = awardAchievements(bought, [{ kind: "owned", count: bought.owned.length, nowMs }]);
+  return { ok: true, state: a.state, achievements: a.unlocked };
 }
 
 export function equipItem(prev: PlayerProgress, itemId: string | null, slot: CosmeticSlot): PlayerProgress | null {

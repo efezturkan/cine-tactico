@@ -15,7 +15,7 @@ import {
   recordMatchProgression, readProgress, mutateProgress, claimOp, buyOp, equipOp,
   type ProgTx, type MatchProgressionArgs, type MatchProgressionResult, type MutationResult,
 } from "./progressionDb";
-import { parseResult, type PlayerProgress, type CosmeticSlot, type LeaderboardCandidate, type ResultKind } from "../../../core/progression";
+import { parseResult, type Unlocked, type PlayerProgress, type CosmeticSlot, type LeaderboardCandidate, type ResultKind } from "../../../core/progression";
 
 export interface StoredPlayerRecord {
   player: IdentityPlayer;
@@ -133,8 +133,8 @@ export interface IdentityDb {
   listLeaderboardCandidates(args: { cap: number }): Promise<LeaderboardCandidate[]>;
   /** Gösterge paneli: son dereceli maç sonuçları, en yeni önce (puan değil, yalnız galibiyet/mağlubiyet/beraberlik). */
   listRecentResults(args: { playerId: string; limit: number }): Promise<ResultKind[]>;
-  claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[] }>>;
-  buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<null>>;
+  claimQuestReward(args: { playerId: string; tokenVersion: number; questId: string; now: number }): Promise<MutationResult<{ xp: number; makara: number; levelsGained: number[]; achievements: Unlocked[] }>>;
+  buyCosmetic(args: { playerId: string; tokenVersion: number; itemId: string; now: number }): Promise<MutationResult<{ achievements: Unlocked[] }>>;
   equipCosmetic(args: { playerId: string; tokenVersion: number; slot: CosmeticSlot; itemId: string | null; now: number }): Promise<MutationResult<null>>;
   revokeSession(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
   deleteAccount(args: { playerId: string; tokenVersion: number; now: number }): Promise<boolean>;
@@ -651,7 +651,7 @@ export function memoryIdentityDb(clock: () => number = Date.now): IdentityDb & {
       return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, claimOp(questId, playerId, now)));
     },
     async buyCosmetic({ playerId, tokenVersion, itemId, now }) {
-      return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, buyOp(itemId)));
+      return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, buyOp(itemId, now)));
     },
     async equipCosmetic({ playerId, tokenVersion, slot, itemId, now }) {
       return withTx(() => mutateProgress(memProgTx, playerId, tokenVersion, now, equipOp(slot, itemId)));
@@ -1378,7 +1378,7 @@ export function neonIdentityDb(databaseUrl: string): IdentityDb {
       return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, claimOp(questId, playerId, now)));
     },
     async buyCosmetic({ playerId, tokenVersion, itemId, now }) {
-      return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, buyOp(itemId)));
+      return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, buyOp(itemId, now)));
     },
     async equipCosmetic({ playerId, tokenVersion, slot, itemId, now }) {
       return withPgTx((q) => mutateProgress(pgProgTx(q), playerId, tokenVersion, now, equipOp(slot, itemId)));

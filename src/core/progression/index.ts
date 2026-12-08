@@ -7,3 +7,4 @@ export * from "./view";
 export * from "./leaderboard";
 export * from "./dashboard";
 export * from "./levelUp";
+export * from "./achievements";

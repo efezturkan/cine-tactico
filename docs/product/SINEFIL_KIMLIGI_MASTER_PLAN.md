@@ -102,7 +102,7 @@ Varsayılan: hiçbir şey zorunlu değil. Hepsi kapalıyken oyun aynı oynanır.
 | F1 | Kozmetik hijyen | Bitti, commit |
 | F2 | Kozmetik yeni dil (14 kalem) | Bitti, commit |
 | F3 | Başarım motoru + testler | Bu sürüm |
-| F4 | Sunucu bağlantısı: maç olguları türet, `applyMatch` sonrası motoru çağır, özet satırı | Sıradaki |
+| F4 | Sunucu bağlantısı: maç olguları türet, `applyMatch` sonrası motoru çağır, özet satırı | Bitti (2026-12-08) |
 | F5 | Başarımlar ekranı, rozet madalyonları, vitrin, bildirim | |
 | F6 | İlk hafta rehberi, görev değiştirme | |
 | F7 | Kazanılmış kozmetikler (unvan/mühür/ikon), 6 ikon, market "dene" ve istek listesi | |

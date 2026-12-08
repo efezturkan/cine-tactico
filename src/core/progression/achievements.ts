@@ -64,10 +64,22 @@ export interface AchState {
   tiers: Record<string, number>;
   unlockedAt: Record<string, number>;
   lastMatchId: string;
+  /** Aynı rakiple üst üste maç sayısı (rakip kimliği yalnız oyuncunun kendi satırında durur, görünüme girmez) */
+  opp?: { id: string; run: number };
 }
 export const newAchState = (): AchState => ({ counters: {}, tiers: {}, unlockedAt: {}, lastMatchId: "" });
 
-export interface MatchFacts {
+/** Maç motoru durumundan sunucuda türetilen olgular (web/online/server/matchFacts.ts). Yoksa sayaç artmaz. */
+export interface DerivedMatchFacts {
+  flawless?: boolean;
+  foto?: boolean;
+  comeback?: boolean;
+  goldenCells?: number;
+  lastSecond?: boolean;
+  rematchSeriesWonBy2?: boolean;
+}
+
+export interface MatchFacts extends DerivedMatchFacts {
   kind: "match";
   matchId: string;
   nowMs: number;
@@ -75,14 +87,10 @@ export interface MatchFacts {
   /** Sunucunun ödül verdiği maç mı (çift günlük tavan dışında) */
   rewarded: boolean;
   room: boolean;
-  /** Aşağıdakiler motor olaylarından türetilir (F4); yoksa sayaç artmaz */
-  flawless?: boolean;
-  foto?: boolean;
-  comeback?: boolean;
-  goldenCells?: number;
-  lastSecond?: boolean;
+  /** Rakip kimliği verilirse "aynı rakip serisi" motor tarafından sayılır */
+  oppId?: string;
+  /** Doğrudan verilirse (testler) oppId yerine kullanılır */
   sameOppStreak?: number;
-  rematchSeriesWonBy2?: boolean;
 }
 export type AchEvent =
   | MatchFacts
@@ -128,10 +136,15 @@ function applyEvent(c: Record<string, number>, e: AchEvent): boolean {
 /** Olayı uygular; yeni açılan basamakları döndürür. Girdi durumu değişmez. */
 export function evaluateAchievements(prev: AchState | undefined, e: AchEvent): { state: AchState; unlocked: Unlocked[] } {
   const base = prev ?? newAchState();
-  const state: AchState = { counters: { ...base.counters }, tiers: { ...base.tiers }, unlockedAt: { ...base.unlockedAt }, lastMatchId: base.lastMatchId };
+  const state: AchState = { counters: { ...base.counters }, tiers: { ...base.tiers }, unlockedAt: { ...base.unlockedAt }, lastMatchId: base.lastMatchId, ...(base.opp ? { opp: { ...base.opp } } : {}) };
   if (e.kind === "match") {
     if (!e.matchId || e.matchId === state.lastMatchId) return { state: base, unlocked: [] };
     state.lastMatchId = e.matchId;
+    if (e.rewarded && e.oppId) {
+      const run = base.opp?.id === e.oppId ? base.opp.run + 1 : 1;
+      state.opp = { id: e.oppId, run };
+      e = { ...e, sameOppStreak: run };
+    }
   }
   if (!applyEvent(state.counters, e)) return { state, unlocked: [] };
 

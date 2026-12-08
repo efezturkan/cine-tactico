@@ -105,6 +105,9 @@ export interface PublicGoldenReel {
   deadline: number;
 }
 
+/** Maç sonunda yeni açılan başarım basamağı. Ad yalnız açıldığı anda gönderilir (gizli başarımın adı önceden sızmaz). */
+export interface PublicAchievementUnlock { id: string; step: number; steps: number; makara: number; tr: string; en: string }
+
 export interface PublicMatchRematch {
   meRequested: boolean;
   oppRequested: boolean;
@@ -131,7 +134,7 @@ export interface PublicMatch {
   /** Taraf avatarları (yalnız görünüm kimliği; bilinmeyen kimlik istemcide varsayılana düşer). */
   avatars?: { X?: string; O?: string };
   /** Biten maçın bu oyuncuya yazılan ödülü (yalnız bitmiş maçta, kimlikli oyuncu için). Ham puan taşımaz. */
-  reward?: { xp: number; makara: number; ranked: boolean };
+  reward?: { xp: number; makara: number; ranked: boolean; ach?: PublicAchievementUnlock[] };
   cells: (WireCell | null)[];
   attempts: Record<number, { X: boolean; O: boolean }>;
   usedMovieIds: string[];

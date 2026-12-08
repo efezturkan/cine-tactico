@@ -25,7 +25,7 @@ ok("ikon yoksa varsayılan (null)", iconNameFor(undefined) === null && iconNameF
 // Mağaza kuralları ikon yuvası için de geçerli
 let s = { ...newProgress(), makara: 500, xp: 3000 };
 const b = buyItem(s, "icon_gold");
-ok("ikon satın alınır, Makara düşer", b.ok && b.state.makara === 100);
+ok("ikon satın alınır, Makara düşer", b.ok && b.state.makara === 100 + b.achievements.reduce((n, u) => n + u.makara, 0));
 if (b.ok) {
   ok("yanlış yuvaya takılamaz", equipItem(b.state, "icon_gold", "frame") === null);
   const e = equipItem(b.state, "icon_gold", "icon");

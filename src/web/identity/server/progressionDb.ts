@@ -5,7 +5,7 @@
 import {
   applyMatch, claimQuest, buyItem, equipItem, rollover, newProgress, tierOf,
   MIN_RANKED_MOVES, MIN_RANKED_DURATION_MS, RANKED_PAIR_DAILY_CAP,
-  type PlayerProgress, type MatchSummary, type CosmeticSlot, type MatchOutcome,
+  type PlayerProgress, type MatchSummary, type CosmeticSlot, type MatchOutcome, type DerivedMatchFacts,
 } from "../../../core/progression";
 
 export const REWARD_PAIR_DAILY_CAP = 6;
@@ -35,6 +35,8 @@ export interface MatchProgressionArgs {
   endedBy: string;
   mode: string;
   now: number;
+  /** Maç motorundan türetilen başarım olguları (taraf başına); yoksa yalnız sayaçsız olgular işlenir */
+  facts?: { X: DerivedMatchFacts; O: DerivedMatchFacts };
 }
 
 export interface MatchProgressionResult {
@@ -82,13 +84,14 @@ export async function recordMatchProgression(tx: ProgTx, a: MatchProgressionArgs
     const oppId = side === "X" ? a.oId : a.xId;
     if (!rewardedOk) {
       // Çift günlük ödül tavanı: ödül ve puan yok, yalnız olay kaydı
-      summaries[id] = { xp: 0, makara: 0, levelsGained: [], rankBefore: null, rankAfter: null, placementMatches: prev.mmrMatches, ranked: false };
+      summaries[id] = { xp: 0, makara: 0, levelsGained: [], rankBefore: null, rankAfter: null, placementMatches: prev.mmrMatches, ranked: false, achievements: [] };
       await tx.insertEvent({ matchId: a.matchId, playerId: id, utcDay: a.utcDay, pairKey, ranked: false, rewarded: false, now: a.now });
       continue;
     }
     const r = applyMatch(prev, {
       playerId: id, nowMs: a.now, outcome: outcomeFor(side), oppMmr: mmrOf(oppId), ranked,
       validMoves: a.validMoves, reverse: a.mode === "REVERSE_CAST", room: a.queueType !== "quick",
+      matchId: a.matchId, oppId, facts: a.facts?.[side],
     });
     await tx.save(id, r.state);
     await tx.insertEvent({ matchId: a.matchId, playerId: id, utcDay: a.utcDay, pairKey, ranked, rewarded: true, now: a.now });
@@ -118,11 +121,11 @@ export async function mutateProgress<T>(
 
 export const claimOp = (questId: string, playerId: string, now: number) => (s: PlayerProgress) => {
   const r = claimQuest(s, playerId, questId, now);
-  return r.ok ? ({ ok: true as const, state: r.state, value: { xp: r.xp, makara: r.makara, levelsGained: r.levelsGained } }) : ({ ok: false as const, code: r.code });
+  return r.ok ? ({ ok: true as const, state: r.state, value: { xp: r.xp, makara: r.makara, levelsGained: r.levelsGained, achievements: r.achievements } }) : ({ ok: false as const, code: r.code });
 };
-export const buyOp = (itemId: string) => (s: PlayerProgress) => {
-  const r = buyItem(s, itemId);
-  return r.ok ? ({ ok: true as const, state: r.state, value: null }) : ({ ok: false as const, code: r.code });
+export const buyOp = (itemId: string, now = 0) => (s: PlayerProgress) => {
+  const r = buyItem(s, itemId, now);
+  return r.ok ? ({ ok: true as const, state: r.state, value: { achievements: r.achievements } }) : ({ ok: false as const, code: r.code });
 };
 export const equipOp = (slot: CosmeticSlot, itemId: string | null) => (s: PlayerProgress) => {
   const n = equipItem(s, itemId, slot);
