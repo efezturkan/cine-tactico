@@ -7,6 +7,8 @@ export interface CosmeticItem {
   minLevel: number;
   tr: string;
   en: string;
+  /** Yalnız başarımla kazanılır: satın alınamaz (fiyat 0 gösterilmez). Hangi başarım: ACH_ITEM_REWARDS. */
+  earned?: boolean;
 }
 export const CATALOG: readonly CosmeticItem[] = [
   { id: "frame_film", slot: "frame", price: 150, minLevel: 3, tr: "Bilet kenarı", en: "Ticket edge" },
@@ -19,6 +21,10 @@ export const CATALOG: readonly CosmeticItem[] = [
   { id: "title_editor", slot: "title", price: 500, minLevel: 18, tr: "Kurgu ustası", en: "Master editor" },
   { id: "seal_clap", slot: "seal", price: 120, minLevel: 4, tr: "Klaket mührü", en: "Clapper seal" },
   { id: "seal_reel", slot: "seal", price: 300, minLevel: 14, tr: "Makara mührü", en: "Reel seal" },
+  // Kazanılan unvanlar: yalnız Altın basamakla gelir, satın alınamaz, avantaj vermez.
+  { id: "title_regular", slot: "title", price: 0, minLevel: 1, earned: true, tr: "Müdavim", en: "Regular" },
+  { id: "title_flawless", slot: "title", price: 0, minLevel: 1, earned: true, tr: "Kusursuz", en: "Flawless" },
+  { id: "title_goldreel", slot: "title", price: 0, minLevel: 1, earned: true, tr: "Altın makara ustası", en: "Golden reel master" },
   // Uygulama ikonu: iOS'ta alternatif ikon, web'de sekme simgesi. Aynı 3x3 çizgi, yalnız renk değişir.
   { id: "icon_light", slot: "icon", price: 150, minLevel: 3, tr: "Gün ışığı ikonu", en: "Daylight icon" },
   { id: "icon_noir", slot: "icon", price: 250, minLevel: 6, tr: "Kara film ikonu", en: "Noir icon" },

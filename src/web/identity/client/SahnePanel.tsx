@@ -178,7 +178,7 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
         <span>{isEn ? "Shop" : "Mağaza"}</span>
         <span className="text-[11px] text-muted font-normal">{shopOpen ? (isEn ? "Hide" : "Gizle") : (isEn ? "Show" : "Göster")}</span>
       </button>
-      {shopOpen && <ShopPanel p={p} isEn={isEn} avatarId={avatarId} name={name} busy={busy} onEquip={(slot, id) => run(() => equipCosmetic(slot, id), "equip")} onBuy={(id) => run(() => buyCosmetic(id), "buy")} />}
+      {shopOpen && <ShopPanel p={p} isEn={isEn} avatarId={avatarId} name={name} busy={busy} onEquip={(slot, id) => run(() => equipCosmetic(slot, id), "equip")} onBuy={(id) => run(() => buyCosmetic(id), "buy")} onClearAll={() => run(async () => { let last = { progress: p }; for (const sl of Object.keys(p.equipped)) last = await equipCosmetic(sl, null); return last; }, "equip")} />}
       <p className="text-[11px] text-muted leading-snug">{isEn ? "Makara is earned by playing and only buys cosmetics. It has no cash value." : "Makara oynayarak kazanılır ve yalnızca kozmetik alır. Nakit değeri yoktur."}</p>
       <p role="status" aria-live="polite" className="text-[11px] text-xo-x min-h-[1em]">{msg}</p>
     </section>

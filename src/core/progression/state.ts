@@ -9,7 +9,7 @@ import {
   QUEST_BY_ID, DAILY_QUESTS, pickDailyQuests, pickWeeklyQuest, weekKeyOf, advanceQuests, type QuestState, type QuestEvent,
 } from "./quests";
 import { ITEM_BY_ID, LEVEL_GIFTS, type CosmeticSlot } from "./shop";
-import { evaluateAchievements, ACH_BY_ID, type AchState, type AchEvent, type DerivedMatchFacts, type Unlocked } from "./achievements";
+import { evaluateAchievements, ACH_BY_ID, ACH_ITEM_REWARDS, type AchState, type AchEvent, type DerivedMatchFacts, type Unlocked } from "./achievements";
 
 export interface PlayerProgress {
   mmr: number;
@@ -93,14 +93,25 @@ function grantXp(s: PlayerProgress, xp: number): number[] {
 export function awardAchievements(prev: PlayerProgress, events: AchEvent[]): { state: PlayerProgress; unlocked: Unlocked[] } {
   let ach = prev.ach;
   let makara = prev.makara;
+  let owned = prev.owned;
   const unlocked: Unlocked[] = [];
-  for (const e of events) {
+  const queue = [...events];
+  for (let i = 0; i < queue.length; i++) {
+    const e = queue[i];
     const r = evaluateAchievements(ach, e);
     ach = r.state;
-    for (const u of r.unlocked) { makara += u.makara; unlocked.push(u); }
+    let gained = false;
+    for (const u of r.unlocked) {
+      makara += u.makara;
+      unlocked.push(u);
+      const item = ACH_ITEM_REWARDS[`${u.id}:${u.step}`];
+      if (item && !owned.includes(item)) { owned = [...owned, item]; gained = true; }
+    }
+    // Kazanılan kozmetik koleksiyon sayısını da artırır
+    if (gained) queue.push({ kind: "owned", count: owned.length, nowMs: e.nowMs });
   }
   if (!ach) return { state: prev, unlocked };
-  return { state: { ...prev, ach, makara }, unlocked };
+  return { state: { ...prev, ach, makara, owned }, unlocked };
 }
 
 /** Seviye, kozmetik sayısı ve (yerleştirme bittiyse) rütbe anlık görüntüsü. Yerleştirmede rütbe çıkarılmaz: gizli Elo sızmaz. */
@@ -207,11 +218,12 @@ export function claimQuest(prev: PlayerProgress, playerId: string, questId: stri
 
 export type BuyResult =
   | { ok: true; state: PlayerProgress; achievements: Unlocked[] }
-  | { ok: false; code: "unknown_item" | "owned" | "level" | "funds" };
+  | { ok: false; code: "unknown_item" | "owned" | "level" | "funds" | "earned" };
 
 export function buyItem(prev: PlayerProgress, itemId: string, nowMs = 0): BuyResult {
   const item = ITEM_BY_ID.get(itemId);
   if (!item) return { ok: false, code: "unknown_item" };
+  if (item.earned) return { ok: false, code: "earned" };
   if (prev.owned.includes(itemId)) return { ok: false, code: "owned" };
   if (levelFromXp(prev.xp) < item.minLevel) return { ok: false, code: "level" };
   if (prev.makara < item.price) return { ok: false, code: "funds" };

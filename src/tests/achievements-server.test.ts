@@ -209,7 +209,7 @@ function coreTests() {
   }
 
   // Satın alma
-  const item = [...CATALOG].sort((x, y) => x.minLevel - y.minLevel || x.price - y.price)[0];
+  const item = CATALOG.filter((i) => !i.earned).sort((x, y) => x.minLevel - y.minLevel || x.price - y.price)[0];
   const rich2: PlayerProgress = { ...base, makara: item.price + 10, xp: xpToReach(item.minLevel) };
   const bought = buyItem(rich2, item.id, NOW);
   assert(bought.ok && bought.achievements.some((u) => u.id === "a_collection"), "ilk kozmetik satın alma a_collection basamağını açar");

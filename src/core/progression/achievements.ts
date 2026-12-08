@@ -56,6 +56,13 @@ export const ACHIEVEMENTS: readonly AchDef[] = [
   { id: "h_full", category: "hidden", metric: "full", steps: secret(), hidden: true, tr: "Tam kadro", en: "Full cast", descTr: "Diğer tüm başarımların Altın basamağını tamamla", descEn: "Complete the top step of every other achievement" },
 ];
 
+/** Başarım basamağı -> kazanılan kozmetik (yalnız unvan; satın alınamaz, avantaj vermez). Anahtar: `${başarım}:${basamak}`. */
+export const ACH_ITEM_REWARDS: Readonly<Record<string, string>> = {
+  "a_matches:3": "title_regular",
+  "a_flawless:3": "title_flawless",
+  "a_golden:3": "title_goldreel",
+};
+
 export const ACH_BY_ID: ReadonlyMap<string, AchDef> = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 
 export interface AchState {

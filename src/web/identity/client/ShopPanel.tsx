@@ -65,7 +65,7 @@ function Preview({ it, avatarId, name, isEn }: { it: Item; avatarId?: string; na
   );
 }
 
-export function ShopPanel({ p, isEn, busy, onEquip, onBuy, avatarId, name = "Sinefil" }: {
+export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId, name = "Sinefil" }: {
   p: ProgressView;
   avatarId?: string;
   name?: string;
@@ -73,6 +73,8 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, avatarId, name = "Sin
   busy: boolean;
   onEquip: (slot: Slot, id: string | null) => void;
   onBuy: (id: string) => void;
+  /** Takılı her şeyi çıkarır (varsayılan görünüme dön) */
+  onClearAll?: () => void;
 }) {
   const [slot, setSlot] = useState<Slot>("frame");
   const giftLevel = useMemo(() => new Map(p.gifts.map((g) => [g.id, g.level])), [p.gifts]);
@@ -90,6 +92,12 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, avatarId, name = "Sin
           <Disc className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.makara}
         </span>
       </div>
+
+      {onClearAll && Object.keys(p.equipped).length > 0 && (
+        <button type="button" disabled={busy} onClick={onClearAll} data-testid="shop-clear-all" className="mt-1 min-h-[44px] text-[11px] font-semibold text-muted">
+          {isEn ? "Remove everything I wear" : "Taktığım her şeyi çıkar"}
+        </button>
+      )}
 
       {nextGift && nextGiftItem && (
         <p className="mt-1 text-[11px] text-muted leading-snug" data-testid="shop-next-gift">
@@ -130,7 +138,9 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, avatarId, name = "Sin
               <p className="mt-0.5 text-[11px] text-muted leading-tight min-h-[1.1em]">
                 {owned
                   ? ""
-                  : gift
+                  : it.earned
+                    ? (isEn ? "Earned by achievement" : "Başarımla kazanılır")
+                    : gift
                     ? (isEn ? `Gift at level ${gift}` : `Seviye ${gift} hediyesi`)
                     : lockedLevel
                       ? (isEn ? `Opens at level ${it.minLevel}` : `Seviye ${it.minLevel}'de açılır`)
@@ -145,6 +155,11 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, avatarId, name = "Sin
                 >
                   {equipped ? (isEn ? "Equipped" : "Takılı") : (isEn ? "Equip" : "Tak")}
                 </button>
+              ) : it.earned ? (
+                <p className="mt-2 min-h-[44px] w-full rounded-lg bg-white/5 text-[11px] text-muted inline-flex items-center justify-center gap-1" data-testid="shop-earned">
+                  <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                  {isEn ? "Locked" : "Kilitli"}
+                </p>
               ) : (
                 <button
                   type="button"

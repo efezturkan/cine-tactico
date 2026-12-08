@@ -29,7 +29,7 @@ export interface ProgressView {
   weekly: QuestView | null;
   owned: string[];
   equipped: Partial<Record<CosmeticSlot, string>>;
-  shop: { id: string; slot: CosmeticSlot; price: number; minLevel: number; tr: string; en: string }[];
+  shop: { id: string; slot: CosmeticSlot; price: number; minLevel: number; tr: string; en: string; earned: boolean }[];
   /** Seviye atlayınca ücretsiz gelen kozmetikler (yalnız görünüm; sunucu verir). */
   gifts: { level: number; id: string }[];
   /** Başarımlar: gizli ve kilitliyken ad/açıklama null (sızmaz). Ham sayaç ve rakip kimliği yok. */
@@ -64,6 +64,6 @@ export function toProgressView(p: PlayerProgress): ProgressView {
     points: earnedPoints(p.ach),
     showcase: [...(p.showcase ?? [])],
     canSwap: p.swapDay !== p.day,
-    shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en })),
+    shop: CATALOG.map((i) => ({ id: i.id, slot: i.slot, price: i.price, minLevel: i.minLevel, tr: i.tr, en: i.en, earned: Boolean(i.earned) })),
   };
 }
