@@ -34,14 +34,14 @@ const COPY = {
   en: [
     ["Two clues.", "One film.", "12 seconds to claim the square."],
     ["Think fast.", "Lock the grid.", ""],
-    ["Challenge", "your cinephile friends.", ""],
+    ["Challenge", "your cinephile friends.", "Live 1v1 in private rooms. One link."],
     ["One daily board.", "Zero spoilers.", ""],
     ["Zero ads.", "Pure cinema.", ""],
   ],
   tr: [
     ["İki ipucu.", "Tek film.", "Kareyi mühürlemek için 12 saniye."],
     ["Hızlı düşün.", "Kareyi kilitle.", ""],
-    ["Sinefil arkadaşınla", "canlı kapış.", ""],
+    ["Sinefil arkadaşınla", "canlı kapış.", "Özel odada canlı 1v1. Tek bağlantı."],
     ["Her gün tek kadraj.", "Sıfır spoiler.", ""],
     ["Sıfır reklam.", "Saf sinema.", ""],
   ],
