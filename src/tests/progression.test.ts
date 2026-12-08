@@ -144,7 +144,7 @@ const ctx = (o: Partial<MatchContext> = {}): MatchContext => ({
   assert((buyItem({ ...base, xp: 0 }, "frame_gold") as any).code === "level", "seviye şartı");
   assert((buyItem(base, "yok") as any).code === "unknown_item", "bilinmeyen öğe");
   assert(equipItem(base, "frame_film", "frame") === null, "sahip olunmayan öğe takılamaz");
-  assert(CATALOG.every((i) => i.price > 0), "hiçbir öğe bedava/negatif fiyatlı değil");
+  assert(CATALOG.every((i) => (i.earned ? i.price === 0 : i.price > 0)), "satılan öğe bedava/negatif fiyatlı değil; kazanılan öğe fiyatsız");
 }
 
 // ── Sezon geçişi ──
