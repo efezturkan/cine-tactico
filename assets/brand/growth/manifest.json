@@ -1,0 +1,1144 @@
+{
+ "files": [
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-dark-feed-tr.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-dark-feed-en.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-dark-story-tr.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-dark-story-en.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-dark-x-tr.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-dark-x-en.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-impact-feed-tr.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "amberImpact",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-impact-feed-en.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "amberImpact",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-impact-story-tr.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "amberImpact",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-impact-story-en.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "amberImpact",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-impact-x-tr.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "amberImpact",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/hook-3x3/cross-impact-x-en.png",
+   "format": "hook-3x3",
+   "item": "cross",
+   "polarity": "amberImpact",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/craft-log/catalog-dark-feed-tr.png",
+   "format": "craft-log",
+   "item": "catalog",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/craft-log/catalog-dark-feed-en.png",
+   "format": "craft-log",
+   "item": "catalog",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/craft-log/catalog-dark-story-tr.png",
+   "format": "craft-log",
+   "item": "catalog",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/craft-log/catalog-dark-story-en.png",
+   "format": "craft-log",
+   "item": "catalog",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/craft-log/catalog-dark-x-tr.png",
+   "format": "craft-log",
+   "item": "catalog",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/craft-log/catalog-dark-x-en.png",
+   "format": "craft-log",
+   "item": "catalog",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/craft-log/sound-dark-feed-tr.png",
+   "format": "craft-log",
+   "item": "sound",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/craft-log/sound-dark-feed-en.png",
+   "format": "craft-log",
+   "item": "sound",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/craft-log/sound-dark-story-tr.png",
+   "format": "craft-log",
+   "item": "sound",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/craft-log/sound-dark-story-en.png",
+   "format": "craft-log",
+   "item": "sound",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/craft-log/sound-dark-x-tr.png",
+   "format": "craft-log",
+   "item": "sound",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/craft-log/sound-dark-x-en.png",
+   "format": "craft-log",
+   "item": "sound",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/craft-log/offline-dark-feed-tr.png",
+   "format": "craft-log",
+   "item": "offline",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/craft-log/offline-dark-feed-en.png",
+   "format": "craft-log",
+   "item": "offline",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/craft-log/offline-dark-story-tr.png",
+   "format": "craft-log",
+   "item": "offline",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/craft-log/offline-dark-story-en.png",
+   "format": "craft-log",
+   "item": "offline",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/craft-log/offline-dark-x-tr.png",
+   "format": "craft-log",
+   "item": "offline",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/craft-log/offline-dark-x-en.png",
+   "format": "craft-log",
+   "item": "offline",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-9-dark-feed-tr.png",
+   "format": "ritual-1v1",
+   "item": "daily-9",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350,
+   "score": 9,
+   "cells": [
+    {
+     "x": 326,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 326,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 326,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 1163,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-9-dark-feed-en.png",
+   "format": "ritual-1v1",
+   "item": "daily-9",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350,
+   "score": 9,
+   "cells": [
+    {
+     "x": 326,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 326,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 326,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 1163,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-9-dark-story-tr.png",
+   "format": "ritual-1v1",
+   "item": "daily-9",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920,
+   "score": 9,
+   "cells": [
+    {
+     "x": 286,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 286,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 286,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1464,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-9-dark-story-en.png",
+   "format": "ritual-1v1",
+   "item": "daily-9",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920,
+   "score": 9,
+   "cells": [
+    {
+     "x": 286,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 286,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 286,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1464,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-9-dark-x-tr.png",
+   "format": "ritual-1v1",
+   "item": "daily-9",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900,
+   "score": 9,
+   "cells": [
+    {
+     "x": 1009,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1009,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1009,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 661,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-9-dark-x-en.png",
+   "format": "ritual-1v1",
+   "item": "daily-9",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900,
+   "score": 9,
+   "cells": [
+    {
+     "x": 1009,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1009,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1009,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 661,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-7-dark-feed-tr.png",
+   "format": "ritual-1v1",
+   "item": "daily-7",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350,
+   "score": 7,
+   "cells": [
+    {
+     "x": 326,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 326,
+     "y": 949,
+     "lit": false
+    },
+    {
+     "x": 540,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 949,
+     "lit": false
+    },
+    {
+     "x": 326,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 1163,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-7-dark-feed-en.png",
+   "format": "ritual-1v1",
+   "item": "daily-7",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350,
+   "score": 7,
+   "cells": [
+    {
+     "x": 326,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 736,
+     "lit": true
+    },
+    {
+     "x": 326,
+     "y": 949,
+     "lit": false
+    },
+    {
+     "x": 540,
+     "y": 949,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 949,
+     "lit": false
+    },
+    {
+     "x": 326,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1163,
+     "lit": true
+    },
+    {
+     "x": 754,
+     "y": 1163,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-7-dark-story-tr.png",
+   "format": "ritual-1v1",
+   "item": "daily-7",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920,
+   "score": 7,
+   "cells": [
+    {
+     "x": 286,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 286,
+     "y": 1209,
+     "lit": false
+    },
+    {
+     "x": 540,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1209,
+     "lit": false
+    },
+    {
+     "x": 286,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1464,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-7-dark-story-en.png",
+   "format": "ritual-1v1",
+   "item": "daily-7",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920,
+   "score": 7,
+   "cells": [
+    {
+     "x": 286,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 955,
+     "lit": true
+    },
+    {
+     "x": 286,
+     "y": 1209,
+     "lit": false
+    },
+    {
+     "x": 540,
+     "y": 1209,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1209,
+     "lit": false
+    },
+    {
+     "x": 286,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 540,
+     "y": 1464,
+     "lit": true
+    },
+    {
+     "x": 794,
+     "y": 1464,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-7-dark-x-tr.png",
+   "format": "ritual-1v1",
+   "item": "daily-7",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900,
+   "score": 7,
+   "cells": [
+    {
+     "x": 1009,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1009,
+     "y": 450,
+     "lit": false
+    },
+    {
+     "x": 1220,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 450,
+     "lit": false
+    },
+    {
+     "x": 1009,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 661,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/daily-7-dark-x-en.png",
+   "format": "ritual-1v1",
+   "item": "daily-7",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900,
+   "score": 7,
+   "cells": [
+    {
+     "x": 1009,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 239,
+     "lit": true
+    },
+    {
+     "x": 1009,
+     "y": 450,
+     "lit": false
+    },
+    {
+     "x": 1220,
+     "y": 450,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 450,
+     "lit": false
+    },
+    {
+     "x": 1009,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1220,
+     "y": 661,
+     "lit": true
+    },
+    {
+     "x": 1431,
+     "y": 661,
+     "lit": true
+    }
+   ],
+   "hitColor": "#FF9F0A",
+   "cellColor": "#1C1C1E"
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/duel-dark-feed-tr.png",
+   "format": "ritual-1v1",
+   "item": "duel",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/duel-dark-feed-en.png",
+   "format": "ritual-1v1",
+   "item": "duel",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/duel-dark-story-tr.png",
+   "format": "ritual-1v1",
+   "item": "duel",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/duel-dark-story-en.png",
+   "format": "ritual-1v1",
+   "item": "duel",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/duel-dark-x-tr.png",
+   "format": "ritual-1v1",
+   "item": "duel",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/duel-dark-x-en.png",
+   "format": "ritual-1v1",
+   "item": "duel",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/rematch-dark-feed-tr.png",
+   "format": "ritual-1v1",
+   "item": "rematch",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/rematch-dark-feed-en.png",
+   "format": "ritual-1v1",
+   "item": "rematch",
+   "polarity": "signatureDark",
+   "size": "feed",
+   "lang": "en",
+   "width": 1080,
+   "height": 1350
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/rematch-dark-story-tr.png",
+   "format": "ritual-1v1",
+   "item": "rematch",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "tr",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/rematch-dark-story-en.png",
+   "format": "ritual-1v1",
+   "item": "rematch",
+   "polarity": "signatureDark",
+   "size": "story",
+   "lang": "en",
+   "width": 1080,
+   "height": 1920
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/rematch-dark-x-tr.png",
+   "format": "ritual-1v1",
+   "item": "rematch",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "tr",
+   "width": 1600,
+   "height": 900
+  },
+  {
+   "file": "assets/brand/growth/ritual-1v1/rematch-dark-x-en.png",
+   "format": "ritual-1v1",
+   "item": "rematch",
+   "polarity": "signatureDark",
+   "size": "x",
+   "lang": "en",
+   "width": 1600,
+   "height": 900
+  }
+ ]
+}

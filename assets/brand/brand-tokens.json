@@ -499,7 +499,8 @@
     "trTopSafeEm": 0.16,
     "trGlyphs": "İŞĞÜÖÇ",
     "maxLinesHeadline": 2,
-    "trInkEm": 1.13
+    "trInkEm": 1.13,
+    "trBottomSafeEm": 0.04
   },
   "pressKit": {
     "pngScale": 3,
@@ -522,6 +523,82 @@
     "langs": [
       "tr",
       "en"
+    ]
+  },
+  "growth": {
+    "dir": "assets/brand/growth",
+    "sizes": {
+      "feed": {
+        "width": 1080,
+        "height": 1350
+      },
+      "story": {
+        "width": 1080,
+        "height": 1920,
+        "topSafe": 250,
+        "bottomSafe": 320
+      },
+      "x": {
+        "width": 1600,
+        "height": 900
+      }
+    },
+    "formats": {
+      "hook-3x3": {
+        "items": {
+          "cross": [
+            "signatureDark",
+            "amberImpact"
+          ]
+        }
+      },
+      "craft-log": {
+        "items": {
+          "catalog": [
+            "signatureDark"
+          ],
+          "sound": [
+            "signatureDark"
+          ],
+          "offline": [
+            "signatureDark"
+          ]
+        }
+      },
+      "ritual-1v1": {
+        "items": {
+          "daily-9": [
+            "signatureDark"
+          ],
+          "daily-7": [
+            "signatureDark"
+          ],
+          "duel": [
+            "signatureDark"
+          ],
+          "rematch": [
+            "signatureDark"
+          ]
+        }
+      }
+    },
+    "minShrink": 0.72,
+    "forbiddenPhrases": [
+      "ÜCRETSİZ!",
+      "EN İYİ!",
+      "HEMEN İNDİR!",
+      "FREE!",
+      "BEST!",
+      "DOWNLOAD NOW!",
+      "GET IT NOW",
+      "App Store'da",
+      "on the App Store",
+      "Google Play'de",
+      "on Google Play",
+      "bağlantı biyografide",
+      "link in bio",
+      "özel oda bağlantısı",
+      "private room link"
     ]
   }
 }

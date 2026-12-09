@@ -178,7 +178,7 @@ assert(PL.editorialLight.rule && !Object.values(PL.editorialLight).some((v) => v
 assert(T.print?.amberCmyk === "0 / 42 / 100 / 0", "baskı CMYK referansı 0 / 42 / 100 / 0");
 const TG = T.typographyGuards ?? {};
 assert(TG.trLineHeightMin >= 1.12 && TG.trGlyphs === "İŞĞÜÖÇ" && TG.trTopSafeEm > 0 && TG.tabularNums?.includes("score") && TG.tabularNums?.includes("timer"), "tipografi koruması: line-height >= 1.12, TR aksan seti, üst güvenli boşluk, tabular-nums alanları");
-const plat = read("scripts/brand-platforms.mjs");
+const plat = read("scripts/brand-templates.mjs");
 const lh = Number(plat.match(/const LH = ([\d.]+)/)?.[1]);
 assert(lh >= TG.trInkEm && lh >= TG.trLineHeightMin, `şablon line-height ${lh} >= ölçülen TR mürekkep yüksekliği ${TG.trInkEm}`);
 assert(/font-variant-numeric:tabular-nums/.test(plat), "şablonlar tabular-nums kullanır");

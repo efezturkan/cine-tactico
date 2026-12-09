@@ -47,8 +47,8 @@ async function guardFonts(page) {
 }
 
 // data-c = content, data-d = decoration, data-fit="N" = text block with at most N lines.
-async function guardLayout(page, W, H, { avoid = [], inside = null }, name) {
-  const bad = await page.evaluate(({ W, H, avoid, inside }) => {
+async function guardLayout(page, W, H, { avoid = [], inside = null, overlap = false, minShrink = 0.72 }, name) {
+  const bad = await page.evaluate(({ W, H, avoid, inside, overlap, minShrink }) => {
     const out = [];
     const hit = (r, a) => r.right > a.x0 && r.left < a.x1 && r.bottom > a.y0 && r.top < a.y1;
     for (const el of document.querySelectorAll("[data-c],[data-d]")) {
@@ -66,20 +66,39 @@ async function guardLayout(page, W, H, { avoid = [], inside = null }, name) {
       if (lines > Number(el.getAttribute("data-fit"))) out.push(`${lines} lines > ${el.getAttribute("data-fit")}: ${el.textContent.slice(0, 30)}`);
       if (lh < parseFloat(cs.fontSize) * 1.12 - 0.01) out.push(`line-height below 1.12: ${el.textContent.slice(0, 30)}`);
     }
+    // TR accents (İ Ş Ğ Ü Ö Ç): line box and top safe margin must stay intact so ink is never clipped.
+    for (const el of document.querySelectorAll(".t[data-c]")) {
+      if (!/[İŞĞÜÖÇ]/.test(el.textContent)) continue;
+      const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+      if (parseFloat(cs.lineHeight) / fs < 1.16 - 0.001) out.push(`TR accent: line-height below 1.16: ${el.textContent.slice(0, 24)}`);
+      if (parseFloat(cs.paddingTop) / fs < 0.16 - 0.001) out.push(`TR accent: top safe margin below 0.16em: ${el.textContent.slice(0, 24)}`);
+      if (parseFloat(cs.paddingBottom) / fs < 0.04 - 0.001) out.push(`TR accent: bottom safe margin below 0.04em: ${el.textContent.slice(0, 24)}`);
+    }
+    for (const el of document.querySelectorAll("[data-shrink]")) {
+      if (Number(el.dataset.scale) < minShrink) out.push(`copy too long (shrunk to ${el.dataset.scale}): ${el.textContent.slice(0, 30)}`);
+    }
+    if (overlap) {
+      const els = Array.from(document.querySelectorAll("[data-c]")), rs = els.map((e) => e.getBoundingClientRect());
+      const inn = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
+      for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+        const a = rs[i], b = rs[j];
+        if (a.right > b.left + 1 && a.left < b.right - 1 && a.bottom > b.top + 1 && a.top < b.bottom - 1 && !inn(a, b) && !inn(b, a)) out.push(`overlap: ${els[i].textContent.slice(0, 16) || els[i].tagName} / ${els[j].textContent.slice(0, 16) || els[j].tagName}`);
+      }
+    }
     return out;
-  }, { W, H, avoid, inside });
+  }, { W, H, avoid, inside, overlap, minShrink });
   if (bad.length) throw new Error(`${name}: ${bad.join("; ")}`);
 }
 
 /** Render HTML to PNG bytes (opaque RGB unless alpha). */
-export async function renderPage(browser, html, W, H, { alpha = false, avoid, inside, name = "page" } = {}) {
+export async function renderPage(browser, html, W, H, { alpha = false, avoid, inside, overlap = false, minShrink = 0.72, name = "page" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   try {
     const page = await ctx.newPage();
     await page.setContent(html);
     await page.evaluate(() => Promise.all(Array.from(document.images).map((i) => i.decode().catch(() => {}))));
     await guardFonts(page);
-    await guardLayout(page, W, H, { avoid, inside }, name);
+    await guardLayout(page, W, H, { avoid, inside, overlap, minShrink }, name);
     const shot = await page.screenshot({ type: "png", omitBackground: alpha });
     report.renders++;
     return alpha ? png.toRgba(shot) : png.toOpaque(shot);

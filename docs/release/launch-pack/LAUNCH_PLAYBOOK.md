@@ -102,6 +102,10 @@ Ortak: dikey 1080×1920, ses yok → telifsiz tık sesi ya da hiç ses; ekran ya
 
 ---
 
+## 1.2 Organik Büyüme Formatları (Paket 3)
+
+Üretim: `npm run assets:brand-system` → `assets/brand/growth/{hook-3x3,craft-log,ritual-1v1}/` (her biri feed 1080×1350, story 1080×1920, X 1600×900; TR ve EN). Haftalık ritim önerisi: `hook-3x3` kancası (yorumda cevap), `craft-log` notu (gerçek bir ürün kararı), `ritual-1v1` (Günün Kadrajı sonucu veya meydan okuma). Metinler `assets/brand/brand-copy.json` içinde; yeni kanca yazarken satır/sütun ipucu çiftinin tek net film vermesine dikkat et. Yayın öncesi "App Store'da" ve özel oda bağlantısı iddiası yazma; test bunları engeller.
+
 ## 1.1 Sosyal Kit (hesap: `playcrosscut`, Instagram + X)
 
 Üretim: `npm run assets:store && npm run assets:social` → `assets/social/{tr,en}/` (5 gönderi 1080×1350, 2 hikâye ve 4 öne çıkan kapak 1080×1920, X başlığı 1500×500). Avatar: `assets/store/social/avatar-1080.png`. Yalnızca kilitli logo ve gerçek uygulama kareleri kullanılır; yeni çizim, emoji, neon yok. Tek iletişim adresi `playcrosscut@gmail.com`.

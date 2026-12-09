@@ -1,0 +1,148 @@
+{
+  "hook-3x3": {
+    "cross": {
+      "tr": {
+        "head": [
+          "Nolan × DiCaprio.",
+          "Hangi film?"
+        ],
+        "sub": "Cevabını yorumda yaz.",
+        "cols": [
+          "Nolan",
+          "Scorsese",
+          "Tarantino"
+        ],
+        "rows": [
+          "DiCaprio",
+          "Pitt",
+          "Hardy"
+        ]
+      },
+      "en": {
+        "head": [
+          "Nolan × DiCaprio.",
+          "Which film?"
+        ],
+        "sub": "Drop your answer in the comments.",
+        "cols": [
+          "Nolan",
+          "Scorsese",
+          "Tarantino"
+        ],
+        "rows": [
+          "DiCaprio",
+          "Pitt",
+          "Hardy"
+        ]
+      }
+    }
+  },
+  "craft-log": {
+    "catalog": {
+      "tr": {
+        "label": "Yapım notu",
+        "head": [
+          "850+ film,",
+          "sıfır reklam."
+        ],
+        "sub": "Her tur on iki saniye, dokuz kare."
+      },
+      "en": {
+        "label": "Build note",
+        "head": [
+          "850+ films,",
+          "zero ads."
+        ],
+        "sub": "Every round is twelve seconds on a 3×3 board."
+      }
+    },
+    "sound": {
+      "tr": {
+        "label": "Yapım notu",
+        "head": [
+          "Müzik kesilmez.",
+          "Haptik mühürler."
+        ],
+        "sub": "Hamle haptikle mühürlenir, çaldığın müzik sürer; sessiz anahtarına uyarız."
+      },
+      "en": {
+        "label": "Build note",
+        "head": [
+          "Never cuts your music.",
+          "Haptics seal the move."
+        ],
+        "sub": "Whatever you're playing keeps playing, and the silent switch is respected."
+      }
+    },
+    "offline": {
+      "tr": {
+        "label": "Yapım notu",
+        "head": [
+          "Ağ yoksa",
+          "bot var."
+        ],
+        "sub": "Çevrimdışı pratik, rekabetçi modun yerine geçmez; ikincil moddur."
+      },
+      "en": {
+        "label": "Build note",
+        "head": [
+          "No connection?",
+          "There's a bot."
+        ],
+        "sub": "Offline practice is a side mode; the real game is the 1v1."
+      }
+    }
+  },
+  "ritual-1v1": {
+    "daily-9": {
+      "tr": {
+        "label": "Günün Kadrajı",
+        "sub": "Spoiler yok. Sen kaçta kaç yaparsın?"
+      },
+      "en": {
+        "label": "Frame of the Day",
+        "sub": "No spoilers. What's your score?"
+      }
+    },
+    "daily-7": {
+      "tr": {
+        "label": "Günün Kadrajı",
+        "sub": "Spoiler yok. Sen kaçta kaç yaparsın?"
+      },
+      "en": {
+        "label": "Frame of the Day",
+        "sub": "No spoilers. What's your score?"
+      }
+    },
+    "duel": {
+      "tr": {
+        "head": [
+          "Sana 1v1",
+          "meydan okuyorum."
+        ],
+        "sub": "Sinema bilginle gel."
+      },
+      "en": {
+        "head": [
+          "I challenge you",
+          "to a 1v1."
+        ],
+        "sub": "Bring your movie knowledge."
+      }
+    },
+    "rematch": {
+      "tr": {
+        "head": [
+          "Rövanş?"
+        ],
+        "sub": "Bu sefer kimin kazanacağını görelim."
+      },
+      "en": {
+        "head": [
+          "Rematch?"
+        ],
+        "sub": "Let's see who wins this time."
+      }
+    }
+  }
+}
