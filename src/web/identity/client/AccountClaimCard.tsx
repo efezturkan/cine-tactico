@@ -316,6 +316,8 @@ export function AccountClaimCard({
   );
   const canLinkGoogle = googleUi && googleAuthEnabled && !linkedSet.has("google");
   const canLinkEmail = emailOtpEnabled && !linkedSet.has("email");
+  // Hiçbir bağlama yöntemi açık değilse kart cihazlar arası vaat etmez; yalnızca bu cihazda profil açar
+  const noLinkProvider = !googleAuthEnabled && !emailOtpEnabled;
   const canLinkApple = native && appleAuthEnabled && !linkedSet.has("apple");
 
   // Web Profil Merkezi (aktif kimlik kartı + bağlı yöntemler + capability-gated bağlama + çıkış/silme)
@@ -580,8 +582,8 @@ export function AccountClaimCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[15px] font-semibold text-fg">{c.keepProgress}</p>
-          <p className="text-[13px] text-muted mt-0.5 leading-snug">{c.keepProgressSub}</p>
+          <p className="text-[15px] font-semibold text-fg">{noLinkProvider ? c.keepProgressLocal : c.keepProgress}</p>
+          <p className="text-[13px] text-muted mt-0.5 leading-snug">{noLinkProvider ? c.keepProgressLocalSub : c.keepProgressSub}</p>
         </div>
         {step === "idle" && !native && !googleAuthEnabled && !emailOtpEnabled && (
           <button
@@ -602,7 +604,7 @@ export function AccountClaimCard({
             }}
             className="min-h-[44px] px-4 rounded-lg bg-elevated text-fg text-[13px] font-semibold inline-flex items-center gap-1 shrink-0"
           >
-            <span>{busy ? "..." : c.saveProfile}</span>
+            <span>{busy ? "..." : noLinkProvider ? c.saveProfileLocal : c.saveProfile}</span>
           </button>
         )}
       </div>

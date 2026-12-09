@@ -168,6 +168,9 @@ export interface OnlineUiDict {
     keepProgress: string;
     keepProgressSub: string;
     saveProfile: string;
+    keepProgressLocal: string;
+    keepProgressLocalSub: string;
+    saveProfileLocal: string;
     continueEmailOtp: string;
     continueApple: string;
     emailPlaceholder: string;
@@ -235,7 +238,7 @@ export const ONLINE_DICT: Record<"tr" | "en", OnlineUiDict> = {
       topRank: "En üst rütbe",
       peak: "Zirve",
       placement: "Seçmeler",
-      placementHint: "Rütbe için üç dereceli maçı bitir.",
+      placementHint: "Rütbe için Hızlı eşleşmede üç maç bitir (bot ve oda maçları sayılmaz).",
       level: "Seviye",
       levelProgressAria: "Seviye ilerlemesi",
       lastMatches: "Son maçlar",
@@ -367,6 +370,9 @@ export const ONLINE_DICT: Record<"tr" | "en", OnlineUiDict> = {
       keepProgress: "İlerlemeni kaybetme",
       keepProgressSub: "Kimliğini ve maç serilerini tek profilde güvenle sakla.",
       saveProfile: "Profili kaydet",
+      keepProgressLocal: "Profilini aç",
+      keepProgressLocalSub: "Kullanıcı adın, seviyen ve maç serilerin bu cihazda saklanır.",
+      saveProfileLocal: "Profilimi aç",
       continueEmailOtp: "6 Haneli E-posta Kodu ile Devam Et",
       continueApple: "Apple ile Devam Et",
       emailPlaceholder: "ornek@eposta.com",
@@ -437,7 +443,7 @@ export const ONLINE_DICT: Record<"tr" | "en", OnlineUiDict> = {
       topRank: "Top rank",
       peak: "Peak",
       placement: "Placement",
-      placementHint: "Finish three ranked matches to get a rank.",
+      placementHint: "Finish three Quick Match games to get a rank (bot and room games do not count).",
       level: "Level",
       levelProgressAria: "Level progress",
       lastMatches: "Last matches",
@@ -569,6 +575,9 @@ export const ONLINE_DICT: Record<"tr" | "en", OnlineUiDict> = {
       keepProgress: "Keep your progress",
       keepProgressSub: "Save your handle and match stats across devices and sessions.",
       saveProfile: "Save profile",
+      keepProgressLocal: "Open your profile",
+      keepProgressLocalSub: "Your handle, level and streaks are kept on this device.",
+      saveProfileLocal: "Open my profile",
       continueEmailOtp: "Continue with 6-digit Email Code",
       continueApple: "Continue with Apple",
       emailPlaceholder: "you@example.com",

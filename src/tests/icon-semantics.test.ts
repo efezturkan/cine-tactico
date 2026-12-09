@@ -1,0 +1,22 @@
+import { readFileSync } from "node:fs";
+let passed = 0, failed = 0;
+function assert(c: boolean, m: string) { if (c) { passed++; console.log(`  ✓ PASS: ${m}`); } else { failed++; console.error(`  ✗ FAIL: ${m}`); } }
+const sahne = readFileSync("src/web/identity/client/SahnePanel.tsx", "utf8");
+const shop = readFileSync("src/web/identity/client/ShopPanel.tsx", "utf8");
+console.log("İKON ANLAMI: BİR İKON = BİR ANLAM");
+assert(!/\bFlame\b/.test(sahne), "SahnePanel: alev yalnızca günlük seri içindir, seri dondurma için kullanılmaz");
+assert(/Snowflake/.test(sahne), "SahnePanel: seri dondurma kar tanesi ile gösterilir");
+assert(!/\bDisc\b/.test(sahne) && !/\bDisc\b/.test(shop), "Makara için radyo düğmesine benzeyen Disc yok");
+assert(/MakaraIcon/.test(sahne) && /MakaraIcon/.test(shop), "Makara ikonu tek bileşenden gelir (Sahne ve Mağaza aynı)");
+console.log("\nHESAP KARTI: SAĞLAYICI YOKSA CİHAZLAR ARASI VAAT YOK");
+const card = readFileSync("src/web/identity/client/AccountClaimCard.tsx", "utf8");
+const dict = readFileSync("src/web/i18n/onlineDict.ts", "utf8");
+assert(/noLinkProvider = !googleAuthEnabled && !emailOtpEnabled/.test(card), "kart: sağlayıcı bayrakları kapalıysa yerel mod");
+assert(/noLinkProvider \? c\.keepProgressLocal : c\.keepProgress/.test(card) && /noLinkProvider \? c\.saveProfileLocal : c\.saveProfile/.test(card), "kart: başlık, alt metin ve düğme yerel metne geçer");
+assert(!/keepProgressLocalSub: "[^"]*(devices|cihaz(lar)?\s?arası)/i.test(dict), "yerel alt metin cihazlar arası vaat etmez");
+assert((dict.match(/keepProgressLocal:/g) ?? []).length === 3, "TR, EN ve arayüz tipi üç yerde tanımlı");
+console.log("\nRÜTBE: TEK KAYNAK");
+const prof = readFileSync("src/features/profile/components/ProfileModal.tsx", "utf8");
+assert(!/currentRank\.title/.test(prof), "profil: yerel galibiyet merdiveni rütbe adı göstermez (sunucu kademesiyle çelişmez)");
+console.log(`\n${passed} geçti, ${failed} kaldı`);
+if (failed > 0) process.exit(1);

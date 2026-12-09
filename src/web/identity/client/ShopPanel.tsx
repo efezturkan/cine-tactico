@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Disc, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import { MakaraIcon } from "./MakaraIcon";
 import type { ProgressView } from "../../../core/progression/view";
 import { FrameRing, SealBadge, themeStyle } from "../../../features/profile/cosmetics/CosmeticArt";
 import { AvatarIcon } from "../../../components/ui/AvatarIcon";
@@ -84,7 +85,7 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] text-muted">{t.cosmeticsOnly}</p>
         <span className="inline-flex items-center gap-1 text-xs text-fg" aria-label={`Makara ${p.makara}`}>
-          <Disc className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.makara}
+          <MakaraIcon className="w-3.5 h-3.5 text-xo-x" />{p.makara}
         </span>
       </div>
 
@@ -163,7 +164,7 @@ export function ShopPanel({ p, isEn, busy, onEquip, onBuy, onClearAll, avatarId,
                   className="mt-2 min-h-[44px] w-full rounded-lg bg-xo-x text-canvas text-xs font-bold disabled:opacity-35 inline-flex items-center justify-center gap-1 active:scale-[0.97] transition-transform duration-100"
                   aria-label={`${isEn ? it.en : it.tr}, ${it.price} Makara`}
                 >
-                  {lockedLevel ? <Lock className="w-3.5 h-3.5" aria-hidden="true" /> : <Disc className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {lockedLevel ? <Lock className="w-3.5 h-3.5" aria-hidden="true" /> : <MakaraIcon className="w-3.5 h-3.5" />}
                   {it.price}
                 </button>
               )}

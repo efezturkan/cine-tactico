@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Disc, Flame } from "lucide-react";
+import { Snowflake } from "lucide-react";
+import { MakaraIcon } from "./MakaraIcon";
 import type { ProgressView, QuestView } from "../../../core/progression/view";
 import { ShopPanel } from "./ShopPanel";
 import { writeMilestoneExtra } from "../../../utils/milestoneStore";
@@ -208,8 +209,8 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
           )}
         </div>
         <div className="flex items-center gap-3 text-[11px] text-fg shrink-0">
-          <span className="inline-flex items-center gap-1" title="Makara"><Disc className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.makara}</span>
-          <span className="inline-flex items-center gap-1" title={t.streakFreezes}><Flame className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.streakFreezes}</span>
+          <span className="inline-flex items-center gap-1" title="Makara"><MakaraIcon className="w-3.5 h-3.5 text-xo-x" />{p.makara}</span>
+          <span className="inline-flex items-center gap-1" title={t.streakFreezes}><Snowflake className="w-3.5 h-3.5 text-xo-x" aria-hidden="true" />{p.streakFreezes}</span>
         </div>
       </div>
 

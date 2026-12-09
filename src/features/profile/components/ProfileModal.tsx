@@ -84,7 +84,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [resetWord, setResetWord] = useState<string>("");
   const [copiedTag, setCopiedTag] = useState<boolean>(false);
 
-  const { dict, locale, tBot } = useTranslation();
+  const { dict, locale } = useTranslation();
   const isEn = locale === "en";
   const cosmetics = useCosmetics();
 
@@ -285,9 +285,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
         </div>
 
-        {/* 7D.3 Seviye Satırı: "Seviye 1 · Bilet Kontrolörü" */}
+        {/* Seviye satırı yalnızca seviyeyi gösterir; rütbe adı tek kaynaktan (sunucu Elo kademesi, Sahne paneli) gelir */}
         <div className="text-xs font-sans text-muted mb-1">
-          <span>{isEn ? "Level" : "Seviye"} {currentRank.level} · {tBot(currentRank.title)}</span>
+          <span>{isEn ? "Level" : "Seviye"} {currentRank.level}</span>
         </div>
 
         {/* 7D.3 Favori Yönetmen: Dokunulabilir (küçük ok, alt çizgi yok) */}

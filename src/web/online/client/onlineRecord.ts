@@ -18,6 +18,14 @@ export function loadOnlineRecord(): OnlineRecord {
   }
 }
 
+type Outcome = "W" | "L" | "D";
+const listeners = new Set<(o: Outcome) => void>();
+/** Yeni sayılan her online maç sonucunu bildirir (profil "Son 5 düello" için). Dönen işlev aboneliği bırakır. */
+export function onOnlineResult(cb: (o: Outcome) => void): () => void {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
 export function recordOnlineResult(matchId: string, result: "WIN" | "LOSS" | "DRAW"): OnlineRecord {
   const r = loadOnlineRecord();
   if (r.seen.includes(matchId)) return r;
@@ -29,6 +37,8 @@ export function recordOnlineResult(matchId: string, result: "WIN" | "LOSS" | "DR
     seen: [...r.seen, matchId].slice(-20),
   };
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* depolama kapalı */ }
+  const o: Outcome = result === "WIN" ? "W" : result === "LOSS" ? "L" : "D";
+  listeners.forEach((cb) => cb(o));
   return next;
 }
 

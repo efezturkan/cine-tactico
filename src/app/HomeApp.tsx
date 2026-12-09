@@ -48,7 +48,8 @@ import { WebTopNav, type WebNavSection } from "@/web/components/WebTopNav";
 import { useWebDialogs } from "@/web/useWebDialogs";
 import { useTabPresence } from "@/web/useTabPresence";
 import { OnlineGame, type OnlineStartIntent } from "@/web/online/client/OnlineGame";
-import { activeMatch } from "@/web/online/client/onlineRecord";
+import { activeMatch, onOnlineResult } from "@/web/online/client/onlineRecord";
+import { pushRecent } from "@/features/profile/recent";
 import { APP_VERSION, loadBootstrap } from "@/web/online/client/bootstrap";
 import { acceptTerms, evaluateGate, type GateResult } from "@/web/online/client/onlineGate";
 import { subscribeInviteLinks } from "@/web/online/client/deepLink";
@@ -274,6 +275,8 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   useAppIconSync();
   const [googleAuthEnabled, setGoogleAuthEnabled] = useState<boolean>(false);
   const [emailOtpEnabled, setEmailOtpEnabled] = useState<boolean>(false);
+  // Online maç sonucu da profildeki "Son 5 düello" listesine yazılır (bot/günlük akışıyla aynı kural)
+  useEffect(() => onOnlineResult((o) => setProfile((prev) => ({ ...prev, lastFiveMatches: pushRecent(prev.lastFiveMatches, o) }))), []);
   const [appleAuthEnabled, setAppleAuthEnabled] = useState<boolean>(false);
   const legacySyncTriedRef = useRef(false);
 
