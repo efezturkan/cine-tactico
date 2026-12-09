@@ -41,10 +41,11 @@ Dört resmi kilit, hepsi `assets/brand/` altında, hepsi tek geometriden üretil
 | Wordmark | `lockups/wordmark-{dark,light,mono}.svg` | Amblemin zaten görüldüğü yerde yalnız ad. |
 
 - **Tonlar:** `dark` koyu zemin için (kırık beyaz yazı), `light` açık zemin için (`#121216` yazı), `mono` saf `#FFFFFF` tek renk.
+- **Oran:** Horizontal kilitte yazı (büyük harf yüksekliği) amblem yüksekliğinin %36,5'i ve dikey ortalıdır; Stacked kilitte yazı genişliği amblemin 1,9 katıdır.
 - **Clearspace:** her kenarda en az 1× film deliği yüksekliği (`clearspaceUnit` = 51, 1024 tuvalde). Lockup dosyaları bu boşluğu kendi viewBox'ında taşır; üzerine ek öğe koyma.
 - **Piksel eşikleri (amblem):** `full > 40px`, `compact <= 40px`, `micro <= 24px`. Eşik altında eski varyantı küçültme, doğru varyantı render et.
-- **Kesin yasaklar:** esnetme veya sıkıştırma, döndürme, neon parlama veya gölge, amber/beyaz dışında renk değişimi, gradyanlı dolgu, 3B sahne objesine çevirme, kenarlık ekleme, desenli zemin üstüne koyma, harfleri yeniden dizme.
-- **Açık zeminde amber:** `#FF9F0A`, `#F5F5F7` üzerinde 1.89:1 verir. Logotip WCAG kontrast kapsamı dışındadır, ama amber açık zeminde asla metin veya arayüz öğesi olarak kullanılmaz.
+- **Kesin yasaklar:** esnetme veya sıkıştırma, döndürme, neon parlama veya gölge, amber/beyaz dışında renk değişimi, gradyanlı dolgu, 3B sahne objesine çevirme, kenarlık ekleme, desenli zemin üstüne koyma, harfleri yeniden dizme, wordmark'ı elle yeniden çizme.
+- **Açık zeminde amber:** `#FF9F0A` açık zeminde (`#F5F5F7`, `#FFFFFF`) 1.89:1 verir; bu yüzden orada asla metin veya arayüz öğesi olmaz. **Editorial Light** polaritesinde vurgu gerektiğinde derin kehribar `#A85800` kullanılır (`#FFFFFF` üzerinde 5.16:1, `#F5F5F7` üzerinde 4.72:1, WCAG AA >= 4.5:1). Logotipin kendisi (amber amblem) kontrast kapsamı dışındadır; vurgu rengi kuralı yalnızca metin ve arayüz içindir.
 
 ## 5. Üç Çekirdek İçerik Formatı (Sosyal Medya)
 
@@ -63,3 +64,4 @@ Formatlar şablon değil ritimdir: aynı marka tokenları, farklı kompozisyon. 
 - **Platform kırpma testi:** X avatar yuvarlak %66 güvenli alan, Instagram hikâye üst 250 / alt 320 px, YouTube merkez 1546×423. Gerçek platform önizlemesi olmadan varlık onaylanmaz.
 - **Dayanıklılık:** her metinli şablon TR ve EN uzun sürümle, viewBox taşma testiyle doğrulanır.
 - **Lisans:** belirsiz lisanslı font, görsel, müzik ve ses yasaktır. Yalnızca sistem yazı tipleri, kendi ürettiğimiz vektör ve açık lisanslı (kaynağı kayıtlı) varlıklar girer.
+- **Wordmark harfleri:** `Jost` Medium (SIL OFL 1.1, `@fontsource/jost`, yalnızca devDependency). Üretim anında `opentype.js` ile kerning açık, izleme `0.20em` ile saf `<path>`'e çevrilir; hiçbir çıktıda font, `<text>` veya harici referans yoktur. Uygulama paketine font eklenmez.

@@ -98,7 +98,9 @@
       "danger": "#FF453A",
       "success": "#30D158",
       "bgLight": "#F5F5F7",
-      "textOnLight": "#121216"
+      "textOnLight": "#121216",
+      "accentOnLight": "#A85800",
+      "bgWhite": "#FFFFFF"
     },
     "pairs": [
       {
@@ -174,6 +176,18 @@
         "kind": "text"
       },
       {
+        "fg": "accentOnLight",
+        "bg": "bgLight",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "accentOnLight",
+        "bg": "bgWhite",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
         "fg": "borderSubtle",
         "bg": "bgPrimary",
         "min": 1,
@@ -225,9 +239,16 @@
       "pill": 999
     },
     "lockup": {
-      "wordmarkScale": 2.25,
-      "letterGap": 24,
-      "markGap": 128
+      "font": {
+        "family": "Jost",
+        "weight": 500,
+        "license": "OFL-1.1",
+        "source": "@fontsource/jost (devDependency, build-time only)"
+      },
+      "tracking": 0.2,
+      "horizontalCapRatio": 0.365,
+      "stackedWidthRatio": 1.9,
+      "markGap": 144
     }
   },
   "motion": {

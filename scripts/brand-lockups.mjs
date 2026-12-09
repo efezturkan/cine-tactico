@@ -1,45 +1,41 @@
 // Crosscut lockup family (Symbol is the existing master; this module adds
-// Horizontal, Stacked and Wordmark). Pure vector, no fonts: the CROSSCUT
-// letters are drawn on a 100-unit cap-height grid with the signature 45° cut,
-// so every renderer draws the same shape. Called by build-brand-assets.mjs;
-// markPaths comes from there so the symbol has exactly one source.
+// Horizontal, Stacked and Wordmark). Build-time only: the CROSSCUT letters are
+// set in Jost (SIL OFL 1.1, devDependency @fontsource/jost) with real kerning
+// and wide tracking via opentype.js, then written out as plain outlined
+// <path> data. No font, <text> or external reference ships in any output.
+// markPaths comes from build-brand-assets.mjs so the symbol has one source.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import opentype from "opentype.js";
 
-// Letters: [width, polygons]. Cap height 100, stroke 16, chamfer 45°. First polygon is the outline, the rest are holes (evenodd).
-const LETTERS = {
-  C: [68, [[[20, 0], [68, 0], [68, 16], [26, 16], [16, 26], [16, 74], [26, 84], [68, 84], [68, 100], [20, 100], [0, 80], [0, 20]]]],
-  R: [68, [
-    [[0, 0], [48, 0], [68, 20], [68, 40], [54, 54], [68, 100], [50, 100], [39, 64], [16, 64], [16, 100], [0, 100]],
-    [[16, 16], [42, 16], [52, 26], [52, 34], [42, 48], [16, 48]],
-  ]],
-  O: [68, [
-    [[20, 0], [48, 0], [68, 20], [68, 80], [48, 100], [20, 100], [0, 80], [0, 20]],
-    [[24, 16], [44, 16], [52, 24], [52, 76], [44, 84], [24, 84], [16, 76], [16, 24]],
-  ]],
-  S: [68, [[[20, 0], [68, 0], [68, 16], [26, 16], [16, 26], [16, 34], [26, 42], [48, 42], [68, 62], [68, 80], [48, 100], [0, 100], [0, 84], [42, 84], [52, 74], [52, 66], [42, 58], [20, 58], [0, 38], [0, 20]]]],
-  U: [68, [[[0, 0], [16, 0], [16, 74], [26, 84], [42, 84], [52, 74], [52, 0], [68, 0], [68, 80], [48, 100], [20, 100], [0, 80]]]],
-  T: [68, [[[0, 0], [68, 0], [68, 16], [42, 16], [42, 100], [26, 100], [26, 16], [0, 16]]]],
-};
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WORD = "CROSSCUT";
 const MARK_MIN = 184; // mark artwork spans 184..840 on the 1024 canvas
 const MARK_SIZE = 656;
 
+function loadFont(weight) {
+  const b = fs.readFileSync(path.join(ROOT, `node_modules/@fontsource/jost/files/jost-latin-${weight}-normal.woff`));
+  return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+}
+
 export function buildLockups(T, markPaths, fmt) {
   const C = T.color;
-  const { wordmarkScale: s, letterGap, markGap } = T.geometry.lockup;
+  const L = T.geometry.lockup;
   const P = T.geometry.clearspaceUnit;
-  const capH = 100 * s;
-  const letterW = LETTERS.C[0] * s;
-  const wordW = WORD.length * letterW + (WORD.length - 1) * letterGap * s;
+  const font = loadFont(L.font.weight);
+  const capUnits = font.tables.os2.sCapHeight / font.unitsPerEm; // cap height as a fraction of the font size
+  const opts = { kerning: true, letterSpacing: L.tracking };
+  const at = (size, x = 0, y = 0) => font.getPath(WORD, x, y, size, opts);
+  const unit = at(1000).getBoundingBox(); // ink box at 1000 px: width scales linearly with size
 
-  // All letters as one evenodd path, translated to (ox, oy) in output units.
-  const wordPath = (ox, oy) => {
-    let d = "";
-    [...WORD].forEach((ch, i) => {
-      const x0 = ox + i * (letterW + letterGap * s);
-      for (const poly of LETTERS[ch][1]) d += "M" + poly.map(([x, y]) => `${fmt(x0 + x * s)} ${fmt(oy + y * s)}`).join("L") + "Z";
-    });
-    return d;
+  // Outlined word for a given font size, ink-left at ox and baseline at by.
+  const word = (size, ox, by) => {
+    const bb = at(size).getBoundingBox();
+    return { d: at(size, ox - bb.x1, by).toPathData(2), w: bb.x2 - bb.x1, over: -bb.y1 - size * capUnits, under: bb.y2 };
   };
+  const sizeForCap = (cap) => cap / capUnits;
+  const sizeForWidth = (w) => (w * 1000) / (unit.x2 - unit.x1);
 
   const m = markPaths("full");
   const monoD = m.amber + m.white;
@@ -55,19 +51,33 @@ export function buildLockups(T, markPaths, fmt) {
     k === "mono"
       ? `<g transform="translate(${fmt(x - MARK_MIN)} ${fmt(y - MARK_MIN)})"><path fill="${tone.mono.a}" fill-rule="evenodd" d="${monoD}"/></g>`
       : `<g transform="translate(${fmt(x - MARK_MIN)} ${fmt(y - MARK_MIN)})"><path fill="${tone[k].a}" fill-rule="evenodd" d="${m.amber}"/><path fill="${tone[k].w}" fill-rule="evenodd" d="${m.white}"/></g>`;
-  const wordG = (k, x, y) => `<g transform="translate(0 0)"><path fill="${tone[k].t}" fill-rule="evenodd" d="${wordPath(x, y)}"/></g>`;
+  const wordG = (k, d) => `<g transform="translate(0 0)"><path fill="${tone[k].t}" fill-rule="nonzero" d="${d}"/></g>`;
 
   const out = {};
-  const hW = P + MARK_SIZE + markGap + wordW + P;
+  const ceil = Math.ceil;
+  // Horizontal: wordmark cap height is a fixed share of the symbol, centred on the symbol's optical middle.
+  const hSize = sizeForCap(MARK_SIZE * L.horizontalCapRatio);
+  const hCap = hSize * capUnits;
+  const hProbe = word(hSize, 0, 0);
+  const hW = ceil(P + MARK_SIZE + L.markGap + hProbe.w + P);
   const hH = P + MARK_SIZE + P;
-  const sW = Math.max(MARK_SIZE, wordW) + 2 * P;
-  const sH = P + MARK_SIZE + markGap + capH + P;
-  const wW = wordW + 2 * P;
-  const wH = capH + 2 * P;
+  // Stacked: wordmark width is a fixed multiple of the symbol width, centred under it.
+  const sSize = sizeForWidth(MARK_SIZE * L.stackedWidthRatio);
+  const sProbe = word(sSize, 0, 0);
+  const sCap = sSize * capUnits;
+  const sW = ceil(Math.max(MARK_SIZE, sProbe.w) + 2 * P);
+  const sH = ceil(P + MARK_SIZE + L.markGap + sCap + sProbe.under + P);
+  // Wordmark alone: same size as the horizontal lockup; padded by the ink box, not the cap box.
+  const wProbe = word(hSize, 0, 0);
+  const wW = ceil(wProbe.w + 2 * P);
+  const wH = ceil(hCap + wProbe.over + wProbe.under + 2 * P);
   for (const k of ["dark", "light", "mono"]) {
-    out[`lockup-horizontal-${k}.svg`] = svg(hW, hH, `Crosscut horizontal lockup (${k})`, markG(k, P, P) + wordG(k, P + MARK_SIZE + markGap, P + (MARK_SIZE - capH) / 2));
-    out[`lockup-stacked-${k}.svg`] = svg(sW, sH, `Crosscut stacked lockup (${k})`, markG(k, (sW - MARK_SIZE) / 2, P) + wordG(k, (sW - wordW) / 2, P + MARK_SIZE + markGap));
-    out[`wordmark-${k}.svg`] = svg(wW, wH, `Crosscut wordmark (${k})`, wordG(k, P, P));
+    const h = word(hSize, P + MARK_SIZE + L.markGap, P + (MARK_SIZE + hCap) / 2);
+    out[`lockup-horizontal-${k}.svg`] = svg(hW, hH, `Crosscut horizontal lockup (${k})`, markG(k, P, P) + wordG(k, h.d));
+    const st = word(sSize, (sW - sProbe.w) / 2, P + MARK_SIZE + L.markGap + sCap);
+    out[`lockup-stacked-${k}.svg`] = svg(sW, sH, `Crosscut stacked lockup (${k})`, markG(k, (sW - MARK_SIZE) / 2, P) + wordG(k, st.d));
+    const w = word(hSize, (wW - wProbe.w) / 2, P + wProbe.over + hCap);
+    out[`wordmark-${k}.svg`] = svg(wW, wH, `Crosscut wordmark (${k})`, wordG(k, w.d));
   }
   return out;
 }

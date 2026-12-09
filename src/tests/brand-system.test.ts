@@ -111,7 +111,7 @@ for (const f of files.filter(exists)) {
   }
 }
 // Symbol tek kaynağı: lockup'taki amblem yolları logo-mark-* ile aynı bayt dizisidir
-const pathsOf = (rel: string) => Array.from(read(rel).matchAll(/<path fill="[^"]+" fill-rule="evenodd" d="([^"]+)"/g)).map((m) => m[1]);
+const pathsOf = (rel: string) => Array.from(read(rel).matchAll(/<path fill="[^"]+" fill-rule="[a-z]+" d="([^"]+)"/g)).map((m) => m[1]);
 const [mA, mW] = pathsOf("assets/brand/logo-mark-dark.svg");
 for (const f of files.filter((x) => /lockup-.*-(dark|light)\.svg$/.test(x) && exists(x))) {
   const ps = pathsOf(f);
