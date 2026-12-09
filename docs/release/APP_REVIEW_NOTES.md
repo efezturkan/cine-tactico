@@ -2,7 +2,7 @@
 
 **App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
-**Version:** 1.1.0 (Build 9)  
+**Version:** 1.1.0 (Build 10)  
 **Platform:** iPhone (iOS 15.0+), portrait  
 **Category:** Games → Trivia (Secondary: Games → Puzzle)
 
@@ -10,7 +10,7 @@
 
 ### Dear App Review Team,
 
-Version **1.1.0 (Build 9)** adds cross-platform **online 1v1 matchmaking and Private/Open Rooms** (`crosscutgame.vercel.app`) alongside the existing **100% offline Bot Duels and Daily Reel**.
+Version **1.1.0 (Build 10)** adds cross-platform **online 1v1 matchmaking and Private/Open Rooms** (`crosscutgame.vercel.app`) alongside the existing **100% offline Bot Duels and Daily Reel**.
 
 - **Not used:** Push notifications, local network access, ads, cross-app tracking (`NSPrivacyTracking = false`), in-app purchases, third-party ad/analytics SDKs, third-party social sign-in (Google OAuth is physically excluded on iOS, so Guideline 4.8 does not apply; Sign in with Apple is not offered in this version).
 - **Encryption:** Standard HTTPS / TLS only (`ITSAppUsesNonExemptEncryption = false`).
