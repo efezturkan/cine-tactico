@@ -235,7 +235,7 @@ async function main() {
   assert(entOn.includes("<string>applinks:crosscutgame.vercel.app</string>") && entOn.includes("com.apple.developer.associated-domains"), "ios-online yetkisi: applinks:crosscutgame.vercel.app");
   assert(!/associated-domains|applinks/.test(entOff) && /<dict\/>/.test(entOff), "ios-offline yetkisi boş (1.0.x paketi etkilenmez)");
   assert(readFileSync("ios/App/App/App.entitlements", "utf8") === entOff, "depodaki varsayılan App.entitlements ios-offline ile aynı");
-  assert(entOn.includes("com.apple.developer.applesignin"), "ios-online: Sign in with Apple yetkisi var (SceneDelegate ASAuthorization kullanır, 4.8)");
+  assert(!entOn.includes("com.apple.developer.applesignin"), "ios-online: 1.1.0'da Apple ile giriş kapalı, kullanılmayan applesignin yetkisi pakette yok");
   assert(!entOff.includes("com.apple.developer.applesignin"), "ios-offline: Apple giriş yetkisi yok (hesapsız 1.0.x paketi)");
   const pbx = readFileSync("ios/App/App.xcodeproj/project.pbxproj", "utf8");
   assert((pbx.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g) ?? []).length === 2, "Debug ve Release yapılandırması App.entitlements'ı kullanır");
@@ -322,8 +322,8 @@ async function main() {
   const onlineEnt = readFileSync("ios/entitlements/App.ios-online.entitlements", "utf8");
   const offlineEnt = readFileSync("ios/entitlements/App.ios-offline.entitlements", "utf8");
   assert(
-    onlineEnt.includes("com.apple.developer.applesignin") && onlineEnt.includes("<string>Default</string>"),
-    "ios-online entitlements com.apple.developer.applesignin (Default) içerir"
+    !onlineEnt.includes("applesignin"),
+    "ios-online entitlements applesignin içermez (Apple ile giriş 1.1.0'da kapalı; açılırsa yetki ve APPLE_AUTH_ENABLED birlikte eklenir)"
   );
   assert(
     !offlineEnt.includes("applesignin"),

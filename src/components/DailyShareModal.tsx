@@ -164,7 +164,7 @@ export const DailyShareModal: React.FC<DailyShareModalProps> = ({
                 cardAspect === "story" ? "bg-cell text-fg" : "text-muted"
               }`}
             >
-              Story 9:16
+              {isEn ? "Story 9:16" : "Hikâye 9:16"}
             </button>
             <button
               type="button"

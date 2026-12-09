@@ -2,7 +2,7 @@
 
 **App Name:** Crosscut: Cinema Duel  
 **Bundle ID:** `com.crosscutgame.app`  
-**Version:** 1.1.0 (Build 7)  
+**Version:** 1.1.0 (Build 9)  
 **Platform:** iPhone (iOS 15.0+), portrait  
 **Category:** Games → Trivia (Secondary: Games → Puzzle)
 
@@ -10,16 +10,16 @@
 
 ### Dear App Review Team,
 
-Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Private/Open Rooms** (`crosscutgame.vercel.app`) alongside the existing **100% offline Bot Duels and Daily Reel**.
+Version **1.1.0 (Build 9)** adds cross-platform **online 1v1 matchmaking and Private/Open Rooms** (`crosscutgame.vercel.app`) alongside the existing **100% offline Bot Duels and Daily Reel**.
 
-- **Not used:** Push notifications, local network access, ads, cross-app tracking (`NSPrivacyTracking = false`), in-app purchases, third-party ad/analytics SDKs, Google OAuth (physically excluded on iOS; when `APPLE_AUTH_ENABLED=1` is enabled, native Sign in with Apple uses server-side single-use nonce verification and ES256 token revocation on account deletion, satisfying Guideline 4.8).
+- **Not used:** Push notifications, local network access, ads, cross-app tracking (`NSPrivacyTracking = false`), in-app purchases, third-party ad/analytics SDKs, third-party social sign-in (Google OAuth is physically excluded on iOS, so Guideline 4.8 does not apply; Sign in with Apple is not offered in this version).
 - **Encryption:** Standard HTTPS / TLS only (`ITSAppUsesNonExemptEncryption = false`).
 
 ---
 
 ### 1. Online Matchmaking, Offline Parity & Reviewer Flow (Guideline 2.1)
 
-1. Launch **Crosscut** — play starts immediately without mandatory sign-in (anonymous guest session via Keychain + `Authorization: Bearer`, optional 6-digit email OTP, or optional native Sign in with Apple when `APPLE_AUTH_ENABLED=1` is active).
+1. Launch **Crosscut** — play starts immediately without mandatory sign-in (anonymous guest session via Keychain + `Authorization: Bearer`, optional 6-digit email code to keep progress across devices).
 2. **Online Quick Match / Rooms:**
    - Tap **FIND OPPONENT / RAKİP BUL** (or **Rooms / Salonlar**).
    - On first online entry, a Terms of Use & Community Rules gate is shown (linking to `/terms` and `/privacy`; offline bot play remains available if declined).
@@ -57,7 +57,7 @@ Version **1.1.0 (Build 7)** adds cross-platform **online 1v1 matchmaking and Pri
 
 ### 3. Account Deletion & Privacy Manifest Parity (Guidelines 5.1.1(v) & 5.1.2)
 
-- **In-App Deletion (guest, email, & Apple accounts):** Open **Cinephile Card / Sinefil Kartı → Account and Data / Hesap ve Veri Yönetimi → Close account / Hesabı kapat**, type DELETE (SİL) and confirm. The same screen is reachable from Settings → Advanced → Account and Data, which opens the web deletion page describing these steps. This terminates any active queue/room, revokes any stored Sign in with Apple authorization via Apple's ES256 `/auth/revoke` endpoint, anonymizes and removes linked identity/stats records on the server (`POST /api/identity?op=delete`), clears the Keychain Bearer token, and resets local data in one flow.
+- **In-App Deletion (guest and email accounts):** Open **Cinephile Card / Sinefil Kartı → Account and Data / Hesap ve Veri Yönetimi → Close account / Hesabı kapat**, type DELETE (SİL) and confirm. The same screen is reachable from Settings → Advanced → Account and Data, which opens the web deletion page describing these steps. This terminates any active queue/room, revokes any stored Sign in with Apple authorization via Apple's ES256 `/auth/revoke` endpoint, anonymizes and removes linked identity/stats records on the server (`POST /api/identity?op=delete`), clears the Keychain Bearer token, and resets local data in one flow.
 - **Web Deletion Resource:** `https://crosscutgame.vercel.app/delete-account`
 - **Privacy Manifest (`PrivacyInfo.xcprivacy`):** The `ios-online` build swaps in `PrivacyInfo.ios-online.xcprivacy`, declaring `NSPrivacyTracking = false`, `UserDefaults (CA92.1)`, and `NSPrivacyCollectedDataTypes`: `OtherUserContent` (nickname/room title/reports), `UserID`, `EmailAddress` (optional OTP claim), and `GameplayContent` (match outcomes), matching the App Store Connect App Privacy form and `https://crosscutgame.vercel.app/privacy`.
 

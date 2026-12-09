@@ -20,13 +20,13 @@ const TIER: Record<WebLocale, Record<RarityTier, string>> = {
 export function cultCopy(locale: WebLocale) {
   const en = locale === "en";
   return {
-    title: "Cult Score",
+    title: en ? "Cult Score" : "Cult Skoru",
     hint: en ? "Higher means rarer picks." : "Yüksek skor, daha seyrek seçimler demek.",
     band: (b: CultBand) => BAND[locale][b],
     tier: (t: RarityTier) => TIER[locale][t],
     rarest: en ? "Rarest pick" : "En nadir seçim",
     fromCells: (n: number) => (en ? `from ${n} ${n === 1 ? "cell" : "cells"}` : `${n} kareden`),
     noCells: en ? "No cells won" : "Kare alınmadı",
-    shareLine: (score: number, band: string) => `Cult Score ${score} · ${band}`,
+    shareLine: (score: number, band: string) => `${en ? "Cult Score" : "Cult Skoru"} ${score} · ${band}`,
   };
 }
