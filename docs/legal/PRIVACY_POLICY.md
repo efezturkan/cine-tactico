@@ -2,7 +2,7 @@
 
 **Last Updated:** October 31, 2026  
 **Developer / Data Controller:** Efe Öztürkan  
-**Contact Email:** efezturkan@gmail.com  
+**Contact Email:** playcrosscut@gmail.com  
 
 ---
 
@@ -69,4 +69,4 @@ We may update this Privacy Policy from time to time to reflect future feature re
 If you have any questions, suggestions, or concerns regarding this Privacy Policy or Crosscut, please contact us at:
 
 **Developer:** Efe Öztürkan  
-**Email:** [efezturkan@gmail.com](mailto:efezturkan@gmail.com)
+**Email:** [playcrosscut@gmail.com](mailto:playcrosscut@gmail.com)

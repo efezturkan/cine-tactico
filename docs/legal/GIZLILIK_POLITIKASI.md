@@ -2,7 +2,7 @@
 
 **Son Güncelleme:** 31 Ekim 2026  
 **Geliştirici / Veri Sorumlusu:** Efe Öztürkan  
-**İletişim E-posta:** efezturkan@gmail.com  
+**İletişim E-posta:** playcrosscut@gmail.com  
 
 ---
 
@@ -63,4 +63,4 @@ Crosscut genel izleyici kitlesi ve sinemaseverler için tasarlanmıştır. Hiçb
 Bu Gizlilik Politikası veya Crosscut ile ilgili her türlü soru ve geri bildiriminiz için bizimle iletişime geçebilirsiniz:
 
 **Geliştirici:** Efe Öztürkan  
-**E-posta:** [efezturkan@gmail.com](mailto:efezturkan@gmail.com)
+**E-posta:** [playcrosscut@gmail.com](mailto:playcrosscut@gmail.com)
