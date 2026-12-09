@@ -1,6 +1,6 @@
 {
   "name": "Crosscut brand tokens",
-  "version": 1,
+  "version": 2,
   "color": {
     "amber": "#FF9F0A",
     "ceramicWhite": "#F5F5F7",
@@ -85,6 +85,260 @@
       ],
       "a": "technicolorCyan",
       "w": "technicolorMagenta"
+    }
+  },
+  "semantic": {
+    "color": {
+      "bgPrimary": "#08080A",
+      "bgElevated": "#121216",
+      "textPrimary": "#F5F5F7",
+      "textSecondary": "#98989D",
+      "accentPrimary": "#FF9F0A",
+      "borderSubtle": "#2C2C2E",
+      "danger": "#FF453A",
+      "success": "#30D158",
+      "bgLight": "#F5F5F7",
+      "textOnLight": "#121216"
+    },
+    "pairs": [
+      {
+        "fg": "textPrimary",
+        "bg": "bgPrimary",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "textPrimary",
+        "bg": "bgElevated",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "textSecondary",
+        "bg": "bgPrimary",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "textSecondary",
+        "bg": "bgElevated",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "accentPrimary",
+        "bg": "bgPrimary",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "accentPrimary",
+        "bg": "bgElevated",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "bgPrimary",
+        "bg": "accentPrimary",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "danger",
+        "bg": "bgPrimary",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "danger",
+        "bg": "bgElevated",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "success",
+        "bg": "bgPrimary",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "success",
+        "bg": "bgElevated",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "textOnLight",
+        "bg": "bgLight",
+        "min": 4.5,
+        "kind": "text"
+      },
+      {
+        "fg": "borderSubtle",
+        "bg": "bgPrimary",
+        "min": 1,
+        "kind": "ui",
+        "decorative": true
+      }
+    ]
+  },
+  "typography": {
+    "display": {
+      "family": "-apple-system, \"SF Pro Display\", Inter, system-ui, sans-serif",
+      "weight": 700,
+      "tracking": "-0.03em"
+    },
+    "heading": {
+      "family": "-apple-system, \"SF Pro Display\", Inter, system-ui, sans-serif",
+      "weight": 600,
+      "tracking": "-0.02em"
+    },
+    "body": {
+      "family": "-apple-system, \"SF Pro Text\", Inter, system-ui, sans-serif",
+      "weight": 400,
+      "tracking": "0"
+    },
+    "mono": {
+      "family": "\"SF Mono\", ui-monospace, \"JetBrains Mono\", monospace",
+      "weight": 500,
+      "fontVariantNumeric": "tabular-nums"
+    },
+    "scale": {
+      "xs": 12,
+      "sm": 14,
+      "base": 17,
+      "lg": 20,
+      "xl": 24,
+      "2xl": 32,
+      "3xl": 44,
+      "display": 64
+    }
+  },
+  "geometry": {
+    "cutAngleDeg": 45,
+    "clearspaceUnit": 51,
+    "radius": {
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "card": 20,
+      "pill": 999
+    },
+    "lockup": {
+      "wordmarkScale": 2.25,
+      "letterGap": 24,
+      "markGap": 128
+    }
+  },
+  "motion": {
+    "fast": 120,
+    "base": 220,
+    "emphasis": 360,
+    "blockingMaxMs": 250,
+    "easingStandard": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "easingSnap": "cubic-bezier(0.3, 0, 0, 1)",
+    "reducedMotion": true
+  },
+  "sound": {
+    "session": "ambient",
+    "mixWithOthers": true,
+    "interruptsOtherAudio": false,
+    "respectsSilentSwitch": true,
+    "events": {
+      "tap": {
+        "texture": "dry mechanical click",
+        "haptic": "light"
+      },
+      "cellLock": {
+        "texture": "short low latch",
+        "haptic": "medium"
+      },
+      "correct": {
+        "texture": "warm clapperboard close",
+        "haptic": "success"
+      },
+      "wrong": {
+        "texture": "short matte cut",
+        "haptic": "error"
+      },
+      "timerTick": {
+        "texture": "quiet projector tick, last 3 s",
+        "haptic": null
+      },
+      "duelWin": {
+        "texture": "restrained cinematic chord",
+        "haptic": "heavy"
+      },
+      "duelLose": {
+        "texture": "low soft close",
+        "haptic": "medium"
+      },
+      "unlock": {
+        "texture": "single bright latch",
+        "haptic": "success"
+      }
+    }
+  },
+  "platforms": {
+    "xAvatar": {
+      "width": 1080,
+      "height": 1080,
+      "circleSafe": 0.66
+    },
+    "xBanner": {
+      "width": 1500,
+      "height": 500,
+      "leftBottomAvoid": {
+        "width": 420,
+        "height": 180
+      }
+    },
+    "xPost": {
+      "width": 1600,
+      "height": 900
+    },
+    "igAvatar": {
+      "width": 1080,
+      "height": 1080
+    },
+    "igFeed": {
+      "width": 1080,
+      "height": 1350,
+      "ratio": "4:5"
+    },
+    "igStoryTikTok": {
+      "width": 1080,
+      "height": 1920,
+      "topSafe": 250,
+      "bottomSafe": 320
+    },
+    "linkedinLogo": {
+      "width": 1080,
+      "height": 1080
+    },
+    "linkedinBanner": {
+      "width": 1584,
+      "height": 396
+    },
+    "linkedinCard": {
+      "width": 1200,
+      "height": 1500
+    },
+    "youtubeBanner": {
+      "width": 2560,
+      "height": 1440,
+      "centerSafe": {
+        "width": 1546,
+        "height": 423
+      }
+    },
+    "pitchSlide": {
+      "width": 1920,
+      "height": 1080
+    },
+    "ogImage": {
+      "width": 1200,
+      "height": 630
     }
   }
 }

@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
+import { buildLockups } from "./brand-lockups.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const T = JSON.parse(readFileSync(join(ROOT, "assets/brand/brand-tokens.json"), "utf8"));
@@ -228,6 +229,9 @@ put("assets/brand/logo-mark-dark.svg", SVG.dark);
 put("assets/brand/logo-mark-light.svg", SVG.light);
 put("assets/brand/logo-mark-monochrome.svg", SVG.mono);
 put("public/favicon.svg", SVG.favicon);
+
+// 1b. lockup family (Horizontal, Stacked, Wordmark x dark/light/mono), transparent, pure vector
+for (const [name, svg] of Object.entries(buildLockups(T, markPaths, n))) put("assets/brand/lockups/" + name, svg);
 
 // 2. iOS AppIcon: full square, no rounded corners, no alpha (RGB colour type 2)
 const ios = "ios/App/App/Assets.xcassets/AppIcon.appiconset/";
