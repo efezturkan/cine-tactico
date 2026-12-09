@@ -1,0 +1,13 @@
+export type NotFoundLang = "tr" | "en";
+
+/** Kayıtlı dil tercihi (crosscut_locale) önceliklidir; yoksa tarayıcı dili; hiçbiri yoksa TR (yasal sayfalarla aynı varsayılan). */
+export function resolveNotFoundLang(saved: string | null | undefined, navigatorLang: string | undefined): NotFoundLang {
+  if (saved === "tr" || saved === "en") return saved;
+  return navigatorLang?.toLowerCase().startsWith("en") ? "en" : "tr";
+}
+
+export function notFoundCopy(lang: NotFoundLang) {
+  return lang === "en"
+    ? { title: "Page not found", body: "This page does not exist or has moved. The board is one tap away.", home: "Back to the game" }
+    : { title: "Sayfa bulunamadı", body: "Bu sayfa yok ya da taşınmış. Tahta tek dokunuş uzakta.", home: "Oyuna dön" };
+}
