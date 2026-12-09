@@ -8,13 +8,14 @@ import {
   Compass,
   Volume2,
   VolumeX,
-  Flame,
   Settings,
   RotateCcw,
   Globe,
   Bot,
 } from "lucide-react";
 import { UserProfile } from "@/types/profile";
+import { FlameIcon } from "./ui/FlameIcon";
+import { profileStreak } from "@/features/profile/streak";
 import { ContentPoolType } from "@/core";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
@@ -140,6 +141,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const { dict, locale, tBotName } = useTranslation();
   const isEn = locale === "en";
+  const streak = profileStreak(profile);
 
   const dynamicModes: {
     id: ArenaModeKey;
@@ -292,11 +294,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             {/* 7A.5 Seri Sayısı (Pill'siz) */}
             <div
-              className={`flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-cell border border-white/10 text-xs font-mono font-bold ${(profile.dailyStreak || 0) > 0 ? "text-xo-x" : "text-muted"}`}
-              title={`${isEn ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
+              className={`flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-cell border border-white/10 text-xs font-mono font-bold tabular-nums ${streak > 0 ? "text-xo-x" : "text-muted"}`}
+              title={`${isEn ? "Daily streak" : "Günlük seri"}: ${streak}`}
             >
-              <Flame className={`w-4 h-4 ${(profile.dailyStreak || 0) > 0 ? "fill-xo-x text-xo-x" : "text-muted"}`} />
-              <span>{profile.dailyStreak || 0}</span>
+              <FlameIcon active={streak > 0} size={16} />
+              <span>{streak}</span>
             </div>
 
             {/* Ses Aç / Kapat */}

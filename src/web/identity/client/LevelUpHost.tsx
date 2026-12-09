@@ -5,6 +5,7 @@ import { levelUpMoment, type LevelUpMoment } from "../../../core/progression/lev
 import { audio } from "../../../utils/audio";
 import { haptic } from "../../../utils/haptics";
 import { getProgress } from "./identityClient";
+import { MakaraIcon } from "./MakaraIcon";
 import { fmtOnline, getOnlineDict } from "../../i18n/onlineDict";
 
 const KEY = "crosscut.levelseen.v1";
@@ -78,7 +79,7 @@ export function LevelUpHost({ playerId, isEn, resumeKey }: { playerId: string | 
         <p className="text-xs tracking-[0.2em] text-muted uppercase">{t.level}</p>
         <p className="mt-1 text-8xl font-black text-xo-x tabular-nums leading-none animate-in zoom-in-50 duration-500" data-testid="level-up-number">{moment.to}</p>
         {multi && <p className="mt-2 text-sm text-muted">{fmtOnline(t.range, { from: moment.from, to: moment.to })}</p>}
-        <p className="mt-4 text-base font-bold text-white">+{moment.makara} Makara</p>
+        <p className="mt-4 text-base font-bold text-white inline-flex items-center justify-center gap-1.5 w-full"><MakaraIcon className="w-4 h-4 text-xo-x" />+{moment.makara} Makara</p>
         {moment.gifts.length > 0 && (
           <div className="mt-4" data-testid="level-up-gifts">
             <p className="text-[11px] tracking-[0.16em] text-muted uppercase">{t.gift}</p>

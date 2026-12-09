@@ -1,5 +1,6 @@
 "use client";
 
+import { profileStreak } from "@/features/profile/streak";
 import React from "react";
 import { UserProfile } from "@/types/profile";
 import { GameBoard, CellAnswer, ContentPoolType, GameMode, PlayerSymbol } from "@/core";
@@ -107,7 +108,7 @@ export function GlobalModals(props: GlobalModalsProps) {
         onClose={props.onCloseDailyShare}
         cells={props.dailyCells}
         winner={props.dailyWinner}
-        streak={props.profile.dailyStreak}
+        streak={profileStreak(props.profile)}
         edition={props.dailyEdition}
         onOpenArchive={props.onOpenArchive}
         onReviewKadraj={props.dailyReviewable ? props.onReviewDailyKadraj : undefined}

@@ -1,23 +1,15 @@
 "use client";
 
 import React from "react";
-import type { DashboardView, ResultKind } from "../../../core/progression/dashboard";
+import type { DashboardView } from "../../../core/progression/dashboard";
+import { RecentDuels } from "../../../features/profile/components/RecentDuels";
 import { fmtOnline, getOnlineDict } from "../../i18n/onlineDict";
 
 const DIV = ["", "I", "II", "III"];
 
-function ResultMark({ r, isEn }: { r: ResultKind; isEn: boolean }) {
-  const t = getOnlineDict(isEn).dashboard;
-  const label = r === "win" ? t.win : r === "loss" ? t.loss : t.draw;
-  const cls =
-    r === "win" ? "bg-xo-x border-xo-x"
-    : r === "draw" ? "bg-xo-x/35 border-xo-x/60"
-    : "bg-transparent border-white/30";
-  return <span role="img" aria-label={label} title={label} className={`w-3.5 h-3.5 rounded-full border ${cls}`} />;
-}
-
 /** Gösterge paneli: bir ana şey (rütbe), altında seviye ve son maçlar, en altta tek satır özet. Ham puan yok. */
-export function DashboardHero({ d, isEn }: { d: DashboardView; isEn: boolean }) {
+export function DashboardHero({ d, isEn, streak }: { d: DashboardView; isEn: boolean; streak?: number }) {
+  const liveStreak = streak ?? d.career.dailyStreak;
   const t = getOnlineDict(isEn).dashboard;
   const rankName = d.rank ? (isEn ? d.rank.nameEn : d.rank.nameTr) : null;
   const div = d.rank && d.rank.tier < 6 ? DIV[d.rank.division] : "";
@@ -27,7 +19,7 @@ export function DashboardHero({ d, isEn }: { d: DashboardView; isEn: boolean }) 
   const sum: string[] = [];
   if (d.career.winRate !== null) sum.push(fmtOnline(t.winsSummary, { n: d.career.winRate }));
   sum.push(fmtOnline(t.matchesSummary, { n: d.career.matches }));
-  if (d.career.dailyStreak > 0) sum.push(fmtOnline(t.streakSummary, { n: d.career.dailyStreak }));
+  if (liveStreak > 0) sum.push(fmtOnline(t.streakSummary, { n: liveStreak }));
   if (d.quests.total > 0) sum.push(fmtOnline(t.questsSummary, { done: d.quests.done, total: d.quests.total }));
 
   return (
@@ -67,14 +59,10 @@ export function DashboardHero({ d, isEn }: { d: DashboardView; isEn: boolean }) 
         </div>
       </div>
 
-      {d.recent.length > 0 && (
-        <div>
-          <p className="text-[11px] text-muted mb-1.5">{t.lastMatches}</p>
-          <div className="flex items-center gap-1.5" data-testid="dashboard-recent">
-            {d.recent.map((r, i) => <ResultMark key={i} r={r} isEn={isEn} />)}
-          </div>
-        </div>
-      )}
+      <div>
+        <p className="text-[11px] text-muted mb-1.5">{t.lastMatches}</p>
+        <RecentDuels results={d.recent.slice(0, 5).reverse().map((r) => (r === "win" ? "W" : r === "loss" ? "L" : "D"))} isEn={isEn} />
+      </div>
 
       <p className="text-[11px] text-muted leading-snug">{sum.join(" · ")}</p>
     </div>

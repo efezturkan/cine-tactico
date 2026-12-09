@@ -2,6 +2,7 @@
  * Web istatistik ve arşiv hesapları (saf, depolamadan bağımsız). Veri: günlük sonuçlar + profil.
  * Yalnızca tarayıcı depolaması; sunucuya gitmez.
  */
+import { profileStreak } from "@/features/profile/streak";
 import type { CellAnswer } from "@/core";
 import type { UserProfile } from "@/types/profile";
 import type { StoredDailyResult } from "@/utils/dailyResult";
@@ -105,8 +106,8 @@ export function computeWebStats(profile: UserProfile, results: readonly StoredDa
     winRate: matches > 0 ? Math.round((100 * wins) / matches) : null,
     dailyPlayed: results.length,
     completionRate: window > 0 && results.length > 0 ? Math.min(100, Math.round((100 * inWindow) / window)) : null,
-    currentStreak: profile.dailyStreak || 0,
-    longestStreak: Math.max(longestWinStreak(results), profile.dailyStreak || 0),
+    currentStreak: profileStreak(profile, now),
+    longestStreak: Math.max(longestWinStreak(results), profileStreak(profile, now)),
     avgCult: cults.length ? Math.round(cults.reduce((a, b) => a + b, 0) / cults.length) : null,
     modes: (Object.keys(counts) as (keyof typeof counts)[]).map((mode) => ({ mode, count: counts[mode] })),
   };

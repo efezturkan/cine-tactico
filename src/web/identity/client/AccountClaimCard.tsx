@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveDailyStreak, utcTodayKey } from "@/core/engine/dailyTier";
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Mail, Check, Copy, LogOut, AlertTriangle, ArrowRight } from "lucide-react";
 import { validateHandle } from "../shared/handle";
@@ -371,7 +372,7 @@ export function AccountClaimCard({
             ))}
           </div>
           <span className="font-mono text-muted">
-            {fmtOnline(c.summary, { matches: effectiveMatches(player), wins: effectiveWins(player), streak: player.dailyStreak || 0 })}
+            {fmtOnline(c.summary, { matches: effectiveMatches(player), wins: effectiveWins(player), streak: resolveDailyStreak({ streak: player.dailyStreak, lastDateKey: player.lastStreakDateUtc }, null, utcTodayKey()) })}
           </span>
         </div>
 

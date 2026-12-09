@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MakaraIcon } from "@/web/identity/client/MakaraIcon";
 import { Eye, EyeOff, Film, Bot, Clapperboard, Users, Compass, Shuffle, RotateCcw, Home, LogOut } from "lucide-react";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { GameView } from "@/features/gameplay/components/GameView";
@@ -1366,7 +1367,8 @@ export function OnlineGame(props: Props) {
   })();
 
   const rewardLine = match.reward ? (
-    <p className="text-sm font-bold text-xo-x text-center tabular-nums" data-testid="online-reward" aria-live="polite">
+    <p className="text-sm font-bold text-xo-x text-center tabular-nums inline-flex items-center justify-center gap-1.5 w-full" data-testid="online-reward" aria-live="polite">
+      <MakaraIcon className="w-4 h-4" />
       {`+${match.reward.xp} XP, +${match.reward.makara} Makara`}
     </p>
   ) : null;

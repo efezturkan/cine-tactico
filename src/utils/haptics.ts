@@ -76,6 +76,7 @@ export const haptic = {
   cellSelect: () => haptic.light(),
   wrong: () => play([impact(ImpactStyle.Light), impact(ImpactStyle.Light)], [20, 30, 20]),
   kesin: () => haptic.medium(),
-  loss: () => play([impact(ImpactStyle.Light)], 70),
+  /** Düello kaybı (brand-tokens duelLose): orta, sakin tek darbe. */
+  loss: () => play([impact(ImpactStyle.Medium)], 45),
   tick: () => play([impact(ImpactStyle.Light)], 5),
 };

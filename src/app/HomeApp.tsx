@@ -38,6 +38,7 @@ import { getGlobalDailyDateKey } from "@/utils/dateUtils";
 import { applyDailyResultToProfile } from "@/utils/dailyProfile";
 import { countDailyFrames } from "@/core";
 import { requestSmartStoreReview } from "@/utils/storeReview";
+import { profileStreak } from "@/features/profile/streak";
 import { parseStoredProfile, serializeProfile, isNewerSchema, generatePlayerTag, mergeIdentityIntoProfile } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
@@ -1437,7 +1438,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     const levelUp = process.env.NEXT_PUBLIC_HAS_ONLINE === "1" && identityPlayer
       ? <LevelUpHost playerId={identityPlayer.id} isEn={locale === "en"} resumeKey="HOME" />
       : null;
-    const milestones = <MilestoneHost ready={profileHydrated} isEn={locale === "en"} stats={{ matches: profile.totalMatches, wins: profile.wins, streak: profile.dailyStreak, combo: profile.highestCombo }} />;
+    const milestones = <MilestoneHost ready={profileHydrated} isEn={locale === "en"} stats={{ matches: profile.totalMatches, wins: profile.wins, streak: profileStreak(profile), combo: profile.highestCombo }} />;
 
     if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
       return (
@@ -1546,7 +1547,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
             webIdentitySlot={
               process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (
                 <>
-                {identityPlayer ? <SahnePanel isEn={locale === "en"} avatarId={profile.avatarId} name={profile.guestName || profile.username} /> : <SahneGuestHint isEn={locale === "en"} />}
+                {identityPlayer ? <SahnePanel isEn={locale === "en"} streak={profileStreak(profile)} avatarId={profile.avatarId} name={profile.guestName || profile.username} /> : <SahneGuestHint isEn={locale === "en"} />}
                 <LeaderboardPanel isEn={locale === "en"} signedIn={identityPlayer?.accountTier === "verified"} visibility={identityPlayer?.profileVisibility} />
                 <AccountClaimCard
                   isEn={locale === "en"}

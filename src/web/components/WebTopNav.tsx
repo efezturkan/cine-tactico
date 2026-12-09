@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
-import { Flame, HelpCircle, Settings, Volume2, VolumeX } from "lucide-react";
+import { FlameIcon } from "@/components/ui/FlameIcon";
+import { profileStreak } from "@/features/profile/streak";
+import { HelpCircle, Settings, Volume2, VolumeX } from "lucide-react";
 import { BRAND_WORDMARK } from "@/config/brand";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { EquippedFrame } from "@/features/profile/cosmetics/CosmeticArt";
@@ -96,11 +98,11 @@ function WebTopNavImpl({
         <div className="flex items-center gap-1.5 shrink-0">
           {profile && (
             <div
-              className={`flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-board border border-white/10 text-sm font-mono font-bold ${(profile.dailyStreak || 0) > 0 ? "text-xo-x" : "text-muted"}`}
-              title={`${en ? "Daily streak" : "Günlük seri"}: ${profile.dailyStreak || 0}`}
+              className={`flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-board border border-white/10 text-sm font-mono font-bold ${profileStreak(profile) > 0 ? "text-xo-x" : "text-muted"}`}
+              title={`${en ? "Daily streak" : "Günlük seri"}: ${profileStreak(profile)}`}
             >
-              <Flame className={`w-3.5 h-3.5 ${(profile.dailyStreak || 0) > 0 ? "fill-xo-x" : ""}`} />
-              <span className="tabular-nums">{profile.dailyStreak || 0}</span>
+              <FlameIcon active={profileStreak(profile) > 0} size={14} />
+              <span className="tabular-nums">{profileStreak(profile)}</span>
             </div>
           )}
 

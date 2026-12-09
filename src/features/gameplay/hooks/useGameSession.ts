@@ -158,7 +158,7 @@ export function useGameSession(
     } else if (winningPlayer === "O") {
       setScoreO(s => s + 1);
       audio.playDefeat();
-      haptic.error();
+      haptic.loss();
     } else {
       audio.playPhotoFinish();
       haptic.photoFinish();

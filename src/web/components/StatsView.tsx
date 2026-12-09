@@ -1,5 +1,6 @@
 "use client";
 
+import { profileStreak } from "@/features/profile/streak";
 import React, { useMemo } from "react";
 import type { UserProfile } from "@/types/profile";
 import { useTranslation } from "@/i18n";
@@ -86,7 +87,7 @@ export function StatsView({
         ))}
       </dl>
       <div className="mt-3"><MasteryCard history={profile.matchHistory} isEn={en} /></div>
-      <div className="mt-3"><MilestoneCard input={{ matches: profile.totalMatches, wins: profile.wins, streak: profile.dailyStreak, combo: profile.highestCombo }} isEn={en} /></div>
+      <div className="mt-3"><MilestoneCard input={{ matches: profile.totalMatches, wins: profile.wins, streak: profileStreak(profile), combo: profile.highestCombo }} isEn={en} /></div>
 
       <div className="mt-8 rounded-2xl bg-board border border-white/10 p-4 lg:p-5">
         <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">{en ? "Modes played" : "Oynanan modlar"}</h2>

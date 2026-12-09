@@ -144,7 +144,7 @@ export function SahneGuestHint({ isEn }: { isEn: boolean }) {
   );
 }
 
-export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?: string; name?: string }) {
+export function SahnePanel({ isEn, avatarId, name, streak }: { isEn: boolean; avatarId?: string; name?: string; streak?: number }) {
   const t = getOnlineDict(isEn).sahne;
   const [p, setP] = useState<ProgressView | null>(null);
   const [dash, setDash] = useState<DashboardView | null>(null);
@@ -195,7 +195,7 @@ export function SahnePanel({ isEn, avatarId, name }: { isEn: boolean; avatarId?:
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           {dash ? (
-            <DashboardHero d={dash} isEn={isEn} />
+            <DashboardHero d={dash} isEn={isEn} streak={streak} />
           ) : (
             <>
               <p className="text-xs font-serif font-bold text-fg truncate">

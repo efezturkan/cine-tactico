@@ -29,6 +29,9 @@ import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { EquippedFrame, SealBadge, EquippedTitle, themeStyle } from "@/features/profile/cosmetics/CosmeticArt";
 import { useCosmetics } from "@/features/profile/cosmetics/cosmeticsStore";
 import { Button } from "@/components/ui/Button";
+import { FlameIcon } from "@/components/ui/FlameIcon";
+import { RecentDuels } from "./RecentDuels";
+import { profileStreak } from "@/features/profile/streak";
 import { useTranslation } from "@/i18n";
 
 const FAVORITE_DIRECTORS = [
@@ -108,6 +111,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       : "—";
 
   const recent = (profile.lastFiveMatches ?? []).slice(-5);
+  const streak = profileStreak(profile);
   const favoriteDirector = profile.favoriteDirector || (isEn ? "Choose" : "Seç");
 
   const handleSaveName = async () => {
@@ -233,7 +237,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
-              <h2 data-testid="profile-display-name" className="text-[22px] font-semibold tracking-[-0.01em] text-fg">
+              <h2 data-testid="profile-display-name" className="text-[22px] font-semibold tracking-[-0.01em] text-fg truncate max-w-[220px] min-[390px]:max-w-[280px]">
                 {displayName}
               </h2>
               <button
@@ -258,7 +262,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <span
                 data-testid="profile-player-tag"
                 title={isEn ? "Permanent player tag" : "Silinemez kalıcı oyuncu etiketi"}
-                className="text-[11px] font-mono font-semibold text-muted tracking-wider bg-board border border-white/10 rounded-md px-2 py-0.5"
+                className="text-[11px] font-mono font-semibold text-muted tracking-wider tabular-nums bg-board rounded-md px-2 py-0.5"
               >
                 #{playerTag}
               </span>
@@ -306,37 +310,32 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
       {/* 7D.4 Sinefil Sicili: Galibiyet / Mağlubiyet / Oran */}
       {webIdentitySlot}
-      <div className="w-full p-3.5 rounded-xl bg-board border border-white/10 text-center mb-3 lg:mb-0">
-        <div className="grid grid-cols-3 gap-2">
-          <div>
-            <span className="text-[12px] font-medium text-muted block">
-              {dict.profile.wins}
-            </span>
-            <span className="text-2xl font-semibold tabular-nums text-fg mt-0.5 block">
-              {profile.wins}
-            </span>
-          </div>
-          <div className="border-x border-white/5">
-            <span className="text-[12px] font-medium text-muted block">
-              {dict.profile.losses}
-            </span>
-            <span className="text-2xl font-semibold tabular-nums text-fg mt-0.5 block">
-              {profile.losses}
+      <div className="w-full p-3.5 rounded-2xl bg-board text-center mb-3 lg:mb-0" data-testid="profile-metrics">
+        <div className="grid grid-cols-4 gap-1.5">
+          <div className="min-w-0">
+            <span className="text-[11px] font-medium text-muted block truncate">{isEn ? "Streak" : "Seri"}</span>
+            <span className="mt-1 inline-flex items-center justify-center gap-1 text-2xl font-semibold tabular-nums text-fg" data-testid="profile-streak">
+              <FlameIcon active={streak > 0} size={18} label={isEn ? "Daily streak" : "Günlük seri"} />
+              {streak}
             </span>
           </div>
-          <div>
-            <span className="text-[12px] font-medium text-muted block">
-              {dict.profile.winRate}
-            </span>
-            <span className="text-2xl font-semibold tabular-nums text-fg mt-0.5 block">
-              {winRateDisplay}
-            </span>
+          <div className="min-w-0">
+            <span className="text-[11px] font-medium text-muted block truncate">{dict.profile.wins}</span>
+            <span className="text-2xl font-semibold tabular-nums text-fg mt-1 block">{profile.wins}</span>
+          </div>
+          <div className="min-w-0">
+            <span className="text-[11px] font-medium text-muted block truncate">{dict.profile.losses}</span>
+            <span className="text-2xl font-semibold tabular-nums text-fg mt-1 block">{profile.losses}</span>
+          </div>
+          <div className="min-w-0">
+            <span className="text-[11px] font-medium text-muted block truncate">{dict.profile.winRate}</span>
+            <span className="text-2xl font-semibold tabular-nums text-fg mt-1 block">{winRateDisplay}</span>
           </div>
         </div>
       </div>
       <MasteryCard history={profile.matchHistory} isEn={isEn} />
       <YearCard history={profile.matchHistory} isEn={isEn} />
-      <MilestoneCard input={{ matches: profile.totalMatches, wins: profile.wins, streak: profile.dailyStreak, combo: profile.highestCombo }} isEn={isEn} />
+      <MilestoneCard input={{ matches: profile.totalMatches, wins: profile.wins, streak, combo: profile.highestCombo }} isEn={isEn} />
       </div>
 
       <div className="flex flex-col">
@@ -361,26 +360,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {recent.length === 0 ? (
-            <span className="text-xs text-muted font-mono">—</span>
-          ) : (
-            recent.map((res, idx) => {
-              const isWin = res === "W";
-              const isLoss = res === "L";
-              return (
-                <div
-                  key={idx}
-                  role="img"
-                  aria-label={isWin ? (isEn ? "Win" : "Galibiyet") : isLoss ? (isEn ? "Loss" : "Mağlubiyet") : (isEn ? "Draw" : "Beraberlik")}
-                  className={`w-3 h-3 rounded-full ${
-                    isWin ? "bg-xo-x" : isLoss ? "border border-white/30" : "bg-white/20"
-                  }`}
-                />
-              );
-            })
-          )}
-        </div>
+        <RecentDuels results={recent} isEn={isEn} className="shrink-0" />
       </button>
 
       {(onOpenDailyArchive || onOpenWebStats) && (

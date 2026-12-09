@@ -75,3 +75,33 @@ export function finishDailyEarly(cells: readonly (CellAnswer | null)[]): { winne
   const frames = countDailyFrames(cells);
   return { winner: isDailyWin(frames) ? "X" : "O", frames, tier: dailyTierFor(frames) };
 }
+
+/** Bugünün UTC tarih anahtarı (YYYY-MM-DD). Seri hesabı yerel saate değil UTC'ye bağlıdır. */
+export function utcTodayKey(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/**
+ * Ekranda gösterilen seri (tek kaynak): son seri günü bugün ya da dün ise seri canlıdır, daha eskiyse sönmüştür (0).
+ * Tarihsiz eski kayıtta sayı aynen korunur. Kayıtlı sayı bozuksa (NaN, negatif, kesirli) 0 ya da tabana indirilir. Gelecek tarih (saat geri alma) seriyi korur.
+ */
+export function liveDailyStreak(streak: number, lastDateKey: string | undefined | null, todayKey: string): number {
+  const n = Number.isFinite(streak) && streak > 0 ? Math.floor(streak) : 0;
+  if (n === 0) return 0;
+  if (!lastDateKey) return n; // eski kayıt: tarih yok, canlılık bilinemez, sayı korunur
+  const last = utcDayNumber(lastDateKey);
+  const today = utcDayNumber(todayKey);
+  if (!Number.isFinite(last) || !Number.isFinite(today)) return n;
+  return today - last <= 1 ? n : 0;
+}
+
+/** Yerel ve sunucu serisinden ekrana tek sayı: ikisinden büyük olan canlı seri. Her ekran bunu kullanır. */
+export function resolveDailyStreak(
+  local: { streak: number; lastDateKey?: string | null },
+  server: { streak: number; lastDateKey?: string | null } | null,
+  todayKey: string,
+): number {
+  const a = liveDailyStreak(local.streak, local.lastDateKey, todayKey);
+  const b = server ? liveDailyStreak(server.streak, server.lastDateKey, todayKey) : 0;
+  return Math.max(a, b);
+}
