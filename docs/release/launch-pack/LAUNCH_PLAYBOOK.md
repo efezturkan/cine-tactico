@@ -99,3 +99,26 @@ Ortak: dikey 1080×1920, ses yok → telifsiz tık sesi ya da hiç ses; ekran ya
 - Ekranlar ve videolar gerçek uygulamadan, geçici derlemede sayaç donduruldu (arayüz aynı); bunu sormazlarsa söyleme, sorarlarsa dürüst yanıtla.
 - "Yakında" de, App Store linki gelince `web/index.html` içindeki "Coming soon" rozetini gerçek bağlantıyla değiştir.
 - İlk 48 saat: X thread + 3 bağımsız gönderi, Reels/TikTok Video 1 ve 3, DM'ler.
+
+---
+
+## 1.1 Sosyal Kit (hesap: `playcrosscut`, Instagram + X)
+
+Üretim: `npm run assets:store && npm run assets:social` → `assets/social/{tr,en}/` (5 gönderi 1080×1350, 2 hikâye ve 4 öne çıkan kapak 1080×1920, X başlığı 1500×500). Avatar: `assets/store/social/avatar-1080.png`. Yalnızca kilitli logo ve gerçek uygulama kareleri kullanılır; yeni çizim, emoji, neon yok. Tek iletişim adresi `playcrosscut@gmail.com`.
+
+**Dürüstlük çizgisi (1.1):** çalışanı söyle: 12 sn düello, Hızlı eşleşme, özel odalar, Günün Kadrajı, reklamsız. "App Store'da" ve indirme çağrısı yalnızca sürüm yayında olunca. Hesap bağlama ve e-posta girişi şu an kapalı: söz verme. Yalvaran çağrı yok ("5 yıldız ver" yasak).
+
+**Bio**
+- TR: `Quiz değil, düello. İki ipucu, tek film, on iki saniye.` (bağlantı: crosscutgame.vercel.app)
+- EN: `Not a quiz. A duel. Two clues, one film, twelve seconds.`
+
+**Sıra ve metin (TR / EN)**
+1. `01-hook`: "İki ipucu. Tek film. Kareyi on iki saniyede kilitle." / "Two clues. One film. Lock the square in twelve seconds."
+2. `02-clock`: "Quiz değil, düello. Dokuz kare, on iki saniye." / "Not a quiz. A duel. Nine squares, twelve seconds."
+3. `03-duel`: "Sinefil arkadaşına tek bağlantıyla meydan oku. Hesap yok, kurulum yok." / "Challenge a cinephile friend with one link. No account, no setup." (yalnızca web ve özel oda akışı canlıyken)
+4. `04-daily`: "Günün Kadrajı: herkese aynı dokuz kare, sıfır spoiler." / "Daily Reel: the same nine squares for everyone, zero spoilers."
+5. `05-silent`: "Reklam yok. Dört ikon, hepsi oynayarak açılır." / "No ads. Four icons, all earned by playing."
+
+**14 günlük ritim (hesap açıldıktan sonra):** gün 1 `01`, gün 3 `02`, gün 5 `04` + hikâye `story-daily`, gün 8 `03` + hikâye `story-duel`, gün 11 `05`, gün 14 yeni Günün Kadrajı kesiti. Hikâyeler sabah Günün Kadrajı yayınlanınca. Öne çıkanlar: Oyna, Günlük, Odalar, Hakkında.
+
+**Ölçüm (tek değişken, Bölüm 3 kuralı):** her gönderide kaydetme ve paylaşım oranı; ilk 3 saniye kancası (`01` vs `02`) haftada bir karşılaştırılır. Kaydetme oranı düşük kreatif tekrarlanmaz.

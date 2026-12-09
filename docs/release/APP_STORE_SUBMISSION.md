@@ -174,8 +174,13 @@ Her başlık en fazla 5 kelime. Başlıklar özellik değil gerilim ve fark sata
 Tüm sorulara **None / Hayır**: şiddet, cinsellik, küfür, korku, kumar, alkol-uyuşturucu, tıbbi bilgi, sınırsız web erişimi, kullanıcı üretimli içerik. (Filmler yalnızca ad olarak anılır; pakette yalnızca 12 özgün stilize avatar illüstrasyonu bulunur.)
 
 ### App Privacy (gizlilik "beslenme etiketi")
-- **Data Collection:** **"No, we do not collect data from this app"** (Veri Toplanmıyor)
-- Tracking: Hayır.
+- **1.0.x (çevrimdışı):** "No, we do not collect data" geçerliydi.
+- **1.1.0 (çevrimiçi) için GEÇERLİ DEĞİL:** "Data Collected" işaretlenir, hepsi *Linked to the user*, amaç *App Functionality*, *Tracking: Hayır*:
+  - Identifiers → **User ID** (misafir kimliği özeti, `@kullanıcı adı`)
+  - User Content → **Gameplay Content** (maç hamleleri, ilerleme, XP, Makara, rütbe)
+  - Contact Info → **Email Address** (yalnızca e-posta OTP açılınca; şu an kapalı ama kod ve politika destekliyor, bu yüzden beyan edilir)
+  - Beyan dışı: IP yalnızca tuzlu özet olarak ≤60 dk hız sınırında, saklanmaz; web analitiği yalnızca web.
+- Beyan canlı `/privacy` Bölüm 6 ile birebir aynı olmalı. Yayın: ASC > App Privacy > Publish (Apple oturumu gerektirir, ajan yapamaz).
 
 ### Export Compliance
 - "Does your app use encryption?" → uygulama yalnızca işletim sisteminin standart şifrelemesini kullanır / hiçbirini kullanmaz → **Exempt**. `Info.plist` zaten `ITSAppUsesNonExemptEncryption = false` içerir, soru çıkmaz.

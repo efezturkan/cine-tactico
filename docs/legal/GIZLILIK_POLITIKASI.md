@@ -1,5 +1,8 @@
 # Crosscut Gizlilik Politikası
 
+> **1.0.x metnidir (çevrimdışı sürüm).** 1.1.0 çevrimiçi sürümün geçerli politikası `src/app/privacy/page.tsx` (canlı: /privacy) içindedir; bu dosya güncel değildir.
+
+
 **Son Güncelleme:** 31 Ekim 2026  
 **Geliştirici / Veri Sorumlusu:** Efe Öztürkan  
 **İletişim E-posta:** playcrosscut@gmail.com  

@@ -1,5 +1,8 @@
 # Privacy Policy for Crosscut
 
+> **1.0.x metnidir (çevrimdışı sürüm).** 1.1.0 çevrimiçi sürümün geçerli politikası `src/app/privacy/page.tsx` (canlı: /privacy) içindedir; bu dosya güncel değildir.
+
+
 **Last Updated:** October 31, 2026  
 **Developer / Data Controller:** Efe Öztürkan  
 **Contact Email:** playcrosscut@gmail.com  

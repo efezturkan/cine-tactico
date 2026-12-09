@@ -69,3 +69,6 @@ Apple oyun stüdyosu güveni **"her gün yamalanan kırık uygulama"** yerine **
 
 ## 6. Canlı Güncelleme Kuralı
 Yeni bir reklam kanalı, kreatif bulgu, mağaza etkinlik şablonu veya lansman kuralı ortaya çıktığında ajan somut öğrenimi `08_MARKETING_VIDEO_ADS_SOCIAL_AND_RELEASES.md` içine ekler.
+
+- **Sosyal kit boru hattı (Aralık 2026):** `npm run assets:social` mağaza karelerini ve kilitli logoyu kompozitler (`assets/social/{tr,en}`); metin ve ritim `launch-pack/LAUNCH_PLAYBOOK.md` §1.1. Satır içi `style` niteliğine çift tırnaklı yazı tipi adı koyma (nitelik kırılır, metin küçülür): tek tırnak kullan.
+- **App Privacy sürüm kuralı:** sunucuya veri giden her sürümde (çevrimiçi, hesap) ASC App Privacy beyanı canlı `/privacy` ile birebir güncellenir; "No data collected" yalnızca çevrimdışı sürümler içindir.
