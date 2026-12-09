@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HomeApp from "../HomeApp";
 import { SITE_URL, BRAND_NAME } from "@/config/brand";
+import { ogImages, ogCardForRoute } from "@/config/og";
 import { listStaticSlugs, parseRoute, routeToPath, getRouteMeta } from "@/lib/webRoutes";
 
 // Yalnızca üretilen yollar geçerlidir; bilinmeyen yol 404 olur.
@@ -46,9 +47,9 @@ export function generateMetadata({ params }: Props): Metadata {
       url,
       locale: "en_US",
       alternateLocale: ["tr_TR"],
-      images: [{ url: "/og-image.png?v=103", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
+      images: ogImages(ogCardForRoute(route.name)),
     },
-    twitter: { card: "summary_large_image", title: meta.title, description: meta.description, images: ["/og-image.png?v=103"] },
+    twitter: { card: "summary_large_image", title: meta.title, description: meta.description, images: ogImages(ogCardForRoute(route.name)).map((i) => i.url) },
   };
 }
 

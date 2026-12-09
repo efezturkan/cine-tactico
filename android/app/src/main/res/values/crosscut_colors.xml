@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#08080A</color>
+    <color name="splash_background">#08080A</color>
+    <color name="notification_accent">#FF9F0A</color>
+    <color name="colorPrimary">#08080A</color>
+    <color name="colorPrimaryDark">#08080A</color>
+    <color name="colorAccent">#FF9F0A</color>
+</resources>

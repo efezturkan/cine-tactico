@@ -43,13 +43,14 @@ export function buildLockups(T, markPaths, fmt) {
     dark: { a: C.amber, w: C.ceramicWhite, t: C.ceramicWhite },
     light: { a: C.amber, w: C.graphite, t: C.graphite },
     mono: { a: C.monochrome, w: C.monochrome, t: C.monochrome },
+    ink: { a: C.obsidianBottom, w: C.obsidianBottom, t: C.obsidianBottom },
   };
   const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
   const svg = (w, h, title, body) => `${XML}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><title>${title}</title>${body}</svg>\n`;
   // The symbol group is translated so the mark's artwork box starts at (x, y).
   const markG = (k, x, y) =>
-    k === "mono"
-      ? `<g transform="translate(${fmt(x - MARK_MIN)} ${fmt(y - MARK_MIN)})"><path fill="${tone.mono.a}" fill-rule="evenodd" d="${monoD}"/></g>`
+    k === "mono" || k === "ink"
+      ? `<g transform="translate(${fmt(x - MARK_MIN)} ${fmt(y - MARK_MIN)})"><path fill="${tone[k].a}" fill-rule="evenodd" d="${monoD}"/></g>`
       : `<g transform="translate(${fmt(x - MARK_MIN)} ${fmt(y - MARK_MIN)})"><path fill="${tone[k].a}" fill-rule="evenodd" d="${m.amber}"/><path fill="${tone[k].w}" fill-rule="evenodd" d="${m.white}"/></g>`;
   const wordG = (k, d) => `<g transform="translate(0 0)"><path fill="${tone[k].t}" fill-rule="nonzero" d="${d}"/></g>`;
 
@@ -71,7 +72,7 @@ export function buildLockups(T, markPaths, fmt) {
   const wProbe = word(hSize, 0, 0);
   const wW = ceil(wProbe.w + 2 * P);
   const wH = ceil(hCap + wProbe.over + wProbe.under + 2 * P);
-  for (const k of ["dark", "light", "mono"]) {
+  for (const k of ["dark", "light", "mono", "ink"]) {
     const h = word(hSize, P + MARK_SIZE + L.markGap, P + (MARK_SIZE + hCap) / 2);
     out[`lockup-horizontal-${k}.svg`] = svg(hW, hH, `Crosscut horizontal lockup (${k})`, markG(k, P, P) + wordG(k, h.d));
     const st = word(sSize, (sW - sProbe.w) / 2, P + MARK_SIZE + L.markGap + sCap);

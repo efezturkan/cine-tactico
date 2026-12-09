@@ -18,5 +18,9 @@ assert((dict.match(/keepProgressLocal:/g) ?? []).length === 3, "TR, EN ve arayü
 console.log("\nRÜTBE: TEK KAYNAK");
 const prof = readFileSync("src/features/profile/components/ProfileModal.tsx", "utf8");
 assert(!/currentRank\.title/.test(prof), "profil: yerel galibiyet merdiveni rütbe adı göstermez (sunucu kademesiyle çelişmez)");
+console.log("\nBOT DÜRÜSTLÜĞÜ: OYUN İÇİ RAKİP BOTSA İŞARETLİ");
+const gv = readFileSync("src/features/gameplay/components/GameView.tsx", "utf8");
+assert(/<Bot\b[^>]*aria-label=/.test(gv), "GameView: bot rakip adının yanında Bot ikonu ve erişilebilir ad var");
+assert(/pendingOpponent\?\.name[\s\S]{0,400}<Bot\b|<Bot\b[\s\S]{0,400}pendingOpponent\?\.name/.test(gv), "GameView: Bot ikonu rakip adı satırında");
 console.log(`\n${passed} geçti, ${failed} kaldı`);
 if (failed > 0) process.exit(1);

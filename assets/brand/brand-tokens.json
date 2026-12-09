@@ -304,7 +304,10 @@
     "xAvatar": {
       "width": 1080,
       "height": 1080,
-      "circleSafe": 0.66
+      "circleSafe": 0.66,
+      "group": "x",
+      "kind": "avatar",
+      "safe": 0.66
     },
     "xBanner": {
       "width": 1500,
@@ -312,38 +315,85 @@
       "leftBottomAvoid": {
         "width": 420,
         "height": 180
-      }
+      },
+      "group": "x",
+      "kind": "banner",
+      "polarities": [
+        "signatureDark"
+      ]
     },
     "xPost": {
       "width": 1600,
-      "height": 900
+      "height": 900,
+      "group": "x",
+      "kind": "post",
+      "polarities": [
+        "signatureDark",
+        "amberImpact",
+        "editorialLight"
+      ]
     },
     "igAvatar": {
       "width": 1080,
-      "height": 1080
+      "height": 1080,
+      "group": "instagram",
+      "kind": "avatar",
+      "safe": 0.72
     },
     "igFeed": {
       "width": 1080,
       "height": 1350,
-      "ratio": "4:5"
+      "ratio": "4:5",
+      "group": "instagram",
+      "kind": "post",
+      "polarities": [
+        "signatureDark",
+        "amberImpact",
+        "editorialLight"
+      ]
     },
     "igStoryTikTok": {
       "width": 1080,
       "height": 1920,
       "topSafe": 250,
-      "bottomSafe": 320
+      "bottomSafe": 320,
+      "group": "instagram",
+      "kind": "story",
+      "polarities": [
+        "signatureDark",
+        "amberImpact",
+        "editorialLight"
+      ]
     },
     "linkedinLogo": {
       "width": 1080,
-      "height": 1080
+      "height": 1080,
+      "group": "linkedin",
+      "kind": "avatar",
+      "safe": 0.6
     },
     "linkedinBanner": {
       "width": 1584,
-      "height": 396
+      "height": 396,
+      "group": "linkedin",
+      "kind": "banner",
+      "polarities": [
+        "signatureDark"
+      ],
+      "leftBottomAvoid": {
+        "width": 400,
+        "height": 160
+      }
     },
     "linkedinCard": {
       "width": 1200,
-      "height": 1500
+      "height": 1500,
+      "group": "linkedin",
+      "kind": "post",
+      "polarities": [
+        "signatureDark",
+        "editorialLight"
+      ]
     },
     "youtubeBanner": {
       "width": 2560,
@@ -351,15 +401,127 @@
       "centerSafe": {
         "width": 1546,
         "height": 423
-      }
+      },
+      "group": "youtube",
+      "kind": "banner",
+      "polarities": [
+        "signatureDark"
+      ]
     },
     "pitchSlide": {
       "width": 1920,
-      "height": 1080
+      "height": 1080,
+      "group": "pitch",
+      "kind": "slides",
+      "slides": [
+        "cover",
+        "section",
+        "product",
+        "closing"
+      ],
+      "polarities": [
+        "signatureDark"
+      ]
     },
     "ogImage": {
       "width": 1200,
       "height": 630
+    },
+    "youtubeThumbnail": {
+      "width": 1280,
+      "height": 720,
+      "group": "youtube",
+      "kind": "post",
+      "polarities": [
+        "signatureDark",
+        "amberImpact"
+      ]
     }
+  },
+  "polarities": {
+    "signatureDark": {
+      "label": "Signature Dark",
+      "bg": [
+        "#08080A",
+        "#121216"
+      ],
+      "fg": "#F5F5F7",
+      "muted": "#98989D",
+      "accent": "#FF9F0A",
+      "mark": "dark"
+    },
+    "editorialLight": {
+      "label": "Editorial Light",
+      "bg": [
+        "#F5F5F7",
+        "#FFFFFF"
+      ],
+      "fg": "#08080A",
+      "muted": "#5C5C61",
+      "accent": "#A85800",
+      "mark": "light",
+      "rule": "#FF9F0A is never text or UI on these backgrounds"
+    },
+    "amberImpact": {
+      "label": "Amber Impact",
+      "bg": [
+        "#FF9F0A"
+      ],
+      "fg": "#08080A",
+      "muted": "#08080A",
+      "accent": "#08080A",
+      "mark": "ink"
+    },
+    "pureMonochrome": {
+      "label": "Pure Monochrome",
+      "bg": null,
+      "fg": [
+        "#FFFFFF",
+        "#08080A"
+      ],
+      "mark": "mono",
+      "use": "notification silhouette, watermark, press overlay"
+    }
+  },
+  "print": {
+    "amberCmyk": "0 / 42 / 100 / 0",
+    "note": "reference only; proof on the chosen stock before print"
+  },
+  "typographyGuards": {
+    "tabularNums": [
+      "timer",
+      "score",
+      "elo",
+      "streak",
+      "counter"
+    ],
+    "trLineHeightMin": 1.12,
+    "trTopSafeEm": 0.16,
+    "trGlyphs": "İŞĞÜÖÇ",
+    "maxLinesHeadline": 2,
+    "trInkEm": 1.13
+  },
+  "pressKit": {
+    "pngScale": 3,
+    "logicalWidth": {
+      "horizontal": 800,
+      "stacked": 400,
+      "wordmark": 800,
+      "symbol": 400
+    },
+    "webpQuality": 88
+  },
+  "og": {
+    "width": 1200,
+    "height": 630,
+    "cards": [
+      "home",
+      "room",
+      "daily"
+    ],
+    "langs": [
+      "tr",
+      "en"
+    ]
   }
 }

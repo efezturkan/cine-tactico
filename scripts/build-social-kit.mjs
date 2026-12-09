@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+import { assertSystemFont, report } from "./brand-render.mjs";
 const { chromium } = createRequire(path.join(ROOT, "e2e", "package.json"))("playwright");
 const c = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/brand/brand-tokens.json"), "utf8")).color;
 const b64 = (f) => fs.readFileSync(f).toString("base64");
@@ -113,6 +114,7 @@ async function shot(browser, html, W, H, out) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
   await page.setContent(html);
   await page.waitForTimeout(200);
+  await assertSystemFont(page); // SF Pro or fail: no silent fallback font
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, await page.screenshot({ type: "png" }));
   await page.context().close();
@@ -131,3 +133,4 @@ try {
 } finally {
   await browser.close();
 }
+console.log(`social kit: ${report.textNodes} text nodes, fonts: ${Array.from(report.fonts).join(", ")}`);

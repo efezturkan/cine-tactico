@@ -500,3 +500,9 @@ body:has([role="dialog"]) .salon-beam {
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Marka seçimi: kehribar zemin, obsidyen metin (WCAG 9.73:1) */
+::selection {
+  background: #FF9F0A;
+  color: #08080A;
+}

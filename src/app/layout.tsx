@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { BRAND_NAME, SITE_URL, ENTITY_SENTENCE } from "@/config/brand";
 import "./globals.css";
 import { SalonAtmosphere } from "@/components/SalonAtmosphere";
+import { ogImages } from "@/config/og";
 
 const WebAnalytics =
   process.env.NEXT_PUBLIC_APP_TARGET === "web"
@@ -47,15 +48,15 @@ export const metadata: Metadata = {
     title: OG_TITLE,
     description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
     url: SITE_URL,
-    images: [{ url: "/og-image.png?v=103", width: 1200, height: 630, alt: `${BRAND_NAME}: Two clues. One film.` }],
+    images: ogImages("home"),
     locale: "en_US",
     alternateLocale: ["tr_TR"],
   },
-  twitter: { card: "summary_large_image", title: OG_TITLE, description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ["/og-image.png?v=103"] },
+  twitter: { card: "summary_large_image", title: OG_TITLE, description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE, images: ogImages("home").map((i) => i.url) },
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
     ],
     apple: "/apple-touch-icon.png",
   },
@@ -71,7 +72,7 @@ const APP_JSON_LD = {
   "@type": (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? ["WebApplication", "VideoGame"] : ["SoftwareApplication", "VideoGame"],
   name: BRAND_NAME,
   url: SITE_URL,
-  image: `${SITE_URL}/og-image.png?v=103`,
+  image: `${SITE_URL}/og/og-home-en.png`,
   description: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? WEB_ENTITY_SENTENCE : ENTITY_SENTENCE,
   applicationCategory: "GameApplication",
   ...(process.env.NEXT_PUBLIC_APP_TARGET === "web" ? { browserRequirements: "Requires JavaScript" } : {}),
@@ -116,7 +117,7 @@ export const viewport: Viewport = {
   maximumScale: (process.env.NEXT_PUBLIC_APP_TARGET === "web") ? 5 : 1,
   userScalable: (process.env.NEXT_PUBLIC_APP_TARGET === "web"),
   viewportFit: "cover",
-  themeColor: "#000000",
+  themeColor: "#08080A",
 };
 
 export default function RootLayout({

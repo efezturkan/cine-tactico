@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateSync } from "node:zlib";
+import { createRequire } from "node:module";
 import { Resvg } from "@resvg/resvg-js";
 import { buildLockups } from "./brand-lockups.mjs";
 
@@ -124,58 +124,13 @@ const SVG = {
   master: compose({ w: N, h: N, bg: [C.obsidianTop, C.obsidianBottom], scale: 1, fillA: C.amber, fillW: C.ceramicWhite, title: "Crosscut app icon" }),
   dark: compose({ w: N, h: N, bg: null, scale: 1, fillA: C.amber, fillW: C.ceramicWhite, title: "Crosscut mark (dark surfaces)" }),
   light: compose({ w: N, h: N, bg: null, scale: 1, fillA: C.amber, fillW: C.graphite, title: "Crosscut mark (light surfaces)" }),
+  ink: compose({ w: N, h: N, bg: null, scale: 1, fillA: C.obsidianBottom, fillW: C.obsidianBottom, mono: true, title: "Crosscut mark (ink, for amber and light surfaces)" }),
   mono: compose({ w: N, h: N, bg: null, scale: 1, fillA: C.monochrome, fillW: C.monochrome, mono: true, title: "Crosscut mark (monochrome)" }),
   favicon: compose({ w: N, h: N, bg: [C.obsidianTop, C.obsidianBottom], scale: 1.12, fillA: C.amber, fillW: C.ceramicWhite, compact: "compact", radius: 229, title: "Crosscut" }),
 };
 
-// ---------- png / ico encoders (deterministic) ----------
-const CRC = new Uint32Array(256).map((_, i) => {
-  let c = i;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-const crc32 = (buf) => {
-  let c = 0xffffffff;
-  for (const b of buf) c = CRC[(c ^ b) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-};
-function chunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type, "ascii"), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-}
-// colorType 2 = RGB (no alpha channel), 6 = RGBA. Always tagged sRGB.
-function encodePng(w, h, rgba, withAlpha) {
-  const bpp = withAlpha ? 4 : 3;
-  const raw = Buffer.alloc((w * bpp + 1) * h);
-  for (let y = 0; y < h; y++) {
-    const row = y * (w * bpp + 1);
-    raw[row] = 0;
-    for (let x = 0; x < w; x++) {
-      const s = (y * w + x) * 4;
-      const d = row + 1 + x * bpp;
-      raw[d] = rgba[s];
-      raw[d + 1] = rgba[s + 1];
-      raw[d + 2] = rgba[s + 2];
-      if (withAlpha) raw[d + 3] = rgba[s + 3];
-    }
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0);
-  ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8;
-  ihdr[9] = withAlpha ? 6 : 2;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", ihdr),
-    chunk("sRGB", Buffer.from([0])),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
+// ---------- png / ico encoders (shared, deterministic: scripts/brand-png.cjs) ----------
+const { encodePng, encodeIco } = createRequire(import.meta.url)("./brand-png.cjs");
 
 const render = (svg, w) => new Resvg(svg, { fitTo: { mode: "width", value: w }, font: { loadSystemFonts: false } }).render();
 
@@ -190,25 +145,6 @@ function alphaPng(svg, w, h) {
   const r = render(svg, w);
   if (r.width !== w || r.height !== h) throw new Error(`size mismatch ${r.width}x${r.height} != ${w}x${h}`);
   return Buffer.from(r.asPng());
-}
-
-function encodeIco(entries) {
-  const head = Buffer.alloc(6);
-  head.writeUInt16LE(1, 2);
-  head.writeUInt16LE(entries.length, 4);
-  let offset = 6 + 16 * entries.length;
-  const dir = entries.map(({ size, png }) => {
-    const e = Buffer.alloc(16);
-    e[0] = size >= 256 ? 0 : size;
-    e[1] = size >= 256 ? 0 : size;
-    e.writeUInt16LE(1, 4);
-    e.writeUInt16LE(32, 6);
-    e.writeUInt32LE(png.length, 8);
-    e.writeUInt32LE(offset, 12);
-    offset += png.length;
-    return e;
-  });
-  return Buffer.concat([head, ...dir, ...entries.map((e) => e.png)]);
 }
 
 // ---------- outputs ----------
@@ -228,7 +164,9 @@ put("assets/brand/logo-icon-master.svg", SVG.master);
 put("assets/brand/logo-mark-dark.svg", SVG.dark);
 put("assets/brand/logo-mark-light.svg", SVG.light);
 put("assets/brand/logo-mark-monochrome.svg", SVG.mono);
-put("public/favicon.svg", SVG.favicon);
+put("assets/brand/logo-mark-ink.svg", SVG.ink);
+put("public/icon.svg", SVG.favicon);
+put("public/logo-mark.svg", SVG.dark);
 
 // 1b. lockup family (Horizontal, Stacked, Wordmark x dark/light/mono), transparent, pure vector
 for (const [name, svg] of Object.entries(buildLockups(T, markPaths, n))) put("assets/brand/lockups/" + name, svg);
@@ -249,7 +187,7 @@ for (const v of Object.values(T.variants)) {
 }
 
 // 3. iOS splash: OLED black, three scales (Capacitor 2732 convention)
-const splashSvg = compose({ w: 2732, h: 2732, bg: C.pureBlack, scale: 1.25, fillA: C.amber, fillW: C.ceramicWhite, title: "Crosscut splash" });
+const splashSvg = compose({ w: 2732, h: 2732, bg: C.obsidianBottom, scale: 1.25, fillA: C.amber, fillW: C.ceramicWhite, title: "Crosscut splash" });
 const splash = opaquePng(splashSvg, 2732, 2732);
 for (const f of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) put("ios/App/App/Assets.xcassets/Splash.imageset/" + f, splash);
 
@@ -260,12 +198,15 @@ put("public/icon-512.png", opaquePng(square(512, 1), 512, 512));
 put("public/icon-1024.png", opaquePng(square(1024, 1), 1024, 1024));
 const safe = (0.8 * 512) / 2 / circumradius(); // maskable: inside the central 80% circle
 put("public/icon-maskable-512.png", opaquePng(compose({ w: 512, h: 512, bg: bgGrad, scale: safe, fillA: C.amber, fillW: C.ceramicWhite }), 512, 512));
+const safe192 = (0.8 * 192) / 2 / circumradius();
+put("public/icon-maskable-192.png", opaquePng(compose({ w: 192, h: 192, bg: bgGrad, scale: safe192, fillA: C.amber, fillW: C.ceramicWhite, compact: "compact" }), 192, 192));
+put("docs/release/web/icon.png", opaquePng(square(512, 1), 512, 512));
 const faviconAt = (s) => {
   const v = s <= G.microMaxPx ? "micro" : "compact";
   return compose({ w: N, h: N, bg: bgGrad, scale: 1.12, fillA: C.amber, fillW: C.ceramicWhite, compact: v, radius: 229 }).replace('width="1024" height="1024"', `width="${s}" height="${s}"`);
 };
 put("public/favicon.ico", encodeIco([16, 32, 48].map((s) => ({ size: s, png: alphaPng(faviconAt(s), s, s) }))));
-put("public/og-image.png", opaquePng(compose({ w: 1200, h: 630, bg: bgGrad, scale: 400 / 656, fillA: C.amber, fillW: C.ceramicWhite, title: "Crosscut" }), 1200, 630));
+// public/og-image.png and public/og/* are written by the platform stage (scripts/brand-platforms.mjs)
 
 // 5. Android prep: 108dp adaptive layers at 432px (xxxhdpi), mark inside the 66dp safe circle
 const adaptive = (66 / 108) * 432 / 2 / circumradius();
@@ -277,6 +218,55 @@ put("assets/store/android/ic_launcher_monochrome.png", alphaPng(compose({ w: 432
 // 6. social / press
 put("assets/store/social/avatar-1080.png", opaquePng(compose({ w: 1080, h: 1080, bg: bgGrad, scale: (0.84 * 540) / circumradius(), fillA: C.amber, fillW: C.ceramicWhite }), 1080, 1080));
 put("assets/store/social/mark-transparent-2048.png", alphaPng(compose({ w: 2048, h: 2048, bg: null, scale: 2, fillA: C.amber, fillW: C.ceramicWhite }), 2048, 2048));
+
+
+// 7. Android shell: adaptive icon (foreground inside the 66dp safe circle, #08080A background), legacy + round
+// launchers, themed monochrome layer, density splashes, Android 12 splash icon, 24dp notification silhouette.
+const RES = "android/app/src/main/res/";
+const DENS = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
+const adaptiveScale = (px) => ((66 / 108) * px) / 2 / circumradius();
+for (const [d, k] of Object.entries(DENS)) {
+  const legacy = Math.round(48 * k);
+  const layer = Math.round(108 * k);
+  const rounded = (rx) => compose({ w: N, h: N, bg: bgGrad, scale: 1, fillA: C.amber, fillW: C.ceramicWhite, radius: rx, compact: legacy <= G.compactMaxPx ? "compact" : "full" });
+  put(`${RES}mipmap-${d}/ic_launcher.png`, alphaPng(rounded(229).replace('width="1024" height="1024"', `width="${legacy}" height="${legacy}"`), legacy, legacy));
+  put(`${RES}mipmap-${d}/ic_launcher_round.png`, alphaPng(rounded(512).replace('width="1024" height="1024"', `width="${legacy}" height="${legacy}"`), legacy, legacy));
+  put(`${RES}mipmap-${d}/ic_launcher_foreground.png`, alphaPng(compose({ w: layer, h: layer, bg: null, scale: adaptiveScale(layer), fillA: C.amber, fillW: C.ceramicWhite }), layer, layer));
+  put(`${RES}mipmap-${d}/ic_launcher_monochrome.png`, alphaPng(compose({ w: layer, h: layer, bg: null, scale: adaptiveScale(layer), fillA: C.monochrome, fillW: C.monochrome, mono: true }), layer, layer));
+  const stat = Math.round(24 * k);
+  put(`${RES}drawable-${d}/ic_stat_crosscut.png`, alphaPng(compose({ w: stat, h: stat, bg: null, scale: (stat / N) * 1.4, fillA: C.monochrome, fillW: C.monochrome, mono: true, compact: "micro" }), stat, stat));
+}
+// splash per existing bucket size (dark #08080A, mark = 30% of the short side)
+const splashSizes = { "drawable": [480, 320], "drawable-land-mdpi": [480, 320], "drawable-land-hdpi": [800, 480], "drawable-land-xhdpi": [1280, 720], "drawable-land-xxhdpi": [1600, 960], "drawable-land-xxxhdpi": [1920, 1280], "drawable-port-mdpi": [320, 480], "drawable-port-hdpi": [480, 800], "drawable-port-xhdpi": [720, 1280], "drawable-port-xxhdpi": [960, 1600], "drawable-port-xxxhdpi": [1280, 1920] };
+for (const [dir, [w, h]] of Object.entries(splashSizes)) {
+  put(`${RES}${dir}/splash.png`, opaquePng(compose({ w, h, bg: C.obsidianBottom, scale: (0.3 * Math.min(w, h)) / 656, fillA: C.amber, fillW: C.ceramicWhite }), w, h));
+}
+// Android 12+ splash: 288dp canvas at xxxhdpi, icon inside the 192dp circle the system mask keeps
+put(`${RES}drawable-nodpi/ic_splash_icon.png`, alphaPng(compose({ w: 1152, h: 1152, bg: null, scale: (0.5 * (192 / 288) * 1152) / circumradius(), fillA: C.amber, fillW: C.ceramicWhite }), 1152, 1152));
+// 24dp notification silhouette: pure white, single path, no holes (Android tints it; a holed mark turns to mush)
+const sil = markPaths("micro");
+const silD = sil.amber + sil.white;
+const silS = 1.4;
+const silT = (N - N * silS) / 2;
+put("assets/store/android/ic_stat_crosscut.svg", `${XML}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><title>Crosscut notification silhouette</title><g transform="translate(${n(silT * 24 / N)} ${n(silT * 24 / N)}) scale(${n((24 / N) * silS)})"><path fill="${C.monochrome}" fill-rule="evenodd" d="${silD}"/></g></svg>\n`);
+const vd = `<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="24dp"\n    android:height="24dp"\n    android:viewportWidth="1024"\n    android:viewportHeight="1024">\n    <group android:translateX="${n(silT)}" android:translateY="${n(silT)}" android:scaleX="${silS}" android:scaleY="${silS}">\n        <path\n            android:fillColor="${C.monochrome}"\n            android:fillType="evenOdd"\n            android:pathData="${silD}" />\n    </group>\n</vector>\n`;
+put(`${RES}drawable/ic_stat_crosscut.xml`, vd);
+const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n</adaptive-icon>\n`;
+put(`${RES}mipmap-anydpi-v26/ic_launcher.xml`, adaptiveXml);
+put(`${RES}mipmap-anydpi-v26/ic_launcher_round.xml`, adaptiveXml);
+put(`${RES}values/crosscut_colors.xml`, `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${C.obsidianBottom}</color>\n    <color name="splash_background">${C.obsidianBottom}</color>\n    <color name="notification_accent">${C.amber}</color>\n    <color name="colorPrimary">${C.obsidianBottom}</color>\n    <color name="colorPrimaryDark">${C.obsidianBottom}</color>\n    <color name="colorAccent">${C.amber}</color>\n</resources>\n`);
+put(`${RES}drawable/splash.xml`, `<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n    <item android:drawable="@color/splash_background" />\n    <item\n        android:gravity="center"\n        android:width="120dp"\n        android:height="120dp"\n        android:drawable="@drawable/ic_splash_icon" />\n</layer-list>\n`);
+
+// 8. Press kit: outlined SVG lockups + symbols, transparent @3x PNG (WebP is written by the platform stage)
+const KIT = "assets/brand/press-kit/";
+const lockSvgs = buildLockups(T, markPaths, n);
+const kitSvgs = { ...lockSvgs, "symbol-dark.svg": SVG.dark, "symbol-light.svg": SVG.light, "symbol-mono.svg": SVG.mono, "symbol-ink.svg": SVG.ink };
+for (const [name, svg] of Object.entries(kitSvgs)) {
+  put(KIT + "svg/" + name, svg);
+  const fam = name.startsWith("lockup-horizontal") ? "horizontal" : name.startsWith("lockup-stacked") ? "stacked" : name.startsWith("wordmark") ? "wordmark" : "symbol";
+  const r = new Resvg(svg, { fitTo: { mode: "width", value: T.pressKit.logicalWidth[fam] * T.pressKit.pngScale }, font: { loadSystemFonts: false } }).render();
+  put(KIT + "png/" + name.replace(".svg", "@3x.png"), Buffer.from(r.asPng()));
+}
 
 console.log(`brand assets: ${out.length} files`);
 for (const f of out) console.log("  " + f);

@@ -24,7 +24,7 @@ import { GoldenReelModal } from "./GoldenReelModal";
 import { PostGameAnalysisModal } from "./PostGameAnalysisModal";
 import { ReviewAnswersSheet } from "./ReviewAnswersSheet";
 import { ClapperCountdown, IntroPhase } from "./ClapperCountdown";
-import { X, ArrowLeft } from "lucide-react";
+import { X, ArrowLeft, Bot } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/i18n";
 import { CriterionInfoCard } from "@/web/components/CriterionInfoCard";
@@ -435,6 +435,9 @@ export function GameView(props: GameViewProps) {
             }`}
           >
             {props.opponentCosmetics?.seal && <SealBadge sealId={props.opponentCosmetics.seal} size={16} />}
+            {props.pendingOpponent?.name && (
+              <Bot className="w-3.5 h-3.5 text-xo-o shrink-0" role="img" aria-label={isEn ? "Bot opponent" : "Bot rakip"} />
+            )}
             <span className="text-xo-o tracking-[0.06em] uppercase text-[11px] truncate">
               {props.pendingOpponent?.name ? tBotName(props.pendingOpponent.name) : isEn ? "Opponent" : "Rakip"}
             </span>

@@ -70,7 +70,7 @@ const svgs: Array<[string, string[]]> = [
   ["assets/brand/logo-mark-dark.svg", [C.amber, C.ceramicWhite]],
   ["assets/brand/logo-mark-light.svg", [C.amber, C.graphite]],
   ["assets/brand/logo-mark-monochrome.svg", [C.monochrome]],
-  ["public/favicon.svg", [C.amber, C.ceramicWhite, C.obsidianTop]],
+  ["public/icon.svg", [C.amber, C.ceramicWhite, C.obsidianTop]],
 ];
 for (const [rel, colors] of svgs) {
   const s = read(rel).toString();
@@ -101,7 +101,7 @@ assert(w[2][0] + w[2][1] === 1048 && w[3][0] + w[3][1] === 1048, "beyaz kesim ha
 assert(a.every(([x, y], i) => w[i][0] === 1024 - x && w[i][1] === 1024 - y), "beyaz yarı = amber'in 180° dönüşü (simetrik uç noktalar)");
 
 // Deterministik: hattı yeniden çalıştırınca her çıktı bayt-bayt aynı
-const files = sizes.map((s) => s[0]).concat(["public/favicon.ico", "public/favicon.svg", "assets/brand/logo-icon-master.svg"]);
+const files = sizes.map((s) => s[0]).concat(["public/favicon.ico", "public/icon.svg", "assets/brand/logo-icon-master.svg"]);
 const hash = () => files.map((f) => crypto.createHash("sha256").update(read(f)).digest("hex")).join();
 const before = hash();
 execFileSync("node", ["scripts/build-brand-assets.mjs"], { cwd: root, stdio: "ignore" });

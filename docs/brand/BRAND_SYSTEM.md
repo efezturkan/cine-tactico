@@ -45,7 +45,7 @@ Dört resmi kilit, hepsi `assets/brand/` altında, hepsi tek geometriden üretil
 - **Clearspace:** her kenarda en az 1× film deliği yüksekliği (`clearspaceUnit` = 51, 1024 tuvalde). Lockup dosyaları bu boşluğu kendi viewBox'ında taşır; üzerine ek öğe koyma.
 - **Piksel eşikleri (amblem):** `full > 40px`, `compact <= 40px`, `micro <= 24px`. Eşik altında eski varyantı küçültme, doğru varyantı render et.
 - **Kesin yasaklar:** esnetme veya sıkıştırma, döndürme, neon parlama veya gölge, amber/beyaz dışında renk değişimi, gradyanlı dolgu, 3B sahne objesine çevirme, kenarlık ekleme, desenli zemin üstüne koyma, harfleri yeniden dizme, wordmark'ı elle yeniden çizme.
-- **Açık zeminde amber:** `#FF9F0A` açık zeminde (`#F5F5F7`, `#FFFFFF`) 1.89:1 verir; bu yüzden orada asla metin veya arayüz öğesi olmaz. **Editorial Light** polaritesinde vurgu gerektiğinde derin kehribar `#A85800` kullanılır (`#FFFFFF` üzerinde 5.16:1, `#F5F5F7` üzerinde 4.72:1, WCAG AA >= 4.5:1). Logotipin kendisi (amber amblem) kontrast kapsamı dışındadır; vurgu rengi kuralı yalnızca metin ve arayüz içindir.
+- **Açık zeminde amber:** `#FF9F0A` açık zeminde (`#F5F5F7`, `#FFFFFF`) 1.89:1 verir; bu yüzden orada asla metin veya arayüz öğesi olmaz. **Editorial Light** polaritesinde vurgu gerektiğinde derin kehribar `#A85800` kullanılır (`#FFFFFF` üzerinde 5.17:1, `#F5F5F7` üzerinde 4.75:1, WCAG AA >= 4.5:1). Logotipin kendisi (amber amblem) kontrast kapsamı dışındadır; vurgu rengi kuralı yalnızca metin ve arayüz içindir.
 
 ## 5. Üç Çekirdek İçerik Formatı (Sosyal Medya)
 
@@ -65,3 +65,7 @@ Formatlar şablon değil ritimdir: aynı marka tokenları, farklı kompozisyon. 
 - **Dayanıklılık:** her metinli şablon TR ve EN uzun sürümle, viewBox taşma testiyle doğrulanır.
 - **Lisans:** belirsiz lisanslı font, görsel, müzik ve ses yasaktır. Yalnızca sistem yazı tipleri, kendi ürettiğimiz vektör ve açık lisanslı (kaynağı kayıtlı) varlıklar girer.
 - **Wordmark harfleri:** `Jost` Medium (SIL OFL 1.1, `@fontsource/jost`, yalnızca devDependency). Üretim anında `opentype.js` ile kerning açık, izleme `0.20em` ile saf `<path>`'e çevrilir; hiçbir çıktıda font, `<text>` veya harici referans yoktur. Uygulama paketine font eklenmez.
+
+**Paket 2 üretim hattı:** `npm run assets:brand-system` (vector -> platforms -> social; `--only=` ile tek aşama) tüm platform, OG, Android/iOS kabuk ve basın kiti çıktısını tokenlardan üretir. Polariteler: Signature Dark, Editorial Light, Amber Impact, Pure Monochrome; baskı CMYK `0 / 42 / 100 / 0`. Metinli rasterlar Chromium'da çizilir ve her üretimde `CSS.getPlatformFontsForNode` ile SF Pro (`.SF NS`) kanıtlanır; yedek font, taşma veya güvenli alan ihlali üretimi durdurur. Basın kiti: `assets/brand/press-kit/` (outlined SVG, @3x şeffaf PNG, WebP q=88). `og-room` statiktir; adlı davet metni statik export nedeniyle sunucu fonksiyonu gerektirir.
+
+**Türkçe aksan kuralı:** `İ, Ş, Ğ, Ü, Ö, Ç` harflerinin üst noktası ve çengeli dar satır aralığında kesilebilir. Bu yüzden her başlık ve alt satırda `line-height >= 1.16` (ölçülen mürekkep yüksekliği 1.127em) ve ilk satır üstünde `0.16em` güvenli boşluk kullanılır; sınır kutusu testi bunu doğrular.

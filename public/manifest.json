@@ -1,12 +1,12 @@
 {
-  "name": "Crosscut: Cinema Duel",
+  "name": "Crosscut",
   "short_name": "Crosscut",
-  "description": "Tactical cinema grid duel: name the film where two clues cross.",
+  "description": "Crosscut: iki ipucu, tek film, 12 saniye. 1v1 sinema düellosu. Two clues. One film. 12 seconds.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0B0D12",
-  "theme_color": "#0B0D12",
+  "background_color": "#08080A",
+  "theme_color": "#08080A",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -21,15 +21,16 @@
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512.png",
-      "sizes": "512x512",
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
