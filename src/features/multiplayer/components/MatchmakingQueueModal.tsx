@@ -87,11 +87,11 @@ export const MatchmakingQueueModal: React.FC<MatchmakingQueueModalProps> = ({
   // Yapısal simgeler emoji değil vektör (lucide); zorluk rengi yalnızca renge bağlı kalmasın diye metinle birlikte
   const modeLabel =
     selectedMode === "CLASSIC"
-      ? isEn ? "Classic Duel" : "Klasik Düello"
+      ? isEn ? "Classic" : "Klasik"
       : selectedMode === "REVERSE_CAST"
-      ? isEn ? "Reverse Frame" : "Ters Kadraj"
+      ? isEn ? "Reverse Cut" : "Ters Kadraj"
       : selectedMode === "CINE_CONCEPT"
-      ? isEn ? "Cinephile Concept" : "Sinefil Konsept"
+      ? isEn ? "Curated" : "Tematik"
       : isEn ? "Cinephile" : "Sinefil";
   const ModeIcon =
     selectedMode === "CLASSIC" ? Clapperboard : selectedMode === "REVERSE_CAST" ? Users : selectedMode === "CINE_CONCEPT" ? Compass : Trophy;

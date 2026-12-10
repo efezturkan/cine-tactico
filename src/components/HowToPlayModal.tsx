@@ -148,7 +148,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               {isEn ? "turn passes without burning the square. 6 misses in a row ends the duel." : "kare yanmaz, sıra rakibe geçer. Art arda 6 boş hamle düelloyu bitirir."}
             </li>
             <li>
-              <span className="font-bold text-fg">{isEn ? "Reverse Frame: " : "Ters Kadraj: "}</span>
+              <span className="font-bold text-fg">{isEn ? "Reverse Cut: " : "Ters Kadraj: "}</span>
               {isEn ? "name the actor in both films. No lines, most squares wins." : "iki filmin ortak oyuncusunu yaz. Çizgi yok, çok kare alan kazanır."}
             </li>
             <li>

@@ -3,7 +3,7 @@ import { TranslationDictionary } from "./types";
 export const tr: TranslationDictionary = {
   nav: {
     home: "Oyna",
-    gameSelect: "Tahtalar",
+    gameSelect: "Seçkiler",
     profile: "Profil",
   },
   common: {
@@ -36,13 +36,13 @@ export const tr: TranslationDictionary = {
     findMatch: "MAÇ BUL",
     selectMode: "Mod Seçimi",
     modes: {
-      classicTitle: "Klasik Düello",
+      classicTitle: "Klasik",
       classicSub: "Aktör × Yönetmen",
       classicDesc: "İki ipucunun kesiştiği filmi bul, kareyi mühürle.",
       reverseTitle: "Ters Kadraj",
       reverseSub: "Film × Film",
       reverseDesc: "İki filmin ortak oyuncusunu yaz.",
-      conceptTitle: "Sinefil Konsept",
+      conceptTitle: "Tematik",
       conceptSub: "Tema × Tür",
       conceptDesc: "Kült sinema temaları ve akımlarıyla taktik yarış.",
     },

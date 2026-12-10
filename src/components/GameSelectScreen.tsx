@@ -1,64 +1,84 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { HelpCircle, ChevronRight, Check } from "lucide-react";
-import { PRESET_BOARDS, FEATURED_BOARD_IDS } from "@/data/boards";
+import { HelpCircle, Play, Send } from "lucide-react";
+import { DECKS, type DeckDef, type DeckId } from "@/data/decks";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
 import { useTranslation } from "@/i18n";
+import { LANE_TERM, MODE_TERM, tx } from "@/i18n/terms";
+import { loadMastery, nextStep, tierFor, BRONZE_WINS, SILVER_WINS, type MasteryBook, type MasteryTier } from "@/features/decks/mastery";
+import { isSeasonalDeckOpen } from "@/features/decks/seasonal";
 import { BottomNav } from "./ui/BottomNav";
 
 export type VizyonModeKey = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
-
-const BOARD_PROGRESS_KEY = "crosscut_board_progress_v1";
-
-const MODE_PREFIXES = new Set([
-  "klasik düello",
-  "classic duel",
-  "ters kadraj",
-  "reverse frame",
-  "sinefil konsept",
-  "cinephile concept",
-]);
 
 interface GameSelectScreenProps {
   onBack: () => void;
   onStartMode?: (mode: VizyonModeKey) => void;
   onOpenDaily?: () => void;
-  onSelectBoard: (boardIndex: number, mode: "VS_BOT") => void;
+  /** Seçkiden taze 3×3 ile bota karşı oyna */
+  onPlayDeck: (deckId: DeckId) => void;
+  /** Seçkiye kilitli özel salon aç ve davet et (yalnız çevrimiçi derlemede verilir) */
+  onInviteDeck?: (deckId: DeckId) => void;
   onOpenOnline?: () => void;
   onOpenProfileModal?: () => void;
   onOpenHowToPlay?: () => void;
 }
 
+const LANE_LEVEL = { CAYLAK: 1, SEYIRCI: 2, SINEFIL: 3 } as const;
+const TIER_COLOR: Record<Exclude<MasteryTier, "none">, string> = { bronze: "#B87333", silver: "#A8A8B3", gold: "#FF9F0A" };
+const TIERS: Exclude<MasteryTier, "none">[] = ["bronze", "silver", "gold"];
+
+function tierName(t: Exclude<MasteryTier, "none">, isEn: boolean): string {
+  return t === "bronze" ? (isEn ? "Bronze" : "Bronz") : t === "silver" ? (isEn ? "Silver" : "Gümüş") : isEn ? "Gold" : "Altın";
+}
+
+/** Ustalık: üç basamak, kazanılan dolu daire, kazanılmayan halka (şekil ayrımı renge bağlı değil) */
+function MasteryPips({ deck, book, isEn }: { deck: DeckDef; book: MasteryBook; isEn: boolean }) {
+  const rec = book.records[deck.id];
+  const have = tierFor(rec);
+  const rank = { none: 0, bronze: 1, silver: 2, gold: 3 };
+  const step = nextStep(rec);
+  const label = step.next
+    ? step.next === "gold"
+      ? isEn ? "Next: Gold, a flawless 9/9 win" : "Sıradaki: Altın, kusursuz 9/9 galibiyet"
+      : `${isEn ? "Next" : "Sıradaki"}: ${tierName(step.next, isEn)} ${step.have}/${step.need}`
+    : isEn ? "Mastered" : "Ustalaşıldı";
+  return (
+    <div className="flex items-center gap-3 min-w-0" data-testid={`deck-mastery-${deck.id}`} data-tier={have}>
+      <span className="inline-flex items-center gap-1.5 shrink-0" role="img" aria-label={`${isEn ? "Mastery" : "Ustalık"}: ${have === "none" ? (isEn ? "none" : "yok") : tierName(have, isEn)}`}>
+        {TIERS.map((t) => {
+          const earned = rank[have] >= rank[t];
+          return (
+            <svg key={t} viewBox="0 0 12 12" width={12} height={12} aria-hidden="true" data-pip={t} data-earned={earned ? "1" : "0"}>
+              {earned ? <circle cx="6" cy="6" r="5" fill={TIER_COLOR[t]} /> : <circle cx="6" cy="6" r="4" fill="none" stroke={TIER_COLOR[t]} strokeWidth="1.5" opacity="0.7" />}
+            </svg>
+          );
+        })}
+      </span>
+      <span className="text-[12px] text-muted truncate tabular-nums">{label}</span>
+    </div>
+  );
+}
+
 export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
   onBack,
-  onSelectBoard,
+  onPlayDeck,
+  onInviteDeck,
   onOpenOnline,
   onOpenProfileModal,
   onOpenHowToPlay,
 }) => {
-  const { dict, locale, tBoardTitle, tCriterion } = useTranslation();
+  const { dict, locale } = useTranslation();
   const isEn = locale === "en";
-  const [solvedIds, setSolvedIds] = useState<string[]>([]);
+  const [book, setBook] = useState<MasteryBook>({ records: {}, seen: [] });
+  const [seasonal, setSeasonal] = useState(true);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(BOARD_PROGRESS_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setSolvedIds(parsed.filter((x): x is string => typeof x === "string"));
-      }
-    } catch {
-      // ignore storage errors
-    }
+    setBook(loadMastery());
+    setSeasonal(isSeasonalDeckOpen());
   }, []);
-
-  const featuredSet = new Set<string>(FEATURED_BOARD_IDS);
-  const boards = PRESET_BOARDS.map((board, index) => ({ index, board }))
-    .filter(({ board }) => board.id !== "board_daily_today")
-    .sort((a, b) => Number(featuredSet.has(b.board.id)) - Number(featuredSet.has(a.board.id)));
 
   const tap = (fn: () => void) => () => {
     audio.playSelect();
@@ -66,28 +86,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     fn();
   };
 
-  const [filter, setFilter] = useState<"ALL" | VizyonModeKey>("ALL");
-
-  const diffLevel = (diff?: "EASY" | "MEDIUM" | "HARD") => (diff === "EASY" ? 1 : diff === "HARD" ? 3 : 2);
-  const diffLabel = (diff?: "EASY" | "MEDIUM" | "HARD") =>
-    diff === "EASY" ? (isEn ? "Easy" : "Kolay") : diff === "HARD" ? (isEn ? "Hard" : "Zor") : isEn ? "Medium" : "Orta";
-
-  const modeKey = (boardMode?: string): VizyonModeKey =>
-    boardMode === "REVERSE_CAST" ? "REVERSE_CAST" : boardMode === "CINE_CONCEPT" ? "CINE_CONCEPT" : "CLASSIC";
-  const modeLabel = (boardMode?: string) => {
-    const k = modeKey(boardMode);
-    if (k === "REVERSE_CAST") return dict.home.modes.reverseTitle;
-    if (k === "CINE_CONCEPT") return dict.home.modes.conceptTitle;
-    return dict.home.modes.classicTitle;
-  };
-
-  const shown = boards.filter(({ board }) => filter === "ALL" || modeKey(board.boardMode) === filter);
-  const filters: { id: "ALL" | VizyonModeKey; label: string }[] = [
-    { id: "ALL", label: isEn ? "All" : "Tümü" },
-    { id: "CLASSIC", label: dict.home.modes.classicTitle },
-    { id: "REVERSE_CAST", label: dict.home.modes.reverseTitle },
-    { id: "CINE_CONCEPT", label: dict.home.modes.conceptTitle },
-  ];
+  const decks = DECKS.filter((d) => !d.seasonal || seasonal);
 
   return (
     <div
@@ -97,8 +96,8 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
     >
       <header className="relative px-5 lg:px-8 pt-8 pb-4 pr-16">
         <h1 className="text-[34px] leading-tight font-bold tracking-[-0.02em] text-fg">{dict.nav.gameSelect}</h1>
-        <p className="text-[15px] text-muted mt-1 tabular-nums">
-          {solvedIds.length}/{boards.length} {isEn ? "solved" : "çözüldü"}
+        <p className="text-[15px] text-muted mt-1" data-testid="decks-subline">
+          {isEn ? "Fresh 3×3 every match · Online & Offline" : "Her maçta yeni 3×3 · Online ve Offline"}
         </p>
         {onOpenHowToPlay && (
           <button
@@ -115,91 +114,69 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({
       </header>
 
       <main
-        className={`flex-1 px-4 lg:px-8 pb-28 ${
-          process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:pb-10" : ""
-        } space-y-4`}
+        className={`flex-1 px-4 lg:px-8 pb-28 ${process.env.NEXT_PUBLIC_APP_TARGET === "web" ? "lg:pb-10" : ""} space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:content-start`}
       >
-        <div
-          role="group"
-          aria-label={isEn ? "Filter by mode" : "Moda göre filtrele"}
-          className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0"
-        >
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={tap(() => setFilter(f.id))}
-              className={`h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                filter === f.id ? "bg-elevated text-fg" : "bg-board text-muted border border-white/10"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
-          {shown.map(({ index, board }) => {
-            const full = tBoardTitle(board.title);
-            const colonIdx = full.indexOf(":");
-            let displayTitle = full;
-            let displaySubtitle = "";
-            if (colonIdx !== -1) {
-              const head = full.slice(0, colonIdx).trim();
-              const tail = full.slice(colonIdx + 1).trim();
-              if (MODE_PREFIXES.has(head.toLowerCase()) && tail) {
-                displayTitle = tail;
-                displaySubtitle = board.rows.map((r) => tCriterion(r.label)).slice(0, 3).join(" × ");
-              } else {
-                displayTitle = head;
-                displaySubtitle = tail;
-              }
-            }
-            const level = diffLevel(board.difficulty);
-            const isSolved = solvedIds.includes(board.id);
-
-            return (
-              <button
-                key={board.id}
-                type="button"
-                data-testid={`vizyon-board-${board.id}`}
-                onClick={tap(() => onSelectBoard(index, "VS_BOT"))}
-                className="w-full p-4 rounded-2xl flex items-center gap-3 text-left transition active:scale-[0.99] bg-board border border-white/10 hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
-              >
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-semibold leading-snug text-fg break-words">{displayTitle}</span>
-                  {displaySubtitle && (
-                    <span className="block text-[13px] text-muted mt-0.5 leading-snug break-words">{displaySubtitle}</span>
-                  )}
-                  <div className="flex items-center gap-2 mt-2 text-[12px] text-muted">
-                    <span>{modeLabel(board.boardMode)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span aria-hidden="true" className="inline-flex gap-0.5">
-                        {[1, 2, 3].map((n) => (
-                          <span
-                            key={n}
-                            className={`w-1.5 h-1.5 rounded-full ${n <= level ? "bg-xo-x" : "bg-white/15"}`}
-                          />
-                        ))}
-                      </span>
-                      <span>{diffLabel(board.difficulty)}</span>
+        {decks.map((deck) => (
+          <section
+            key={deck.id}
+            data-testid={`deck-card-${deck.id}`}
+            aria-label={tx(deck, isEn)}
+            className="min-w-0 rounded-2xl bg-board border border-white/10 overflow-hidden flex"
+          >
+            <span aria-hidden="true" className="w-[3px] shrink-0" style={{ backgroundColor: deck.accent }} />
+            <div className="min-w-0 flex-1 p-4 flex flex-col gap-3">
+              <div className="min-w-0">
+                {deck.seasonal && (
+                  <span data-testid="deck-seasonal-label" className="block text-[11px] font-semibold tracking-[0.14em] text-xo-x mb-1">
+                    {isEn ? "DECEMBER SCREENING" : "ARALIK SEÇKİSİ"}
+                  </span>
+                )}
+                <h2 className="text-[19px] font-semibold leading-snug text-fg break-words">{tx(deck, isEn)}</h2>
+                <p className="text-[13px] text-muted mt-0.5 leading-snug break-words">{isEn ? deck.hintEn : deck.hintTr}</p>
+                <div className="flex items-center gap-2 mt-2 text-[12px] text-muted flex-wrap">
+                  <span>{tx(MODE_TERM[deck.mode], isEn)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="inline-flex gap-0.5">
+                      {[1, 2, 3].map((n) => (
+                        <span key={n} className={`w-1.5 h-1.5 rounded-full ${n <= LANE_LEVEL[deck.lane] ? "bg-xo-x" : "bg-white/15"}`} />
+                      ))}
                     </span>
-                    {isSolved && (
-                      <span data-testid={`vizyon-solved-${board.id}`} className="inline-flex items-center gap-1 text-fg/80">
-                        <span aria-hidden="true">·</span>
-                        <Check className="w-3 h-3 shrink-0" />
-                        <span>{isEn ? "Solved" : "Çözüldü"}</span>
-                      </span>
-                    )}
-                  </div>
+                    <span>{tx(LANE_TERM[deck.lane], isEn)}</span>
+                  </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted shrink-0" />
-              </button>
-            );
-          })}
-        </div>
+              </div>
+
+              <MasteryPips deck={deck} book={book} isEn={isEn} />
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  data-testid={`deck-play-${deck.id}`}
+                  onClick={tap(() => onPlayDeck(deck.id))}
+                  className="min-h-[44px] flex-1 min-w-0 inline-flex items-center justify-center gap-2 rounded-xl bg-xo-x text-canvas text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
+                >
+                  <Play className="w-4 h-4 shrink-0 fill-current" aria-hidden="true" />
+                  <span className="truncate">{isEn ? "Play" : "Oyna"}</span>
+                </button>
+                {onInviteDeck && (
+                  <button
+                    type="button"
+                    data-testid={`deck-invite-${deck.id}`}
+                    onClick={tap(() => onInviteDeck(deck.id))}
+                    className="min-h-[44px] flex-1 min-w-0 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 text-fg text-sm font-semibold hover:border-white/30 transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
+                  >
+                    <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{isEn ? "1v1 Invite" : "1v1 Davet"}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+        ))}
+        <p className="text-[11px] text-muted lg:col-span-2 px-1 tabular-nums">
+          {isEn ? `Bronze ${BRONZE_WINS} wins · Silver ${SILVER_WINS} wins · Gold flawless 9/9` : `Bronz ${BRONZE_WINS} galibiyet · Gümüş ${SILVER_WINS} galibiyet · Altın kusursuz 9/9`}
+        </p>
       </main>
 
       <BottomNav

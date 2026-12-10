@@ -116,8 +116,8 @@ console.log("V1.0.1 STAGE 3A VERIFICATION SUITE");
 
   const vizyon = readSrc("src/components/GameSelectScreen.tsx");
   assert(
-    !vizyon.includes("vizyon-mode-") && vizyon.includes("crosscut_board_progress_v1"),
-    "Vizyondakiler tekrarsız tematik tahtaları ve yerel çözüldü durumunu gösterir"
+    !vizyon.includes("vizyon-mode-") && vizyon.includes("DECKS") && vizyon.includes("loadMastery") && !vizyon.includes("crosscut_board_progress_v1"),
+    "Seçkiler 8 dinamik seçkiyi ve yerel ustalık basamağını gösterir (eski çözüldü sayacı yok)"
   );
 
   const bottomNav = readSrc("src/components/ui/BottomNav.tsx");

@@ -26,6 +26,8 @@ export interface Bootstrap {
   minVersionIos: string;
   maintenance: boolean;
   onlineEnabled: boolean;
+  /** Süreli seçki (Kış & Yılbaşı) açık mı; bootstrap.json `seasonal_deck`, varsayılan açık */
+  seasonalDeck: boolean;
   maintenanceMessage: string | null;
 }
 
@@ -38,6 +40,7 @@ export const BUILTIN_BOOTSTRAP: Bootstrap = {
   minVersionIos: "1.0.0",
   maintenance: false,
   onlineEnabled: true,
+  seasonalDeck: true,
   maintenanceMessage: null,
 };
 
@@ -96,6 +99,7 @@ export function parseBootstrap(raw: unknown): Bootstrap | null {
     minVersionIos: typeof minIos === "string" && SEMVER_RE.test(minIos) ? minIos : BUILTIN_BOOTSTRAP.minVersionIos,
     maintenance: r.maintenance === true,
     onlineEnabled: r.online_enabled !== false,
+    seasonalDeck: r.seasonal_deck !== false,
     maintenanceMessage: typeof r.maintenance_message === "string" ? r.maintenance_message.slice(0, 280) : null,
   };
 }
@@ -147,7 +151,7 @@ export async function loadBootstrap(
             api_base_url: fresh.apiRoot, share_base_url: fresh.shareBase,
             legal: { privacy_url: fresh.privacyUrl, support_url: fresh.supportUrl, terms_url: fresh.termsUrl },
             min_supported_version: { ios: fresh.minVersionIos },
-            maintenance: fresh.maintenance, online_enabled: fresh.onlineEnabled, maintenance_message: fresh.maintenanceMessage,
+            maintenance: fresh.maintenance, online_enabled: fresh.onlineEnabled, seasonal_deck: fresh.seasonalDeck, maintenance_message: fresh.maintenanceMessage,
           })); } catch { /* depolama kapalı: bir sonraki açılışta yeniden denenir */ }
         }
       }

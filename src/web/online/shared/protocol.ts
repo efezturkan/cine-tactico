@@ -4,6 +4,7 @@
  * İstemci hiçbir sonucu belirlemez: hamleyi sunucu `src/core` kurallarıyla doğrular, saat sunucunundur.
  */
 import type { GameBoard } from "@/core";
+import type { DeckId } from "@/data/decks";
 import { containsProfanity } from "../../identity/shared/handle";
 
 export type OnlineMode = "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT";
@@ -20,14 +21,15 @@ export interface SeriesScore {
   O: number;
   draws: number;
 }
-export interface RoomSettings { mode: RoomMode; lane: Lane; clock: ClockSeconds }
+/** `deck` verilirse mod ve zorluk seçkiden gelir (sunucu zorlar); her maçta seçkiden yeni tohumla taze 3×3 çıkar. */
+export interface RoomSettings { mode: RoomMode; lane: Lane; clock: ClockSeconds; deck?: DeckId }
 export const DEFAULT_ROOM: RoomSettings = { mode: "CLASSIC", lane: "SEYIRCI", clock: 12 };
 export const ROOM_CODE_LEN = 6;
 export const REMATCH_TIMEOUT_MS = 20_000;
 export const READY_WAIT_HINT_MS = 45_000;
 /** Rakip bu kadar süre hiç görünmezse maç hükmen biter. */
 export const DISCONNECT_S = 45;
-export interface PublicRoom { code: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ageS: number }
+export interface PublicRoom { code: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; deck?: DeckId; ageS: number }
 export const ROOM_TITLE_MAX = 24;
 const ROOM_LINK_RE = /(https?:|www\.|\.com|\.net|\.org|\.io|\.tr|t\.me|discord\.gg|insta)/i;
 
@@ -163,6 +165,7 @@ export interface PublicRoomLobby {
   mode: RoomMode;
   lane: Lane;
   clock: ClockSeconds;
+  deck?: DeckId;
   pub: boolean;
   me: Side;
   isHost: boolean;

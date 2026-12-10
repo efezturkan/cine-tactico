@@ -16,5 +16,6 @@
   },
   "maintenance": false,
   "online_enabled": true,
+  "seasonal_deck": true,
   "maintenance_message": null
 }

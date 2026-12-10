@@ -45,8 +45,8 @@ function WebTopNavImpl({
 
   const links: { id: WebNavSection; label: string; onClick: () => void; testId: string }[] = [
     { id: "HOME", label: en ? "Play" : "Oyna", onClick: onHome, testId: "desktop-nav-play" },
-    { id: "BOARDS", label: en ? "Boards" : "Tahtalar", onClick: onBoards, testId: "desktop-nav-boards" },
-    { id: "ONLINE", label: en ? "Rooms" : "Odalar", onClick: onOnline, testId: "desktop-nav-online" },
+    { id: "BOARDS", label: en ? "Collections" : "Seçkiler", onClick: onBoards, testId: "desktop-nav-boards" },
+    { id: "ONLINE", label: en ? "Rooms" : "Salonlar", onClick: onOnline, testId: "desktop-nav-online" },
     { id: "PROFILE", label: en ? "Profile" : "Profil", onClick: onProfile, testId: "desktop-nav-profile" },
   ];
 

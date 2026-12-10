@@ -3,7 +3,7 @@ import { TranslationDictionary } from "./types";
 export const en: TranslationDictionary = {
   nav: {
     home: "Play",
-    gameSelect: "Boards",
+    gameSelect: "Collections",
     profile: "Profile",
   },
   common: {
@@ -36,13 +36,13 @@ export const en: TranslationDictionary = {
     findMatch: "FIND MATCH",
     selectMode: "Select Mode",
     modes: {
-      classicTitle: "Classic Duel",
+      classicTitle: "Classic",
       classicSub: "Actor × Director",
       classicDesc: "Find the intersection film to seal the cell.",
-      reverseTitle: "Reverse Frame",
+      reverseTitle: "Reverse Cut",
       reverseSub: "Movie × Movie",
       reverseDesc: "Name the actor in both films.",
-      conceptTitle: "Cinephile Concept",
+      conceptTitle: "Curated",
       conceptSub: "Theme × Genre",
       conceptDesc: "Tactical battle across cult cinema themes and movements.",
     },

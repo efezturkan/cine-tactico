@@ -64,5 +64,5 @@ export function computeYearSummary(history: readonly MatchRecord[] | undefined, 
 
 export const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 export const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-export const MODE_TR: Record<MatchRecord["mode"], string> = { CLASSIC: "Klasik", REVERSE_CAST: "Ters Kadraj", CINE_CONCEPT: "Sinefil Konsept", DAILY_SOLO: "Günün Kadrajı" };
-export const MODE_EN: Record<MatchRecord["mode"], string> = { CLASSIC: "Classic", REVERSE_CAST: "Reverse Frame", CINE_CONCEPT: "Cine Concept", DAILY_SOLO: "Daily Reel" };
+export const MODE_TR: Record<MatchRecord["mode"], string> = { CLASSIC: "Klasik", REVERSE_CAST: "Ters Kadraj", CINE_CONCEPT: "Tematik", DAILY_SOLO: "Günün Kadrajı" };
+export const MODE_EN: Record<MatchRecord["mode"], string> = { CLASSIC: "Classic", REVERSE_CAST: "Reverse Cut", CINE_CONCEPT: "Curated", DAILY_SOLO: "Daily Reel" };

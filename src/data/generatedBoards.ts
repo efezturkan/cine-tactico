@@ -13,7 +13,7 @@ import { isCanonDirector } from "@/content/canon";
  * (Günün Kadrajı için dünya genelinde tek tahta).
  */
 
-const GENRE_LABELS: Record<string, string> = {
+export const GENRE_LABELS: Record<string, string> = {
   Drama: "Dram",
   Action: "Aksiyon",
   Adventure: "Macera",
@@ -27,14 +27,14 @@ const GENRE_LABELS: Record<string, string> = {
   Horror: "Korku",
 };
 
-const DECADES: Criterion[] = [
+export const DECADES: Criterion[] = [
   { type: "DECADE", label: "2010 Sonrası", value: "2010s+" },
   { type: "DECADE", label: "2000'ler", value: "2000s" },
   { type: "DECADE", label: "90'lar", value: "1990s" },
   { type: "DECADE", label: "80'ler ve Öncesi", value: "1980s-" },
 ];
 
-const AWARDS: Criterion[] = [
+export const AWARDS: Criterion[] = [
   { type: "AWARD", label: "Oscar Kazandı", value: "OSCAR" },
   { type: "AWARD", label: "Oscar Kazanmadı", value: "NO_OSCAR" },
 ];
@@ -134,14 +134,14 @@ function getPools(): CriteriaPools {
   return poolCache;
 }
 
-function intersect(a: Set<string>, b: Set<string>): string[] {
+export function intersect(a: Set<string>, b: Set<string>): string[] {
   const out: string[] = [];
   a.forEach(id => b.has(id) && out.push(id));
   return out;
 }
 
 /** 9 hücreye 9 farklı film atanabiliyor mu? (en çok eşleşme / artırıcı yol) */
-function canFillWithDistinctMovies(cellOptions: string[][]): boolean {
+export function canFillWithDistinctMovies(cellOptions: string[][]): boolean {
   const owner = new Map<string, number>();
   const tryAssign = (cell: number, seen: Set<string>): boolean => {
     for (const id of cellOptions[cell]) {
@@ -162,7 +162,7 @@ function canFillWithDistinctMovies(cellOptions: string[][]): boolean {
 }
 
 /** Ağırlıklı, tekrarsız seçim (aynı tohum aynı sonucu verir). */
-function pickWeightedDistinct<T>(pool: T[], n: number, rng: () => number, weightOf: (x: T) => number): T[] {
+export function pickWeightedDistinct<T>(pool: T[], n: number, rng: () => number, weightOf: (x: T) => number): T[] {
   const copy = [...pool];
   const out: T[] = [];
   while (out.length < n && copy.length > 0) {
@@ -178,7 +178,7 @@ function pickWeightedDistinct<T>(pool: T[], n: number, rng: () => number, weight
   return out;
 }
 
-function pickDistinct<T>(pool: T[], n: number, rng: () => number): T[] {
+export function pickDistinct<T>(pool: T[], n: number, rng: () => number): T[] {
   const copy = [...pool];
   const out: T[] = [];
   while (out.length < n && copy.length > 0) out.push(copy.splice(Math.floor(rng() * copy.length), 1)[0]);
@@ -186,7 +186,7 @@ function pickDistinct<T>(pool: T[], n: number, rng: () => number): T[] {
 }
 
 /** "Robert Downey Jr." -> "Downey"; "Christopher Nolan" -> "Nolan" */
-function surname(fullName: string): string {
+export function surname(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   while (parts.length > 1 && /^(jr\.?|sr\.?|ii|iii|iv)$/i.test(parts[parts.length - 1])) parts.pop();
   return parts[parts.length - 1];

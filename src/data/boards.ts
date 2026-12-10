@@ -201,7 +201,7 @@ export const PRESET_BOARDS: GameBoard[] = [
   // --- SİNEFİL KONSEPT (14 KÜLT TEMA) MODU ---
   {
     id: "board_concept_mindbending",
-    title: "Sinefil Konsept: Zihin Bükücüler & Gizem Hanedanı",
+    title: "Tematik: Zihin Bükücüler & Gizem Hanedanı",
     boardMode: "CINE_CONCEPT",
     difficulty: "HARD",
     rows: [
@@ -254,7 +254,7 @@ export const PRESET_BOARDS: GameBoard[] = [
   },
   {
     id: "board_concept_space_time",
-    title: "Sinefil Konsept: Zaman & Derin Uzay",
+    title: "Tematik: Zaman & Derin Uzay",
     boardMode: "CINE_CONCEPT",
     difficulty: "HARD",
     rows: [
@@ -307,7 +307,7 @@ export const PRESET_BOARDS: GameBoard[] = [
   },
   {
     id: "board_concept_puzzle_chamber",
-    title: "Sinefil Konsept: Kurgusal Labirent & Tek Mekan",
+    title: "Tematik: Kurgusal Labirent & Tek Mekan",
     boardMode: "CINE_CONCEPT",
     difficulty: "MEDIUM",
     rows: [
@@ -360,7 +360,7 @@ export const PRESET_BOARDS: GameBoard[] = [
   },
   {
     id: "board_concept_cyber_survival",
-    title: "Sinefil Konsept: Yapay Zekâ & Hayatta Kalma",
+    title: "Tematik: Yapay Zekâ & Hayatta Kalma",
     boardMode: "CINE_CONCEPT",
     difficulty: "MEDIUM",
     rows: [
@@ -413,7 +413,7 @@ export const PRESET_BOARDS: GameBoard[] = [
   },
   {
     id: "board_concept_alienation_cult",
-    title: "Sinefil Konsept: Anti-Kahramanlar & Kült Fiyaskolar",
+    title: "Tematik: Anti-Kahramanlar & Kült Fiyaskolar",
     boardMode: "CINE_CONCEPT",
     difficulty: "HARD",
     rows: [

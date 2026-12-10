@@ -57,7 +57,7 @@ export function StatsView({
   const hasDaily = stats.dist.some((n) => n > 0);
   const isEmpty = stats.matches === 0 && total === 0 && !hasDaily;
   const modeName = (m: string) =>
-    m === "CLASSIC" ? (en ? "Classic" : "Klasik") : m === "REVERSE_CAST" ? (en ? "Reverse" : "Ters Kadraj") : m === "CINE_CONCEPT" ? (en ? "Concept" : "Konsept") : en ? "Daily Reel" : "Günün Kadrajı";
+    m === "CLASSIC" ? (en ? "Classic" : "Klasik") : m === "REVERSE_CAST" ? (en ? "Reverse Cut" : "Ters Kadraj") : m === "CINE_CONCEPT" ? (en ? "Curated" : "Tematik") : en ? "Daily Reel" : "Günün Kadrajı";
 
   return (
     <WebPage title={en ? "Your stats" : "İstatistiklerin"} onBack={onBack} desktopNav={desktopNav}>

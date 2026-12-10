@@ -8,6 +8,6 @@ export function resolveNotFoundLang(saved: string | null | undefined, navigatorL
 
 export function notFoundCopy(lang: NotFoundLang) {
   return lang === "en"
-    ? { title: "This scene was cut in editing.", body: "This page does not exist or has moved. The board is one tap away.", home: "Back to the game" }
-    : { title: "Bu sahne kurguda kesildi.", body: "Bu sayfa yok ya da taşınmış. Tahta tek dokunuş uzakta.", home: "Oyuna dön" };
+    ? { title: "This scene was cut in editing.", body: "This page does not exist or has moved. The collections are one tap away.", home: "Back to the game" }
+    : { title: "Bu sahne kurguda kesildi.", body: "Bu sayfa yok ya da taşınmış. Seçkiler tek dokunuş uzakta.", home: "Oyuna dön" };
 }

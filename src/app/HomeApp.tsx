@@ -39,6 +39,8 @@ import { applyDailyResultToProfile } from "@/utils/dailyProfile";
 import { countDailyFrames } from "@/core";
 import { requestSmartStoreReview } from "@/utils/storeReview";
 import { profileStreak } from "@/features/profile/streak";
+import { DECK_BY_ID, generateDeckBoard, deckOfBoardId, randomSeed, type DeckId } from "@/data/decks";
+import { recordDeckResult } from "@/features/decks/mastery";
 import { parseStoredProfile, serializeProfile, isNewerSchema, generatePlayerTag, mergeIdentityIntoProfile } from "@/utils/profileStore";
 import { saveDailyResult, saveDailyProgress, loadDailyProgress, clearDailyProgress, loadDailyResult, StoredDailyResult } from "@/utils/dailyResult";
 import { BRAND_NAME, BRAND_WORDMARK } from "@/config/brand";
@@ -231,9 +233,12 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
   // Rakip seçimi: seçilen bot, maç kurulana kadar referansta tutulur
   type PickerTarget =
     | { kind: "MODE"; mode: "CLASSIC" | "REVERSE_CAST" | "CINE_CONCEPT" | "SINEFIL" | "RANDOM" }
-    | { kind: "BOARD"; boardIndex: number };
+    | { kind: "BOARD"; boardIndex: number }
+    | { kind: "DECK"; deckId: DeckId };
   const [pickerTarget, setPickerTarget] = useState<PickerTarget | null>(null);
   const chosenBotRef = useRef<BotOpponentProfile | null>(null);
+  /** Seçkiden başlayan bot maçında rövanş aynı seçkiden yeni tohumla taze tahta getirir */
+  const activeDeckRef = useRef<DeckId | null>(null);
   const [botRecords, setBotRecords] = useState<BotRecordBook>({});
   useEffect(() => {
     setBotRecords(readBotRecords());
@@ -473,6 +478,10 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
     if (mode === "VS_BOT") {
       setBotRecords(recordBotResult(pendingOpponent.name, winner === "X" ? "W" : winner === "O" ? "L" : "D"));
+      const deckOfMatch = deckOfBoardId(board.id);
+      if (deckOfMatch) {
+        recordDeckResult(deckOfMatch.deckId, { matchKey: board.id, won: winner === "X", perfect: winner === "X" && cells.length === 9 && cells.every((c) => c?.answeredBy === "X") });
+      }
       if (winner === "X" && activeFeaturedBoardIndexRef.current !== null) {
         const solvedBoard = PRESET_BOARDS[activeFeaturedBoardIndexRef.current];
         if (solvedBoard?.id) markPresetBoardSolved(solvedBoard.id);
@@ -626,7 +635,10 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       setShowSurrenderConfirm(true);
       return;
     }
-    const { board: nextBoard, index: nextIdx } = getBoardForMode(queueMode ?? pickRandomArenaMode(), boardIndex, botDifficulty);
+    const deckId = activeDeckRef.current;
+    const { board: nextBoard, index: nextIdx } = deckId
+      ? { board: generateDeckBoard(deckId, randomSeed()), index: boardIndex }
+      : getBoardForMode(queueMode ?? pickRandomArenaMode(), boardIndex, botDifficulty);
     const opp = pendingOpponent; // rövanş: aynı rakip, aranızdaki skor sürer
     setBoardIndex(nextIdx);
     setPendingBoardIndex(nextIdx);
@@ -877,6 +889,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       bot: BotOpponentProfile
     ) => {
       activeFeaturedBoardIndexRef.current = null;
+      activeDeckRef.current = null;
       const uiDiff: "EASY" | "NORMAL" | "HARD" = bot.difficulty === "MEDIUM" ? "NORMAL" : bot.difficulty;
       setQueueDifficulty(uiDiff);
       setBotDifficulty(bot.difficulty);
@@ -916,7 +929,34 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
       return;
     }
 
+    if (target.kind === "DECK") {
+      // Seçki: her maçta yeni tohumla taze 3×3; eşleşme kuyruğu atlanır
+      activeFeaturedBoardIndexRef.current = null;
+      activeDeckRef.current = target.deckId;
+      const deckDef = DECK_BY_ID.get(target.deckId);
+      if (deckDef) setQueueMode(deckDef.mode);
+      const deckBoard = generateDeckBoard(target.deckId, randomSeed());
+      setBoardIndex(0);
+      setBoard(deckBoard);
+      showTransientHint(null, 0);
+      resetGame(deckBoard);
+      setMode("VS_BOT");
+      setCustomShotClock(12);
+      setPendingBoardIndex(0);
+      setPendingOpponent(bot);
+      chosenBotRef.current = null;
+      if (process.env.NEXT_PUBLIC_APP_TARGET === "web") {
+        setShowMatchFound(true);
+      } else {
+        setShowMatchFound(false);
+        setIsGameIntroActive(true);
+        setCurrentView("GAME");
+      }
+      return;
+    }
+
     // Öne çıkan tahta: eşleşme kuyruğu atlanır
+    activeDeckRef.current = null;
     activeFeaturedBoardIndexRef.current = target.boardIndex;
     const presetBoard = PRESET_BOARDS[target.boardIndex];
     if (presetBoard?.boardMode) {
@@ -943,6 +983,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
 
   const handleOpenDailyFromHome = (edition?: number) => {
     audio.playSelect();
+    activeDeckRef.current = null;
     // Bugün, /daily/N veya arşivden geçmiş bir günlük tahta
     const todayKey = getGlobalDailyDateKey();
     const key = typeof edition === "number" && edition >= 1 && edition <= currentEdition() ? editionToDateKey(edition) : todayKey;
@@ -990,6 +1031,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
     };
     const targetDiff = difficultyMap[diff];
     setBotDifficulty(targetDiff);
+    activeDeckRef.current = null;
 
     const result = getBoardForMode(modeType, boardIndex, targetDiff);
     const targetIdx = result.index;
@@ -1469,10 +1511,20 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           onBack={() => setCurrentView("HOME")}
           onStartMode={handleDirectStartMode}
           onOpenDaily={handleOpenDailyFromHome}
-          onSelectBoard={(boardIdx) => {
+          onPlayDeck={(deckId) => {
             audio.playSelect();
-            setPickerTarget({ kind: "BOARD", boardIndex: boardIdx });
+            setPickerTarget({ kind: "DECK", deckId });
           }}
+          onInviteDeck={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? (deckId) => {
+            audio.playSelect();
+            const def = DECK_BY_ID.get(deckId);
+            if (!def) return;
+            requestOnline(() => {
+              setInviteRoom(undefined);
+              setOnlineIntent({ kind: "create", cfg: { mode: def.mode, lane: def.lane, clock: 12, deck: deckId }, pub: false });
+              setCurrentView("ONLINE");
+            });
+          } : undefined}
           onOpenOnline={process.env.NEXT_PUBLIC_HAS_ONLINE === "1" ? () => {
             audio.playSelect();
             requestOnline(() => {
@@ -1755,8 +1807,11 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         onPlayAgain={() => {
           showTransientHint(null, 0);
           const featuredIdx = activeFeaturedBoardIndexRef.current;
+          const deckId = activeDeckRef.current;
           const { board: nextBoard, index: nextIdx } =
-            featuredIdx !== null && PRESET_BOARDS[featuredIdx]
+            deckId
+              ? { board: generateDeckBoard(deckId, randomSeed()), index: boardIndex }
+              : featuredIdx !== null && PRESET_BOARDS[featuredIdx]
               ? { board: createRandomizedBoard(PRESET_BOARDS[featuredIdx]), index: featuredIdx }
               : getBoardForMode(queueMode ?? pickRandomArenaMode(), boardIndex, botDifficulty);
           const opp = pendingOpponent; // rövanş: aynı rakip, aranızdaki skor sürer
@@ -1771,6 +1826,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
           audio.stopAll();
           audio.playSelect();
           activeFeaturedBoardIndexRef.current = null;
+          activeDeckRef.current = null;
           showTransientHint(null, 0);
           setIsGameIntroActive(false);
           resetGame();

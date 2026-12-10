@@ -418,7 +418,7 @@ export function useGameSession(
     [board, mode, outcomeFor, applyOutcome, commitCells, switchTurn]
   );
 
-  // Execute Film Move (Klasik Düello ve Sinefil Konsept)
+  // Execute Film Move (Klasik ve Tematik)
   const submitMove = useCallback(
     (cellIndex: number, movie: Movie, playerSymbol?: PlayerSymbol): MoveResult => {
       const player = playerSymbol || currentTurnRef.current;

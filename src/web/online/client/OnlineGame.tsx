@@ -19,6 +19,9 @@ import { OnlineLobby, MODE_LABEL, LANE_LABEL, ROOM_MODES, clockLabel } from "./O
 import { activeMatch, recordOnlineResult } from "./onlineRecord";
 import { cleanNick } from "../shared/nicknames";
 import { shareText } from "@/utils/share";
+import { challengeText } from "@/features/decks/invite";
+import { DECK_BY_ID, deckOfBoardId } from "@/data/decks";
+import { recordDeckResult } from "@/features/decks/mastery";
 import type { IdentityPlayer } from "../../identity/shared/protocol";
 import {
   CLOCK_GRACE_MS,
@@ -541,13 +544,20 @@ export function OnlineGame(props: Props) {
     setActiveCell(null);
   }, [match?.turn, match?.winner, match?.goldenReel?.active]);
 
+  const matchBoardId = match?.board.id ?? null;
+  const matchCellsMine = match ? match.cells.filter((c) => c?.by === match.me).length : 0;
   // Maç bitince: kayıtlı maçı bırak, sonucu bir kez yerel kayda yaz ve sunucu ilerlemesini yenile
   useEffect(() => {
     if (!matchId || matchWinner === null) return;
     activeMatch.clear();
     recordOnlineResult(matchId, matchWinner === "DRAW" ? "DRAW" : matchWinner === me ? "WIN" : "LOSS");
+    const deckOfMatch = matchBoardId ? deckOfBoardId(matchBoardId) : null;
+    if (deckOfMatch) {
+      const won = matchWinner === me;
+      recordDeckResult(deckOfMatch.deckId, { matchKey: matchId, won, perfect: won && matchCellsMine === 9 });
+    }
     onRefreshIdentityRef.current?.();
-  }, [matchId, matchWinner, me]);
+  }, [matchId, matchWinner, me, matchBoardId, matchCellsMine]);
 
   // Saat görüntüsü: yalnızca aktif süreli maçta/Altın Makara'da sekme görünürken saniye değiştiğinde güncelle (4Hz -> 1Hz)
   const lastClockSecRef = useRef<number>(-1);
@@ -715,14 +725,19 @@ export function OnlineGame(props: Props) {
   };
 
   const inviteUrl = roomCode ? buildInviteUrl(roomCode) : "";
-  const copyInvite = async () => {
-    if (!inviteUrl) return;
-    const outcome = await shareText(isEn ? "Crosscut room invite" : "Crosscut oda daveti", inviteUrl);
-    if (outcome !== "cancelled") {
+  /** Meydan okuma: seçki adı + 12 sn kancası + salon kodu + doğrudan katılım bağlantısı (kuru URL değil) */
+  const shareChallenge = async (code: string | null, deckId?: string | null) => {
+    if (!code) return;
+    const url = buildInviteUrl(code);
+    if (!url) return;
+    const msg = challengeText({ isEn, deckId, code, url });
+    const outcome = await shareText(msg.title, msg.text);
+    if (outcome === "copied" || outcome === "shared") {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     }
   };
+  const copyInvite = () => shareChallenge(roomCode, intent.kind === "create" ? intent.cfg.deck : roomLobby?.deck);
 
   // ── Lobi: takma ad, hızlı eşleşme, oda kur, açık odalar, kodla katıl ─────────────
   if (intent.kind === "choose") {
@@ -748,12 +763,12 @@ export function OnlineGame(props: Props) {
   if (phase !== "playing" || !match) {
     const isCreateOrWait = intent.kind === "create" || intent.kind === "wait_room";
     const heading = phase === "error"
-      ? errKind === "room-invalid" ? (isEn ? "Invalid room code" : "Geçersiz oda kodu")
-      : errKind === "room-gone" ? (isEn ? "Room expired" : "Oda süresi doldu")
-      : errKind === "room-full" ? (isEn ? "Room is full (2/2)" : "Oda dolu (2/2)")
-      : errKind === "room-self" ? (isEn ? "That's your own room" : "Bu senin odan")
+      ? errKind === "room-invalid" ? (isEn ? "Invalid room code" : "Geçersiz salon kodu")
+      : errKind === "room-gone" ? (isEn ? "Room expired" : "Salon süresi doldu")
+      : errKind === "room-full" ? (isEn ? "Room is full (2/2)" : "Salon dolu (2/2)")
+      : errKind === "room-self" ? (isEn ? "That's your own room" : "Bu senin salonun")
       : errKind === "day-full" ? (isEn ? "Daily online limit reached" : "Bugünün online kapasitesi doldu")
-      : errKind === "lobby-full" ? (isEn ? "Open rooms are full" : "Açık salonlar dolu")
+      : errKind === "lobby-full" ? (isEn ? "Open Rooms are full" : "Açık Salonlar dolu")
       : errKind === "busy" ? (isEn ? "Salon is busy right now" : "Salon şu an yoğun")
       : errKind === "no-opponent" ? (isEn ? "No opponent found" : "Uygun rakip bulunamadı")
       : (isEn ? "Can't reach the salon" : "Salona ulaşılamıyor")
@@ -761,12 +776,12 @@ export function OnlineGame(props: Props) {
       ? (isEn ? "Ready Check" : "Bekleme Salonu")
       : isCreateOrWait
       ? (roomCode ? (isEn ? "Send this to your friend" : "Arkadaşına gönder") : (isEn ? "Opening your room…" : "Oda açılıyor…"))
-      : intent.kind === "join" ? (isEn ? "Joining the room" : "Odaya katılınıyor")
+      : intent.kind === "join" ? (isEn ? "Joining the room" : "Salona katılınıyor")
       : isEn ? "Finding an opponent" : "Rakip aranıyor";
 
     const subcopy = phase === "error"
       ? errKind === "room-invalid"
-        ? (isEn ? "Room codes are 6 characters. Check the link or open a new room." : "Bu kodla açık bir salon bulunamadı. Bağlantıyı kontrol et ya da yeni oda kur.")
+        ? (isEn ? "Room codes are 6 characters. Check the link or open a new room." : "Bu kodla açık bir salon bulunamadı. Bağlantıyı kontrol et ya da yeni salon kur.")
         : errKind === "room-gone"
         ? (isEn ? "The code is wrong, the host left, or the invite expired (15 min)." : "Bu kodla açık bir salon bulunamadı; kurucu ayrıldı ya da davetin süresi doldu (15 dk).")
         : errKind === "room-full"
@@ -776,7 +791,7 @@ export function OnlineGame(props: Props) {
         : errKind === "day-full"
         ? (isEn ? "Today's free online capacity is full. Play the bot immediately." : "Bugünün çevrimiçi kapasitesi doldu. Hemen botla oynayabilirsin.")
         : errKind === "lobby-full"
-        ? (isEn ? "Open rooms are full right now. Try again in a moment or play vs Bot." : "Açık salonlar şu an dolu. Birazdan tekrar dene ya da botla oyna.")
+        ? (isEn ? "Open Rooms are full right now. Try again in a moment or play vs Bot." : "Açık Salonlar şu an dolu. Birazdan tekrar dene ya da botla oyna.")
         : errKind === "busy"
         ? (isEn ? "Online play is temporarily busy. Jump straight into a bot duel." : "Yoğunluk nedeniyle eşleşme kurulamadı. Botla hemen oyna.")
         : errKind === "no-opponent"
@@ -793,7 +808,7 @@ export function OnlineGame(props: Props) {
         : activeQuickMode === "REVERSE_CAST"
         ? { label: MODE_LABEL.REVERSE_CAST[isEn ? "en" : "tr"], Icon: Users }
         : activeQuickMode === "CINE_CONCEPT"
-        ? { label: isEn ? "Cinephile Concept" : "Sinefil Konsept", Icon: Compass }
+        ? { label: MODE_LABEL.CINE_CONCEPT[isEn ? "en" : "tr"], Icon: Compass }
         : { label: MODE_LABEL.CLASSIC[isEn ? "en" : "tr"], Icon: Clapperboard };
     const QuickModeIcon = quickModeMeta.Icon;
     const queueStatusCopy = botHandover
@@ -948,6 +963,7 @@ export function OnlineGame(props: Props) {
                                 mode: roomLobby.mode,
                                 lane: roomLobby.lane,
                                 clock: c,
+                                ...(roomLobby.deck ? { deck: roomLobby.deck } : {}),
                               });
                               if (r.status === "lobby") setRoomLobby(r.room);
                             } finally {
@@ -967,6 +983,7 @@ export function OnlineGame(props: Props) {
                   </div>
                 ) : (
                   <p className="text-xs text-muted">
+                    {roomLobby.deck && DECK_BY_ID.get(roomLobby.deck) ? `${isEn ? DECK_BY_ID.get(roomLobby.deck)!.en : DECK_BY_ID.get(roomLobby.deck)!.tr} · ` : ""}
                     {MODE_LABEL[roomLobby.mode][isEn ? "en" : "tr"]}
                     {roomLobby.mode === "CLASSIC" ? ` · ${LANE_LABEL[roomLobby.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(roomLobby.clock, isEn)}
                   </p>
@@ -1017,7 +1034,7 @@ export function OnlineGame(props: Props) {
               <div className="mt-6 flex flex-col items-center gap-3">
                 <div className="w-12 h-12 rounded-full border-2 border-xo-x/30 border-t-xo-x animate-spin" />
                 <p className="text-xs font-mono uppercase tracking-widest text-xo-x" aria-live="polite" data-testid="online-creating-spinner">
-                  {isEn ? "Creating room…" : "Oda hazırlanıyor…"}
+                  {isEn ? "Creating room…" : "Salon hazırlanıyor…"}
                 </p>
               </div>
             )}
@@ -1043,7 +1060,7 @@ export function OnlineGame(props: Props) {
                     type="button"
                     onClick={() => setMaskCode((m) => !m)}
                     data-testid="online-mask-toggle"
-                    aria-label={maskCode ? (isEn ? "Show room code" : "Oda kodunu göster") : (isEn ? "Hide room code" : "Oda kodunu gizle")}
+                    aria-label={maskCode ? (isEn ? "Show room code" : "Salon kodunu göster") : (isEn ? "Hide room code" : "Salon kodunu gizle")}
                     className="w-9 h-9 rounded-lg border border-white/10 bg-canvas text-muted hover:text-fg inline-flex items-center justify-center"
                   >
                     {maskCode ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -1075,11 +1092,12 @@ export function OnlineGame(props: Props) {
                     {maskCode ? buildInviteUrl("●●●●●●") : inviteUrl}
                   </p>
                   <Button variant="primary" onClick={copyInvite} data-testid="online-share" className="w-full sm:w-auto">
-                    {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Copy invite link" : "Bağlantıyı Kopyala"}
+                    {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Invite / Challenge" : "Davet Et / Meydan Oku"}
                   </Button>
                 </div>
 
                 <p className="text-xs text-muted" data-testid="online-room-summary">
+                  {intent.cfg.deck && DECK_BY_ID.get(intent.cfg.deck) ? `${isEn ? DECK_BY_ID.get(intent.cfg.deck)!.en : DECK_BY_ID.get(intent.cfg.deck)!.tr} · ` : ""}
                   {MODE_LABEL[intent.cfg.mode][isEn ? "en" : "tr"]}
                   {intent.cfg.mode === "CLASSIC" ? ` · ${LANE_LABEL[intent.cfg.lane][isEn ? "en" : "tr"]}` : ""} · {clockLabel(intent.cfg.clock, isEn)}
                   {intent.pub ? (isEn ? " · Public" : " · Herkese açık") : ""}
@@ -1141,7 +1159,7 @@ export function OnlineGame(props: Props) {
 
             <div className="mt-6 w-full flex flex-col gap-2.5">
               {phase === "error" && (errKind === "room-gone" || errKind === "room-invalid" || errKind === "room-full" || errKind === "room-self") ? (
-                <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create a new room" : "Yeni oda kur"}</Button>
+                <Button variant="primary" onClick={() => setIntent({ kind: "create", cfg: DEFAULT_ROOM, pub: false })} data-testid="online-new-room">{isEn ? "Create Room" : "Salon Kur"}</Button>
               ) : phase === "error" ? (
                 <Button variant="primary" onClick={() => setSearchEpoch((n) => n + 1)}>{isEn ? "Try again" : "Yeniden dene"}</Button>
               ) : null}
@@ -1197,7 +1215,7 @@ export function OnlineGame(props: Props) {
         <div className="flex flex-col gap-2" data-testid="room-post-match-actions">
           {sc && (
             <div className="text-[11px] font-mono text-xo-x bg-canvas border border-white/10 rounded-lg py-1.5 px-3 text-center">
-              {isEn ? "Room Series:" : "Oda Serisi:"} {mySeries} — {oppSeries}
+              {isEn ? "Room Series:" : "Salon Serisi:"} {mySeries} — {oppSeries}
               {sc.draws > 0 ? ` (${sc.draws} ${isEn ? "draw" : "ber."})` : ""}
             </div>
           )}
@@ -1233,6 +1251,14 @@ export function OnlineGame(props: Props) {
                 ? (isEn ? "Waiting for opponent…" : "Rakip bekleniyor…")
                 : (isEn ? "Rematch" : "Rövanş")}
             </span>
+          </Button>
+          <Button
+            variant="secondary"
+            data-testid="room-challenge-btn"
+            onClick={() => void shareChallenge(code, deckOfBoardId(match.board.id)?.deckId)}
+            className="w-full"
+          >
+            {copied ? (isEn ? "Copied" : "Kopyalandı") : isEn ? "Invite / Challenge" : "Davet Et / Meydan Oku"}
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button
@@ -1447,7 +1473,7 @@ export function OnlineGame(props: Props) {
       onResolveGoldenReelAnswer={resolveGoldenAnswer}
       onResolveGoldenReelTimeout={fetchMatchNow}
       onPlayAgain={() => (intent.kind === "quick" ? setSearchEpoch((n) => n + 1) : exitCleanly(true))}
-      playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Rooms" : "Odalar'a Dön")}
+      playAgainLabel={intent.kind === "quick" ? undefined : (isEn ? "Back to Rooms" : "Salonlar'a Dön")}
       onBackToHome={() => exitCleanly(false)}
       onlinePostMatchSlot={onlinePostMatchSlot}
       onCancelSurrender={() => setConfirmLeave(false)}

@@ -41,7 +41,7 @@ export const ACHIEVEMENTS: readonly AchDef[] = [
   { id: "a_foto", category: "duel", metric: "foto", steps: ladder3(1, 5, 15), tr: "Foto finiş", en: "Photo finish", descTr: "Foto finişle karar verilen {n} düello kazan", descEn: "Win {n} duels decided by photo finish" },
   { id: "a_comeback", category: "duel", metric: "comeback", steps: ladder3(1, 5, 15), tr: "Geri dönüş", en: "Comeback", descTr: "Geriden gelerek {n} düello kazan", descEn: "Win {n} duels from behind" },
   { id: "a_golden", category: "duel", metric: "golden", steps: ladder3(1, 10, 30), tr: "Altın makara", en: "Golden reel", descTr: "Altın makara ile {n} hücre al", descEn: "Take {n} cells with the golden reel" },
-  { id: "a_rooms", category: "online", metric: "rooms", steps: ladder3(1, 10, 50), tr: "Salon sahibi", en: "Host", descTr: "Özel odada {n} maç oyna", descEn: "Play {n} private room matches" },
+  { id: "a_rooms", category: "online", metric: "rooms", steps: ladder3(1, 10, 50), tr: "Salon sahibi", en: "Host", descTr: "Özel salonda {n} maç oyna", descEn: "Play {n} private room matches" },
   { id: "a_rematch", category: "online", metric: "rematchSeries", steps: ladder3(1, 5, 20), tr: "Rövanş ustası", en: "Rematch master", descTr: "Rövanş serisini en az 2 farkla {n} kez kazan", descEn: "Win a rematch series by 2 or more, {n} times" },
   { id: "a_quests", category: "online", metric: "quests", steps: ladder3(10, 50, 200), tr: "Görev düzeni", en: "Quest routine", descTr: "{n} görev tamamla", descEn: "Complete {n} quests" },
   {

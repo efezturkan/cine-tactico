@@ -121,27 +121,27 @@ export function getRouteMeta(route: WebRoute): RouteMeta {
   switch (route.name) {
     case "CLASSIC":
       return {
-        crumb: "Classic Duel",
-        title: `Classic Duel: actor × director movie trivia | ${base}`,
-        description: "Play the Classic Duel free in your browser: name a film that fits both an actor and a director clue before the 12-second clock runs out.",
+        crumb: "Classic",
+        title: `Classic: actor × director movie trivia | ${base}`,
+        description: "Play Classic free in your browser: name a film that fits both an actor and a director clue before the 12-second clock runs out.",
       };
     case "REVERSE":
       return {
-        crumb: "Reverse Frame",
-        title: `Reverse Frame: name the actor in both films | ${base}`,
-        description: "Play Reverse Frame free in your browser: two films, one shared actor. Name the cast member who connects them in 12 seconds.",
+        crumb: "Reverse Cut",
+        title: `Reverse Cut: name the actor in both films | ${base}`,
+        description: "Play Reverse Cut free in your browser: two films, one shared actor. Name the cast member who connects them in 12 seconds.",
       };
     case "CONCEPT":
       return {
-        crumb: "Cinephile Concept",
-        title: `Cinephile Concept: theme × genre movie trivia | ${base}`,
-        description: "Play Cinephile Concept free in your browser: pick the film that fits a theme and a genre clue, then beat the bot.",
+        crumb: "Curated",
+        title: `Curated: theme × genre movie trivia | ${base}`,
+        description: "Play Curated free in your browser: pick the film that fits a theme and a genre clue, then beat the bot.",
       };
     case "BOARDS":
       return {
-        crumb: "Boards",
-        title: `Movie trivia boards and modes | ${base}`,
-        description: "Pick a mode or a featured board and play a free 3×3 movie trivia duel in your browser.",
+        crumb: "Collections",
+        title: `Movie trivia collections and modes | ${base}`,
+        description: "Pick a mode or a collection and play a free 3×3 movie trivia duel in your browser.",
       };
     case "PROFILE":
       return {

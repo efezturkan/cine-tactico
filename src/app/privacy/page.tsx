@@ -103,8 +103,8 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
-                  ? "Klasik Düello, Ters Kadraj, Sinefil Konsept ve Günün Kadrajı sunucuya veri göndermeden çalışır. Yalnızca isteğe bağlı misafir çevrimiçi eşleşme/özel oda veya hesap sahiplenme kullandığında veriler sunucuyla paylaşılır (bkz. Bölüm 6)."
-                  : "Crosscut'ın iOS uygulaması tamamen çevrimdışı çalışır. Klasik Düello, Ters Kadraj, Sinefil Konsept, Günün Kadrajı ve Arşiv dahil hiçbir mod harici bir sunucu bağlantısı gerektirmez."}
+                  ? "Klasik, Ters Kadraj, Tematik ve Günün Kadrajı sunucuya veri göndermeden çalışır. Yalnızca isteğe bağlı misafir çevrimiçi eşleşme/özel oda veya hesap sahiplenme kullandığında veriler sunucuyla paylaşılır (bkz. Bölüm 6)."
+                  : "Crosscut'ın iOS uygulaması tamamen çevrimdışı çalışır. Klasik, Ters Kadraj, Tematik, Günün Kadrajı ve Arşiv dahil hiçbir mod harici bir sunucu bağlantısı gerektirmez."}
               </p>
             </section>
             <section>
@@ -200,8 +200,8 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 {process.env.NEXT_PUBLIC_HAS_ONLINE === "1"
-                  ? "Classic Duel, Reverse Frame, Cinephile Concept, and Daily Reel run without sending gameplay data to a server. Only optional guest online matchmaking, rooms, or account claiming send data to the server (see Section 6)."
-                  : "The Crosscut iOS app operates completely offline. Every game mode (Classic Duel, Reverse Frame, Cinephile Concept, Daily Reel, Archive) works without an active internet connection."}
+                  ? "Classic, Reverse Cut, Curated, and Daily Reel run without sending gameplay data to a server. Only optional guest online matchmaking, rooms, or account claiming send data to the server (see Section 6)."
+                  : "The Crosscut iOS app operates completely offline. Every game mode (Classic, Reverse Cut, Curated, Daily Reel, Archive) works without an active internet connection."}
               </p>
             </section>
             <section>

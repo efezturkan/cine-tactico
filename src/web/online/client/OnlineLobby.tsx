@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { Plus, LogIn, Zap, Edit3, Check, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { LANE_TERM, MODE_TERM } from "@/i18n/terms";
+import { DECKS, DECK_BY_ID, type DeckId } from "@/data/decks";
 import { WebFooter } from "@/web/components/WebFooter";
 import { online } from "./client";
 import { extractRoomCode } from "../shared/protocol";
@@ -13,22 +15,18 @@ import { QuickIdentityCard } from "../../identity/client/QuickIdentityCard";
 import { checkHandle, setHandle } from "../../identity/client/identityClient";
 import { HANDLE_COOLDOWN_MS, validateHandle } from "../../identity/shared/handle";
 
-export const LANE_LABEL: Record<Lane, { tr: string; en: string }> = {
-  CAYLAK: { tr: "Popüler Gişe", en: "Popular" },
-  SEYIRCI: { tr: "Festival", en: "Festival" },
-  SINEFIL: { tr: "Arşiv", en: "Archive" },
-};
+export const LANE_LABEL: Record<Lane, { tr: string; en: string }> = LANE_TERM;
 export const QUICK_MODES: { id: QuickQueueMode; tr: string; en: string }[] = [
   { id: "RANDOM", tr: "Rastgele (3 Mod)", en: "Random (3 Modes)" },
-  { id: "CLASSIC", tr: "Klasik", en: "Classic" },
-  { id: "REVERSE_CAST", tr: "Ters Kadraj", en: "Reverse Frame" },
-  { id: "CINE_CONCEPT", tr: "Konsept", en: "Concept" },
+  { id: "CLASSIC", ...MODE_TERM.CLASSIC },
+  { id: "REVERSE_CAST", ...MODE_TERM.REVERSE_CAST },
+  { id: "CINE_CONCEPT", ...MODE_TERM.CINE_CONCEPT },
 ];
 export const MODE_LABEL: Record<RoomMode, { tr: string; en: string }> = {
   RANDOM: { tr: "Rastgele (3 Mod)", en: "Random (3 Modes)" },
-  CLASSIC: { tr: "Klasik", en: "Classic" },
-  REVERSE_CAST: { tr: "Ters Kadraj", en: "Reverse Frame" },
-  CINE_CONCEPT: { tr: "Konsept", en: "Concept" },
+  CLASSIC: MODE_TERM.CLASSIC,
+  REVERSE_CAST: MODE_TERM.REVERSE_CAST,
+  CINE_CONCEPT: MODE_TERM.CINE_CONCEPT,
 };
 export const ROOM_MODES: RoomMode[] = ["RANDOM", "CLASSIC", "REVERSE_CAST", "CINE_CONCEPT"];
 export const clockLabel = (c: ClockSeconds, isEn: boolean) =>
@@ -180,10 +178,10 @@ export function LobbyPanel({
   return (
     <div
       data-testid="online-choose"
-      aria-label={t("Online Salon", "Online Rooms")}
+      aria-label={t("Salonlar", "Rooms")}
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-3.5 lg:gap-5 items-start text-left"
     >
-      {/* SOL SÜTUN: Hızlı Eşleşme + Özel Gösterim (Oda Kur & Kodla Katıl) */}
+      {/* SOL SÜTUN: Hızlı Eşleşme + Özel Gösterim (Salon Kur & Kodla Katıl) */}
       <div className="flex flex-col gap-3.5 min-w-0">
         {/* 1. Hızlı Eşleşme */}
         <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3">
@@ -239,14 +237,14 @@ export function LobbyPanel({
           </Button>
         </section>
 
-        {/* 2. Özel Gösterim (Oda Kur / Kodla Katıl) */}
+        {/* 2. Özel Gösterim (Salon Kur / Kodla Katıl) */}
         <section className="rounded-2xl border border-white/10 bg-board p-4 lg:p-5 flex flex-col gap-3">
           <div>
             <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
               {t("Arkadaşınla oyna", "Play a friend")}
             </h2>
             <p className="text-[13px] text-muted mt-0.5">
-              {t("Derecesiz. Oda kur ya da 6 haneli kodla katıl.", "Unranked. Create a room or enter a 6-character code.")}
+              {t("Derecesiz. Salon kur ya da 6 haneli kodla katıl.", "Unranked. Create a room or enter a 6-character code.")}
             </p>
           </div>
 
@@ -263,7 +261,7 @@ export function LobbyPanel({
             }`}
           >
             <Plus className="w-4 h-4 text-xo-x" />
-            <span>{t("Oda kur", "Create a room")}</span>
+            <span>{t("Salon Kur", "Create Room")}</span>
           </button>
 
           {creating && (
@@ -273,7 +271,7 @@ export function LobbyPanel({
             >
               <div className="text-left">
                 <label htmlFor="opt-room-title-input" className="mb-1.5 block text-[13px] font-medium text-muted">
-                  {t("Oda adı (isteğe bağlı)", "Room name (optional)")}
+                  {t("Salon adı (isteğe bağlı)", "Room name (optional)")}
                 </label>
                 <input
                   id="opt-room-title-input"
@@ -297,8 +295,29 @@ export function LobbyPanel({
                     v,
                     text: MODE_LABEL[v][isEn ? "en" : "tr"],
                   }))}
-                  onPick={(mode) => setCfg({ ...cfg, mode })}
+                  onPick={(mode) => setCfg({ ...cfg, mode, deck: undefined })}
                 />
+                <div className="text-left">
+                  <label htmlFor="opt-deck-select" className="mb-1.5 block text-[13px] font-medium text-muted">
+                    {t("Seçki", "Collection")}
+                  </label>
+                  <select
+                    id="opt-deck-select"
+                    data-testid="opt-deck"
+                    value={cfg.deck ?? ""}
+                    onChange={(e) => {
+                      const id = e.target.value as DeckId | "";
+                      const def = id ? DECK_BY_ID.get(id) : undefined;
+                      setCfg(def ? { ...cfg, deck: def.id, mode: def.mode, lane: def.lane } : { ...cfg, deck: undefined });
+                    }}
+                    className="w-full h-10 rounded-lg border border-white/15 bg-canvas px-3 text-base sm:text-sm text-fg focus:border-xo-x focus:outline-none"
+                  >
+                    <option value="">{t("Serbest", "Free play")}</option>
+                    {DECKS.map((d) => (
+                      <option key={d.id} value={d.id}>{isEn ? d.en : d.tr}</option>
+                    ))}
+                  </select>
+                </div>
                 <Segment
                   label={t("Süre", "Move time")}
                   value={cfg.clock}
@@ -307,7 +326,7 @@ export function LobbyPanel({
                   onPick={(clock) => setCfg({ ...cfg, clock })}
                 />
               </div>
-              {cfg.mode === "CLASSIC" && (
+              {cfg.mode === "CLASSIC" && !cfg.deck && (
                 <Segment
                   label={t("Zorluk", "Difficulty")}
                   value={cfg.lane}
@@ -336,7 +355,7 @@ export function LobbyPanel({
                   data-testid="online-room-create-go"
                   className="min-h-[44px] lg:h-9 px-4 rounded-lg bg-xo-x hover:bg-xo-x text-canvas font-semibold text-sm transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
                 >
-                  {t("Odayı Kur", "Create Room")}
+                  {t("Salon Kur", "Create Room")}
                 </button>
               </div>
             </div>
@@ -360,8 +379,8 @@ export function LobbyPanel({
                   setCode(normalizeRoomCode(pasted));
                 }
               }}
-              placeholder={t("Koda Katıl (6 hane)", "Join by room code (6 chars)")}
-              aria-label={t("Oda Koduyla Katıl", "Join by room code")}
+              placeholder={t("Salon koduyla katıl (6 hane)", "Join by room code (6 chars)")}
+              aria-label={t("Salon Koduyla Katıl", "Join by room code")}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -500,7 +519,7 @@ export function LobbyPanel({
         >
           <div className="flex items-center justify-between">
             <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
-              {t("Açık salonlar", "Open rooms")}
+              {t("Açık Salonlar", "Open Rooms")}
             </h3>
             {onlineAvailable && rooms.length > 0 && (
               <span className="text-xs font-mono tabular-nums text-muted">{rooms.length}</span>
@@ -528,12 +547,12 @@ export function LobbyPanel({
             </div>
           ) : loadingRooms ? (
             <p className="min-h-[64px] rounded-xl border border-white/10 bg-canvas/50 px-3.5 py-3 text-xs sm:text-sm text-muted flex items-center" data-testid="rooms-loading">
-              {t("Açık salonlar yükleniyor…", "Loading open rooms…")}
+              {t("Açık Salonlar yükleniyor…", "Loading Open Rooms…")}
             </p>
           ) : rooms.length === 0 ? (
             <div className="min-h-[64px] rounded-xl border border-white/10 bg-canvas/50 px-3.5 py-3 flex items-center justify-between gap-3">
               <p className="text-xs sm:text-sm text-muted">
-                {t("Şu an bekleyen açık salon yok", "No open rooms right now")}
+                {t("Şu an bekleyen Açık Salon yok", "No Open Rooms right now")}
               </p>
               <button
                 type="button"
@@ -543,13 +562,13 @@ export function LobbyPanel({
                 }}
                 className="min-h-[44px] lg:min-h-[32px] px-2 rounded text-xs font-semibold text-xo-x hover:text-xo-x whitespace-nowrap shrink-0 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
               >
-                {t("İlk odayı sen kur →", "Create one →")}
+                {t("İlk salonu sen kur →", "Create one →")}
               </button>
             </div>
           ) : (
             <div className="rounded-xl border border-white/10 bg-canvas/50 overflow-hidden">
               <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr_72px_68px] gap-2 px-3.5 py-2 border-b border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-muted">
-                <span>{t("Oda Sahibi", "Host")}</span>
+                <span>{t("Salon Sahibi", "Host")}</span>
                 <span>{t("Mod", "Mode")}</span>
                 <span>{t("Zorluk", "Difficulty")}</span>
                 <span>{t("Süre", "Time")}</span>
@@ -591,7 +610,7 @@ export function LobbyPanel({
           )}
 
           <div className="hidden lg:flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-muted">
-            <span>{t("Oda süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
+            <span>{t("Salon süreleri: 12 sn · 30 sn · Süresiz", "Room clocks: 12 s · 30 s · Untimed")}</span>
             <span className="font-mono text-muted">{t("Üyelik gerekmez", "No account")}</span>
           </div>
         </section>

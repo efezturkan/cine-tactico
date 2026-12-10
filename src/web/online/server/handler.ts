@@ -10,6 +10,8 @@
 import { normalizeClientIp } from "../shared/ip";
 import policy from "../../../data/crawlerPolicy.json";
 import { getBoardForMode } from "@/data/boards";
+import type { DeckId } from "@/data/decks";
+import { DECK_BY_ID, generateDeckBoard, isDeckId, deckOfBoardId, randomSeed } from "@/data/decks";
 import { Store } from "./store";
 import { MatchState, createMatch, applyMove, applyGoldenReelAnswer, applyTimeouts, forfeit, toPublic } from "./engine";
 import { deriveBothFacts } from "./matchFacts";
@@ -68,6 +70,9 @@ function cleanSettings(b: Record<string, unknown>): RoomSettings {
       : "CLASSIC";
   const lane: Lane = b.lane === "CAYLAK" || b.lane === "SINEFIL" || b.lane === "SEYIRCI" ? b.lane : DEFAULT_ROOM.lane;
   const clock: ClockSeconds = b.clock === 30 || b.clock === 0 || b.clock === 12 ? b.clock : DEFAULT_ROOM.clock;
+  // Seçki seçiliyse mod ve zorluk seçkinin kendisidir: istemcinin gönderdiği değer yok sayılır (sunucu otoritesi)
+  const def = isDeckId(b.deck) ? DECK_BY_ID.get(b.deck) : undefined;
+  if (def) return { mode: def.mode, lane: def.lane, clock, deck: def.id };
   return { mode, lane, clock };
 }
 
@@ -168,6 +173,7 @@ function toPublicLobby(room: Room, code: string, me: Side, now?: number): Public
     mode: room.mode,
     lane: room.lane,
     clock: room.clock,
+    ...(room.deck ? { deck: room.deck } : {}),
     pub: room.pub,
     me,
     isHost: me === "X",
@@ -189,7 +195,7 @@ function toPublicLobby(room: Room, code: string, me: Side, now?: number): Public
 }
 
 // ── Açık oda dizini: tek anahtar, özetiyle birlikte (liste 2 komutla okunur: GET + MGET) ──
-interface IndexEntry { code: string; h: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; ts: number }
+interface IndexEntry { code: string; h: string; name: string; title?: string; mode: RoomMode; lane: Lane; clock: ClockSeconds; deck?: DeckId; ts: number }
 const readIndex = async (store: Store): Promise<IndexEntry[]> => JSON.parse((await store.get("pub:index")) || "[]") as IndexEntry[];
 const writeIndex = (store: Store, idx: IndexEntry[]) => store.set("pub:index", JSON.stringify(idx), ROOM_TTL_S);
 const listCache = new WeakMap<Store, { at: number; rooms: (PublicRoom & { h: string })[] }>();
@@ -521,6 +527,7 @@ async function handleCore(
           mode: room.mode,
           lane: room.lane,
           clock: room.clock,
+          ...(room.deck ? { deck: room.deck } : {}),
           ts: room.host.ts,
         };
         const rest = idx.filter((e) => e.code !== code);
@@ -728,7 +735,7 @@ async function handleCore(
           const idx = await livePublic(store, await readIndex(store));
           if (idx.length >= limits.publicRooms) { await writeIndex(store, idx); return "lobby-full" as const; }
           const c = await make();
-          if (c) await writeIndex(store, [...idx, { code: c, h, name: room.host.name, ...(title ? { title } : {}), mode: cfg.mode, lane: cfg.lane, clock: cfg.clock, ts: now }]);
+          if (c) await writeIndex(store, [...idx, { code: c, h, name: room.host.name, ...(title ? { title } : {}), mode: cfg.mode, lane: cfg.lane, clock: cfg.clock, ...(cfg.deck ? { deck: cfg.deck } : {}), ts: now }]);
           return c;
         });
         listCache.delete(store);
@@ -745,7 +752,7 @@ async function handleCore(
       if (!c || now - c.at > 4000 || now < c.at) {
         const idx = await readIndex(store);
         const live = await livePublic(store, idx);
-        c = { at: now, rooms: live.slice(-10).reverse().map((e) => ({ code: e.code, h: e.h, name: e.name, ...(e.title ? { title: e.title } : {}), mode: e.mode, lane: e.lane, clock: e.clock, ageS: Math.max(0, Math.round((now - e.ts) / 1000)) })) };
+        c = { at: now, rooms: live.slice(-10).reverse().map((e) => ({ code: e.code, h: e.h, name: e.name, ...(e.title ? { title: e.title } : {}), mode: e.mode, lane: e.lane, clock: e.clock, ...(e.deck ? { deck: e.deck } : {}), ageS: Math.max(0, Math.round((now - e.ts) / 1000)) })) };
         listCache.set(store, c);
       }
       const others = c.rooms.filter((r) => r.h !== h);
@@ -756,7 +763,7 @@ async function handleCore(
 
     const launchRoomMatch = async (code: string, room: Room, guest: Ticket) => {
       const actualMode = resolveRoomMode(room.mode);
-      const { board } = getBoardForMode(actualMode, undefined, actualMode === "CLASSIC" ? LANE_DIFFICULTY[room.lane] : undefined);
+      const board = room.deck ? generateDeckBoard(room.deck, randomSeed()) : getBoardForMode(actualMode, undefined, actualMode === "CLASSIC" ? LANE_DIFFICULTY[room.lane] : undefined).board;
       const swapped = Boolean(room.sidesSwapped);
       const xPlayer = swapped ? guest : room.host;
       const oPlayer = swapped ? room.host : guest;
@@ -877,6 +884,8 @@ async function handleCore(
         room.mode = cfg.mode;
         room.lane = cfg.lane;
         room.clock = cfg.clock;
+        if (cfg.deck) room.deck = cfg.deck;
+        else delete room.deck;
         if (hasTitle) {
           if (nextTitle) room.title = nextTitle;
           else delete room.title;
@@ -1107,7 +1116,11 @@ async function handleCore(
         rematch[side] = true;
 
         if (rematch.X && rematch.O) {
-          const { board } = getBoardForMode(m.mode);
+          // Rövanşta seçki yeni tohumla taze tahta verir; seçkisiz maçta aynı zorluk şeridi korunur
+          const prevDeck = deckOfBoardId(m.board.id);
+          const board = prevDeck
+            ? generateDeckBoard(prevDeck.deckId, randomSeed())
+            : getBoardForMode(m.mode, undefined, m.mode === "CLASSIC" && m.lane ? LANE_DIFFICULTY[m.lane] : undefined).board;
           const newId = await startMatch(store, limits, now, {
             mode: m.mode,
             queueType: m.queueType ?? "quick",

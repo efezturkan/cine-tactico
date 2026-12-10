@@ -16,18 +16,18 @@ export const DAILY_QUESTS: readonly QuestDef[] = [
   { id: "d_play4", kind: "play", target: 4, xp: 50, makara: 15, tr: "4 maç oyna", en: "Play 4 matches" },
   { id: "d_win1", kind: "win", target: 1, xp: 30, makara: 10, tr: "Bir maç kazan", en: "Win a match" },
   { id: "d_win2", kind: "win", target: 2, xp: 50, makara: 15, tr: "2 maç kazan", en: "Win 2 matches" },
-  { id: "d_rev1", kind: "reverse", target: 1, xp: 30, makara: 10, tr: "Ters Kadraj oyna", en: "Play Reverse Frame" },
-  { id: "d_room1", kind: "room", target: 1, xp: 30, makara: 10, tr: "Odada bir maç oyna", en: "Play a room match" },
+  { id: "d_rev1", kind: "reverse", target: 1, xp: 30, makara: 10, tr: "Ters Kadraj oyna", en: "Play Reverse Cut" },
+  { id: "d_room1", kind: "room", target: 1, xp: 30, makara: 10, tr: "Salonda bir maç oyna", en: "Play a room match" },
   { id: "d_rank1", kind: "ranked", target: 1, xp: 30, makara: 10, tr: "Hızlı eşleşmede oyna", en: "Play Quick Match" },
   { id: "d_rank2", kind: "ranked", target: 2, xp: 50, makara: 15, tr: "Hızlı eşleşmede 2 maç", en: "Play 2 Quick Matches" },
-  { id: "d_rev2", kind: "reverse", target: 2, xp: 50, makara: 15, tr: "2 Ters Kadraj oyna", en: "Play 2 Reverse Frame" },
-  { id: "d_room2", kind: "room", target: 2, xp: 50, makara: 15, tr: "Odada 2 maç oyna", en: "Play 2 room matches" },
+  { id: "d_rev2", kind: "reverse", target: 2, xp: 50, makara: 15, tr: "2 Ters Kadraj oyna", en: "Play 2 Reverse Cut" },
+  { id: "d_room2", kind: "room", target: 2, xp: 50, makara: 15, tr: "Salonda 2 maç oyna", en: "Play 2 room matches" },
 ];
 export const WEEKLY_QUESTS: readonly QuestDef[] = [
   { id: "w_play12", kind: "play", target: 12, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 12 maç oyna", en: "Play 12 matches this week" },
   { id: "w_win6", kind: "win", target: 6, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 6 maç kazan", en: "Win 6 matches this week" },
   { id: "w_room3", kind: "play", target: 3, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 3 online maç oyna", en: "Play 3 online matches this week" },
-  { id: "w_rev4", kind: "reverse", target: 4, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 4 Ters Kadraj oyna", en: "Play 4 Reverse Frame this week" },
+  { id: "w_rev4", kind: "reverse", target: 4, xp: 150, makara: 50, weekly: true, tr: "Bu hafta 4 Ters Kadraj oyna", en: "Play 4 Reverse Cut this week" },
   { id: "w_rank6", kind: "ranked", target: 6, xp: 150, makara: 50, weekly: true, tr: "Bu hafta hızlı eşleşmede 6 maç", en: "Play 6 Quick Matches this week" },
 ];
 

@@ -129,7 +129,7 @@ export function normalizeActorName(name: string): string {
   return normalizeCinemaString(name);
 }
 
-/** Reverse Frame: players already placed on the board (an actor may be used once per board). */
+/** Reverse Cut: players already placed on the board (an actor may be used once per board). */
 export function getUsedActors(cells: readonly (CellAnswer | null)[]): Set<string> {
   const used = new Set<string>();
   for (const cell of cells) {

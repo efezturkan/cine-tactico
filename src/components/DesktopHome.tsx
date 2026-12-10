@@ -143,8 +143,8 @@ function DesktopHomeImpl({
   const heroSummary = active
     ? active.heroSummary
     : t(
-        "Klasik, Ters Kadraj veya Konsept — tahta açılınca rastgele gelir.",
-        "Classic, Reverse Frame, or Concept — drawn when the board opens."
+        "Klasik, Ters Kadraj veya Tematik — tahta açılınca rastgele gelir.",
+        "Classic, Reverse Cut, or Curated — drawn when the board opens."
       );
   const onlineSupported = Boolean(onStartOnline);
 
