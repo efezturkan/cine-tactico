@@ -7,6 +7,10 @@ export interface SalonPreset {
   id: SalonPresetId;
   /** Ayar ekranında kullanılan ad (TR / EN) */
   label: { tr: string; en: string };
+  /** Tek satıra sığan kısa ad (5 küre aynı hizada) */
+  short: { tr: string; en: string };
+  /** Mercek ikonu ve küredeki mat renk */
+  dot: string;
   bg: string;
   beam: string;
   /** Tüm ekranların üstüne binen, salonun ışık rengi (rgba, düşük opaklık) */
@@ -19,6 +23,8 @@ export const SALON_PRESETS: Record<SalonPresetId, SalonPreset> = {
   kadife: {
     id: "kadife",
     label: { tr: "Kadife", en: "Velvet" },
+    short: { tr: "Kadife", en: "Velvet" },
+    dot: "#E4E4E8",
     bg: "#000000",
     beam: "#FFFFFF",
     tint: "rgba(255, 255, 255, 0.02)",
@@ -26,6 +32,8 @@ export const SALON_PRESETS: Record<SalonPresetId, SalonPreset> = {
   kirmizi: {
     id: "kirmizi",
     label: { tr: "Kırmızı", en: "Red" },
+    short: { tr: "Kırmızı", en: "Red" },
+    dot: "#C42A47",
     // Kardeş ayarlarla aynı kural: zemin neredeyse siyah (parlaklık Analog/Gece mavisi düzeyinde), renk ışık rengi katmanından gelir.
     // Ton: salon perdesi kırmızısı. Referans boya rengi Little Greene "Theatre Red" #711324 (gölgede kalan kumaş);
     // ışık rengi aynı tonun sahne ışığı altındaki parlak hâli (178,22,48), Gece mavisi gibi %12 opaklıkta.
@@ -37,6 +45,8 @@ export const SALON_PRESETS: Record<SalonPresetId, SalonPreset> = {
   analog: {
     id: "analog",
     label: { tr: "Analog", en: "Analog" },
+    short: { tr: "Analog", en: "Analog" },
+    dot: "#E39A45",
     bg: "#120E0A",
     beam: "#F0C27A",
     tint: "rgba(235, 160, 70, 0.09)",
@@ -44,6 +54,8 @@ export const SALON_PRESETS: Record<SalonPresetId, SalonPreset> = {
   gumus: {
     id: "gumus",
     label: { tr: "Gümüş", en: "Silver" },
+    short: { tr: "Gümüş", en: "Silver" },
+    dot: "#AEBBCC",
     bg: "#0C0E12",
     beam: "#D5DEE8",
     tint: "rgba(190, 205, 225, 0.07)",
@@ -51,6 +63,8 @@ export const SALON_PRESETS: Record<SalonPresetId, SalonPreset> = {
   gece_mavisi: {
     id: "gece_mavisi",
     label: { tr: "Gece mavisi", en: "Midnight" },
+    short: { tr: "Gece", en: "Night" },
+    dot: "#3F78C4",
     bg: "#080D16",
     beam: "#A9CBEA",
     tint: "rgba(40, 95, 180, 0.12)",
@@ -104,6 +118,9 @@ export function getSavedSalonConfig(): SalonConfig {
   }
 }
 
+/** Kayıttan sonra üst çubuktaki mercek ikonunun rengini yenilemek için yayınlanır */
+export const SALON_CHANGE_EVENT = "crosscut:salon-config";
+
 export function saveSalonConfig(cfg: SalonConfig) {
   if (typeof window === "undefined") return;
   try {
@@ -111,6 +128,17 @@ export function saveSalonConfig(cfg: SalonConfig) {
   } catch {
     // Depolama kapalıysa ayar yalnızca bu oturumda geçerli olur
   }
+  try {
+    window.dispatchEvent(new Event(SALON_CHANGE_EVENT));
+  } catch {
+    // olay desteklenmiyorsa ikon bir sonraki açılışta güncellenir
+  }
+}
+
+/** Varsayılandan sapma var mı: "Sıfırla" yalnız o zaman etkindir */
+export function deviatesFromDefault(cfg: SalonConfig): boolean {
+  return cfg.preset !== DEFAULT_SALON_CONFIG.preset || cfg.dimness !== DEFAULT_SALON_CONFIG.dimness ||
+    cfg.projection !== DEFAULT_SALON_CONFIG.projection || cfg.grain !== DEFAULT_SALON_CONFIG.grain;
 }
 
 /**

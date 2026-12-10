@@ -14,6 +14,8 @@ import {
   Globe,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
+import { SALON_PRESETS } from "@/utils/salonConfig";
+import { useSalonPreset } from "@/components/ui/SalonLensButton";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -45,6 +47,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   });
 
   const { locale, setLocale, dict } = useTranslation();
+  const salonPreset = useSalonPreset();
   const [volume, setVolumeState] = useState<number>(() => Math.round(audio.getVolume() * 100));
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const [showLegal, setShowLegal] = useState<boolean>(false);
@@ -88,6 +91,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Settings List */}
         <div className="flex flex-col gap-2 py-4 overflow-y-auto max-h-[60vh] lg:max-h-[78vh]">
+          {/* 0. Salon Işığı: en üstte, aktif ışığın adıyla */}
+          <button
+            type="button"
+            data-testid="settings-salon-light"
+            onClick={() => {
+              audio.playSelect();
+              onOpenSalonLight();
+            }}
+            className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5 hover:border-white/15 text-left transition"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span aria-hidden="true" className="w-8 h-8 rounded-lg bg-cell flex items-center justify-center shrink-0">
+                <span className="w-4 h-4 rounded-full" style={{ backgroundColor: SALON_PRESETS[salonPreset].dot, boxShadow: "inset 0 0 0 1.5px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.14)" }} />
+              </span>
+              <span className="text-xs font-medium text-fg truncate">
+                {dict.settings.salonLight} · {SALON_PRESETS[salonPreset].label[locale === "en" ? "en" : "tr"]}
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-muted shrink-0" />
+          </button>
+
           {/* 1. Ses Anahtarı */}
           <div className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/5">
             <div className="flex items-center gap-3">
@@ -234,17 +258,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
           {showAdvanced && (
             <div className="flex flex-col rounded-xl bg-canvas border border-white/5 divide-y divide-white/5">
-              <button
-                type="button"
-                onClick={() => {
-                  audio.playSelect();
-                  onOpenSalonLight();
-                }}
-                className="flex items-center justify-between p-3.5 text-left hover:bg-white/[0.03]"
-              >
-                <span className="text-xs text-fg">{dict.settings.salonLight}</span>
-                <ChevronRight className="w-4 h-4 text-muted" />
-              </button>
               <button
                 type="button"
                 onClick={() => {

@@ -33,7 +33,7 @@ import type { ArenaModeKey } from "./HomeScreen";
  */
 export interface DesktopHomeProps {
   profile: UserProfile;
-  modes: { id: ArenaModeKey; title: string; subLabel: string; heroSummary: string; color: string }[];
+  modes: { id: ArenaModeKey; title: string; subLabel: string; heroSummary: string; color: string; tone: string }[];
   activeMode: ArenaModeKey | null;
   onSelectMode: (m: ArenaModeKey | null) => void;
   onLaunch: () => void;
@@ -45,15 +45,19 @@ export interface DesktopHomeProps {
   onOpenProfile: () => void;
   onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
+  onOpenSalonLight?: () => void;
   muted: boolean;
   onToggleMute?: () => void;
 }
 
 
 /** Oyunun kendisi hero görseli: 3×3 tahta, kriter başlıkları, kazanma çaprazı (uygulama ikonuyla aynı dil). Süs: ekran okuyuculardan gizli. */
-function HeroBoard({ isEn, accent }: { isEn: boolean; accent: string }) {
-  const cols = isEn ? ["Won Oscar", "Thriller", "2000s"] : ["Oscar'lı", "Gerilim", "2000'ler"];
-  const rows = ["Nolan", "Damon", "Tarantino"];
+/** Ters Kadraj kuralı Film × Film: satır ve sütun başlıkları 6 gerçek film adıdır (ortak oyuncu: Leonardo DiCaprio). */
+export const REVERSE_PREVIEW = { rows: ["Inception", "Titanic", "The Departed"], cols: ["Shutter Island", "Django Unchained", "The Revenant"] } as const;
+
+function HeroBoard({ isEn, accent, reverse = false }: { isEn: boolean; accent: string; reverse?: boolean }) {
+  const cols: readonly string[] = reverse ? REVERSE_PREVIEW.cols : isEn ? ["Won Oscar", "Thriller", "2000s"] : ["Oscar'lı", "Gerilim", "2000'ler"];
+  const rows: readonly string[] = reverse ? REVERSE_PREVIEW.rows : ["Nolan", "Damon", "Tarantino"];
   const win = new Set([0, 4, 8]);
   const opp = new Set([2, 3]);
   const c = 1;
@@ -62,7 +66,7 @@ function HeroBoard({ isEn, accent }: { isEn: boolean; accent: string }) {
   const at = (i: number) => i * (c + g) + c / 2;
   return (
     <div aria-hidden="true" className="select-none pointer-events-none w-full">
-      <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-2">
+      <div className={`grid ${reverse ? "grid-cols-[108px_minmax(0,1fr)]" : "grid-cols-[72px_minmax(0,1fr)]"} gap-2`}>
         <div />
         <div className="grid grid-cols-3 gap-2 text-center">
           {cols.map((l) => (
@@ -128,6 +132,7 @@ function DesktopHomeImpl({
   onOpenProfile,
   onOpenHowToPlay,
   onOpenSettings,
+  onOpenSalonLight,
   muted,
   onToggleMute,
 }: DesktopHomeProps) {
@@ -300,6 +305,7 @@ function DesktopHomeImpl({
         onToggleMute={onToggleMute}
         onOpenHowToPlay={onOpenHowToPlay}
         onOpenSettings={onOpenSettings}
+        onOpenSalonLight={onOpenSalonLight}
       />
 
       <main className="flex-[1_0_auto] w-full max-w-[1120px] mx-auto px-10 py-8 flex flex-col justify-center gap-12 relative z-10">
@@ -414,7 +420,7 @@ function DesktopHomeImpl({
             </div>
           </div>
 
-          <HeroBoard isEn={isEn} accent={activeColor} />
+          <HeroBoard isEn={isEn} accent={activeColor} reverse={activeMode === "REVERSE_CAST"} />
         </section>
 
         {/* Modlar ve Günün Kadrajı: tek sıra, aynı aile */}
@@ -432,10 +438,12 @@ function DesktopHomeImpl({
                     audio.playSelect();
                     onSelectMode(isSelected ? null : m.id);
                   }}
-                  className={`h-10 px-4 rounded-full text-[14px] font-medium whitespace-nowrap transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
-                    isSelected ? "bg-elevated text-fg" : "text-muted hover:text-fg"
+                  className={`h-10 px-4 rounded-full border text-[14px] font-medium whitespace-nowrap transition active:scale-[0.98] inline-flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x ${
+                    isSelected ? "text-fg" : "text-muted border-transparent hover:text-fg"
                   }`}
+                  style={isSelected ? { borderColor: `rgb(${m.tone} / 0.5)`, backgroundColor: `rgb(${m.tone} / 0.1)` } : undefined}
                 >
+                  <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
                   {m.title}
                 </button>
               );
@@ -448,13 +456,14 @@ function DesktopHomeImpl({
             className="relative flex items-center gap-3 min-w-0 shrink-0"
           >
             <div
-              className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0 leading-none"
+              data-testid="daily-date-badge"
+              className="w-11 h-11 rounded-xl bg-canvas/80 border border-white/10 flex flex-col items-stretch shrink-0 overflow-hidden"
               suppressHydrationWarning
             >
-              <span className="text-[11px] font-semibold uppercase text-xo-x">
+              <span className="h-[15px] flex items-center justify-center bg-xo-x/90 text-[9px] font-bold uppercase tracking-[0.12em] text-canvas">
                 {new Intl.DateTimeFormat(isEn ? "en" : "tr", { month: "short", timeZone: "UTC" }).format(new Date()).replace(".", "")}
               </span>
-              <span className="text-base font-bold tabular-nums text-fg mt-0.5">{new Date().getUTCDate()}</span>
+              <span className="flex-1 flex items-center justify-center text-[18px] font-semibold tabular-nums text-fg">{new Date().getUTCDate()}</span>
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">

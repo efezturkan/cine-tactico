@@ -169,7 +169,10 @@ put("public/icon.svg", SVG.favicon);
 put("public/logo-mark.svg", SVG.dark);
 
 // 1b. lockup family (Horizontal, Stacked, Wordmark x dark/light/mono), transparent, pure vector
-for (const [name, svg] of Object.entries(buildLockups(T, markPaths, n))) put("assets/brand/lockups/" + name, svg);
+const lockups = buildLockups(T, markPaths, n);
+for (const [name, svg] of Object.entries(lockups)) put("assets/brand/lockups/" + name, svg);
+// App UI (iOS ana ekran + Web üst çubuk) kilitli yatay lockup'ı bu dosyadan çizer: amblem + noktasız CROSSCUT
+put("public/brand-lockup.svg", lockups["lockup-horizontal-dark.svg"]);
 
 // 2. iOS AppIcon: full square, no rounded corners, no alpha (RGB colour type 2)
 const ios = "ios/App/App/Assets.xcassets/AppIcon.appiconset/";

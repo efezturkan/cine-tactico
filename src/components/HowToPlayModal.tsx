@@ -152,12 +152,16 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               {isEn ? "name the actor in both films. No lines, most squares wins." : "iki filmin ortak oyuncusunu yaz. Çizgi yok, çok kare alan kazanır."}
             </li>
             <li>
-              <span className="font-bold text-fg">{isEn ? "Daily Reel: " : "Günün Kadrajı: "}</span>
-              {isEn ? "solo, one try per square. Five squares are enough." : "tek başına, kare başına tek hak. Beş kare yeter."}
+              <span className="font-bold text-fg">{isEn ? "Curated & 8 Collections: " : "Tematik & 8 Seçki: "}</span>
+              {isEn ? "theme × genre clues. Every collection deals a fresh 3×3 each match." : "tema × tür ipuçları. Her seçki, her maçta yeni bir 3×3 dağıtır."}
             </li>
             <li>
-              <span className="font-bold text-fg">{isEn ? "Golden Reel: " : "Altın Makara: "}</span>
-              {isEn ? "if nobody makes a line, one last question decides." : "hat çıkmazsa tek bir soru belirler."}
+              <span className="font-bold text-fg">{isEn ? "Daily Reel: " : "Günün Kadrajı: "}</span>
+              {isEn ? "solo, one try per square, builds your daily streak." : "tek başına, kare başına tek hak, günlük serini kurar."}
+            </li>
+            <li>
+              <span className="font-bold text-fg">{isEn ? "Golden Reel & Private Room 1v1: " : "Altın Makara & Özel Salon 1v1: "}</span>
+              {isEn ? "no line? one last question decides. Invite a friend with a 6-character code." : "hat çıkmazsa tek soru belirler. Arkadaşını 6 haneli kodla davet et."}
             </li>
           </ul>
         </div>

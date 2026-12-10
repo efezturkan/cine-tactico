@@ -10,6 +10,7 @@ import {
   getSavedSalonConfig,
   saveSalonConfig,
   applySalonConfigToDom,
+  deviatesFromDefault,
 } from "@/utils/salonConfig";
 import { audio } from "@/utils/audio";
 import { haptic } from "@/utils/haptics";
@@ -28,12 +29,13 @@ type SalonTab = "dimness" | "projection" | "grain";
  * Tüm ekran önizlemedir; ayarlar altta ince bir dock'ta durur.
  *  - Ekrana dokun: ayarları gizle / göster (tam görüntüyü gör)
  *  - Karşılaştır'a basılı tut: ilk hâli gör, bırakınca ayarlarına dön
- *  - Vazgeç ilk hâle döner, Tamam kaydeder
+ *  - Vazgeç ilk hâle döner, Uygula kaydeder
  */
 export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClose }) => {
   const { dict, locale } = useTranslation();
   const [config, setConfig] = useState<SalonConfig>(DEFAULT_SALON_CONFIG);
   const [tab, setTab] = useState<SalonTab>("dimness");
+  const lastStepRef = useRef<number>(-1);
   const [hidden, setHidden] = useState<boolean>(false);
   const [comparing, setComparing] = useState<boolean>(false);
   const initialConfigRef = useRef<SalonConfig>(DEFAULT_SALON_CONFIG);
@@ -94,7 +96,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
   };
 
   const startCompare = () => {
-    haptic.light();
+    void haptic.selection();
     setComparing(true);
     applySalonConfigToDom(initialConfigRef.current);
   };
@@ -126,10 +128,10 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
       onContextMenu={(e) => e.preventDefault()}
       aria-label={dict.salon.compareHint}
       title={dict.salon.compareHint}
-      className={`min-h-[40px] px-3 rounded-full border flex items-center gap-1.5 text-[11px] font-bold touch-none transition-colors ${
+      className={`min-h-[44px] px-3.5 rounded-full border flex items-center gap-1.5 text-[12px] font-medium touch-none transition-[background-color,border-color,color] duration-200 ${
         comparing
-          ? "bg-xo-x text-canvas border-xo-x"
-          : "bg-cell/90 text-fg border-white/15"
+          ? "bg-white/[0.12] text-fg border-white/30"
+          : "bg-white/[0.05] text-fg border-white/15"
       }`}
     >
       <SplitSquareHorizontal className="w-3.5 h-3.5" />
@@ -162,12 +164,13 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           {compareButton}
         </div>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 lg:bottom-6 w-full max-w-lg mx-auto bg-board/95 border-t border-x lg:border border-white/10 rounded-t-[20px] lg:rounded-2xl px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col gap-2.5 shadow-2xl animate-in slide-in-from-bottom-3 duration-150">
+        <div data-testid="salon-panel" className="absolute inset-x-0 bottom-0 lg:bottom-6 w-full max-w-lg mx-auto bg-[#101014]/94 backdrop-blur-xl border-t border-x lg:border border-white/10 rounded-t-[20px] lg:rounded-2xl px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col gap-2.5 shadow-2xl animate-in slide-in-from-bottom-3 duration-150">
+          <div aria-hidden="true" data-testid="salon-handle" className="mx-auto w-9 h-1 rounded-full bg-white/25 mb-1" />
           {/* Başlık + karşılaştır */}
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="font-serif text-base font-bold text-fg leading-tight">{dict.salon.title}</h2>
-              <p className="text-[11px] text-muted leading-tight truncate">{dict.salon.tapHint}</p>
+              <p className="text-[11px] text-muted leading-tight">{dict.salon.tapHint}</p>
             </div>
             {compareButton}
           </div>
@@ -188,18 +191,19 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                     haptic.light();
                     update({ preset: pid });
                   }}
-                  className={`min-h-[56px] rounded-xl border flex flex-col items-center justify-center gap-1 px-0.5 py-1 transition active:scale-95 ${
+                  className={`min-h-[56px] rounded-xl border flex flex-col items-center justify-center gap-1.5 px-0.5 py-1.5 transition active:scale-95 ${
                     isSelected
-                      ? "bg-cell border-xo-x text-xo-x"
-                      : "bg-canvas/80 border-white/10 text-muted"
+                      ? "bg-white/[0.08] border-white/30 text-fg"
+                      : "bg-white/[0.02] border-white/10 text-muted"
                   }`}
                 >
                   <span
-                    className="w-4 h-4 rounded-full border border-white/25 shrink-0"
-                    style={{ background: preset.swatch ?? `radial-gradient(circle at 35% 30%, ${preset.beam}, ${preset.bg} 85%)` }}
+                    data-testid={`salon-orb-${pid}`}
+                    className="w-5 h-5 rounded-full shrink-0"
+                    style={{ backgroundColor: preset.dot, boxShadow: "inset 0 0 0 1.5px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.14)" }}
                   />
-                  <span className="text-[11px] font-bold leading-tight text-center">
-                    {preset.label[locale === "en" ? "en" : "tr"]}
+                  <span className="text-[11px] font-medium leading-none text-center whitespace-nowrap">
+                    {preset.short[locale === "en" ? "en" : "tr"]}
                   </span>
                 </button>
               );
@@ -218,8 +222,8 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                   audio.playSelect();
                   setTab(t.id);
                 }}
-                className={`flex-1 min-h-[34px] rounded-md text-[11px] font-bold transition ${
-                  tab === t.id ? "bg-xo-x text-canvas" : "text-muted"
+                className={`flex-1 min-h-[36px] rounded-md border text-[12px] font-medium transition ${
+                  tab === t.id ? "bg-white/[0.10] border-white/20 text-fg" : "border-transparent text-muted"
                 }`}
               >
                 {t.label}
@@ -228,7 +232,7 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
           </div>
 
           {tab === "grain" ? (
-            <div className="flex rounded-lg bg-cell p-0.5 border border-white/10">
+            <div className="flex rounded-lg bg-white/[0.04] p-0.5 border border-white/10">
               {grainOptions.map((g) => (
                 <button
                   key={g.id}
@@ -237,8 +241,8 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                     audio.playSelect();
                     update({ grain: g.id });
                   }}
-                  className={`flex-1 min-h-[40px] rounded-md text-xs font-bold transition ${
-                    config.grain === g.id ? "bg-xo-x text-canvas" : "text-muted"
+                  className={`flex-1 min-h-[40px] rounded-md border text-xs font-medium transition ${
+                    config.grain === g.id ? "bg-white/[0.10] border-white/20 text-fg" : "border-transparent text-muted"
                   }`}
                 >
                   {g.label}
@@ -254,10 +258,18 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
                 step={1}
                 value={config[tab]}
                 aria-label={tab === "dimness" ? dict.salon.dim : dict.salon.projection}
-                onChange={(e) => update({ [tab]: Number(e.target.value) } as Partial<SalonConfig>)}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  const bucket = Math.round(v / 5);
+                  if (bucket !== lastStepRef.current) {
+                    lastStepRef.current = bucket;
+                    void haptic.selection();
+                  }
+                  update({ [tab]: v } as Partial<SalonConfig>);
+                }}
                 className="flex-1 h-8 accent-xo-x cursor-pointer"
               />
-              <span className="w-12 text-right text-sm font-mono font-bold text-xo-x">
+              <span data-testid="salon-value" className="w-12 text-right text-sm tabular-nums font-semibold text-fg">
                 {locale === "en" ? `${config[tab]}%` : `%${config[tab]}`}
               </span>
             </div>
@@ -268,21 +280,24 @@ export const SalonLightSheet: React.FC<SalonLightSheetProps> = ({ isOpen, onClos
             <button
               type="button"
               onClick={handleReset}
-              className="min-h-[44px] rounded-xl bg-cell border border-white/10 text-muted text-xs font-bold uppercase tracking-wide active:scale-95"
+              disabled={!deviatesFromDefault(config)}
+              data-testid="salon-reset"
+              className="min-h-[44px] rounded-xl bg-white/[0.04] border border-white/10 text-fg text-sm font-medium active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
             >
               {dict.salon.reset}
             </button>
             <button
               type="button"
               onClick={handleCancel}
-              className="min-h-[44px] rounded-xl bg-cell border border-white/10 text-fg text-xs font-bold uppercase tracking-wide active:scale-95"
+              className="min-h-[44px] rounded-xl bg-white/[0.04] border border-white/10 text-fg text-sm font-medium active:scale-95"
             >
               {dict.salon.cancel}
             </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="min-h-[44px] rounded-xl bg-xo-x text-canvas text-xs font-bold uppercase tracking-wide active:scale-95"
+              data-testid="salon-apply"
+              className="min-h-[44px] rounded-xl bg-xo-x text-canvas text-sm font-semibold active:scale-95"
             >
               {dict.salon.done}
             </button>

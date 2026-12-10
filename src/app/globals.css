@@ -458,7 +458,12 @@ input, textarea {
 .animate-in.duration-700 { animation-duration: 700ms; }
 .animate-in.duration-1000 { animation-duration: 1000ms; }
 
+/* Seri rozeti 7+: tek kenar çizgisinin çok yavaş nefesi (hafif, yalnız opacity) */
+@keyframes flame-breath { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+.flame-breath { animation: flame-breath 4.2s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .flame-breath { animation: none; opacity: 0.6; }
   *,
   *::before,
   *::after {

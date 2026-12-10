@@ -135,7 +135,7 @@ export const en: TranslationDictionary = {
     grainFilm: "Film",
     reset: "Reset",
     cancel: "Cancel",
-    done: "Done",
+    done: "Apply",
     tapHint: "Tap the screen: hide / show controls",
     compare: "Compare",
     compareHint: "Hold to see the original",

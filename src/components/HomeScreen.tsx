@@ -30,7 +30,8 @@ import { SettingsModal } from "./SettingsModal";
 import { SalonLightSheet } from "./SalonLightSheet";
 import { HowToPlayModal } from "./HowToPlayModal";
 import { useTranslation } from "@/i18n";
-import { BRAND_WORDMARK } from "@/config/brand";
+import { BrandLockup } from "./ui/BrandLockup";
+import { SalonLensButton } from "./ui/SalonLensButton";
 import { DesktopHome } from "./DesktopHome";
 import type { OnlineStartIntent } from "@/web/online/client/OnlineGame";
 
@@ -149,6 +150,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     subLabel: string;
     heroSummary: string;
     color: string;
+    /** CSS değişken adı (rgb kanalları): sınır ve yüzey tonu için opaklık eklenebilir */
+    tone: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     {
@@ -157,6 +160,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       subLabel: dict.home.modes.classicSub,
       heroSummary: dict.home.modes.classicDesc,
       color: "rgb(var(--c-xo-x))",
+      tone: "var(--c-xo-x)",
       icon: Clapperboard,
     },
     {
@@ -165,6 +169,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       subLabel: dict.home.modes.reverseSub,
       heroSummary: dict.home.modes.reverseDesc,
       color: "rgb(var(--c-mode-teal))",
+      tone: "var(--c-mode-teal)",
       icon: Users,
     },
     {
@@ -173,6 +178,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       subLabel: dict.home.modes.conceptSub,
       heroSummary: dict.home.modes.conceptDesc,
       color: "rgb(var(--c-mode-violet))",
+      tone: "var(--c-mode-violet)",
       icon: Compass,
     },
   ];
@@ -243,6 +249,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         onOpenProfile={onOpenProfileModal}
         onOpenHowToPlay={onOpenHowToPlay || (() => setShowHowToPlay(true))}
         onOpenSettings={() => setShowSettings(true)}
+        onOpenSalonLight={() => setShowSalonLight(true)}
         muted={muted}
         onToggleMute={onToggleMute}
       />
@@ -284,7 +291,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </EquippedFrame>
 
             <div className="min-w-0 flex flex-col">
-              <span className="text-xs sm:text-sm font-bold text-fg truncate max-w-[120px] leading-tight">
+              <span className="hidden min-[360px]:block text-xs sm:text-sm font-bold text-fg truncate max-w-[120px] leading-tight">
                 {profile.guestName || profile.username}
               </span>
             </div>
@@ -297,7 +304,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               className={`flex items-center justify-center gap-1 h-11 min-w-[44px] px-2.5 rounded-xl bg-cell border border-white/10 text-xs font-mono font-bold tabular-nums ${streak > 0 ? "text-xo-x" : "text-muted"}`}
               title={`${isEn ? "Daily streak" : "Günlük seri"}: ${streak}`}
             >
-              <FlameIcon active={streak > 0} size={16} />
+              <FlameIcon streak={streak} size={16} />
               <span>{streak}</span>
             </div>
 
@@ -320,6 +327,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </Button>
             )}
 
+            {/* Salon Işığı: aktif ışığın rengini gösteren mercek, canlı paneli açar */}
+            <SalonLensButton
+              onOpen={() => {
+                audio.playSelect();
+                haptic.light();
+                setShowSalonLight(true);
+              }}
+            />
+
             {/* Ayarlar */}
             <Button
               variant="icon"
@@ -339,34 +355,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* ── 2. EDITORIAL CINEMA BRAND HEADER ─── */}
         <div className="text-center my-1 [@media(max-height:600px)]:my-0">
           {process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
-            <p className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-fg leading-none">
-              {BRAND_WORDMARK[0]}
-              <span
-                style={{ color: effectiveCornerColor }}
-                className="font-serif"
-              >
-                ·
-              </span>
-              {BRAND_WORDMARK[1]}
-            </p>
+            <p className="flex justify-center" translate="no"><BrandLockup height={34} /></p>
           ) : (
-            <h1 className="text-3xl sm:text-4xl font-serif tracking-[0.16em] text-fg leading-none">
-              {BRAND_WORDMARK[0]}
-              <span
-                style={{ color: effectiveCornerColor }}
-                className="font-serif"
-              >
-                ·
-              </span>
-              {BRAND_WORDMARK[1]}
-            </h1>
+            <h1 className="flex justify-center" translate="no"><BrandLockup height={34} /></h1>
           )}
         </div>
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}
         <div
           className="w-full pt-4 px-4 pb-5 [@media(max-height:600px)]:pt-3 [@media(max-height:600px)]:pb-3 rounded-2xl relative overflow-hidden transition bg-board border border-white/10"
+          data-testid="hero-stage"
         >
+          {activeModeMeta && (
+            <span
+              aria-hidden="true"
+              data-testid="hero-top-edge"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+              style={{ backgroundColor: `rgb(${activeModeMeta.tone} / 0.55)` }}
+            />
+          )}
           {/* Tek geçişli GPU sheen yansıması (Reduce Motion destekli) */}
           <div
             aria-hidden="true"
@@ -530,11 +537,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 aria-pressed={isSelected}
                 data-testid={`mode-card-${m.id}`}
                 onClick={() => handleSelectModeCard(m.id)}
-                className={`min-h-[44px] px-1.5 rounded-xl text-center text-[13px] font-medium leading-tight text-balance transition active:scale-[0.98] select-none ${
-                  isSelected ? "bg-elevated text-fg" : "text-muted"
+                className={`min-h-[44px] px-1 rounded-xl border text-center text-[12.5px] font-medium leading-tight transition active:scale-[0.98] select-none inline-flex items-center justify-center gap-1 ${
+                  isSelected ? "text-fg" : "text-muted border-transparent"
                 }`}
+                style={isSelected ? { borderColor: `rgb(${m.tone} / 0.5)`, backgroundColor: `rgb(${m.tone} / 0.1)` } : undefined}
               >
-                {m.title}
+                <span aria-hidden="true" data-testid={`mode-dot-${m.id}`} className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
+                <span className="min-w-0 text-balance">{m.title}</span>
               </button>
             );
           })}
@@ -560,13 +569,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Sol Kupür İkon ve Kod */}
               <div className="flex items-center gap-3 pl-2 min-w-0">
                 <div
-                  className="w-10 h-10 rounded-xl bg-cell border border-xo-x/40 flex flex-col items-center justify-center shrink-0 leading-none"
+                  data-testid="daily-date-badge"
+                  className="w-11 h-11 rounded-xl bg-canvas/80 border border-white/10 flex flex-col items-stretch shrink-0 overflow-hidden"
                   suppressHydrationWarning
                 >
-                  <span className="text-[11px] font-semibold uppercase text-xo-x">
+                  <span className="h-[15px] flex items-center justify-center bg-xo-x/90 text-[9px] font-bold uppercase tracking-[0.12em] text-canvas">
                     {new Intl.DateTimeFormat(isEn ? "en" : "tr", { month: "short", timeZone: "UTC" }).format(new Date()).replace(".", "")}
                   </span>
-                  <span className="text-base font-bold tabular-nums text-fg mt-0.5">
+                  <span className="flex-1 flex items-center justify-center text-[18px] font-semibold tabular-nums text-fg">
                     {new Date().getUTCDate()}
                   </span>
                 </div>
@@ -582,6 +592,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       </span>
                     )}
                   </div>
+                  {!isDailyDone && (
+                    <p data-testid="daily-ticket-sub" className="text-[12px] text-muted mt-0.5 leading-snug">
+                      {isEn ? "Today's 9 cells · One shot" : "Bugünün 9 karesi · Tek hak"}
+                    </p>
+                  )}
                   {isDailyDone && utcCountdown && (
                     <p className="text-[12px] text-muted mt-0.5 leading-snug truncate">
                       {isEn ? `Next reel in ${utcCountdown}` : `Yeni kadraj ${utcCountdown} sonra`}

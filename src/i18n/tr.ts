@@ -135,7 +135,7 @@ export const tr: TranslationDictionary = {
     grainFilm: "Film",
     reset: "Sıfırla",
     cancel: "Vazgeç",
-    done: "Tamam",
+    done: "Uygula",
     tapHint: "Ekrana dokun: ayarları gizle / göster",
     compare: "Karşılaştır",
     compareHint: "Basılı tut: ilk hâli gör",

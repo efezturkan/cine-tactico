@@ -79,4 +79,15 @@ export const haptic = {
   /** Düello kaybı (brand-tokens duelLose): orta, sakin tek darbe. */
   loss: () => play([impact(ImpactStyle.Medium)], 45),
   tick: () => play([impact(ImpactStyle.Light)], 5),
+  /** Kaydırıcı adımı (iOS seçim titreşimi). Web'de bilerek no-op: tarayıcı titreşimi bu incelikte değildir. */
+  selection: async (): Promise<void> => {
+    if (!hapticAllowed() || !Capacitor.isNativePlatform()) return;
+    try {
+      await Haptics.selectionStart();
+      await Haptics.selectionChanged();
+      await Haptics.selectionEnd();
+    } catch (error) {
+      reportOnce(error);
+    }
+  },
 };

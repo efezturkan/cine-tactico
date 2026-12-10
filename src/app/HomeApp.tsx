@@ -1386,6 +1386,7 @@ function CineXoxApp({ initialPath }: { initialPath?: string }) {
         onToggleMute={handleToggleMute}
         onOpenHowToPlay={() => setShowHelp(true)}
         onOpenSettings={() => setShowWebSettings(true)}
+        onOpenSalonLight={() => setShowWebSalonLight(true)}
       />
     ) : null;
 

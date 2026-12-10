@@ -315,7 +315,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="min-w-0">
             <span className="text-[11px] font-medium text-muted block truncate">{isEn ? "Streak" : "Seri"}</span>
             <span className="mt-1 inline-flex items-center justify-center gap-1 text-2xl font-semibold tabular-nums text-fg" data-testid="profile-streak">
-              <FlameIcon active={streak > 0} size={18} label={isEn ? "Daily streak" : "Günlük seri"} />
+              <FlameIcon streak={streak} size={18} label={isEn ? "Daily streak" : "Günlük seri"} />
               {streak}
             </span>
           </div>

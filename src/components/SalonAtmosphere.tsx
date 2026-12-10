@@ -29,11 +29,12 @@ export const SalonAtmosphere: React.FC = () => {
         style={{
           background: "radial-gradient(ellipse 74% 52% at 50% 0%, var(--salon-beam, #F2D9A0) 0%, transparent 72%)",
           opacity: "var(--salon-beam-opacity, 0.09)",
+          transition: "opacity 220ms ease",
         }}
       />
 
       {/* 3. Loşluk: düz kısma + kenar vinyeti */}
-      <div className="absolute inset-0 bg-black" style={{ opacity: "calc(var(--salon-dim-flat, 0.0675) * var(--salon-ctx-dim, 1))" }} />
+      <div className="absolute inset-0 bg-black" style={{ opacity: "calc(var(--salon-dim-flat, 0.0675) * var(--salon-ctx-dim, 1))", transition: "opacity 220ms ease" }} />
       <div
         className="absolute inset-0"
         style={{
@@ -49,6 +50,7 @@ export const SalonAtmosphere: React.FC = () => {
           backgroundImage: GRAIN_SVG,
           backgroundSize: "160px 160px",
           opacity: "calc(var(--salon-grain-opacity, 0.028) * var(--salon-ctx-grain, 1))",
+          transition: "opacity 220ms ease",
         }}
       />
     </div>

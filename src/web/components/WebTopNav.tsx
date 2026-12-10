@@ -4,7 +4,8 @@ import React from "react";
 import { FlameIcon } from "@/components/ui/FlameIcon";
 import { profileStreak } from "@/features/profile/streak";
 import { HelpCircle, Settings, Volume2, VolumeX } from "lucide-react";
-import { BRAND_WORDMARK } from "@/config/brand";
+import { BrandLockup } from "@/components/ui/BrandLockup";
+import { SalonLensButton } from "@/components/ui/SalonLensButton";
 import { AvatarIcon } from "@/components/ui/AvatarIcon";
 import { EquippedFrame } from "@/features/profile/cosmetics/CosmeticArt";
 import { useTranslation } from "@/i18n";
@@ -25,6 +26,7 @@ export interface WebTopNavProps {
   onToggleMute?: () => void;
   onOpenHowToPlay?: () => void;
   onOpenSettings?: () => void;
+  onOpenSalonLight?: () => void;
 }
 
 function WebTopNavImpl({
@@ -39,6 +41,7 @@ function WebTopNavImpl({
   onToggleMute,
   onOpenHowToPlay,
   onOpenSettings,
+  onOpenSalonLight,
 }: WebTopNavProps) {
   const { dict, locale } = useTranslation();
   const en = locale === "en";
@@ -65,11 +68,7 @@ function WebTopNavImpl({
             aria-label={en ? "Crosscut home" : "Crosscut ana sayfa"}
             className="min-h-[36px] px-1.5 inline-flex items-center rounded-lg hover:bg-white/[0.04] transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-xo-x"
           >
-            <span translate="no" className="font-serif text-xl tracking-[0.14em] text-fg leading-none">
-              {BRAND_WORDMARK[0]}
-              <span className="text-xo-x italic">·</span>
-              {BRAND_WORDMARK[1]}
-            </span>
+            <span translate="no"><BrandLockup height={24} /></span>
           </button>
 
           <nav aria-label={en ? "Main" : "Ana gezinme"} className="flex items-center gap-1">
@@ -101,7 +100,7 @@ function WebTopNavImpl({
               className={`flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-board border border-white/10 text-sm font-mono font-bold ${profileStreak(profile) > 0 ? "text-xo-x" : "text-muted"}`}
               title={`${en ? "Daily streak" : "Günlük seri"}: ${profileStreak(profile)}`}
             >
-              <FlameIcon active={profileStreak(profile) > 0} size={14} />
+              <FlameIcon streak={profileStreak(profile)} size={14} />
               <span className="tabular-nums">{profileStreak(profile)}</span>
             </div>
           )}
@@ -128,6 +127,10 @@ function WebTopNavImpl({
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-xo-x" />}
             </button>
+          )}
+
+          {onOpenSalonLight && (
+            <SalonLensButton testId="web-nav-salon-light" onOpen={() => handleNav(onOpenSalonLight)} className="!w-11 !h-11" />
           )}
 
           {onOpenSettings && (
