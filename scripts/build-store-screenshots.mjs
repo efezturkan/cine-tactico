@@ -33,18 +33,20 @@ const FIXED_NOW = new Date("2026-12-09T12:00:00Z");
 // Başlıklar: [satır1, vurgu (kehribar), alt satır]
 const COPY = {
   en: [
-    ["Two clues.", "One film.", "12 seconds to claim the square."],
-    ["Think fast.", "Lock the grid.", ""],
-    ["Challenge", "your cinephile friends.", "Live 1v1 in private rooms. One link."],
-    ["One daily board.", "Zero spoilers.", ""],
-    ["Zero ads.", "Pure cinema.", ""],
+    ["Two clues.", "One film.", "12 seconds."],
+    ["8 Dynamic Collections.", "Never repeats.", ""],
+    ["Challenge friends", "1v1 in seconds.", ""],
+    ["Reverse Cut:", "Find the shared actor.", ""],
+    ["One shot every day.", "Keep the streak.", ""],
+    ["Cinema lighting.", "Zero ads.", ""],
   ],
   tr: [
-    ["İki ipucu.", "Tek film.", "Kareyi mühürlemek için 12 saniye."],
-    ["Hızlı düşün.", "Kareyi kilitle.", ""],
-    ["Sinefil arkadaşınla", "canlı kapış.", "Özel odada canlı 1v1. Tek bağlantı."],
-    ["Her gün tek kadraj.", "Sıfır spoiler.", ""],
-    ["Sıfır reklam.", "Saf sinema.", ""],
+    ["İki ipucu.", "Tek film.", "12 saniye."],
+    ["8 Dinamik Seçki.", "Sıfır ezber.", ""],
+    ["Arkadaşına tek kodla", "1v1 meydan oku.", ""],
+    ["Ters Kadraj:", "İki filmin ortak oyuncusu.", ""],
+    ["Her gün tek hak.", "Serini koru.", ""],
+    ["Sinema salonu atmosferi.", "Sıfır reklam.", ""],
   ],
 };
 
@@ -114,7 +116,7 @@ async function newCtx(browser, lang, extra = {}) {
     locale: lang === "tr" ? "tr-TR" : "en-US", userAgent: UA, ...extra,
   });
   await ctx.addInitScript((l) => {
-    try { sessionStorage.setItem("crosscut_splash_seen", "1"); localStorage.setItem("crosscut_locale", l); } catch { /* */ }
+    try { sessionStorage.setItem("crosscut_splash_seen", "1"); localStorage.setItem("crosscut_ios_launch_seen_v1", "1"); localStorage.setItem("crosscut_locale", l); } catch { /* */ }
   }, lang);
   return ctx;
 }
@@ -290,23 +292,79 @@ async function captureFrame5(browser, lang, raw) {
   await shot(page, raw); await ctx.close();
 }
 
+async function homePage(browser, lang) {
+  const ctx = await newCtx(browser, lang);
+  await seedProfile(ctx, NAME[lang]);
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/`);
+  // Geçici ilerleme bildirimleri (toast) mağaza karesine girmesin
+  await page.evaluate(() => {
+    const kill = () => document.querySelectorAll("div,p,span").forEach((e) => { if (/^(Sinefil kart[ıi]|Cinephile Card):/i.test((e.textContent || "").trim()) && (e.textContent || "").length < 60) { let t = e; while (t.parentElement && t.parentElement !== document.body && !/fixed|absolute/.test(getComputedStyle(t).position)) t = t.parentElement; t.style.display = "none"; } });
+    new MutationObserver(kill).observe(document.body, { childList: true, subtree: true, characterData: true }); kill();
+  });
+  await sleep(3000);
+  return { ctx, page };
+}
+async function captureCollections(browser, lang, raw) {
+  const { ctx, page } = await homePage(browser, lang);
+  await page.getByTestId("bottom-nav-boards").click();
+  await sleep(1500);
+  await shot(page, raw); await ctx.close();
+}
+async function captureRooms(browser, lang, raw, ctl) {
+  await ctl.restart();
+  const host = lang === "tr" ? "DefneReels" : "MaraReels";
+  const guest = lang === "tr" ? "KubrickKaan" : "KubrickJr";
+  const { a, b } = await joinRoomPlayers(browser, lang, host, guest, lang === "tr" ? "10.32.7" : "10.32.8");
+  await a.page.getByTestId("online-create-room").click();
+  await a.page.getByTestId("online-room-create-go").click();
+  await a.page.getByTestId("online-room-code").waitFor();
+  await sleep(1200);
+  // Yerel adres mağaza görselinde görünmesin: gerçek alan adıyla göster
+  await a.page.evaluate(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (/localhost:\d+\/room\//.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/https?:\/\/localhost:\d+/, "https://crosscutgame.vercel.app");
+  });
+  await shot(a.page, raw);
+  await a.ctx.close(); await b.ctx.close();
+}
+async function captureReverse(browser, lang, raw) {
+  const { ctx, page } = await homePage(browser, lang);
+  await page.getByTestId("mode-card-REVERSE_CAST").click(); await sleep(400);
+  await page.getByTestId("mobile-play-mode-offline").click(); await sleep(400);
+  await page.getByTestId("hero-start-duel-btn").click();
+  await sleep(5200);
+  await shot(page, raw); await ctx.close();
+}
+async function captureHome(browser, lang, raw) {
+  const { ctx, page } = await homePage(browser, lang);
+  await shot(page, raw); await ctx.close();
+}
+async function captureSalonLight(browser, lang, raw) {
+  const { ctx, page } = await homePage(browser, lang);
+  await page.getByTestId("salon-lens-btn").click();
+  await sleep(1200);
+  await shot(page, raw); await ctx.close();
+}
+
 // ---------- kompozit ----------
 const ICONS = ["icon-light", "icon-noir", "icon-gold", "icon-tech"].map((n) => path.join(ROOT, "public/shop-icons", `${n}.png`));
 const b64 = (f) => fs.readFileSync(f).toString("base64");
 
-function frameHtml({ rawFile, l1, l2, sub, icons }) {
+function frameHtml({ rawFile, l1, l2, sub, icons, hh = H }) {
   const c = tokens;
   const top = icons ? 590 : 440;
+  const fs = Math.max(l1.length, l2.length) > 22 ? 70 : 88;
   return `<!doctype html><meta charset="utf-8"><style>
-  html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:${c.obsidianBottom}}
+  html,body{margin:0;width:${W}px;height:${hh}px;overflow:hidden;background:${c.obsidianBottom}}
   .bg{position:absolute;inset:0;background:linear-gradient(180deg,${c.obsidianTop} 0%,${c.obsidianBottom} 100%)}
-  .h{position:absolute;left:0;right:0;top:128px;text-align:center;font:700 88px/1.04 -apple-system,"SF Pro Display",system-ui;letter-spacing:-0.03em;color:${c.ceramicWhite}}
+  .h{position:absolute;left:0;right:0;top:128px;text-align:center;font:700 ${fs}px/1.04 -apple-system,"SF Pro Display",system-ui;letter-spacing:-0.03em;color:${c.ceramicWhite}}
   .h b{display:block;color:${c.amber};font-weight:700}
   .s{position:absolute;left:0;right:0;top:${128 + 88 * 2.08 + 22}px;text-align:center;font:400 40px/1.2 -apple-system,"SF Pro Text",system-ui;letter-spacing:-0.01em;color:${c.ceramicWhite};opacity:.62}
   .ic{position:absolute;left:0;right:0;top:${128 + 88 * 2.08 + 30}px;display:flex;justify-content:center;gap:34px}
   .ic img{width:150px;height:150px;border-radius:34px;display:block}
-  .d{position:absolute;left:83px;top:${top}px;width:1040px;border-radius:120px 120px 0 0;overflow:hidden;box-shadow:0 0 0 3px #2c2c2e}
-  .d img{display:block;width:1040px;height:auto}
+  .d{position:absolute;left:103px;top:${top}px;width:1000px;height:${hh - top}px;background:#000;border-radius:120px 120px 0 0;overflow:hidden;box-shadow:0 0 0 3px #2c2c2e}
+  .d img{display:block;width:1000px;height:auto}
   </style><div class="bg"></div>
   <div class="h">${l1}<b>${l2}</b></div>
   ${sub ? `<div class="s">${sub}</div>` : ""}
@@ -354,16 +412,16 @@ async function main() {
   let server = await startServer();
   const browser = await chromium.launch();
   try {
-    const captures = [captureFrame1, captureFrame2, captureFrame3, captureFrame4, captureFrame5];
+    const captures = [captureFrame1, captureCollections, captureRooms, captureReverse, captureHome, captureSalonLight];
     for (const lang of ["en", "tr"]) {
       fs.mkdirSync(path.join(OUT, lang), { recursive: true });
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         if (process.env.ONLY && !process.env.ONLY.split(",").includes(`${lang}${i + 1}`)) continue;
         const raw = path.join(rawDir, `${lang}-${i + 1}.png`);
         await captures[i](browser, lang, raw, { restart: async () => { server.kill(); await sleep(600); server = await startServer(); } });
         const [l1, l2, sub] = COPY[lang][i];
         const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
-        await page.setContent(frameHtml({ rawFile: raw, l1, l2, sub, icons: i === 4 }));
+        await page.setContent(frameHtml({ rawFile: raw, l1, l2, sub, icons: false }));
         await page.waitForTimeout(250);
         const png = ensureOpaqueRgb(await page.screenshot({ type: "png" }));
         fs.writeFileSync(path.join(OUT, lang, `0${i + 1}.png`), png);
@@ -371,7 +429,7 @@ async function main() {
         // 6,7" yuvası (1290x2796): aynı kare, ölçeklenip alt kenardan kırpılır (cihaz zaten alttan taşar)
         const k = 1290 / W;
         const p67 = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: k })).newPage();
-        await p67.setContent(frameHtml({ rawFile: raw, l1, l2, sub, icons: i === 4 }));
+        await p67.setContent(frameHtml({ rawFile: raw, l1, l2, sub, icons: false, hh: Math.ceil(2796 / k) }));
         await p67.waitForTimeout(250);
         const png67 = ensureOpaqueRgb(await p67.screenshot({ type: "png", clip: { x: 0, y: 0, width: W, height: Math.ceil(2796 / k) } }));
         fs.mkdirSync(path.join(OUT67, lang), { recursive: true });

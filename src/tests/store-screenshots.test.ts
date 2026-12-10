@@ -5,12 +5,12 @@ let passed = 0, failed = 0;
 function assert(cond: boolean, msg: string) {
   if (cond) { passed++; console.log(`  ✓ PASS: ${msg}`); } else { failed++; console.error(`  ✗ FAIL: ${msg}`); }
 }
-console.log("MAĞAZA EKRAN GÖRÜNTÜLERİ: 1206x2622, opak, EN + TR (5'er)");
+console.log("MAĞAZA EKRAN GÖRÜNTÜLERİ: 1206x2622, opak, EN + TR (6'şar)");
 
 for (const [dirName, EW, EH] of [["screenshots", 1206, 2622], ["screenshots-67", 1290, 2796]] as const) {
 const DIR = path.join(process.cwd(), "assets", "store", dirName);
 for (const lang of ["en", "tr"]) {
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 6; i++) {
     const f = path.join(DIR, lang, `0${i}.png`);
     const name = `${dirName}/${lang}/0${i}.png`;
     if (!fs.existsSync(f)) { assert(false, `${name} var`); continue; }
