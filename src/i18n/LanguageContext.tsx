@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, ReactNode, useMemo, useCallback } from "react";
 import { Locale, TranslationDictionary } from "./types";
 import { tr } from "./tr";
 import { en } from "./en";
@@ -88,12 +88,16 @@ function lookupKey(dict: TranslationDictionary, keyPath: string): string {
   return typeof current === "string" ? current : keyPath;
 }
 
-// SSR ve static export uyumu için hidrasyon sonrası useEffect kullanılır (#418/#423/#425 önlemi)
+// Sunucu çıktısı (<html lang="en"> + İngilizce metin) ile ilk istemci render'ı aynıdır: hidrasyon uyarısı yok (#418/#423/#425).
+// Kayıtlı/cihaz dili useLayoutEffect ile tarayıcı İLK BOYAMADAN önce uygulanır: yanlış dilde ilk kare ve <html lang> sıçraması olmaz.
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+export const DEFAULT_SSR_LOCALE: Locale = "en";
+
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [locale, setLocaleState] = useState<Locale>("tr");
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_SSR_LOCALE);
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     try {
       const urlLang =
         process.env.NEXT_PUBLIC_APP_TARGET === "web" && typeof window !== "undefined"

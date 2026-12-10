@@ -268,7 +268,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* Üst ince renkli çizgi kaldırıldı — SalonAtmosphere radial huzme kullanır */}
 
       {/* ── MAIN LOBBY CONTENT (NO SCROLL ON 390x844 & 430x932) ─── */}
-      <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-24 [@media(max-height:700px)]:pb-[88px] [@media(max-height:600px)]:pb-[72px] [@media(max-height:600px)]:pt-2 w-full min-w-0 max-w-full">
+      <div className="px-4 sm:px-5 relative z-10 flex-1 flex flex-col justify-between pt-3 pb-[calc(96px+env(safe-area-inset-bottom))] [@media(max-height:700px)]:pb-[calc(88px+env(safe-area-inset-bottom))] [@media(max-height:600px)]:pb-[calc(72px+env(safe-area-inset-bottom))] [@media(max-height:600px)]:pt-2 w-full min-w-0 max-w-full">
         {/* ── 1. TOP BAR: AVATAR + İSİM, SERİ SAYISI, SES, AYARLAR ─── */}
         <header className="flex items-center justify-between gap-2">
           {/* Avatar + İsim */}
@@ -354,11 +354,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* ── 2. EDITORIAL CINEMA BRAND HEADER ─── */}
         <div className="text-center my-1 [@media(max-height:600px)]:my-0">
-          {process.env.NEXT_PUBLIC_APP_TARGET === "web" ? (
-            <p className="flex justify-center" translate="no"><BrandLockup height={34} /></p>
-          ) : (
-            <h1 className="flex justify-center" translate="no"><BrandLockup height={34} /></h1>
-          )}
+          {/* Web'de masaüstü kabuğu ayrı h1 taşır; hangisi gizliyse display:none olduğu için erişilebilirlik ağacında yoktur: her görünümde tam 1 görünür h1. */}
+          <h1 className="flex justify-center" translate="no"><BrandLockup height={34} /></h1>
         </div>
 
         {/* ── 3. SINGLE-FOCUS HERO DUEL STAGE (7A.1 & 7A.2: pb-7, köşe boşluğu >= 12px, kesilmeyen metin) ─── */}

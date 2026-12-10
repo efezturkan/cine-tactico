@@ -168,7 +168,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
               spellCheck={false}
               data-testid="quick-identity-input"
               aria-label={t.uniqueHandleAria}
-              className="w-full h-10 rounded-lg border border-white/15 bg-canvas pl-7 pr-3 font-mono text-base sm:text-sm text-fg focus:border-xo-x focus:outline-none"
+              className="w-full h-11 rounded-lg border border-white/15 bg-canvas pl-7 pr-3 font-mono text-base sm:text-sm text-fg focus:border-xo-x focus:outline-none"
             />
           </div>
           <button
@@ -176,7 +176,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             onClick={handleSuggest}
             data-testid="quick-identity-suggest"
             title={t.newSuggestion}
-            className="h-10 px-3 rounded-lg border border-white/15 bg-cell hover:border-white/30 text-xs font-medium text-fg inline-flex items-center gap-1.5 shrink-0 transition"
+            className="h-11 px-3 rounded-lg border border-white/15 bg-cell hover:border-white/30 text-xs font-medium text-fg inline-flex items-center gap-1.5 shrink-0 transition"
           >
             <RefreshCw className="w-3.5 h-3.5 text-xo-x" />
             <span>{t.suggest}</span>
@@ -202,7 +202,7 @@ export function QuickIdentityCard({ isEn, player, onConfirmed }: QuickIdentityCa
             type="submit"
             disabled={saving || status.state === "bad" || status.state === "checking"}
             data-testid="quick-identity-continue"
-            className="h-9 px-4 rounded-lg bg-xo-x hover:bg-xo-x disabled:opacity-45 text-canvas text-xs font-bold transition shrink-0"
+            className="h-11 px-4 rounded-lg bg-xo-x hover:bg-xo-x disabled:opacity-45 text-canvas text-xs font-bold transition shrink-0"
           >
             {saving ? t.saving : t.continueBtn}
           </button>
