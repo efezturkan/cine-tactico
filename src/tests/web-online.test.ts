@@ -52,9 +52,26 @@ async function main() {
 
   // Yanlış cevap hak yakar ve sırayı geçirir
   const board = mA.board;
+  // Tahta rastgele gelir. Her hücreye FARKLI bir film düşecek biçimde (iki parçalı eşleştirme) cevap atanır;
+  // ilk uyan filmi seçmek başka hücrenin tek filmini tüketip oyunu tıkayabilirdi (3000 tahtada ~3 kez, aralıklı kırmızının kök nedeni).
+  const cellFilms = Array.from({ length: 9 }, (_, c) =>
+    findMatchingMovies(board.rows[Math.floor(c / 3)], board.cols[c % 3], undefined, "FILM").map((m) => m.id)
+  );
+  const owner = new Map<string, number>();
+  const assign = (cell: number, seen: Set<string>): boolean => {
+    for (const mid of cellFilms[cell]) {
+      if (seen.has(mid)) continue;
+      seen.add(mid);
+      if (!owner.has(mid) || assign(owner.get(mid)!, seen)) { owner.set(mid, cell); return true; }
+    }
+    return false;
+  };
+  const assigned: string[] = [];
+  for (let c = 0; c < 9; c++) assert(assign(c, new Set()), `tahta kare ${c} için ayrı film atanabilir`);
+  owner.forEach((cell, mid) => { assigned[cell] = mid; });
   const answerFor = (cell: number, skip: Set<string>) => {
-    const row = board.rows[Math.floor(cell / 3)], col = board.cols[cell % 3];
-    return findMatchingMovies(row, col, undefined, "FILM").find((m) => !skip.has(m.id));
+    const id = assigned[cell];
+    return id && !skip.has(id) ? { id } : undefined;
   };
   const bogus = await call("move", "POST", { id, pid: pidA, cell: 0, movieId: "olmayan-film" });
   assert(bogus.body.ok === false, "bilinmeyen film kabul edilmez");
