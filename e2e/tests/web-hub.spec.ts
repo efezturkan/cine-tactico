@@ -165,5 +165,5 @@ test("uygulama içi gezinmede sekme başlığı rotayla eşleşir", async ({ pag
   await page.getByTestId("desktop-nav-profile").click();
   await expect(page).toHaveTitle(/Cinephile Card/);
   await page.getByTestId("desktop-nav-boards").click();
-  await expect(page).toHaveTitle(/boards and modes/i);
+  await expect(page).toHaveTitle(/collections and modes/i);
 });
