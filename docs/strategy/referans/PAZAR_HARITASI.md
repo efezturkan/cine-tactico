@@ -40,7 +40,7 @@
 ### A. Büyüyen Kazananlar — Neyi Doğru Yapıyorlar, Nerede Kırılıyorlar?
 
 #### 1. **Filmed Up (`+207` ABD oyu / 10 günde! · `v2.0.23`)**
-- **Kanıt:** [FilmedUp_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FilmedUp_01.jpg) · [FilmedUp_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FilmedUp_02.jpg)
+- **Kanıt:** FilmedUp_01.jpg · FilmedUp_02.jpg
 - **Neyi Doğru Yapıyor?**
   - **Sıfır Reklam (`ads=False` Play Store + iOS):** Pazarın en yüksek gelirli/en çok oylanan sinema uygulaması **tek bir reklam bile göstermeden** büyüyor.
   - **Haftalık Canlı İçerik & Keşif Değeri:** 19 ayda `v2.0.23`'e güncellendi. Yorum (*30 Kas 2026, 5★*): *"So cool to collect your favourite movies and also gives you ideas of new watches."* (Oyuncu yeni izleyecek film keşfetmekten mutlu!).
@@ -48,7 +48,7 @@
 - **Kritik Hukuki ve Ürün Riski (`IP & Yasal Risk`):** Ekran görüntülerinde `Jurassic World`, `Spider-Man 3`, `Ratatouille`, `Inception` orijinal stüdyo afişlerini doğrudan ticari Loot Box (`Ultimate Pack`, `$4.99–$19.99`) ve takas kartı olarak satıyor (Guideline `5.2.2` / stüdyo telif riski).
 
 #### 2. **Gridiron Trivia (`+51` ABD oyu / 10 günde · `999 oy`, `4.81★` · `v4.1.2`)**
-- **Kanıt:** [GridironTrivia_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/GridironTrivia_01.jpg)
+- **Kanıt:** GridironTrivia_01.jpg
 - **Neyi Doğru Yapıyor?** `Weeks 1-10 2026` gibi **güncel sezon verisini** canlı tutuyor (4 gün önce güncellendi). Tahta içi klavye ve net `Score / Strikes 0/3` gösterimi temiz.
 - **Kullanıcılarının Nefret Ettiği 2 Şey (Birebir 1★–3★ US Yorumları):**
   1. **Arkadaş Maçı & Günlük Limit Ödeme Duvarı:** *"It was Saturday afternoon and my friend wanted me to play the game with him but it said I've reached my daily limit. I paid the $5 to continue playing with my friend..."* (`1★`, 7 Kas 2026); *"Can only play a limited amount of games a day without paying for pro... horrible app"* (`1★`, 30 Ağu 2026). → **Crosscut Kuralı:** Arkadaş davetleri ve temel oyun hakkı ASLA günlük sayıyla kilitlenmez!
@@ -67,7 +67,7 @@
 - **Crosscut İkazı (Kritik):** Bizim kendi `audit_catalog.ts` raporumuzda **`10` Oscar/yıl hatası**, **`6` boş cast**, **%90.8 eksik `boxOfficeCategory`**, **`2/2` çözülemeyen Ters Kadraj preset'i (`7/9`, `5/9`)** ve **`40/40` devam filmi çarpışması** varken pazarlamaya çıkmak = **yüksek itibar ve tutunma riski (*Sportrix* emsali)**. Pazarlamadan önce katalog ve tahta motoru temizlenmek ZORUNDA.
 
 #### 4. **Actorle (`122` ABD oyu, 10 günde `+0` büyüme · `v2.0.4`)**
-- **Kanıt:** [Actorle_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Actorle_01.jpg)
+- **Kanıt:** Actorle_01.jpg
 - **Şok Veri (`A`):** Son 25 ABD yorumunun **`15`'i**, son 6 İngiltere yorumunun **`5`'i `≤ 3★`**. Yorumlar arasında: *"after three guesses it gives you an ad after every guess"*, *"Ad is blocking the settings button"*, *"daily challenge is just black"*, *"All the films essentially stem from 80's to early 00's. Be fun to have more recent films"* (`3★`, 24 Şub 2026 — **bizdeki 2020–2025 güncel film eksiğiyle aynı dönem çarpıklığı dersi!**).
 - **Yeni Aldığı 3 Doğru Önlem (`v2.0.4` sürüm notu, 28 Kas 2026):** (1) İlk açılışta pratik turu (`practice round`) ile öğretme, (2) biten oyunun hemen altında bir sonraki oyunu sunma, (3) sessiz günlük hatırlatıcıları baştan sunma.
 
@@ -76,23 +76,23 @@
 ### C. Şık Ama Büyüyemeyenler — Neden 0–5 Oyda Takıldılar?
 
 #### 5. **Callback (`id6790211885` · `4` ABD oyu, 10 günde `+0` · `v1.1.7`)**
-- **Kanıt:** [Callback_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Callback_01.jpg) · [Callback_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Callback_02.jpg)
+- **Kanıt:** Callback_01.jpg · Callback_02.jpg
 - **Teşhis:** Tasarım harika, ilk 4 yorumun tamamı 5★ (*"Kind of like NYT games for movies"*, *"my new favorite escape on my commute"*, *"inspiration of other films to watch"*). Buna rağmen **3 ayda 4 oyda kaldı**.
 - **Neden Tıkandı?** (1) Yalnız tek kişilik bulmaca — **PvP veya kafa kafaya arkadaş meydan okuması yok**, (2) Android yok, (3) yalnız EN, (4) TMDB/poster kullanımı (`Callback_02.jpg`: film afişleri + ünlü fotoğrafları) yüzünden ticari gelir kuramayıp `Tip Jar`'a sıkışmış, (5) `Callback` adı mağaza aramasında kategoriyi yakalamıyor.
 
 #### 6. **FavRadar (`id6817384314` · `5` TR oyu, `0` ABD · `v1.3.1`)**
-- **Kanıt:** [FavRadar_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FavRadar_01.jpg)
+- **Kanıt:** FavRadar_01.jpg
 - **Adli Bulgular:**
   - Hero ekran görüntüsünde kendi istatistiğinde **`WORLD · 5 PLAYERS`** yazıyor — canlı kullanıcı yokluğunu bizzat vitrinde ifşa etmiş!
   - `favradar.com/en` ve uygulama `image.tmdb.org` film afişlerini doğrudan gösterip üzerine **`FavRadar+ ₺89,99`** ve Ad Tracking koymuş (ticari TMDB/stüdyo telif riski).
   - Tüm TR yorumları çıkış günü (`5 Ekim 2026`), 2 aydır yeni yorum yok; Android `404`. Değerli tek kullanıcı talebi sinyali: *"Arkadaşlarımla lig yarışı yapmak istiyorum"* ve *"yeni filmler keşfetmek içinde güzel"*.
 
 #### 7. **Unfocus (`id6763316142` · `2` ABD oyu, `0` TR · `v2.0.2`)**
-- **Kanıt:** [Unfocus_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Unfocus_01.jpg)
+- **Kanıt:** Unfocus_01.jpg
 - **Adli Bulgular:** Afişi bulanıklaştırıp tahmin ettiriyor; `playunfocus.com`'da akıllı etkileşimli mini-demo widget'ı (`Timeline` sürükle-bırak) ve parti modu sonunda komik rozetler (*Quickest draw · 2.1 s*, *Trigger happy · Wrong in 1.0 s*) üretiyor. **Ancak 7 ayda yalnız 2 oy!** Kök nedenler: (1) Android `404`, (2) web sitesi tam oyun değil reklam vitrini, (3) 5 şiddet/korku/uygunsuz içerik uyarısıyla `12+`, (4) stüdyo posterlerine tam bağımlılık.
 
 #### 8. **Movie Quiz Careo (`id6798573490` · `4` TR oyu, `0` ABD · `v1.0.4`)**
-- **Kanıt:** [MovieQuiz_Careo_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/MovieQuiz_Careo_01.jpg)
+- **Kanıt:** MovieQuiz_Careo_01.jpg
 - **Adli Bulgular:** 10 dil + Android yayında (`ads=True`), fakat sol üstte **`♥ 5` enerji kalbi** koymuş, ünlü yüzlerini çizgi/karikatüre çevirmiş (Guideline `5.2.1` riski), reklamlı, klasik 4 şıklı statik soru havuzu. 21–26 Eylül lansman haftasındaki 4 TR yorumundan beri **0 yeni oy**.
 
 ---
