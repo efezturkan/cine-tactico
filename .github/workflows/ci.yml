@@ -49,6 +49,14 @@ jobs:
       - name: Run Next.js Production Static Export
         run: npm run build
 
+      - name: Install e2e dependencies (brand rendering tests use Playwright)
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
       - name: Run test suite
         run: npm test
 
