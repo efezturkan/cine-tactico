@@ -1,6 +1,6 @@
 # Crosscut
 
-[![CI](https://github.com/efezturkan/cine-tactico/actions/workflows/ci.yml/badge.svg)](https://github.com/efezturkan/cine-tactico/actions/workflows/ci.yml)
+[![CI](https://github.com/efezturkan/crosscut/actions/workflows/ci.yml/badge.svg)](https://github.com/efezturkan/crosscut/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Crosscut, 3×3 tahtada oynanan, tamamen çevrimdışı bir sinema bilgi ve strateji oyunudur. Her kare bir satır ve bir sütun ipucunun kesişimidir; 12 saniye içinde iki ipucuna da uyan filmi bul, kareyi mühürle, üç kareyi bir hatta diz. Botlara karşı oyna ya da her gün herkes için aynı olan Günlük Kadraj'ı çöz.

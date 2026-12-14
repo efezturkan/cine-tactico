@@ -49,7 +49,7 @@ Son güncelleme: 2026-12-06 (iOS 1.0.1 yayında; `main` tek dal; web kimlik sert
 - **iOS 1.0.0 (5) YAYINDA** (App Store, Ready for Distribution, 174 ülke). Yayınlanan kod: `87b8e8e`, etiket `v1.0.0-b5`. Kimlik: App Store ID `6840294898`. Apple 5.6 (gizli özellik) retine yanıt olarak kapalı özellik kodu fiziksel olarak sökülmüştür; App Privacy: Data Not Collected.
 - **`main` = her şey** (`origin/main` ile aynı): yayınlanan iOS kodu + web dalı (`feat/web-desktop-shell`) birleşti. Web yalnızca `NEXT_PUBLIC_APP_TARGET=web` ile derlenir; iOS paketine girmez (`npm run gate`, `release-bundle` 23/23 ile kanıtlı). iOS arşivi bundan sonra `main`'den alınır.
 - Web (crosscutgame.vercel.app) canlı, misafir kimlik + online Neon/Upstash ile çalışıyor; yayın prosedürü `docs/web/DEPLOY_RUNBOOK.md`. iOS odağında web yalnızca bakım (haftalık `deploy:web`, 30 gün kuralı).
-- Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308). GitHub deposu adı hâlâ `cine-tactico` (kozmetik).
+- Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308). GitHub deposu `crosscut` olarak yeniden adlandırıldı (eski adres yönlendirilir).
 
 ### iOS sıradaki iş (öncelik sırasıyla)
 1. **Yayın sonrası izleme (ilk 7 gün):** ASC → App Analytics/Crashes/Ratings günlük bak; çökme ya da 1 yıldız örüntüsü varsa 1.0.1 acil yama. Gerçek cihazda hâlâ ⏳ olan maddeler (`RELEASE_CHECKLIST.md`): uçak modu açılışı, VoiceOver, 20-30 aç/kapa bellek/ısınma, ≥5 geliştirici olmayan kişiyle ilk 30 sn.
@@ -69,7 +69,7 @@ Son güncelleme: 2026-12-06 (iOS 1.0.1 yayında; `main` tek dal; web kimlik sert
 - **Doğrulama (2026-11-30, bu turda çalıştırıldı):** `npx tsc --noEmit` çıkış 0; `npm test` çıkış 0 (`PROPERTY-FUZZ 8/8`); `npm run lint` yalnız bilinen `AvatarIcon <img>` uyarısı. 320 px'te Nasıl oynanır (ANLADIM düğmesi görünür, içerik kayar) ve Ters Kadraj ipucu (klaketten sonra, durum satırında, "görüldü" o anda yazılıyor) tarayıcıda görüldü. **`npm run gate` tam yeşil (çıkış 0, 2026-11-30)**. Gerçek telefon turu **yapılmadı**.
 - **Karar (Efe, 2026-11-30):** mevcut durum 1.0.0 sayılır, son eksikler kapatılıp 1.0.0 kilitlenir; Build 1 (`d34312a`, "Waiting for Review") geri çekilip yerine `1.0.0 (3)` gönderilir. ASC'de build sürüm numarası kayıtla eşleşmelidir; bu yüzden yeniden arşiv şart.
 - TestFlight: iç grup "Team" (Efe + bir ekip üyesi, yalnızca Crosscut); dış grup "Friends" beta incelemesinde, halka açık bağlantı onaydan sonra çalışır.
-- Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308 ile yönlendirir). GitHub deposu adı hâlâ `cine-tactico` (kozmetik).
+- Alan adı: `crosscutgame.vercel.app` (eski `cine-tactico.vercel.app` 308 ile yönlendirir). GitHub deposu `crosscut` olarak yeniden adlandırıldı (eski adres yönlendirilir).
 
 
 </details>

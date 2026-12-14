@@ -8,7 +8,7 @@ Sıralı yol ve sahipler: `APP_STORE_SUBMISSION.md` bölüm 0. Metinler, görsel
 |---|---|---|
 | Developer Program üyeliği (bireysel/Organization kararı) | 👤 | Bireysel hesapta mağazada yasal adın görünür; Organization için D-U-N-S gerekir |
 | 2FA, kurtarma, Account Holder, vergi/banka | 👤 | Ücretli uygulama/IAP yok → Paid Apps sözleşmesi ve vergi formu şart değil (ileride IAP gelirse gerekir) |
-| Sahiplik tek kişide toplanmasın (Apple, GitHub, domain, Vercel) | 👤 | GitHub: efezturkan/cine-tactico, Vercel: cine-tactico (adres `crosscutgame.vercel.app`); özel alan adı alınmadı |
+| Sahiplik tek kişide toplanmasın (Apple, GitHub, domain, Vercel) | 👤 | GitHub: efezturkan/crosscut, Vercel: cine-tactico (adres `crosscutgame.vercel.app`); özel alan adı alınmadı |
 
 ## 2. Teknik hazırlık
 | Madde | Durum | Kanıt |
