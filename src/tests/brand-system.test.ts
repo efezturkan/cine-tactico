@@ -345,6 +345,7 @@ assert(1038 / 520 > 1.99 && 1038 / 520 < 2.01, "Rich Push 1038x520 = 2:1");
 (async () => {
   const rp = "../../scripts/brand-render.mjs";
   const R = await import(rp);
+  if (process.platform !== "darwin") { console.log("  SKIP: render checks need macOS system fonts (SF Pro); skipped on " + process.platform); return; }
   const b = await R.launch();
   try {
     const sample = (family: string) => `<!doctype html><meta charset="utf-8"><style>body{font-size:64px;font-weight:700}h1{margin:0;font-family:${family}}</style><h1>İŞĞÜÖÇ ığüşöç CROSSCUT 12:00</h1>`;
