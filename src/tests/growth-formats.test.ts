@@ -94,8 +94,9 @@ const SHORT: Record<string, string> = { signatureDark: "dark", editorialLight: "
   // ---- Render: tasma, aksan ve skor korumalari canli mi? ----
   const rp = "../../scripts/brand-growth.mjs", rr = "../../scripts/brand-render.mjs";
   const GR = await import(rp), R = await import(rr);
-  const b = await R.launch();
+  const b = process.platform === "darwin" ? await R.launch() : null;
   try {
+    if (!b) { console.log("  SKIP: render checks need macOS system fonts (SF Pro); skipped on " + process.platform); } else {
     const grow = (s: string, f: number) => { const w = s.split(" "); let out = s; let i = 0; while (out.length < s.length * f) out += " " + w[i++ % w.length]; return out; };
     const orig = JSON.parse(JSON.stringify(GR.COPY));
     let stressOk = true;
@@ -134,8 +135,9 @@ const SHORT: Record<string, string> = { signatureDark: "dark", editorialLight: "
     let first = -1, last = -1;
     for (let y = 0; y < d.h; y++) if (rows(y)) { if (first < 0) first = y; last = y; }
     assert(first >= 8 && last <= d.h - 8, `aksan mürekkebi kesilmeden cizilir (ilk satir ${first}px, son satir ${last}px, tuval ${d.h}px)`);
+    }
   } finally {
-    await b.close();
+    await b?.close();
   }
 
   // ---- Orkestrator ve dokuman ----

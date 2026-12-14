@@ -26,7 +26,7 @@ const val = (n) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : null);
 const NAMES = /\b(claude|anthropic|openai|chatgpt|gemini|copilot|antigravity|codex|windsurf|codeium)\b/i;
 const MARKERS = /co-authored-by:|generated (with|by) (an? )?(ai|claude|chatgpt|gemini|copilot)|ai[- ]generated|\bllm\b|\bchatbot\b/i;
 const BAD_PATHS = /^(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.cursor\/|\.claude\/|\.agents\/|\.gemini\/|\.windsurf\/|\.github\/copilot)/;
-const ALLOWED_AUTHORS = /^(Efe Öztürkan|efe öztürkan|dependabot\[bot\]|GitHub)$/i;
+const ALLOWED_AUTHORS = /^(Efe Öztürkan|efe öztürkan|efezturkan|dependabot\[bot\]|GitHub)$/i; // efezturkan: sahibin GitHub kullanıcı adı (PR birleştirme commit'i bu adla yazılır)
 
 // Gerçek film ve kişi adları (ör. "Claude Rains", "Gemini Man") ve bağımlılık kilidi taranmaz
 const SKIP_FILES = /^(vercel\.json$|src\/data\/|src\/content\/|package-lock\.json$|\.gitignore$|scripts\/check-clean\.mjs$|\.githooks\/|.*\.(png|jpe?g|webp|gif|ico|mp4|mov|woff2?|ttf|pdf|xcarchive)$)/i;
