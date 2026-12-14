@@ -14,13 +14,13 @@
 
 ## Klasörler
 
-- [`rakipler/`](rakipler/INDEX.md): rakip başına bir klasör (16 ürün), ekran görüntüleri, `kanit/` altında pazar kanıtları. Tek rakibe bakarken yalnız bunu aç.
+- `rakipler/`: rakip ekran görüntüleri ve kanıt dosyaları üçüncü taraf telifli içerik olduğu için herkese açık depoda tutulmaz; özetler `referans/` altındadır.
 - [`referans/`](referans/): derin okuma, karar kaynağı değil. Rekabet istihbaratı, pazar haritası, CinemaXOX analizi, bulmaca büyüme vakaları, web lobi karşılaştırması.
 - [`arsiv/`](arsiv/): Kasım 2026 ilk strateji (`00`) ve ilk yenileme (`03`). Release belgeleri bunlara atıf yapıyor. Eski varsayımlar içerir, karar kaynağı değildir.
 
 ## Kurallar
 
-1. Aynı rakipleri baştan taramadan önce `rakipler/INDEX.md`'ye bak.
+1. Aynı rakipleri baştan taramadan önce `referans/REKABET_ISTIHBARATI.md`'ye bak.
 2. Bulgu yol haritasını değiştiriyorsa aynı turda `03_YOL_HARITASI.md`'yi güncelle.
 3. Her `docs/strategy` değişikliğinden sonra `node scripts/check-clean.mjs` çalıştır.
 4. Kanıt etiketleri: `[A]` ölçüldü · `[B]` rakibin kendi sayfası · `[C]` tahmin · `[D]` bilinmiyor.

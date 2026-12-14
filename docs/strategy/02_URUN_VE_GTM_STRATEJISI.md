@@ -1,7 +1,7 @@
 # Crosscut: Ürün, Büyüme ve Pazara Çıkış (GTM) Stratejisi
 
 **Tarih:** 6 Aralık 2026 (`Yaşayan Tek Ana Strateji Belgesi · Product & GTM Master Strategy`)  
-**Kapsam:** [README.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/README.md) · [referans/REKABET_ISTIHBARATI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/REKABET_ISTIHBARATI.md) · [referans/CINEMAXOX_ANALIZI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/CINEMAXOX_ANALIZI.md) · [03_YOL_HARITASI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/03_YOL_HARITASI.md) · [referans/PAZAR_HARITASI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/PAZAR_HARITASI.md) · [04_45_BOYUT_DENETIMI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/04_45_BOYUT_DENETIMI.md)  
+**Kapsam:** README.md · referans/REKABET_ISTIHBARATI.md · referans/CINEMAXOX_ANALIZI.md · 03_YOL_HARITASI.md · referans/PAZAR_HARITASI.md · 04_45_BOYUT_DENETIMI.md  
 **Epistemik Kural:** Her temel bulgu **`[GÖZLEM]`**, **`[YORUM]`** ve **`[HİPOTEZ]`** olarak ayrılmıştır. Ölçülmemiş hiçbir indirme, gelir veya tutunma rakamı uydurulmaz (`BİLGİ YOK / ÖLÇÜLMEDİ`).
 
 ---
@@ -126,7 +126,7 @@ Crosscut'ın bugün yaşadığı tablo benzersiz bir talihsizlik değil; ürün 
 
 ## 4. Sürekli Araştırma & Canlı Takip Defteri *(Yeni Dosya Açmadan Burası Güncellenir)*
 
-### A. Aylık Rakip Nabız Tablosu *(Tam Rekabet İstihbaratı [CI] Profilleri: [referans/REKABET_ISTIHBARATI.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/referans/REKABET_ISTIHBARATI.md) · Sonraki Kontrol: 6 Ocak 2027)*
+### A. Aylık Rakip Nabız Tablosu *(Tam Rekabet İstihbaratı [CI] Profilleri: referans/REKABET_ISTIHBARATI.md · Sonraki Kontrol: 6 Ocak 2027)*
 | Rakip | Son Bilinen Taban (`6 Ara 2026`) | Play Store & Web Durumu | Tehdit / Fırsat Sinyali |
 |---|---|---|---|
 | **Filmed Up** (`6743640328`) | `3,686` US (`+207/10g`), `25` TR, `0` reklam | **Play CANLI (`10K+`, `ads=False`)** · Web ❌ | Reklamsız + Play Store lideri; ancak loot box poster riski var. |

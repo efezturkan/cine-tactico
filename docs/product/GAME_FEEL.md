@@ -2,8 +2,8 @@
 
 > **DİKKAT — TEK GEÇERLİ KAYNAK:**  
 > Bu belge tarihsel referans için arşivlenmiştir. Oyun hissi, animasyon sınırları, mikro etkileşimler ve görsel kurallarda bağlayıcı anayasa:  
-> - **Tasarım & Hissiyat Anayasası:** [DESIGN.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/design/DESIGN.md)  
-> - **Kapsam:** [MVP_SCOPE.md](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/product/MVP_SCOPE.md)
+> - **Tasarım & Hissiyat Anayasası:** DESIGN.md  
+> - **Kapsam:** MVP_SCOPE.md
 
 ---
 

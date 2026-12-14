@@ -2,7 +2,7 @@
 
 **Tarih:** 6 Aralık 2026  
 **Kapsam:** App Store, Google Play ve Web sinema/trivia pazarındaki **10 ana rakip kümesi** (toplam 15+ canlı ürün).  
-**Kanıt Arşivi:** `29` mobil ekran görüntüsü ([cinemaxox-v1.0/](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/) `7` görsel + [market-2026-12/](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/) `22` görsel) + `4` web ekran görüntüsü ([evidence/](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/)).  
+**Kanıt Arşivi:** `29` mobil ekran görüntüsü (cinemaxox-v1.0/ `7` görsel + market-2026-12/ `22` görsel) + `4` web ekran görüntüsü (evidence/).  
 **Epistemik Kural:** Her iddia **`[GÖZLEM]`** (Apple iTunes Lookup/Search API, Apple RSS yorumları, Google Play canlı sorgusu, canlı HTTP/HTML/TMDB parmak izi, piksel görsel inceleme), **`[YORUM]`** veya **`[HİPOTEZ]`** olarak ayrılmıştır. Ölçülemeyen ciro/DAU için **`BİLGİ YOK / ÖLÇÜLMEDİ`** yazılır.
 
 ---
@@ -49,13 +49,13 @@
 - **Sunucu & Kuyruk:** Hetzner EU + Cloudflare + canlı eşleşme. Küçük tabanda `Tournaments` ve `Ranking` boş kalma riski taşır; arkadaş maçını (`Friendly match`) coin ve skordan dışlayarak sosyal oyunu cezalandırır.
 
 ### D. Görseller & UI/UX Değerlendirmesi (`7` Ekran · `[GÖZLEM]`)
-- [01-hero.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/01-hero.jpg): `FILM TRIVIA, PLAYED AS XOX.` hero başlığı; boş karelerde **`+ 4 answers`** ipucu (yeni oyuncu paniğini azaltır). Alt çubukta `Retake / +15s / Time Attack` P2W jokerleri ve **bulanık daire portreler** görünür.
-- [02-device-bottom.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/02-device-bottom.jpg): Arama çekmecesinde `Sneak Peek` & `Multiple Choice` para/reklam duvarı; sonuç satırlarında uzun `Photo: Gage Skidmore CC BY-SA 3.0` kalabalığı.
-- [03-device-top.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/03-device-top.jpg): Maç sonu **`Friendly match: XP only, no coins or score`** + **`Report player` / `Block`** butonları (Apple 1.2 UGC zorunluluğu).
-- [04-hero.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/04-hero.jpg): `Daily Grid #21`, sağ üstte **`1 playing today`** ile boşluğu kendi ifşa etmiş; altta akıllı **`Don't lose your 1-day streak — A reminder at 6 pm`** bildirim kancası ve **`View poster`** paylaşımı.
-- [05-two-devices.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/05-two-devices.jpg): `Hall of Stars` — bulanık yüzler koleksiyon deneyimini zedeliyor.
-- [06-device-bottom.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/06-device-bottom.jpg): Ana hub (`World Cinema` 6 ülke bayrağı: TR dahil, `Single / Best of 3`), ancak coin/XP/günlük hediye/5 sekme ile ekran çok kalabalık.
-- [07-no-device.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinemaxox-v1.0/07-no-device.jpg): `PLAY. LEARN. REMEMBER.` tipografik kapanış (Apple 2.3.3 gereği gerçek UI sayılmaz).
+- 01-hero.jpg: `FILM TRIVIA, PLAYED AS XOX.` hero başlığı; boş karelerde **`+ 4 answers`** ipucu (yeni oyuncu paniğini azaltır). Alt çubukta `Retake / +15s / Time Attack` P2W jokerleri ve **bulanık daire portreler** görünür.
+- 02-device-bottom.jpg: Arama çekmecesinde `Sneak Peek` & `Multiple Choice` para/reklam duvarı; sonuç satırlarında uzun `Photo: Gage Skidmore CC BY-SA 3.0` kalabalığı.
+- 03-device-top.jpg: Maç sonu **`Friendly match: XP only, no coins or score`** + **`Report player` / `Block`** butonları (Apple 1.2 UGC zorunluluğu).
+- 04-hero.jpg: `Daily Grid #21`, sağ üstte **`1 playing today`** ile boşluğu kendi ifşa etmiş; altta akıllı **`Don't lose your 1-day streak — A reminder at 6 pm`** bildirim kancası ve **`View poster`** paylaşımı.
+- 05-two-devices.jpg: `Hall of Stars` — bulanık yüzler koleksiyon deneyimini zedeliyor.
+- 06-device-bottom.jpg: Ana hub (`World Cinema` 6 ülke bayrağı: TR dahil, `Single / Best of 3`), ancak coin/XP/günlük hediye/5 sekme ile ekran çok kalabalık.
+- 07-no-device.jpg: `PLAY. LEARN. REMEMBER.` tipografik kapanış (Apple 2.3.3 gereği gerçek UI sayılmaz).
 
 ### E. Kullanıcı Yorumları (`[GÖZLEM]`, Apple RSS)
 - `TR 5★` (22 Kas 2026, `Ali can inan`): *"Oyun aşırı sarıyor herkese tavsiye ederim evde ailem ile birlikte oynuyoruz"* → TR'de aile/arkadaşla oynama talebi gerçek.
@@ -90,8 +90,8 @@
 - Canlı açık artırma / takas pazarı, seri numaralı koleksiyon ve **FilmTok** ("Collection Flex") paylaşımı üzerine kurulu backend (`Web rewards` ve watchlist senkron bug'ları TR yorumunda bildirilmiş).
 
 ### D. Görseller & UI/UX İncelemesi (`[GÖZLEM]`)
-- [FilmedUp_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FilmedUp_01.jpg): `COLLECT YOUR FAVORITE MOVIES` — parlak kart çerçeveleri, renk kodlu nadirlik ve seri numaraları çok yüksek koleksiyon tatmini veriyor.
-- [FilmedUp_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FilmedUp_02.jpg): `Open rare packs` — `ULTIMATE PACK`, `RARE PULL`, `SPIN!` slot heyecanı.
+- FilmedUp_01.jpg: `COLLECT YOUR FAVORITE MOVIES` — parlak kart çerçeveleri, renk kodlu nadirlik ve seri numaraları çok yüksek koleksiyon tatmini veriyor.
+- FilmedUp_02.jpg: `Open rare packs` — `ULTIMATE PACK`, `RARE PULL`, `SPIN!` slot heyecanı.
 
 ### E. Kullanıcı Yorumları (`[GÖZLEM]`)
 - `US 1★` (29 Kas 2026, `Lazarus430`): *"To much RNG — In 0/400 in boxes for the last 6 limited drops."* (Gacha/RNG bezginliği).
@@ -121,7 +121,7 @@
 - Pro `$4.99/ay · $39.99/yıl · $59.99 Lifetime`, Coins/Tickets. Günlük **~5 ücretsiz oyun limiti**; Play Store'da reklamlı. `Tracked + Not Linked`.
 
 ### C. Teknik & UI/UX İncelemesi (`[GÖZLEM]`)
-- [GridironTrivia_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/GridironTrivia_01.jpg) & [GridironTrivia_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/GridironTrivia_02.jpg): **Tahtayı kapatmayan tam-içi arama çubuğu + özel alt klavye + sağ üst `Score 5 / Strikes 0/3`.** (Spor alanında da olsa mobil grid klavye ergonomisinin en temiz örneği; güncel 2025/2026 sezon verisi canlı tutuluyor.)
+- GridironTrivia_01.jpg & GridironTrivia_02.jpg: **Tahtayı kapatmayan tam-içi arama çubuğu + özel alt klavye + sağ üst `Score 5 / Strikes 0/3`.** (Spor alanında da olsa mobil grid klavye ergonomisinin en temiz örneği; güncel 2025/2026 sezon verisi canlı tutuluyor.)
 
 ### D. Kullanıcı Yorumları (`[GÖZLEM]`)
 - `US 1★` (7 Kas 2026, `saltysharkyy`): *"It was Saturday afternoon and my friend wanted me to play the game with him but it said I’ve reached my daily limit. I paid the $5 to continue playing with my friend..."*
@@ -144,8 +144,8 @@
 - `1 Ara 2026` `v1.1.0` ile **`Scene Stealer`** ("three films, one actor in common") modunu ekledi — bu doğrudan Crosscut'ın **Ters Kadraj (`REVERSE_CAST`)** alanına giren yeni rakip hamledir!
 
 ### C. Görseller & UI/UX İncelemesi (`[GÖZLEM]`)
-- [SixDegrees_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/SixDegrees_01.jpg): *"Connect the stars"* — Art-Deco 35mm film şeridi estetiği son derece şık (*INTERMISSION* kartı, bilet dişleri).
-- [SixDegrees_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/SixDegrees_02.jpg): *"A new show nightly — TONIGHT · NEW SHOW IN 12H 52M"* + **`EASY (açık) / MED (kilitli) / HARD (kilitli)` progresif kademe kilidi** (`Play Easy` ana CTA)!
+- SixDegrees_01.jpg: *"Connect the stars"* — Art-Deco 35mm film şeridi estetiği son derece şık (*INTERMISSION* kartı, bilet dişleri).
+- SixDegrees_02.jpg: *"A new show nightly — TONIGHT · NEW SHOW IN 12H 52M"* + **`EASY (açık) / MED (kilitli) / HARD (kilitli)` progresif kademe kilidi** (`Play Easy` ana CTA)!
 
 ### D. Yorumlar & SWOT
 - `US 5★` (`Hhood16`, `astoriana`): *"multiple modes, easy to use interface."*
@@ -161,8 +161,8 @@
 - **MovieFan (Mauris Games OU):** `v1.56.79` (`2019–2026`) · `175.8 MB` · `4+` · US `3,178` (`4.71★`), TR `32` (`4.75★`) · Play `404` · `Tracked + Not Linked`. Çizgi/pop-kültür şıklı bilgi yarışması.
 
 ### B. Görseller & Yorum Otopsisi (`[GÖZLEM]`)
-- [AMCMovieTrivia_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/AMCMovieTrivia_01.jpg) & [AMCMovieTrivia_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/AMCMovieTrivia_02.jpg): Harf kutuları (`CHRIS HEMSWORTH...`) + `Use a Vowel (156)` + sepet ikonu (coin/ipucu ekonomisi). **27 Kas 2026 yorumu (`Jonimasker`):** *"very frustrating to play lately because of all the ads. The ads used to be shorter now they are 3 times longer."*
-- [MovieFan_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/MovieFan_01.jpg) & [MovieFan_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/MovieFan_02.jpg): *"Which one is Minnie Mouse?"* hiper-basit ekran. **1★–2★ Yorumlar:** `Jon Jamison` (`2★`): *"unplayable because there are so many ads"*; `B3S3RK_P3` (`1★`): *"purchased the $8 subscription (takes away ads) just to have minute long ads."*
+- AMCMovieTrivia_01.jpg & AMCMovieTrivia_02.jpg: Harf kutuları (`CHRIS HEMSWORTH...`) + `Use a Vowel (156)` + sepet ikonu (coin/ipucu ekonomisi). **27 Kas 2026 yorumu (`Jonimasker`):** *"very frustrating to play lately because of all the ads. The ads used to be shorter now they are 3 times longer."*
+- MovieFan_01.jpg & MovieFan_02.jpg: *"Which one is Minnie Mouse?"* hiper-basit ekran. **1★–2★ Yorumlar:** `Jon Jamison` (`2★`): *"unplayable because there are so many ads"*; `B3S3RK_P3` (`1★`): *"purchased the $8 subscription (takes away ads) just to have minute long ads."*
 
 ### C. SWOT & Crosscut Çözümü
 - **Ders:** Büyük marka (AMC) ilk 81 oyu hızla çekebilir ama **uzayan reklamlar ve bozuk abonelik** yıldızları ve güveni içeriden çürütür. Crosscut'ın **`7.6 MB` (`AMC`'nin `1/26`'sı!) + sıfır reklam** yemini bu kullanıcı nefretinin tam panzehiridir.
@@ -176,8 +176,8 @@
 - **Blur Film (Musa Umut Sever / `kakun.co`):** `v1.3.0` (`2020–2026-04-15`) · `18.6 MB` · `iOS 17.0+` · **`12+` (6 içerik uyarısı!)** · `EN, TR` · TR **`10` (`4.5★`)**, US `2` (`5★`) · Play `404` · `Tracked + Not Linked`. Nisan 2026'da **6 haneli oda koduyla gerçek zamanlı Co-Op düello** ekledi.
 
 ### B. Görseller & Yorumlar (`[GÖZLEM]`)
-- [FavRadar_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FavRadar_01.jpg) & [FavRadar_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/FavRadar_02.jpg): Asit yeşili cesur bilet UI; ama hero ekranda **`WORLD · 5 PLAYERS`** yazarak boş sunucuyu ifşa etmiş ve `image.tmdb.org` afişi basmış. TR yorumları: `Zebiko` (*"Arkadaşlarımla lig yarışı yapmak istiyorum"*), `gayoskiii` (*"yeni filmler keşfetmek içinde güzel"*).
-- [BlurFilm_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/BlurFilm_01.jpg) & [BlurFilm_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/BlurFilm_02.jpg): Temiz kart tasarımı, **`0:20` zamanlayıcı**, **`Get hint` pill'leri** ve film karesinin sağ altında **`+ Add to Watchlist`** düğmesi (çok akıllı keşif kancası!).
+- FavRadar_01.jpg & FavRadar_02.jpg: Asit yeşili cesur bilet UI; ama hero ekranda **`WORLD · 5 PLAYERS`** yazarak boş sunucuyu ifşa etmiş ve `image.tmdb.org` afişi basmış. TR yorumları: `Zebiko` (*"Arkadaşlarımla lig yarışı yapmak istiyorum"*), `gayoskiii` (*"yeni filmler keşfetmek içinde güzel"*).
+- BlurFilm_01.jpg & BlurFilm_02.jpg: Temiz kart tasarımı, **`0:20` zamanlayıcı**, **`Get hint` pill'leri** ve film karesinin sağ altında **`+ Add to Watchlist`** düğmesi (çok akıllı keşif kancası!).
 
 ### C. SWOT & Crosscut Çözümü
 - **Zayıflıkları:** İkisi de Play Store'da `404` ve oynanabilir web oyununa sahip değil (`TR` Android `%78` boşta). *FavRadar* TMDB afişi üzerinde ticari abonelik satıyor.
@@ -193,8 +193,8 @@
 - **Unfocus (Mario Gjashta):** `v2.0.2` (`2026-09-27`) · `45.3 MB` · `12+` (5 uyarı) · `EN` · US `2` (`5★`) · **Google Play CANLI (`100+`, `ads=False`, `iap=False`)** · Web `playunfocus.com` (`4.9 MB`, mini demo widget + **`tmdb=True`**).
 
 ### B. Görseller & Yorumlar (`[GÖZLEM]`)
-- [Callback_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Callback_01.jpg) & [Callback_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Callback_02.jpg): *NYT Games* estetiği, içinde `Movie Grid` modu var ama TMDB afişleri + ünlü yüzleri yüzünden yalnız Tip Jar'a sıkışmış. Yorum: *"Kind of like New York Times games but for movies."*
-- [Unfocus_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Unfocus_01.jpg) & [Unfocus_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Unfocus_02.jpg): Şık koyu tema + `Party Mode (2–10 players)` + maç sonu eğlenceli zaman rozetleri (*Quickest draw · 2.1s*).
+- Callback_01.jpg & Callback_02.jpg: *NYT Games* estetiği, içinde `Movie Grid` modu var ama TMDB afişleri + ünlü yüzleri yüzünden yalnız Tip Jar'a sıkışmış. Yorum: *"Kind of like New York Times games but for movies."*
+- Unfocus_01.jpg & Unfocus_02.jpg: Şık koyu tema + `Party Mode (2–10 players)` + maç sonu eğlenceli zaman rozetleri (*Quickest draw · 2.1s*).
 
 ### C. SWOT & Crosscut Çözümü
 - **En Büyük Ders (`Callback` Sendromu):** Kusursuz NYT estetiği + 0 takip + 5★ yorum bile **sadece iOS solo kalınca 3 ayda 4 oyda donuyor!**
@@ -207,7 +207,7 @@
 ### A. Kimlik, Ekonomi & UI (`[GÖZLEM]`)
 - Laszlo Kiss · `v2.0.4` (`2026-11-28`) · `44.7 MB` · `iOS 16.4+` · `4+` · US `122` (`4.39★`, `+0/10g`), TR `2` · Play `404` · Web `actorle.com` (`11` günlük oyun + *Fill The Grid* + *Groups*).
 - **Ekonomi:** Playwire reklamları + `Remove Ads $4.99` + `Actorle Plus $2.99/ay · $24.99/yıl` (şeffaf fiyat). `Tracked + Linked`.
-- [Actorle_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Actorle_01.jpg) & [Actorle_02.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/Actorle_02.jpg): Yaş aralığı ibresi (`75 < ? < 93`), gizlenmiş filmografi satırları ve altta sabit arama barı; fakat uygulama içi reklamlar arayüzü bozmuş.
+- Actorle_01.jpg & Actorle_02.jpg: Yaş aralığı ibresi (`75 < ? < 93`), gizlenmiş filmografi satırları ve altta sabit arama barı; fakat uygulama içi reklamlar arayüzü bozmuş.
 
 ### B. Yorum Otopsisi (`[GÖZLEM]` — `15/25` US Yorum `≤ 3★`)
 - `US 2★` (`hagentyw`): *"The daily challenge is just black and support ignored my request for help"*
@@ -222,7 +222,7 @@
 
 ### Otopsi Özeti (`[GÖZLEM]`)
 1. **`Sportrix` (`id6451090273` · Veri Güncelliği Kaybı):** `2,282` US (`4.6★` eski puan) ama `v2.28` Mart 2024'ten beri donuk, `17+`, Play `404`. Son 25 US yorumunun **23'ü (`%92`) `≤ 3★`**: *"This app is EOL"*, *"neither Ichiro or Griffey would work"*, *"doesn't show updates for the past 3 seasons"*.
-2. **`Movie Quiz Careo` (`id6798573490` · Enerji Kalbi & Takip Duvarı):** `4` TR, `10` dil, `63.3 MB`, Play CANLI (`100+`, `ads=True`). [MovieQuiz_Careo_01.jpg](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/MovieQuiz_Careo_01.jpg) & [02](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/market-2026-12/MovieQuiz_Careo_02.jpg): Sol üstte **`♥ 5` enerji kalbi** + karikatürize Brad Pitt/Margot Robbie (`5.2.1` riski). Eylül lansmanından beri `0` yeni oy.
+2. **`Movie Quiz Careo` (`id6798573490` · Enerji Kalbi & Takip Duvarı):** `4` TR, `10` dil, `63.3 MB`, Play CANLI (`100+`, `ads=True`). MovieQuiz_Careo_01.jpg & 02: Sol üstte **`♥ 5` enerji kalbi** + karikatürize Brad Pitt/Margot Robbie (`5.2.1` riski). Eylül lansmanından beri `0` yeni oy.
 3. **`CineQuizz` (`id6739583664` · Boş Canlı Eşleşme Kuyruğu Sorunu):** `0` US/TR, `17` FR, `v1.0.1` Mart 2025 terk, Play CANLI (`1K+`, `ads+iap`). Kullanıcı yorumu (`SamBnvd`, `24 Tem 2026`): ***"Serveurs vide — il n’y a personne sur le jeu donc les duels ne servent à rien."***
 - **Crosscut İkazı:** Kendi kataloğumuzdaki `%90.8` boş `boxOfficeCategory`, `36` vizyonsuz 2026 filmi ve çözülemeyen Ters preset'leri onarmadan çıkmak **Sportrix** sonucuna yol açar; `<1.000 DAU`'da global canlı düelloya yaslanmak ise **CineQuizz** sorununu doğurur.
 
@@ -230,7 +230,7 @@
 
 ## Rakip Profili #10 — Web Sinema Devleri: `Cine2Nerdle Battle`, `Cinematrix × MovieGrid` & `Framed.wtf`
 
-### Web Benchmark Profili (`[GÖZLEM / B]` · [cinenerdle-battle2.png](file:///Users/efe/Desktop/untitled%20folder/FI%CC%87LMSEL/docs/strategy/rakipler/kanit/cinenerdle-battle2.png))
+### Web Benchmark Profili (`[GÖZLEM / B]` · cinenerdle-battle2.png)
 1. **`Cine2Nerdle Battle` (`cinenerdle.app`):** Sezonluk 20-yuvalı *Battle Kit*, *Royale*, 25 sn zamanlayıcı ve *"The Dles"* (Northernlion/Twitch) akımının yıldızı.
    - **Reddit (`r/CINE2nerdle`) Oyuncu Terk Sebepleri:** (a) **25 sn sürede ikinci cihazdan IMDb/Letterboxd hilesi**, (b) mobilde arama çubuğunun açılmaması ve birkaç maçta donma, (c) kıdemli oyuncuların ezber tuzaklarıyla yeni oyuncuyu ezmesi, (d) agresif reklam dönüşümü + hesap arkasına gizlenmiş fiyatlandırma.
 2. **`Vulture Cinematrix × MovieGrid` (`moviegrid.io`):** 3×3 film ızgarası + **3 adet 3×3 topluluk nadirlik yüzdesi** + Criterion/Hulu/Focus/Shudder sponsorlukları + Edgar Wright videoları + *"Neden kabul edilmedi?"* mailbag sütunu. Zayıf yanı: 0 PvP düello, mobilde dar hedefler, yabancı/indie film boşlukları ve katı noktalama hassasiyeti.
