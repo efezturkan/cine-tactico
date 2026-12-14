@@ -102,13 +102,21 @@ assert(a.every(([x, y], i) => w[i][0] === 1024 - x && w[i][1] === 1024 - y), "be
 
 // Deterministik: hattı yeniden çalıştırınca her çıktı bayt-bayt aynı
 const files = sizes.map((s) => s[0]).concat(["public/favicon.ico", "public/icon.svg", "assets/brand/logo-icon-master.svg"]);
-const hashes = () => files.map((f) => crypto.createHash("sha256").update(read(f)).digest("hex"));
-const before = hashes();
-execFileSync("node", ["scripts/build-brand-assets.mjs"], { cwd: root, stdio: "ignore" });
-const after = hashes();
-const changed = files.filter((_, i) => before[i] !== after[i]);
+const hashes = (list: string[]) => list.map((f) => crypto.createHash("sha256").update(read(f)).digest("hex"));
+const run = () => execFileSync("node", ["scripts/build-brand-assets.mjs"], { cwd: root, stdio: "ignore" });
+// SVG çıktıları metindir ve platformdan bağımsızdır: depodaki dosya ile birebir aynı olmalı.
+const textFiles = files.filter((f) => f.endsWith(".svg"));
+const svgBefore = hashes(textFiles);
+// PNG/ICO baytları zlib sürümüne göre değişir (Node 22 ve 26 farklı sıkıştırır). Bu yüzden depodaki
+// dosya ile değil, aynı ortamda iki ardışık üretimi karşılaştırırız.
+run();
+const first = hashes(files);
+const svgAfter = hashes(textFiles);
+run();
+const second = hashes(files);
+const changed = files.filter((_, i) => first[i] !== second[i]).concat(textFiles.filter((_, i) => svgBefore[i] !== svgAfter[i]));
 if (changed.length) console.log(`  node ${process.version} ${process.platform}: değişen dosyalar → ${changed.join(", ")}`);
-assert(changed.length === 0, "assets:brand deterministik (ikinci çalıştırma bayt-bayt aynı)");
+assert(changed.length === 0, "assets:brand deterministik (ardışık iki çalıştırma bayt-bayt aynı, SVG'ler depodakiyle aynı)");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
