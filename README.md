@@ -9,19 +9,13 @@ Crosscut is an offline-first cinema trivia and strategy game played on a 3×3 bo
 
 **[Download on the App Store](https://apps.apple.com/app/crosscut-cinema-duel/id6840294898)** (iPhone, free, iOS 15+) · **[Play on the web](https://crosscutgame.vercel.app)**
 
-The iOS app is built with Capacitor and is on the App Store as *Crosscut: Cinema Duel*. Android is not supported.
+The iOS app is built with Capacitor and is listed as *Crosscut: Cinema Duel*. There is no Android version.
 
 <p>
   <img src="assets/store/screenshots/en/01.png" alt="Gameplay: a 3×3 board with row and column clues and a 12-second timer" width="260">
   &nbsp;
   <img src="assets/store/screenshots/en/05.png" alt="Home screen with Daily Reel, streak and game modes" width="260">
 </p>
-
-## Design goals
-
-- **Fun without a backend.** Everything except online matches works offline; online play is optional.
-- **One engine everywhere.** The engine is a small, pure TypeScript module shared by the web app, the iOS app and the test suite.
-- **Specified before built.** Rules are written down in a specification and enforced by tests, not by convention.
 
 ## Game modes
 
@@ -43,7 +37,7 @@ Offline play against bots needs no account and no network. There are no ads and 
 - **Quality gate in CI.** Every push runs type checking, ESLint, a repository cleanliness check, a clean-room IP scan, the static production build, the full test suite and a strict scan of the compiled package.
 - **Release checks on the artifact, not the source.** `src/tests/release-bundle.test.ts` inspects the compiled `out/` bundle. For example, the online client code is verified to be absent from the offline build.
 - **Separate build targets.** Web, `ios-offline` and `ios-online` are distinct builds with their own App Store privacy declaration and entitlements. The offline iOS bundle is verified to contain no online client code.
-- **Server-refereed online play.** Online moves are validated on the server, with disconnect handling, abuse limits and rate protection.
+- **Server-validated online play.** Moves are checked on the server, with disconnect handling and rate limits.
 - **Localisation and accessibility.** Turkish and English UI with tests that catch untranslated strings, 44 px minimum touch targets and reduced-motion handling.
 
 ## Tech stack
