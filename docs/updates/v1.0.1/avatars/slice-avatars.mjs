@@ -36,10 +36,10 @@ export const AVATAR_MANIFEST = [
 
 function launchChromium() {
   const require = createRequire(import.meta.url);
-  const npxPw = "/Users/efe/.npm/_npx/9833c18b2d85bc59/node_modules/playwright-core";
-  const cachedBin =
-    "/Users/efe/.cache/hyperframes/chrome/chrome-headless-shell/mac_arm-158.0.8127.88/chrome-headless-shell-mac-arm64/chrome-headless-shell";
-  if (fs.existsSync(npxPw) && fs.existsSync(cachedBin)) {
+  // Optional overrides: PW_CORE_PATH (playwright-core directory) and CHROME_BIN (headless Chromium binary).
+  const npxPw = process.env.PW_CORE_PATH;
+  const cachedBin = process.env.CHROME_BIN;
+  if (npxPw && cachedBin && fs.existsSync(npxPw) && fs.existsSync(cachedBin)) {
     const { chromium } = require(npxPw);
     return chromium.launch({
       executablePath: cachedBin,
