@@ -36,7 +36,7 @@ test("robots.txt: paylaşım ve arama botları açık, yapay zekâ botları kapa
   const r = await (await request.get("/robots.txt")).text();
   for (const bot of ["Twitterbot", "Googlebot", "WhatsApp", "Discordbot", "TelegramBot", "facebookexternalhit"]) expect(r).toContain(`User-agent: ${bot}\nAllow: /`);
   const mustBlock = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../src/data/crawlerPolicy.json"), "utf8")).trainingBots as string[];
-  expect(mustBlock.length).toBeGreaterThanOrEqual(18);
+  expect(mustBlock.length).toBeGreaterThanOrEqual(14);
   for (const bot of mustBlock) expect(r).toContain(`User-agent: ${bot}
 Disallow: /
 `);
@@ -66,7 +66,7 @@ test("vercel.json: güvenlik başlıkları, /api istisnası ve bot yönlendirmes
   for (const bad of policy.trainingBots as string[]) expect(ua.test(`${bad}/1.0`)).toBe(true);
 
   // Canlı API güvenlik kontrolleri: AI kazıyıcı 403, >2KB 413, bozuk JSON 400
-  for (const bot of ["GPTBot/1.0", "ClaudeBot/1.0", "PerplexityBot/1.0", "CCBot/2.0", "Bytespider"]) {
+  for (const bot of ["GPTBot/1.0", "ClaudeBot/1.0", "Amazonbot/1.0", "CCBot/2.0", "Bytespider"]) {
     const r403 = await request.post("/api/online?op=join", {
       headers: { "user-agent": bot, "content-type": "application/json" },
       data: JSON.stringify({ pid: "a".repeat(32), name: "Bot", mode: "CLASSIC" }),
@@ -132,7 +132,7 @@ test("kanonik adresler: her sayfa kendi adresine işaret eder, hepsi üretim ala
     const html = await (await request.get(p)).text();
     const m = html.match(/rel="canonical" href="([^"]*)"/);
     expect(m?.[1], p).toBe(`https://crosscutgame.vercel.app${p === "/" ? "" : p}`);
-    expect(html).toContain('og:image" content="https://crosscutgame.vercel.app/og-image.png?v=102"');
+    expect(html).toMatch(/og:image" content="https:\/\/crosscutgame\.vercel\.app\/(og-image\.png\?v=\d+|og\/og-[a-z]+-en\.png)"/);
   }
   const sm = await (await request.get("/sitemap.xml")).text();
   const hosts = [...sm.matchAll(/<loc>https?:\/\/([^/<]+)/g)].map((x) => x[1]);

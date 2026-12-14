@@ -87,7 +87,9 @@ test("ilk Online girişte Hızlı Kimlik Kartı, ASCII kontrolü, bekleme odası
   await expect(page.getByTestId("claimed-identity-card")).toContainText(`@${customHandle}`);
   await expect(page.getByTestId("profile-copy-code-btn")).toBeVisible();
 
+  await page.getByTestId("claim-manage-toggle").click();
   await page.getByTestId("claim-delete-start-btn").click();
+  await page.getByTestId("claim-delete-word").fill("DELETE");
   await page.getByTestId("claim-delete-confirm-btn").click();
   await expect.poll(async () => page.evaluate(async () => {
     const r = await fetch("/api/identity?op=me", { credentials: "same-origin" });
