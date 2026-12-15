@@ -40,7 +40,7 @@ jobs:
       - name: ESLint Quality Gate
         run: npm run lint
 
-      - name: Clean repository check (owner-only authorship, no tool traces)
+      - name: Repository hygiene check (secrets, sensitive files, commit identity)
         run: node scripts/check-clean.mjs
 
       - name: Clean-Room IP Guard
