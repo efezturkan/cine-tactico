@@ -140,6 +140,7 @@ const saveMatch = (store: Store, m: MatchState) => store.set(`m:${m.id}`, JSON.s
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_TTL_S = 900;
 const normCode = (c: unknown) => String(c ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, ROOM_CODE_LEN);
+// ROOM_ALPHABET has 32 symbols and 32 divides 256, so `byte % 32` is unbiased.
 function newRoomCode(): string {
   const b = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LEN));
   return Array.from(b).map((x) => ROOM_ALPHABET[x % ROOM_ALPHABET.length]).join("");

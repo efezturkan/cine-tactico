@@ -5,6 +5,8 @@ on:
     - cron: "17 */6 * * *"
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   check:
     runs-on: ubuntu-latest
