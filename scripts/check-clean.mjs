@@ -9,6 +9,8 @@
  *      is reported by file and line. The matched value is never printed.
  *   3. Machine-specific absolute paths such as /Users/<name>/ or C:\Users\<name>\.
  *   4. Commit identity: a name and a well-formed email for the author and the committer.
+ *      With --range this fails the check. Without it, commits already in the history only
+ *      produce a warning, because fixing them would mean rewriting published history.
  *   5. A LICENSE file at the repository root.
  *
  * Usage:
@@ -82,6 +84,7 @@ const MAX_LINE = 2000; // base64 and minified lines
 const git = (args, opts = {}) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, ...opts });
 
 let hits = 0;
+let legacyIdentities = 0;
 function report(where, why) {
   hits++;
   console.error(`  x ${where}: ${why}`);
@@ -159,12 +162,20 @@ if (!flag("--staged")) {
   for (const rec of log.split("\x1e").map((r) => r.trim()).filter(Boolean)) {
     const [hash, an, ae, cn, ce, body] = rec.split("\x1f");
     const short = hash.slice(0, 7);
+    let badIdentity = false;
     for (const [role, who, mail] of [["author", an, ae], ["committer", cn, ce]]) {
-      if (!who.trim()) report(`commit ${short}`, `${role} name is empty`);
-      if (!EMAIL.test(mail) || MACHINE_EMAIL.test(mail)) report(`commit ${short}`, `${role} email is malformed or machine-generated`);
+      const bad = !who.trim() || !EMAIL.test(mail) || MACHINE_EMAIL.test(mail);
+      if (!bad) continue;
+      badIdentity = true;
+      if (val("--range")) report(`commit ${short}`, `${role} name or email is empty, malformed or machine-generated`);
     }
+    if (badIdentity && !val("--range")) legacyIdentities++;
     scanText(`commit ${short}`, body || "", { paths: false });
   }
+}
+
+if (legacyIdentities > 0) {
+  console.warn(`  ! ${legacyIdentities} commit(s) in the existing history have an empty, malformed or machine-generated author or committer email. They are not rewritten; pass --range to enforce this on new commits.`);
 }
 
 if (hits > 0) {

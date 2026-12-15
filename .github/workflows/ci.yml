@@ -43,6 +43,10 @@ jobs:
       - name: Repository hygiene check (secrets, sensitive files, commit identity)
         run: node scripts/check-clean.mjs
 
+      - name: Commit identity of the commits in this pull request
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-clean.mjs --range "origin/${{ github.base_ref }}..HEAD"
+
       - name: Clean-Room IP Guard
         run: python3 scripts/ip-scan.py
 
