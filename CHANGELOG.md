@@ -9,7 +9,6 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 
 ## [Unreleased]
 - **Sonraki güncelleme (web + iOS aynı):** Sinefil kartında kilometre taşları (düello, galibiyet, seri, kombo, seviye, koleksiyon; Makara vermez, yalnız tanınma) ve ana ekranda sakin bildirim; seviye atlayınca 7 basamakta ücretsiz kozmetik hediyesi; yeni günlük ve haftalık görevler; mağaza tür sekmeleri ve kart ızgarasıyla yenilendi; doğru cevapla dolan hücre kısa bir yerine oturma hareketi yapar; düello sonuç kartı, anlık rövanş serisi, ustalık göstergesi, seviye atlama sahnesi ve rakip avatarı. Hiçbiri gerçek para, reklam ya da oyunda avantaj içermez.
-- **1.1.0 (7) iOS çevrimiçi (`ios-online` hedefi, henüz gönderilmedi)**: web ile aynı sunucuda misafir/e-postalı çevrimiçi eşleşme, özel oda, şikâyet ve engel; ilk girişte kullanım koşulları kapısı; uygulama içi hesap silme; Google girişi iOS'ta yok; `ios-offline` (1.0.x) paketi değişmez. Mağaza notu taslağı: "Play online with a guest name or email code, report and block opponents, delete your account in the app. Offline bot play still works without a network."
 - **Build 5 (`release/v1.0.0-b5`)**: Apple 5.6 (gizlenmiş özellik) retine yanıt. Kapalı özellik kodu fiziksel olarak sökülür: özellik bayrakları, çevrimiçi oda, liderlik, görev, mağaza, bildirim, Supabase istemcisi ve bağımlılığı, uykudaki makara/elmas/VIP/joker alanları, günlük makara ödülü. Depolama anahtarları `cinexox_*` → `crosscut_*`. `release-bundle.test.ts` derlenmiş paketin ham metnini tarar ve gate'te atlanamaz (`--strict`). Online eşleşme 1.0.1'de, açıkça ve eksiksiz gelir (kod git geçmişinde ve `release/v1.0.1` dalında durur).
 - **Web sürümü (`feat/web-desktop-shell`, `NEXT_PUBLIC_APP_TARGET=web`; iOS paketine girmez, `release-bundle` 13/13)**: gerçek URL'ler ve SEO, günlük arşiv, istatistik, Cult Skoru, kriter bilgi kartı, hesapsız misafir online (hızlı eşleşme, özel oda `/room/KOD`, açık odalar; oda ayarı yalnızca mod, zorluk şeridi, hamle süresi), sunucu hakemli hamle doğrulama, 45 sn kopma hükmü, ücretsiz plan korumaları (komut bütçesi, günlük maç ve açık oda tavanı, takılı oda yok), profil adıyla tek kimlik, klaket/rakip tanıtımı dokunarak atlanır, sayfa başına kanonik adres, Playwright e2e (chromium + webkit), büyük monitör ölçekleme, yapay zekâ/kopya karşıtı korumalar. Düzen ve uygulamaya geçiş yolu: `docs/web/WEB_FIRST_LANE.md`; online ayrıntısı: `docs/web/GUEST_ONLINE.md`.
 - Planlananlar yol haritası belgesindedir; burada yalnızca yazılmış ve `main`'e girmiş değişiklikler tutulur.
@@ -61,5 +60,13 @@ Kural: Bir sürümün satırları yalnızca o sürüm **App Store'a gönderilirk
 - EN: `New CUT! projector finish and 35mm sound cues. Daily Archive, Stats, Cult Score, and Criterion Info Cards unlocked. Improved iPhone audio resume, cooler battery performance, and crisp board alignment.`
 - TR: `Yeni KESTİK! projektör bitişi ve 35mm ses efektleri. Geçmiş Günün Kadrajı Arşivi, İstatistikler, Kült Skoru ve Kriter Bilgi Kartları açıldı. iPhone ses toparlaması, pil/ısınma optimizasyonu ve milimetrik tahta hizalaması iyileştirildi.`
 
-## [1.1.0] — Planlanan: Çevrimiçi Eşleşme & Çoklu Cihaz Bulut Hesabı
-- Oda koduyla çevrimiçi eşleşme, Sign in with Apple (`.p8` `/auth/revoke` uyumuyla) ve özel domainli E-posta OTP (App Privacy & inceleme notları bu sürümde güncellenir).
+## [1.1.0] — Yayınlandı 2026-12-10 (Build 7, `v1.1.0`, App Store Ready for Distribution)
+### Eklendi & İyileştirildi
+- **8 Dinamik Seçki (Collections):** Aynı temadan her seferinde yeni tahta üretimi, seçki bazlı ustalık kademeleri ve Aralık ayına özel Kış Seçkisi (*Winter Screening*).
+- **Tek Dokunuşla 1v1 Özel Oda Daveti:** Oda oluşturma, kod paylaşımı ve hesapsız katılım; web ile aynı sunucuda çevrimiçi eşleşme, şikâyet, engel ve uygulama içi hesap silme.
+- **Yenilenen Salon Işığı (Auditorium Ambience):** Ambiyans kontrolü Ayarlar üstüne ve üst çubuğa tek dokunuşla taşındı.
+- **Görsel ve Marka Güncellemeleri:** Yeni CROSSCUT işareti, 4 kademeli seri alevi, sadeleştirilmiş mod çubuğu ve Günün Kadrajı rozeti.
+- **Katalog ve Arayüz İyileştirmeleri:** Daha doğru film kadro verileri ve akıcı arayüz; bot düelloları ve Günün Kadrajı tamamen çevrimdışı çalışmaya devam eder.
+
+### Mağaza (What's New)
+- EN: `Crosscut 1.1.0 — 8 Dynamic Collections with mastery tiers and a Winter Screening for December; one-tap 1v1 Private Room invite (no account needed); refreshed Auditorium Ambience; new CROSSCUT mark, four-stage streak flame, cleaner mode bar and Daily Reel badge; more accurate film casts and a smoother interface. Bot duels and the Daily Reel still work fully offline.`
