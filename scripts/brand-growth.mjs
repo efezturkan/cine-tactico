@@ -140,7 +140,7 @@ export async function renderGrowth(browser, { fmt, item, pol, size, lang, copy }
   if (copy) COPY[fmt][item][lang] = copy;
   const sc = scene(c, lang, S, fmt, item);
   const avoid = size === "story" ? [{ x0: 0, y0: 0, x1: S.width, y1: S.topSafe }, { x0: 0, y0: S.height - S.bottomSafe, x1: S.width, y1: S.height }] : [];
-  const buf = await renderPage(browser, sc.html.replace(/^/, ""), S.width, S.height, { avoid, inside: { x0: 0, y0: 0, x1: S.width, y1: S.height }, overlap: true, minShrink: GROWTH.minShrink, name: `${fmt}/${item}-${SHORT[pol]}-${size}-${lang}` });
+  const buf = await renderPage(browser, sc.html, S.width, S.height, { avoid, inside: { x0: 0, y0: 0, x1: S.width, y1: S.height }, overlap: true, minShrink: GROWTH.minShrink, name: `${fmt}/${item}-${SHORT[pol]}-${size}-${lang}` });
   return { buf, cells: sc.cells, score: sc.score };
 }
 // Allow tests to render with the sizes as W/H keys.
