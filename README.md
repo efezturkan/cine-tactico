@@ -23,9 +23,9 @@ The iOS app is built with Capacitor and is listed as *Crosscut: Cinema Duel*. Th
 |---|---|
 | Classic Duel | Intersect actor and director clues against a bot |
 | Reverse Cut | Find the actor two films have in common |
-| Curated Decks | Genre and theme clues, seeded decks with mastery tiers |
+| Collections | Genre and theme clues, a fresh board from the same theme each time, mastery tiers per collection |
 | Daily Reel | One shared 9-square board per UTC day, one attempt, streak tracking |
-| Online Match and Rooms | Quick match or private room against another player, with report and block; play as a guest or with an email code |
+| Online Match and Rooms | Quick match or a private room against another player, with report and block. Guests need no account |
 
 Offline play against bots needs no account and no network. There are no ads and no purchases. In the app you can delete your account at any time.
 
@@ -34,11 +34,30 @@ Offline play against bots needs no account and no network. There are no ads and 
 - **UI-independent game engine.** Rules, bot, board generation and daily tiers live in `src/core` as pure TypeScript with no network or UI imports, so they can be tested deterministically.
 - **Deterministic content.** Daily and deck boards are generated from seeds; golden-board tests pin the Daily Reel, and deck tests check that Web and iOS generate the same boards.
 - **Broad automated tests.** `npm test` chains 95 test suites: rules, bot calibration, property-based and state-machine fuzzing, Monte Carlo simulations, localisation leaks, accessibility ownership, catalogue integrity and release-bundle checks. Playwright end-to-end specs cover gameplay, online rooms with two browser contexts, CSP, privacy and API abuse.
-- **Quality gate in CI.** Every push runs type checking, ESLint, a repository cleanliness check, a clean-room IP scan, the static production build, the full test suite and a strict scan of the compiled package.
+- **Quality gate in CI.** Every push runs type checking, ESLint, a repository hygiene check (credentials, sensitive files, commit identity), a clean-room IP scan, the static production build, the full test suite and a strict scan of the compiled package. A second job runs the Playwright end-to-end specs against the web build.
 - **Release checks on the artifact, not the source.** `src/tests/release-bundle.test.ts` inspects the compiled `out/` bundle. For example, the online client code is verified to be absent from the offline build.
 - **Separate build targets.** Web, `ios-offline` and `ios-online` are distinct builds with their own App Store privacy declaration and entitlements. The offline iOS bundle is verified to contain no online client code.
 - **Server-validated online play.** Moves are checked on the server, with disconnect handling and rate limits.
 - **Localisation and accessibility.** Turkish and English UI with tests that catch untranslated strings, 44 px minimum touch targets and reduced-motion handling.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph app["One Next.js static export"]
+    ui["UI, features, content"] --> core["src/core<br/>rules, bot, board generation"]
+  end
+  app --> web["web target<br/>Vercel static hosting"]
+  app --> ios["ios-offline and ios-online targets<br/>Capacitor iOS app"]
+  web -- "online play" --> api["Serverless API<br/>identity and online handlers"]
+  ios -- "ios-online only" --> api
+  api --> pg[("Neon Postgres<br/>accounts and progress")]
+  api --> kv[("Upstash Redis<br/>rooms and matches")]
+  api -. "same rules" .-> core
+  wd["Wikidata, CC0"] -. "film catalogue, generated ahead of time" .-> ui
+```
+
+The web app and the iOS app are built from the same sources. `src/config/appTarget.js` defines the targets; the online client code is compiled out of `ios-offline`, and `src/tests/release-bundle.test.ts` checks the compiled bundle. Online play runs on two serverless handlers (`api-src/identity.ts` and `api-src/online.ts`) that import the same `src/core` rules as the client, so both sides agree on every move. Accounts and progress are stored in Neon Postgres (`db/migrations`), live rooms and matches in Upstash Redis. A daily scheduled job removes data that is past its retention period.
 
 ## Tech stack
 
@@ -85,9 +104,15 @@ npx cap open ios     # open in Xcode for a signed archive
 
 The simulator runs a bundled build, not a live one. After UI changes, run `npm run ios:sim` again.
 
+## Limitations
+
+- iPhone and web only. There is no Android build.
+- Online play needs a network connection and the hosted API. The offline modes need neither.
+- The project pins Next.js 14.2.35. The advisories published for that version concern the Next.js server runtime (server actions, the image optimiser, the development server). The deployed app is a static export and does not run that server; the analysis is in `docs/release/V1_0_1_AUDIT.md`, section 7. Moving to a current major version is on the roadmap and also means upgrading React.
+
 ## Release status
 
-Version 1.0.0 went live on the App Store on 4 December 2026; the current store version is 1.1.0, which adds online matches and private rooms. Release notes are in [`CHANGELOG.md`](CHANGELOG.md) (Turkish) and release documents are in `docs/release/`.
+Version 1.0.0 went live on the App Store on 4 December 2026. The current store version, 1.1.0 (10 December 2026), adds online play with private rooms, eight dynamic collections and visual refinements. Levels, achievements, a leaderboard and a cosmetics shop are implemented and tested in the codebase but are not in the current App Store release; `docs/roadmap/STATUS.md` tracks them. Release notes are in [`CHANGELOG.md`](CHANGELOG.md) (Turkish) and release documents are in `docs/release/`.
 
 ## Data and licences
 
